@@ -53,6 +53,19 @@ const DILEMAS = [
     ['Un museo digital con fotos, testimonios y un modelo 3D', 'Que se pueda visitar desde cualquier lado', { P: 1, C: 1 }, [['agus', '¡Como este juego! Podríamos escanear los cimientos con un dron.'], ['abuela', 'Si ponen las fotos de los vecinos, yo presto las mías.']]]] }
 ];
 
+// Planta solar Asahi: la primera planta fotovoltaica del país (15 de marzo de 2013), en el predio de la represa,
+// donada por Japón: 2.240 paneles y unos 480 kWp. En la maqueta, cuatro filas de paneles con su cartel.
+export const ASAHI = [-68, -114.5];
+export function buildAsahi(w) {
+  const b = w.batch, [ax, az] = ASAHI, y = w.groundAt(ax, az);
+  b.boxB(ax, y, az, 10.5, 0.06, 8, 0xb9b09a);
+  for (let r = 0; r < 4; r++) { const z = az - 3 + r * 2; for (const ox of [-3.6, 0, 3.6]) b.boxB(ax + ox, y, z + 0.35, 0.1, 0.75, 0.1, 0x8c949c); b.box(ax, y + 0.95, z, 8.6, 0.08, 1.15, 0x1d3f7a, 0, 0, 0); b.box(ax, y + 1.0, z - 0.4, 8.6, 0.04, 0.05, 0xd8dde3, 0, 0, 0); }
+  w.addSolid(ax - 4.5, ax + 4.5, az - 3.8, az + 3.6, y + 1.3);
+  sign(w, 'PLANTA SOLAR ASAHI · 2013', ax, y, az + 5.2, 0, 5.4, 0.8, { bg: '#c8102e', border: '#ffffff' });
+  w.addInter('sg:asahi', ax + 2.8, az + 6.2, { console: false, h: 2.6, r: 2 });
+  w.noTrees = (w.noTrees || []).concat([[ax - 7, ax + 7, az - 6, az + 8]]);
+}
+
 export class SGrande {
   constructor(game) {
     const g = this.g = game, w = g.world, sc = g.scene; this.heard = new Set(); this.score = { E: 0, C: 0, P: 0, A: 0 }; this.pick = []; this.t = 0;
@@ -111,10 +124,12 @@ export class SGrande {
     if (id === 'npc:laura' && this.on) return { state: on && !this.heard.has('laura') ? 'need' : 'ok', label: 'Hablar con Laura, la arqueóloga' };
     if (id === 'sg:ruinas') return { state: on && !this.heard.has('ruinas') ? 'need' : 'ok', label: 'Mirar los cimientos en el lago' };
     if (id === 'sg:placa') return { state: 'ok', label: 'Leer la placa del mirador' };
+    if (id === 'sg:asahi') return { state: 'ok', label: 'Leer el cartel de la planta solar Asahi' };
     return null;
   }
   interact(id) {
     const g = this.g, U = g.ui;
+    if (id === 'sg:asahi') { U.dialog([L('placa2', 'PLANTA SOLAR FOTOVOLTAICA ASAHI'), L('placa2', 'La primera planta solar del Uruguay se inauguró el 15 de marzo de 2013, acá, en el predio de la represa de Salto Grande. Tiene 2.240 paneles y unos 480 kWp.'), L('placa2', 'Se construyó con una donación del Gobierno de Japón. “Asahi” quiere decir “sol de la mañana” en japonés.')]); return true; }
     if (id === 'sg:placa') { U.dialog([L('placa2', 'MIRADOR · LO QUE EL AGUA TAPÓ (en la maqueta)'), L('placa2', 'Al llenarse el lago de Salto Grande, desde abril de 1979, quedaron bajo el agua casi el 70 % de Federación y parte de Santa Ana, en Argentina, y partes de Constitución y Belén, en Uruguay.'), L('placa2', 'Los cimientos de este lago son una recreación. Los de verdad sólo asoman en las bajantes grandes.')]); return true; }
     if (id === 'sg:ruinas') {
       if (!this.heard.has('ruinas')) { this.heard.add('ruinas'); g.cam.inspect = new THREE.Vector3(RUINAS[0], 5.5, RUINAS[1]); g.cam.inspectT = 6; }

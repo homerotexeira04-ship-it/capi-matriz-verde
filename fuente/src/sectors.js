@@ -536,7 +536,7 @@ void main(){
   sign(W, 'REPRESA DE SALTO GRANDE', -84, W.groundAt(-84, -106.5), -106.5, 0, 7.6, 1.2, { bg: '#0b4f7a', border: '#9be7ff' });
 }
 
-// ================= SECTOR 3: PARQUE EÓLICO EN LAS CUCHILLAS =================
+// ================= SECTOR 3: PARQUE EÓLICO (inspirado en Campo Palomas, Salto: 35 aerogeneradores de 2 MW, 2017) =================
 export function buildWind(w) {
   const b = w.batch, R = w.rand, turbs = [];
   const whiteBase = new THREE.MeshStandardMaterial({ color: 0xf7f7f2, flatShading: true, roughness: 0.6, transparent: true });
@@ -566,7 +566,7 @@ export function buildWind(w) {
   transformer(w, tx - 2.2, ty, tz - 1, 1.1); gantry(w, tx + 2.6, ty, tz - 1.4, Math.PI / 2, 5, 6.5);
   b.boxB(tx + 3.2, ty, tz + 2.2, 1.6, 2.0, 1.0, 0x8c949c);
   w.addInter('wind:tx', tx, tz + 2.6, { y: ty, ry: 0, h: 3.6 });
-  sign(w, 'PARQUE EÓLICO LAS CUCHILLAS', 41, w.groundAt(41, 17.5), 17.5, 0.6, 7.5, 1.2);
+  sign(w, 'PARQUE EÓLICO CAMPO PALOMAS', 41, w.groundAt(41, 17.5), 17.5, 0.6, 7.5, 1.2);
   // Ganado de las cuchillas
   for (let i = 0; i < 16; i++) {
     const x = 34 + R() * 68, z = -38 + R() * 62; if (w.nearRoad(x, z, 4) || POS.windT.some(p => Math.hypot(p[0] - x, p[1] - z) < 6) || coastD(x, z) < 6) continue;

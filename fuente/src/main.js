@@ -23,6 +23,9 @@ import { Medidor } from './medidor.js';
 import { buildPradera } from './pradera.js';
 import { Arqueo, buildArqueo, CAMP } from './arqueo.js';
 import { Secretos } from './secretos.js';
+import { U2050 } from './u2050.js';
+import { Dron, PAD, RING_PTS } from './dron.js';
+import { SGrande, MIRADOR } from './sgrande.js';
 import { Campo } from './campo.js';
 import { buildDestinos } from './destinos.js';
 import { Viajes } from './viajes.js';
@@ -99,7 +102,7 @@ class Game {
     await L.step('centrales', () => { buildWind(w); buildSolar(w); buildBiomass(w); buildTransicion(w); buildLines(w); });
     await L.step('barrios', () => { buildBarrios(w); buildStops(w); buildIntlSalto(w); });
     await L.step('museo', () => { buildMuseo(offsetWorld(w, MUSEO_OFF[0], MUSEO_OFF[1])); buildCorte(w); });
-    await L.step('flora', () => { buildFlora(w); buildSur(w); buildSalto(w); buildSocial(w); buildPradera(w); buildArqueo(w); });
+    await L.step('flora', () => { buildFlora(w); buildSur(w); buildSalto(w); buildSocial(w); buildPradera(w); buildArqueo(w); w.noTrees.push([PAD[0] - 9, PAD[0] + 10, PAD[1] - 6, PAD[1] + 7], [MIRADOR[0] - 8, MIRADOR[0] + 7, MIRADOR[1] - 15, MIRADOR[1] + 15], [-84, -77, -117, -109], ...RING_PTS.map(([x, z]) => [x - 4, x + 4, z - 4, z + 4])); });
     await L.step('unir', () => { w.finalize(); });
     await L.step('luces', () => { w.nightLights(); w.groundShadows(); w.buildPuddles(); });
     await L.step('detalle', () => { this.detalle = new Detalle(w); });
@@ -137,7 +140,7 @@ class Game {
     this.ui = new UI(this); { const ff = $('fadeFace'); if (ff) drawFace(ff.getContext('2d'), 'capi', 0, false, null); } this.mg = new Minigames(this.audio); this.missions = new Missions(this);
     this.stats = new Stats(); window.__capiSettings = Settings; Settings.apply(); this.guide = new Guide(this);
     this.extras = new Extras(this); this.vida = new Vida(this); this.social = new Social(this); this.tut = new Tutorial(this); this.vecinos = new Vecinos(this); this.fiestas = new Fiestas(this); this.urbano = new Urbano(this); this.intl = new Internacional(this); this.mapa = new Mapa(this); this.muestras = new Muestras(this.audio); this.corte = new Corte(this); this.museo = new Museo(this); this.escuela = new Escuela(this); Settings.onFest = k => this.fiestas.set(k); this.fiestas.set(Settings.fest);
-    this.campo = new Campo(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this);
+    this.campo = new Campo(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this); this.u2050 = new U2050(this); this.dron = new Dron(this); this.sgrande = new SGrande(this);
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
@@ -152,6 +155,7 @@ class Game {
     $('bQuick').onclick = () => this.play('rapida', 0, null, 'explorador');
     $('bGira').onclick = () => this.play('gira', 0, null, 'explorador');
     $('bArq').onclick = () => this.play('arqueo', 0, null, 'explorador');
+    $('bDes').onclick = () => this.desafios();
     $('bCred').onclick = () => this.showCredits(null);
     document.querySelectorAll('.bigToggle').forEach(b => { b.onclick = () => Settings.setBig(!Settings.big); });
     w.updateRain(0, {});   // la lluvia se arma ahora (escondida) para que la placa de video la conozca antes de jugar
@@ -225,7 +229,7 @@ class Game {
 
   refreshTitle() {
     const sv = this.saved = this.missions.load(), c = $('bCont');
-    $('bShort').disabled = false; $('bLong').disabled = false; $('bSchool').disabled = false; $('bQuick').disabled = false; $('bGira').disabled = false; $('bArq').disabled = false;
+    $('bShort').disabled = false; $('bLong').disabled = false; $('bSchool').disabled = false; $('bQuick').disabled = false; $('bGira').disabled = false; $('bArq').disabled = false; $('bDes').disabled = false;
     c.classList.toggle('hidden', !sv || (sv.phase === 0));
     if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : `historia ${sv.mode} · misión ${sv.phase + 1} de ${n}`) + '</small>'; }
     $('load').textContent = 'Teclado y mouse · también funciona con pantalla táctil';
@@ -234,14 +238,14 @@ class Game {
     this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
     this.missions.level = level || (saved && saved.level) || 'ingeniero'; this.missions.swap = !!(saved && saved.swap); this.mg.base = this.missions.level === 'explorador' ? 0.75 : 1;
     if (saved) this.extras.restore(saved); else this.extras.reset();
-    this.arqueo.reset(); this.secretos.reset();
+    this.arqueo.reset(); this.secretos.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset();
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
     this.viajes.leave();
     this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.keysFor(45); this.ui.cardWake(12);
     this.cam.distT = 56; this.cam.yawT = 0.35;
     this.capi.teleport(POS.startCapi[0], POS.startCapi[1]); this.capi.heading = Math.PI;
     this.missions.school = opt.school || null; this.escuela.cur = opt.school || null; ['escuela', 'eWin'].forEach(id => $(id).classList.add('hidden')); this.escuela.winOpen = false; if (this.extras.open === 'escuela' || this.extras.open === 'eWin') this.extras.open = null;
-    const tut = !opt.school && mode !== 'rapida' && mode !== 'gira' && mode !== 'arqueo' && (!!opt.tutorial || (!saved && phase === 0 && !opt.guide));
+    const tut = !opt.school && !['rapida', 'gira', 'arqueo', 'dron', 'sgrande'].includes(mode) && (!!opt.tutorial || (!saved && phase === 0 && !opt.guide));
     if (!opt.guide) this.stats.startGame(opt.school ? 'escuela' : mode, this.missions.level, !saved);
     this.missions.start(mode, phase, true, tut);
     if (tut) this.tut.start();
@@ -253,10 +257,31 @@ class Game {
       const x = CAMP[0], z = CAMP[1] + 4.2; this.capi.teleport(x, z); this.capi.heading = Math.PI;
       this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.3; this.cam.distT = this.cam.dist = 26;
     }
+    if (mode === 'sgrande') {   // Salto Grande arranca en el mirador del lago, al lado de Agus
+      const x = MIRADOR[0] + 4.5, z = MIRADOR[1] + 5.2; this.capi.teleport(x, z); this.capi.heading = -2.4;
+      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.9; this.cam.distT = this.cam.dist = 26;
+    }
+    if (mode === 'dron') {   // el desafío del dron arranca en la base, frente a Martín
+      const x = PAD[0] - 1.6, z = PAD[1] + 5.2; this.capi.teleport(x, z); this.capi.heading = Math.PI;
+      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.2; this.cam.distT = this.cam.dist = 24;
+    }
     if (mode === 'rapida') {   // la visita rápida arranca al lado del molino frenado, mirándolo
       const it = this.world.inter['wind:1'], x = it.x - 5, z = it.z + 6; this.capi.teleport(x, z); this.capi.heading = Math.atan2(it.x - x, it.z - z);
       this.cam.target.set(x, it.y + 1.5, z); this.cam.yawT = this.cam.yaw = Math.atan2(x - it.x, z - it.z); this.cam.distT = this.cam.dist = 30;
     }
+  }
+  // Desafíos para grandes (adolescentes y adultos): estrategia, dron y la misión de Salto Grande
+  desafios() {
+    if (this.attract) this.stopAttract();
+    this.extras.choose('Desafíos para grandes', 'Más difíciles, para adolescentes y adultos. ¿Cuál elegís?', [
+      ['Uruguay 2050', 'Estrategia: armá la matriz eléctrica del país hasta 2050, con sequías, petróleo caro y vecinos'],
+      ['Dron de inspección', 'Volá un dron, encontrá fallas con cámara térmica y corré contra el reloj'],
+      ['Salto Grande: lo que el agua tapó', 'Historia y dilemas: la represa, los pueblos bajo el lago y tus decisiones'],
+      ['Volver', '']], i => {
+      if (i === 0) this.u2050.open();
+      else if (i === 1 && this.dron) this.play('dron', 0, null, 'ingeniero');
+      else if (i === 2 && this.sgrande) this.play('sgrande', 0, null, 'ingeniero');
+    });
   }
   // fin de la visita rápida: tarjeta con el dato y qué hacer después
   quickEnd() {
@@ -363,7 +388,7 @@ class Game {
   toTitle() {
     if (this.photo) this.togglePhoto();
     this.intl.cancel(); this.tut.stop(); this.setPaused(false); this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); this.clockStopped = null; this.stats.endSession(); if (this.extras.open === 'guide') this.guide.close();
-    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'album', 'vitrina', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1;
+    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'album', 'vitrina', 'u2050', 'drRec', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
     this.refreshTitle(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
@@ -401,6 +426,7 @@ class Game {
       if (c === 'KeyP' && !e.repeat && this.mode === 'play' && (this.photo || !this.locked)) { this.togglePhoto(); return; }
       if (this.photo) { if (c === 'Escape') this.togglePhoto(); else if (c === 'KeyC' && !e.repeat) { this.postalOff = !this.postalOff; this.postal(); this.audio.click(); } else this.keys[c] = true; return; }
       if (this.riding) { if (!e.repeat && ['KeyE', 'Space', 'Enter', 'Escape', 'KeyF'].includes(c)) this.intl.skip(); if (c === 'KeyM' && !e.repeat) this.toggleMute(); return; }
+      if (this.dron.flying && !this.extras.open && !this.ui.dlg && !this.mg.active && !this.panel && !this.help && !e.repeat && this.dron.key(c)) return;
       if (c === 'Escape' && this.tut.on && !this.extras.open && !this.mg.active && !this.ui.dlg) { this.tut.skip(); return; }
       if (c === 'Escape') { if (this.extras.open) this.extras.close(); else if (this.mg.active) this.mg.cancel(); else if (this.panel) this.togglePanel(false); else if (this.help) this.toggleHelp(false); return; }
       if (c === 'KeyM' && !e.repeat) this.toggleMute();
@@ -450,7 +476,7 @@ class Game {
   // Clic izquierdo: consola/NPC resaltado o navegación automática hacia el punto del terreno
   click(px, py) {
     if (this.ui.dlg) return this.ui.advance();
-    if (this.locked) return;
+    if (this.locked || this.dron.flying) return;
     const w = this.world, v = new THREE.Vector3(), W = window.innerWidth, H = window.innerHeight;
     const best = this.pickAt(px, py), c = this.capi;
     if (best) {
@@ -503,6 +529,7 @@ class Game {
     this.attractStep(dt, Math.min(real, 1)); this.pad(dt);
     if (this.mode === 'title' && !this.attract) { const fc = this.tFaceCtx || (this.tFaceCtx = $('tFace') && $('tFace').getContext('2d')); if (fc) drawFace(fc, 'capi', now / 1000, (now / 1000) % 7 > 6.4, this.extras.colors()); }
     if (this.photo) { if (k.KeyQ || k.ArrowLeft) cam.yawT += 1.6 * cdt; if (k.KeyR || k.KeyE || k.ArrowRight) cam.yawT -= 1.6 * cdt; if (k.KeyW || k.ArrowUp) cam.lowP = clamp((cam.lowP || 0) + cdt * 0.7, 0, 0.92); if (k.KeyS || k.ArrowDown) cam.lowP = clamp((cam.lowP || 0) - cdt * 0.7, 0, 0.92); if (k.KeyA) cam.distT = clamp(cam.distT - 40 * cdt, 8, 195); if (k.KeyD) cam.distT = clamp(cam.distT + 40 * cdt, 8, 195); }
+    if (this.dron.flying) { this.dron.control(dt, k); inp.mx = 0; inp.mz = 0; inp.jump = false; }
     if (play) c.update(dt, inp); else c.update(dt, { mx: 0, mz: 0, yaw: 0, jump: false, locked: !this.attract });
     // --- Simulación ---
     G.step(dt);
@@ -511,7 +538,7 @@ class Game {
     this.mg.update(dt);
     // Consola candidata
     this.cand = null;
-    if (play && !this.locked) { let bd = 1e9; for (const it of w.interList) { if (it.state === 'locked' || it.state === 'hidden') continue; const d = Math.hypot(it.x - c.pos.x, it.z - c.pos.z); if (d < it.r && d < bd && Math.abs(it.y - c.pos.y) < 4.5) { bd = d; this.cand = it; } } }
+    if (play && !this.locked && !this.dron.flying) { let bd = 1e9; for (const it of w.interList) { if (it.state === 'locked' || it.state === 'hidden') continue; const d = Math.hypot(it.x - c.pos.x, it.z - c.pos.z); if (d < it.r && d < bd && Math.abs(it.y - c.pos.y) < 4.5) { bd = d; this.cand = it; } } }
     this.ui.prompt(this.cand ? this.cand.label : null);
     this.ring.visible = this.ring.visible && !!c.goto; if (this.ring.visible) { this.ring.scale.setScalar(1 + 0.25 * Math.sin(this.time * 9)); }
     // --- Cámara: seguimiento con amortiguación, órbita y zoom ---
@@ -540,7 +567,7 @@ class Game {
     if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 4.6, c.pos.z); this.capiLight.intensity = night * 16; }
     if (c.rimU) c.rimU.uRim.value = lerp(0.14, 0.3, night); this.fx.setLight(lerp(1, 0.4, night) * (1 - 0.25 * (w.storm || 0)));   // halo suave: con la noche oscura y el resplandor, más quemaba
     for (const it of needs) if (Math.random() < 5 * dt) this.fx.sparks(it.x + (Math.random() - 0.5), it.y + 1.6, it.z + (Math.random() - 0.5), 3, 0xffb020);
-    this.extras.update(dt, { fx: this.fx, play: play && !this.cine && !this.riding }); this.vida.update(dt, st); this.campo.update(dt, st); this.viajes.update(dt, st); this.arqueo.update(dt, st); this.secretos.update(dt, st); this.detalle.update(dt, this.cam.target, this.cam.dist, !!this.viajes.cur); this.social.update(dt, st); this.vecinos.update(dt, st); this.fiestas.update(dt, st); this.intl.update(dt, st); this.corte.update(dt, st); this.urbano.update(dt, st); this.museo.update(dt, st); this.escuela.update();
+    this.extras.update(dt, { fx: this.fx, play: play && !this.cine && !this.riding }); this.vida.update(dt, st); this.campo.update(dt, st); this.viajes.update(dt, st); this.arqueo.update(dt, st); this.secretos.update(dt, st); this.dron.update(dt, st); if (this.sgrande) this.sgrande.update(dt, st); this.detalle.update(dt, this.cam.target, this.cam.dist, !!this.viajes.cur); this.social.update(dt, st); this.vecinos.update(dt, st); this.fiestas.update(dt, st); this.intl.update(dt, st); this.corte.update(dt, st); this.urbano.update(dt, st); this.museo.update(dt, st); this.escuela.update();
     this.fx.update(dt);
     // --- Audio y HUD ---
     const near = (x, z, r) => clamp(1 - Math.hypot(c.pos.x - x, c.pos.z - z) / r, 0, 1);

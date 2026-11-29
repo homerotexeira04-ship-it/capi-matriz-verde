@@ -143,4 +143,6 @@ export const ZONES = [
   { id: 'termas', name: 'Termas del Daymán', x: 40, z: 282, color: '#35c9d2', rect: [6, 100, 256, 301] },
   { id: 'quiroga', name: 'Casa Quiroga', x: -25, z: -53, color: '#c9a24a', rect: [-39, -11, -67, -39] },
   { id: 'campamento', name: 'Campamento arqueológico', x: -62, z: -124, color: '#c9a46a', rect: [-72, -50, -132, -116] },
+  { id: 'drones', name: 'Base de drones', x: 46, z: -50, color: '#ff8f1f', rect: [38, 56, -57, -43] },
+  { id: 'mirador', name: 'Mirador · lo que el agua tapó', x: -85, z: -139, color: '#5ad1ff', rect: [-92, -78, -146, -126] },
 ];

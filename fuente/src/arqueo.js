@@ -132,6 +132,7 @@ export class Arqueo {
       { text: 'Volver al campamento con Laura', targets: ['npc:laura'], done: flag('laura') }];
   }
   describe(id) {
+    if (id === 'npc:laura' && this.g.missions.mode === 'sgrande') return null;
     if (id === 'npc:laura') return { state: this.on && this.g.missions.active && this.ready() ? 'need' : 'ok', label: 'Hablar con Laura, la arqueóloga' };
     if (id === 'arq:luz') return { state: 'hidden' };
     if (!id.startsWith('arq:')) return null;
@@ -151,6 +152,7 @@ export class Arqueo {
   btn() { const b = $('bVit'); if (b) b.innerHTML = `Vitrina <small>${FINDS.filter(f => this.ever.has(f.k)).length}/${FINDS.length}</small>`; }
   interact(id) {
     const g = this.g, U = g.ui;
+    if (id === 'npc:laura' && this.g.missions.mode === 'sgrande') return false;
     if (id === 'npc:laura') {
       if (this.on && g.missions.active && this.ready()) { g.missions.flags.laura = true; return true; }
       if (this.on && g.missions.active) { const f = FINDS.find(q => !this.has(q.k) && (!q.luz || this.luzDone)); U.dialog([L('laura', f ? `Seguimos: falta ${f.name.toLowerCase()}, en ${f.place}. Mirá el mapa (tecla N): los sitios están marcados.` : 'Esperá a que se haga de noche y mirá hacia el campo del sur: los paisanos cuentan de una luz que anda por ahí…')]); return true; }

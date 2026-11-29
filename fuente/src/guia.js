@@ -90,6 +90,7 @@ export class Guide {
       if (this.keys.map(k => k[0]).join('') === WORD && now - this.keys[0][1] < 15000) { const t0 = this.keys[0][1]; this.keys = []; e.preventDefault(); e.stopImmediatePropagation(); this.secret(t0); }
     }, { capture: true });
     $('gClose').onclick = () => this.close();
+    $('gRec').onclick = () => { if (Date.now() - (this.confirmR || 0) < 4000) { try { localStorage.removeItem('capi-records'); } catch (e) { /* sin almacenamiento */ } this.confirmR = 0; $('gRec').textContent = 'Récords borrados'; } else { this.confirmR = Date.now(); $('gRec').textContent = '¿Seguro? Tocá de nuevo'; } };
     $('gReset').onclick = () => { if (Date.now() - this.confirm < 4000) { game.stats.reset(); this.confirm = 0; $('gReset').textContent = 'Reiniciar estadísticas'; this.render(); } else { this.confirm = Date.now(); $('gReset').textContent = '¿Seguro? Tocá de nuevo para borrar'; } };
     $('gCopy').onclick = () => { const t = $('gText'); t.value = game.stats.text(); t.classList.remove('hidden'); t.focus(); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } $('gCopy').textContent = ok ? 'Resumen copiado' : 'Seleccionalo y copialo con Ctrl+C'; };
     $('gHour').addEventListener('input', e => { this.g.grid.hour = +e.target.value; this.render(); });

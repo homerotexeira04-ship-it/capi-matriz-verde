@@ -557,6 +557,7 @@ export function buildWind(w) {
     }
     w.scene.add(nac);
     turbs.push({ nac, rotor, speed: 0, y, mat: white });
+    w.windTurbs = turbs;
     w.addInter('wind:' + i, x + 2.2, z + 1.6, { ry: 0.6, h: 3.4 });
   });
   const [tx, tz] = POS.windTx, ty = w.groundAt(tx, tz);
@@ -579,8 +580,10 @@ export function buildWind(w) {
     turbs.forEach((t, i) => {
       t.nac.rotation.y = damp(t.nac.rotation.y, yaw, 0.6, dt);
       const u = G.windP.t[i], free = u.on && !u.fault, p = G.windUnit[i] / CAP.wind;
-      t.speed = damp(t.speed, free ? (p > 0.01 ? 0.5 + p * 2.8 : 0.3 * G.wind) : 0, 1.2, dt);
+      const held = w.windHold && w.windHold.has(i);   // frenado para una inspección con dron: la pala 0 queda hacia arriba
+      t.speed = damp(t.speed, held ? 0 : free ? (p > 0.01 ? 0.5 + p * 2.8 : 0.3 * G.wind) : 0, held ? 2.5 : 1.2, dt);
       t.rotor.rotation.z += t.speed * dt;
+      if (held && t.speed < 0.25) { const T2 = Math.PI * 2, r = ((t.rotor.rotation.z % T2) + T2) % T2; t.rotor.rotation.z = damp(r > Math.PI ? r : r, r > Math.PI ? T2 : 0, 1.5, dt); }
       // la góndola se vuelve translúcida si queda entre la cámara y Capi
       const ax = st.focus.x - st.cam.x, ay = st.focus.y - st.cam.y, az = st.focus.z - st.cam.z, px = t.nac.position.x - st.cam.x, py = t.nac.position.y - st.cam.y, pz = t.nac.position.z - st.cam.z;
       const k = clamp((px * ax + py * ay + pz * az) / (ax * ax + ay * ay + az * az), 0, 1), d = Math.hypot(px - ax * k, py - ay * k, pz - az * k);

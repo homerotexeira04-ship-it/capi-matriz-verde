@@ -185,8 +185,10 @@ body.viaje #mini,body.viaje #bMap,body.viaje #zone,body.viaje #ride,body.viaje #
 .drKeys{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(10,20,40,.78);border-radius:9px;padding:4px 12px;font-size:13px;font-weight:800;color:var(--dim);white-space:nowrap} .drKeys b{color:var(--sun)}
 #drTouch{display:none} @media (pointer:coarse){#drTouch{display:block} .drKeys{display:none}}
 #drStick{position:absolute;left:22px;bottom:22px;width:124px;height:124px;border-radius:50%;background:rgba(10,20,40,.55);border:3px solid rgba(255,247,230,.6);pointer-events:auto;touch-action:none} #drStick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,201,60,.85)}
-.drBtns{position:absolute;right:16px;bottom:18px;display:grid;grid-template-columns:repeat(4,54px);gap:8px;pointer-events:auto} .drBtns button{height:54px;border-radius:12px;border:3px solid #fff7e6;background:rgba(15,33,64,.85);color:#fff7e6;font-size:22px;touch-action:none}
-body.dron #prompt,body.dron #keys,body.dron #tele,body.dron #mExtra{display:none!important}
+.drBtns{position:absolute;right:16px;bottom:18px;display:grid;grid-template-columns:repeat(4,54px);gap:8px;pointer-events:auto} @media (max-width:480px){.drBtns{grid-template-columns:repeat(4,46px);gap:6px;right:10px} .drBtns button{height:48px!important;font-size:19px!important} #drStick{left:12px;width:112px;height:112px}} .drTop span{white-space:nowrap} .drBtns button{height:54px;border-radius:12px;border:3px solid #fff7e6;background:rgba(15,33,64,.85);color:#fff7e6;font-size:22px;touch-action:none}
+body.dron #prompt,body.dron #keys,body.dron #tele,body.dron #mExtra,body.dron #cam,body.dron #bPanel{display:none!important}
+@media (pointer:coarse),(max-width:900px),(max-height:520px){body.dron #mini,body.dron #zone,body.dron #tr,body.dron #bMap{display:none!important} body.dron #mList li.done,body.dron #mList li.next{display:none} body.dron #card{max-width:min(300px,46vw)} .drTop span{font-size:13px;padding:3px 7px}}
+@media (max-height:520px){body.dron #card{transform:scale(.85);transform-origin:top left}}
 .drRecBox{width:min(460px,94vw);display:grid;gap:10px;justify-items:center} .drRecBox h2{font-family:var(--display);font-weight:400;color:var(--sun);text-align:center;margin:0}
 .sgBox{width:min(760px,96vw);max-height:94vh;overflow:auto;text-align:left;display:grid;gap:8px} .sgBox p,.sgBox span,.sgBox b{text-align:left}
 .sgT{font-family:var(--display);font-weight:400;color:var(--sun);text-align:center;margin:0}
@@ -813,7 +815,7 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 1780177, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 1780256, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

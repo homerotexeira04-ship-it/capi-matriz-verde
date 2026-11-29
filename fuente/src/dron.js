@@ -189,10 +189,12 @@ export class Dron {
     // ráfagas de viento cerca del parque eólico
     const G = g.grid, gust = G ? (G.wind || 0.4) : 0.4, near = clamp(1 - Math.hypot(p.x - 72, p.z + 12) / 60, 0, 1);
     if (near > 0) { this.gustT = (this.gustT || 0) - dt; if (this.gustT <= 0) { this.gustT = 0.6 + Math.random() * 1.6; this.gust = (Math.random() - 0.5) * gust * near * 5; } v.x += Math.cos(G ? G.windDir || 0 : 0) * (this.gust || 0) * dt; v.z += Math.sin(G ? G.windDir || 0 : 0) * (this.gust || 0) * dt; }
+    // cerca del suelo baja despacio, como los drones de verdad (protección de aterrizaje)
+    { const gy0 = w.groundAt(p.x, p.z); if (p.y - gy0 < 2.2 && v.y < -1.4) v.y = damp(v.y, -1.4, 8, dt); }
     p.addScaledVector(v, dt);
     // suelo, techo legal y línea de vista
     const gy = w.groundAt(p.x, p.z), alt = (p.y - gy) * M_PER_U;
-    if (p.y < gy + 0.3) { p.y = gy + 0.3; if (v.y < -2.5) this.bump('Aterrizaje duro'); v.y = Math.max(0, v.y); }
+    if (p.y < gy + 0.3) { p.y = gy + 0.3; v.y = Math.max(0, v.y); }
     if (p.y > gy + CEIL) { p.y = gy + CEIL; v.y = Math.min(0, v.y); if (!this.ceilT || this.ceilT < 0) { this.msg('Techo legal: 120 m. Más arriba vuelan aviones.', 2.4); this.ceilT = 3; } }
     this.ceilT = (this.ceilT || 0) - dt;
     const dp = Math.hypot(p.x - PAD[0], p.z - PAD[1]);
@@ -210,7 +212,7 @@ export class Dron {
     const w = this.g.world, p = this.pos, v = this.vel, r = 0.7;
     for (const b of w.boxes) {
       if (p.x < b.x0 - r || p.x > b.x1 + r || p.z < b.z0 - r || p.z > b.z1 + r) continue;
-      const top = b.top > 1e8 ? w.groundAt((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) + 4.5 : b.top;
+      const top = b.top > 1e8 ? w.groundAt((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2) + 3 : b.top;   // sin altura conocida: paneles, contenedores y casetas rondan los 3 m
       if (p.y > top + 0.25) continue;
       const pen = [p.x - (b.x0 - r), (b.x1 + r) - p.x, p.z - (b.z0 - r), (b.z1 + r) - p.z, top + 0.3 - p.y], m = Math.min(...pen), i = pen.indexOf(m);
       if (i === 4) { p.y = top + 0.3; v.y = Math.max(0, v.y); continue; }

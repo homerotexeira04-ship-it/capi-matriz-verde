@@ -145,6 +145,46 @@ export function simulate(S, ctx) {
 function fit(cv, h) { const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 600; cv.width = Math.round(W * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, W, H: h }; }
 function smoothBump(h, a, b) { if (h <= a - 2 || h >= b + 2) return 0; if (h >= a && h <= b) return 1; return h < a ? (h - a + 2) / 2 : (b + 2 - h) / 2; }
 
+// ---- Turnos (sin pantalla: también los usa la prueba automática de balance) ----
+export function planPeriod(S) {
+  const R = rng(S.seed + S.p * 977);
+  S.cart = {}; S.fc = S.p === 0 ? 0 : Math.floor(R() * 3);
+  const pool = ['paneles', 'datos', 'autos'].filter(k => !S.events.includes(k));
+  S.pre = S.p > 0 && R() < 0.75 && pool.length ? pool[Math.floor(R() * pool.length)] : null;
+}
+export function priceOf(S, k) { const o = OPTS.find(q => q.k === k); let c = o.cost(S.p); if ((k === 'sol' || k === 'bat') && S.pre === 'paneles') c = Math.round(c * EVENTS.paneles.cheap); return c; }
+export function canBuy(S, k) { const o = OPTS.find(q => q.k === k); return (!o.only || o.only(S.p)) && (!o.max || (S.lv[k] || 0) + (S.cart[k] || 0) < o.max); }
+export function answerDatos(S, yes) { S.answers.datos = yes; if (yes) { S.extra += 200; S.budget += 300; } S.events.push('datos'); }
+export function runPeriod(S, spent) {
+  const R = rng(S.seed + S.p * 3301), c = S.cap, cart = S.cart;
+  S.budget -= spent;
+  c.eol += (cart.eol || 0) * 300; c.sol += (cart.sol || 0) * 300; c.bat += (cart.bat || 0) * 200; c.bio += (cart.bio || 0) * 100; c.gas += (cart.gas || 0) * 300; c.ic += (cart.ic || 0) * 500; c.h2 += (cart.h2 || 0) * 100;
+  for (const k of ['bio', 'ic', 'ef', 'dr', 'ev', 'ext']) S.lv[k] += cart[k] || 0;
+  if (S.pre === 'autos') { S.autos += 1; S.events.push('autos'); }
+  if (S.pre === 'paneles') S.events.push('paneles');
+  if (S.p === 3 && !S.lv.ext) { c.eolOld = 0; }   // retiro de los parques eólicos viejos (fin de 2040)
+  if (S.p === 4) { c.eolOld = 0; c.ter = Math.min(c.ter, 600); }   // aun extendidos, a 2046 ya cumplen 30 años; se retiran los motores térmicos viejos
+  if (S.p === 3) c.ter = Math.min(c.ter, 900);
+  // clima y sorpresa
+  const pr = FORECAST[S.fc][1], x = R(); let rain = x < pr[0] ? 'seco' : x < pr[0] + pr[1] ? 'normal' : 'lluvioso';
+  const pool = ['calor', 'petroleo', 'brasil', 'argentina', 'tormenta', 'sequia', 'lluvia'].filter(k => !S.events.includes(k));
+  const evKey = S.p > 0 && R() < 0.6 && pool.length ? pool[Math.floor(R() * pool.length)] : null, ev = evKey ? EVENTS[evKey] : {};
+  if (ev.rain) rain = ev.rain; if (evKey) S.events.push(evKey);
+  const res = simulate(S, { rain, ev, evKey });
+  res.spent = S.budget; res.invest = Object.assign({}, cart); res.period = PERIODS[S.p];
+  S.hist.push(res);
+  S.budget = Math.round(S.budget + 1400 + Math.max(0, -res.cost.exp) * 0.5);   // lo que no se gastó + el presupuesto nuevo + la mitad de lo exportado
+  return res;
+}
+export function scoreOf(S) {
+  const h = S.hist, avg = f => h.reduce((a, r) => a + f(r), 0) / h.length;
+  const ren = avg(r => r.renov), usd = avg(r => r.usd), co2 = h.reduce((a, r) => a + r.co2 * 5, 0), falla = h.reduce((a, r) => a + r.fallaH * 5, 0), lastCo2 = h[h.length - 1].co2;
+  const clean = S.lv.ev + (S.cap.h2 > 0 ? 1 : 0) + S.autos;
+  const stars = [h.every(r => r.renov >= 0.95), usd <= 50, falla === 0, lastCo2 <= 0.05 && clean >= 3];
+  const pts = Math.max(0, Math.round(ren * 600 + (90 - usd) * 8 - co2 * 25 - falla * 0.5 + clean * 25 + stars.filter(Boolean).length * 60));
+  return { ren, usd, co2, falla, stars, pts, clean };
+}
+
 // ---- Interfaz ----
 export class U2050 {
   constructor(game) {
@@ -179,11 +219,7 @@ export class U2050 {
   }
   // antes de invertir: pronóstico y, a veces, un evento anunciado
   prePeriod() {
-    const S = this.S, R = rng(S.seed + S.p * 977);
-    S.cart = {}; S.fc = S.p === 0 ? 0 : Math.floor(R() * 3);
-    const pool = ['paneles', 'datos', 'autos'].filter(k => !S.events.includes(k));
-    S.pre = S.p > 0 && R() < 0.75 && pool.length ? pool[Math.floor(R() * pool.length)] : null;
-    if (S.p === 2 && !S.lv.ext) S.warnOld = true;
+    const S = this.S; planPeriod(S);
     this.view = 'plan'; this.render();
     if (S.pre === 'datos') this.ask();
   }
@@ -199,8 +235,8 @@ export class U2050 {
     const box = $('u2Ask'); if (!box) return; const E = EVENTS.datos;
     box.innerHTML = `<b>${E.t}</b><p>${E.d}</p><div class="u2btns"><button class="btn" type="button" id="u2Yes">Sí, que venga</button><button class="btn ghost" type="button" id="u2No">No, gracias</button></div>`;
     box.classList.remove('hidden');
-    $('u2Yes').onclick = () => { this.S.answers.datos = true; this.S.extra += 200; this.S.budget += 300; this.S.events.push('datos'); box.classList.add('hidden'); this.render(); };
-    $('u2No').onclick = () => { this.S.answers.datos = false; this.S.events.push('datos'); box.classList.add('hidden'); this.render(); };
+    $('u2Yes').onclick = () => { answerDatos(this.S, true); box.classList.add('hidden'); this.render(); };
+    $('u2No').onclick = () => { answerDatos(this.S, false); box.classList.add('hidden'); this.render(); };
   }
   spent() { const S = this.S; let s = 0; for (const o of OPTS) s += (S.cart[o.k] || 0) * this.price(o); return s; }
   price(o) { const S = this.S; let c = o.cost(S.p); if ((o.k === 'sol' || o.k === 'bat') && S.pre === 'paneles') c = Math.round(c * EVENTS.paneles.cheap); return c; }
@@ -238,28 +274,11 @@ export class U2050 {
   }
   kpis(r) {
     const tile = (lab, val, unit, good) => `<div class="u2k ${good ? 'good' : 'bad'}"><small>${lab}</small><b>${val}</b><span>${unit}</span></div>`;
-    return tile('Renovable', fmt(r.renov * 100) + ' %', 'de la demanda', r.renov >= 0.95) + tile('Costo', fmt(r.usd) + ' USD', 'por MWh', r.usd <= 60) + tile('CO₂', fmt(r.co2, 2) + ' Mt', 'por año', r.co2 < 0.3) + tile('Apagones', fmt(r.fallaH) + ' h', 'por año', r.fallaH === 0);
+    return tile('Renovable', fmt(r.renov * 100) + ' %', 'de la demanda', r.renov >= 0.95) + tile('Costo', fmt(r.usd) + ' USD', 'por MWh', r.usd <= 53) + tile('CO₂', fmt(r.co2, 2) + ' Mt', 'por año', r.co2 < 0.3) + tile('Apagones', fmt(r.fallaH) + ' h', 'por año', r.fallaH === 0);
   }
   // aplicar inversiones, retiros y eventos; simular; mostrar resultados
   run() {
-    const S = this.S, R = rng(S.seed + S.p * 3301), c = S.cap, cart = S.cart;
-    S.budget -= this.spent();
-    c.eol += (cart.eol || 0) * 300; c.sol += (cart.sol || 0) * 300; c.bat += (cart.bat || 0) * 200; c.bio += (cart.bio || 0) * 100; c.gas += (cart.gas || 0) * 300; c.ic += (cart.ic || 0) * 500; c.h2 += (cart.h2 || 0) * 100;
-    for (const k of ['bio', 'ic', 'ef', 'dr', 'ev', 'ext']) S.lv[k] += cart[k] || 0;
-    if (S.pre === 'autos') { S.autos += 1; S.events.push('autos'); }
-    if (S.pre === 'paneles') S.events.push('paneles');
-    if (S.p === 3 && !S.lv.ext) { c.eolOld = 0; }   // retiro de los parques eólicos viejos (fin de 2040)
-    if (S.p === 4) { c.eolOld = 0; c.ter = Math.min(c.ter, 600); }   // aun extendidos, a 2046 ya cumplen 30 años; se retiran los motores térmicos viejos
-    if (S.p === 3) c.ter = Math.min(c.ter, 900);
-    // clima y sorpresa
-    const pr = FORECAST[S.fc][1], x = R(); let rain = x < pr[0] ? 'seco' : x < pr[0] + pr[1] ? 'normal' : 'lluvioso';
-    const pool = ['calor', 'petroleo', 'brasil', 'argentina', 'tormenta', 'sequia', 'lluvia'].filter(k => !S.events.includes(k));
-    const evKey = S.p > 0 && R() < 0.6 && pool.length ? pool[Math.floor(R() * pool.length)] : null, ev = evKey ? EVENTS[evKey] : {};
-    if (ev.rain) rain = ev.rain; if (evKey) S.events.push(evKey);
-    const res = simulate(S, { rain, ev, evKey });
-    res.spent = S.budget; res.invest = Object.assign({}, cart); res.period = PERIODS[S.p];
-    S.hist.push(res);
-    S.budget = Math.round(S.budget + 1400 + Math.max(0, -res.cost.exp) * 0.5 * 5 / 5);   // lo que no se gastó + el presupuesto nuevo + la mitad de lo exportado
+    const S = this.S, res = runPeriod(S, this.spent());
     this.g.audio.ok && this.g.audio.ok();
     this.result(res);
   }
@@ -344,17 +363,10 @@ export class U2050 {
     g.fillStyle = '#a9bbd6'; g.fillText('TWh', 2, 12);
   }
   // ---- final ----
-  score() {
-    const h = this.S.hist, avg = f => h.reduce((a, r) => a + f(r), 0) / h.length;
-    const ren = avg(r => r.renov), usd = avg(r => r.usd), co2 = h.reduce((a, r) => a + r.co2 * 5, 0), falla = h.reduce((a, r) => a + r.fallaH * 5, 0), lastCo2 = h[h.length - 1].co2;
-    const clean = this.S.lv.ev + (this.S.cap.h2 > 0 ? 1 : 0) + this.S.autos;
-    const stars = [h.every(r => r.renov >= 0.95), usd <= 60, falla === 0, lastCo2 <= 0.05 && clean >= 3];
-    const pts = Math.max(0, Math.round(ren * 600 + (90 - usd) * 8 - co2 * 25 - falla * 0.5 + clean * 25 + stars.filter(Boolean).length * 60));
-    return { ren, usd, co2, falla, stars, pts, clean };
-  }
+  score() { return scoreOf(this.S); }
   final() {
     const S = this.S, sc = this.score(); this.view = 'final'; this.header();
-    const names = ['Todo renovable', 'Energía barata', 'Sin apagones', 'Rumbo a la neutralidad'], why = ['≥ 95 % renovable en los cinco períodos', 'costo medio de 60 USD/MWh o menos', 'ni una hora sin luz', 'casi sin CO₂ eléctrico en 2050 y transporte limpio (3 niveles entre autos, hidrógeno y boom eléctrico)'];
+    const names = ['Todo renovable', 'Energía barata', 'Sin apagones', 'Rumbo a la neutralidad'], why = ['≥ 95 % renovable en los cinco períodos', 'costo medio de 50 USD/MWh o menos: más barata que hoy (unos 53)', 'ni una hora sin luz', 'casi sin CO₂ eléctrico en 2050 y transporte limpio (3 niveles entre autos, hidrógeno y boom eléctrico)'];
     const perfil = sc.stars.filter(Boolean).length === 4 ? 'Planificaste como un equipo de ingeniería de primera: limpio, barato y seguro.' : sc.falla > 0 ? 'Te quedaste corto de potencia firme: en el sistema eléctrico la seguridad va primero.' : sc.usd > 65 ? 'Lograste una red limpia, pero cara. Construir de más también se paga.' : sc.co2 > 4 ? 'La red funcionó, pero quemó bastante combustible en los años secos.' : 'Un camino equilibrado, con algunas cosas para ajustar.';
     $('u2Body').innerHTML = `<div class="u2res">
       <div class="u2news big"><small>Uruguay, 2050</small><b>${sc.stars[3] && sc.stars[0] ? 'Uruguay llega a 2050 con electricidad limpia y transporte en camino a la neutralidad de CO₂' : sc.falla > 0 ? 'Uruguay llega a 2050, pero con apagones en el camino' : sc.ren >= 0.95 ? 'Uruguay sostiene su electricidad casi 100 % renovable hasta 2050' : 'Uruguay llega a 2050 con más combustible del que quería'}</b></div>

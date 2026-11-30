@@ -17,7 +17,7 @@ export const CLEAR5 = [[ROT.x - 8, ROT.x + 8, ROT.z - 8, ROT.z + 8], [avX(-14) -
 // ¿Queda libre este lugar en Concordia? (para que no caigan casas en la rotonda ni en la parada)
 export const intlKeep = (x, z) => Math.hypot(x - ROT.x, z - ROT.z) < ROT.r + 6 || (Math.abs(z - CON.z) < 5 && x > avX(CON.z) - 7 && x < avX(CON.z) + 1);
 
-const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6 });
+const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6 }); VC.userData.noPaint = true;   // ómnibus: sin textura pintada
 const LIT = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 // ---------- Construcción (antes de fundir la geometría) ----------

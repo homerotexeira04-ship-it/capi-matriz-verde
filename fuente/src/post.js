@@ -39,9 +39,9 @@ void main(){
 const NIGHT = [[0.86, 0.95, 1.14], 0.88, 1.1, 0.4];
 const GRADE = [
   [0, ...NIGHT], [5.2, ...NIGHT],
-  [6.4, [1.08, 0.97, 0.95], 1.06, 1.02, 0.28], [8, [1.02, 1.0, 0.98], 1.08, 1.04, 0.2],
-  [12, [1, 1, 1], 1.1, 1.05, 0.18], [16.8, [1.03, 1.0, 0.96], 1.1, 1.05, 0.2],
-  [18.5, [1.1, 0.99, 0.88], 1.14, 1.05, 0.28], [19.5, [0.98, 0.94, 1.06], 1.0, 1.06, 0.32],
+  [6.4, [1.08, 0.97, 0.95], 1.1, 1.03, 0.28], [8, [1.02, 1.0, 0.98], 1.13, 1.05, 0.2],
+  [12, [1, 1, 1], 1.15, 1.06, 0.18], [16.8, [1.03, 1.0, 0.96], 1.15, 1.06, 0.2],
+  [18.5, [1.1, 0.99, 0.88], 1.18, 1.06, 0.28], [19.5, [0.98, 0.94, 1.06], 1.0, 1.06, 0.32],
   [20.4, ...NIGHT], [24, ...NIGHT]
 ];
 const _v = new THREE.Vector3();
@@ -101,7 +101,7 @@ export class Post {
     U.tB1.value = this.q.texture; U.tB2.value = this.black;
     if (full) { this.mDown.uniforms.t.value = this.q.texture; this.mDown.uniforms.px.value.set(1 / this.q.width, 1 / this.q.height); this.pass(this.mDown, this.e); this.blur(this.e, this.eb, 1.5); this.blur(this.e, this.eb, 3); U.tB2.value = this.e.texture; }
     // ---- maqueta: desenfoque arriba y abajo, más fuerte cuanto más lejos está la cámara
-    const tilt = full ? clamp((o.dist - 34) / 110, 0, 1) * (o.title ? 1 : 0.85) : 0;
+    const tilt = full ? clamp((o.dist - 40) / 120, 0, 1) * (o.title ? 1 : 0.45) : 0;   // jugando, poco desenfoque de maqueta: el mundo se ve entero, como en los 64 bits
     U.uTilt.value = tilt;
     if (tilt > 0.01) {
       _v.copy(o.focus).project(o.camera); U.uFocusY.value = clamp(_v.y * 0.5 + 0.5, 0.25, 0.75); U.uBand.value = lerp(0.22, 0.12, tilt);

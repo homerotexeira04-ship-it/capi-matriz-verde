@@ -93,7 +93,15 @@ Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha e
 
 ## Cómo se ve
 
-- **Aspecto de maqueta:** cuando la cámara se aleja, la parte de arriba y la de abajo de la imagen se desenfocan suavemente, como en una foto de una maqueta de verdad. El color cambia con la hora (rosado al amanecer, dorado al atardecer, azul de noche) y hay una viñeta suave en los bordes.
+- **Estilo 64 bits remasterizado:** la dirección de arte de los clásicos 3D de los 64 bits, pero nítida y fluida.
+  - **Texturas pintadas a mano:** pasto, tierra, revoque, vereda en baldosas, asfalto, ladrillo, tejas, madera, chapa, roca y hojas. Se dibujan por código al arrancar, así que no suman peso a la descarga. Cada pieza elige su dibujo por su color y su orientación, y el dibujo se apoya sobre el color que ya tenía, así que la paleta del juego no cambia. A lo lejos la textura se suaviza para que no titile.
+  - **Formas suaves:** el relieve y las copas de los árboles tienen sombreado suave en vez de facetas, y las copas son más oscuras abajo, como pintadas.
+  - **Cielo pintado:** degradé con resplandor del sol, nubes pintadas con la panza en sombra que se mueven despacio y dos filas de cerros lejanos en el horizonte. Se ve cuando la cámara baja: en el modo foto, en la presentación y en las escenas.
+  - **Agua con ondas pintadas:** líneas claras y onduladas que se desplazan sobre el río y el lago.
+  - **Cámara de plataforma 3D:** de cerca la cámara queda más baja, y si Capi camina de costado con teclado, palanca o el control táctil, se va acomodando sola detrás de él, despacito. Si el jugador la gira a mano, la deja quieta 3 segundos.
+  - **Capi más elástico:** se estira más al saltar y se aplasta más al caer.
+  - Para comparar, `?pintura=0` en la dirección apaga las texturas pintadas.
+- **Aspecto de maqueta:** cuando la cámara se aleja mucho, la parte de arriba y la de abajo de la imagen se desenfocan suavemente, como en una foto de una maqueta de verdad (jugando, apenas; en la portada, más). El color cambia con la hora (rosado al amanecer, dorado al atardecer, azul de noche) y hay una viñeta suave en los bordes.
 - **Sombras de maqueta:** el suelo se oscurece suave al pie de las manzanas y bajo cada árbol, y las nubes proyectan su sombra sobre el campo según dónde esté el sol.
 - **Noche de verdad:** cielo azul profundo y luces que resplandecen. Cada ventana tiene vida propia: con las horas se van apagando, unas tienen luz cálida y otras fría, y en algunas titila la luz azulada de la tele. Los autos llevan el haz de los faros sobre el asfalto y las luces traseras rojas; el Teatro Larrañaga, la Catedral, el frente de la represa y el monumento a Artigas se iluminan, y la cúpula de Energimundo es una tira LED que cambia de color.
 - **La Cruz del Sur:** con sus coordenadas reales para la latitud de Salto, junto a los Punteros (Alfa y Beta del Centauro). Gira alrededor del polo sur celeste a lo largo de la noche: al anochecer sube recostada por el sudeste.
@@ -101,7 +109,7 @@ Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha e
 - **Viento visible:** las copas de los árboles y las palmeras se mecen con ráfagas, las olas crecen y las banderas flamean según el viento de la simulación (el mismo de la barra del panel de red).
 - **Agua con vida:** turquesa en lo bajo y azul en lo hondo, espuma que va y viene en las orillas, estelas en V detrás de los veleros y la lancha, y en el vertedero una neblina que se va río abajo con un arcoíris en las tardes de sol (solo si el sol queda a la espalda de quien mira, como en la realidad).
 - **Después de la tormenta:** las calles, veredas y techos quedan mojados y brillantes, con charcos que reflejan el cielo y se secan de a poco; si sale el sol, aparece el arcoíris.
-- **Capi protagonista:** un borde de luz lo despega del fondo (más marcado de noche), se aplasta un poquito al caer de un salto y, si se queda quieto, toma mate con el termo bajo el brazo, saluda, se estira o mira alrededor.
+- **Capi protagonista:** un borde de luz lo despega del fondo (más marcado de noche), se estira al saltar y se aplasta al caer y, si se queda quieto, toma mate con el termo bajo el brazo, saluda, se estira o mira alrededor.
 - **Vecinos más variados:** abuelos con bastón que caminan despacio y vecinos que vuelven de los mandados con la bolsa.
 - **Transiciones con Capi:** los viajes se cortan con un círculo que se abre desde el centro con la cara de Capi.
 - **Modo foto con postal (tecla P):** un marco de postal con "Saludos desde Salto", un sello con Capi y la fecha del día. La tecla C lo saca o lo vuelve a poner.

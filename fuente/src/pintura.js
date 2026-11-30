@@ -1,0 +1,203 @@
+// Texturas "pintadas a mano" al estilo de los clásicos de 64 bits, pero nítidas: se generan por código al arrancar
+// (no pesan nada en la descarga) y se aplican proyectadas según la posición en el mundo, porque la maqueta está hecha
+// con piezas fusionadas sin coordenadas de textura. Cada superficie elige su dibujo por su color y su orientación:
+// pasto, tierra, revoque, vereda, asfalto, ladrillo, teja, madera, chapa, roca y hojas. El dibujo multiplica el color
+// que ya tenía la pieza, así que la paleta del juego no cambia: solo gana textura.
+import * as THREE from 'three';
+
+const N = 128;
+
+function hashf(i, j, s) { let h = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s, 982451653); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+// Ruido de valores que se repite cada N píxeles (P celdas por lado), para que la textura no tenga costuras
+function vn(x, y, P, s) {
+  const c = N / P, fx = x / c, fy = y / c, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy;
+  const a = (i, j) => hashf(((i % P) + P) % P, ((j % P) + P) % P, s);
+  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  return (a(ix, iy) * (1 - su) + a(ix + 1, iy) * su) * (1 - sv) + (a(ix, iy + 1) * (1 - su) + a(ix + 1, iy + 1) * su) * sv;
+}
+const fbm = (x, y, s, P0 = 4) => vn(x, y, P0, s) * 0.5 + vn(x, y, P0 * 2, s + 1) * 0.27 + vn(x, y, P0 * 4, s + 2) * 0.15 + vn(x, y, P0 * 8, s + 3) * 0.08;
+
+class Canal {
+  constructor() { this.a = new Float32Array(N * N); }
+  fill(f) { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) this.a[y * N + x] = f(x, y); return this; }
+  // mancha elíptica con borde suave; se repite del otro lado si se sale del cuadro
+  blob(cx, cy, rx, ry, val, k = 1, rot = 0) {
+    const R = Math.ceil(Math.max(rx, ry)) + 1, co = Math.cos(rot), si = Math.sin(rot);
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const lx = (dx * co + dy * si) / rx, ly = (-dx * si + dy * co) / ry, d = lx * lx + ly * ly; if (d > 1) continue;
+      const x = ((Math.round(cx) + dx) % N + N) % N, y = ((Math.round(cy) + dy) % N + N) % N, i = y * N + x, w = k * Math.min(1, (1 - d) * 3);
+      this.a[i] += (val - this.a[i]) * w;
+    }
+  }
+  // lleva el promedio a 0,5 para que la textura no aclare ni oscurezca el color de la pieza
+  // y fija cuánto contrasta (desvío): así cada dibujo se nota parejo, sea cual sea cómo se generó
+  norm(sd) {
+    let m = 0, m2 = 0; for (const v of this.a) { m += v; m2 += v * v; } m /= this.a.length; const k = sd / Math.sqrt(Math.max(1e-6, m2 / this.a.length - m * m));
+    for (let i = 0; i < this.a.length; i++) this.a[i] = Math.min(1, Math.max(0, 0.5 + (this.a[i] - m) * k));
+    return this;
+  }
+}
+
+function pasto() {
+  const c = new Canal().fill((x, y) => 0.25 + fbm(x, y, 11, 2) * 0.5), r = rngp(3);
+  for (let i = 0; i < 2400; i++) {   // matas: pinceladas cortas, oscuras abajo y claras en la punta
+    const x = r() * N, y = r() * N, a = -1.35 + r() * 0.7, L = 3 + r() * 5, t = vn(x, y, 4, 12);
+    c.blob(x + 0.8, y + 1.2, 1.8, 1.0, 0.15, 0.55);
+    c.blob(x + Math.cos(a) * L * 0.5, y + Math.sin(a) * L * 0.5, L * 0.5, 0.8, 0.55 + t * 0.4 + r() * 0.1, 0.8, a);
+  }
+  return c.norm(0.18);
+}
+function tierra() {
+  const c = new Canal().fill((x, y) => 0.3 + fbm(x, y, 21, 4) * 0.45), r = rngp(7);
+  for (let i = 0; i < 160; i++) { const x = r() * N, y = r() * N, s = 0.8 + r() * 2.2; c.blob(x + 0.6, y + 0.8, s, s * 0.8, 0.12, 0.7); c.blob(x, y, s, s * 0.75, 0.72 + r() * 0.25, 0.95); }   // piedritas
+  for (let i = 0; i < 1400; i++) c.blob(r() * N, r() * N, 0.6, 0.6, r() < 0.5 ? 0.15 : 0.85, 0.35);
+  return c.norm(0.17);
+}
+function revoque() {
+  const c = new Canal().fill((x, y) => 0.25 + fbm(x, y, 31, 2) * 0.55 + (hashf(x, y, 5) - 0.5) * 0.08), r = rngp(9);
+  for (let i = 0; i < 24; i++) { const x = r() * N, y = r() * N; c.blob(x, y, 6 + r() * 10, 4 + r() * 8, r() < 0.5 ? 0.3 : 0.7, 0.25, r() * 3); }   // manchas de humedad y de pintura vieja
+  return c.norm(0.1);
+}
+function piedra() {   // asfalto, hormigón y roca: grano fino y manchas
+  const c = new Canal().fill((x, y) => 0.3 + fbm(x, y, 41, 8) * 0.4 + (hashf(x, y, 7) - 0.5) * 0.3), r = rngp(13);
+  for (let i = 0; i < 70; i++) c.blob(r() * N, r() * N, 1 + r() * 2.5, 1 + r() * 2, r() < 0.5 ? 0.2 : 0.8, 0.6);
+  return c.norm(0.14);
+}
+function ladrillo() {   // 8 hiladas de 16 px; junta clara de 2 px; cada ladrillo con su tono y borde de luz arriba
+  const c = new Canal(), H = 16, W = 32;
+  return c.fill((x, y) => {
+    const row = Math.floor(y / H), off = row % 2 ? W / 2 : 0, col = Math.floor((x + off) / W), lx = (x + off) % W, ly = y % H;
+    if (ly < 2 || lx < 2) return 0.86;
+    const base = 0.38 + hashf(col, row, 3) * 0.24 + (fbm(x, y, 51, 8) - 0.5) * 0.18;
+    return base + (ly < 4 ? 0.1 : 0) - (ly > H - 3 ? 0.12 : 0) - (lx > W - 3 ? 0.06 : 0);
+  }).norm(0.2);
+}
+function teja() {   // tejas tipo francesa: hileras con el borde de abajo redondeado y sombreado
+  const c = new Canal(), H = 16, W = 16;
+  return c.fill((x, y) => {
+    const row = Math.floor(y / H), off = row % 2 ? W / 2 : 0, lx = ((x + off + 0.5) % W) / W * 2 - 1, ly = ((y % H) + 0.5) / H;
+    const round = Math.sqrt(Math.max(0, 1 - lx * lx)), edge = 0.62 + 0.38 * round;   // borde de abajo en arco
+    if (ly > edge) return 0.16 + ly * 0.1;   // hueco: se ve la sombra de la hilera de abajo
+    const sh = 0.22 + 0.5 * round * (0.55 + 0.45 * ly) + hashf(Math.floor((x + off) / W), row, 9) * 0.12 - (ly < 0.15 ? 0.12 : 0) - (edge - ly < 0.07 ? 0.1 : 0);
+    return sh + (fbm(x, y, 61, 8) - 0.5) * 0.1;
+  }).norm(0.2);
+}
+function madera() {   // tablas horizontales con veta y juntas oscuras
+  const c = new Canal(), H = 16;
+  return c.fill((x, y) => {
+    const row = Math.floor(y / H), ly = y % H;
+    if (ly < 1.5) return 0.12;
+    const vet = Math.sin((y + vn(x * 0.25, y, 8, row + 70) * 18) * 1.3) * 0.5 + 0.5;
+    return 0.42 + vet * 0.16 + hashf(row, 0, 71) * 0.16 - (ly > H - 3 ? 0.08 : 0) + (ly < 4 ? 0.06 : 0) + (vn(x, y, 16, row + 90) - 0.5) * 0.12;
+  }).norm(0.18);
+}
+function hojas() {   // matas de hojas: cada hoja clara arriba a la izquierda y con sombra abajo
+  const c = new Canal().fill((x, y) => 0.32 + fbm(x, y, 81, 4) * 0.3), r = rngp(17);
+  for (let i = 0; i < 1300; i++) {
+    const x = r() * N, y = r() * N, s = 2.0 + r() * 2.4, a = r() * 6.28;
+    c.blob(x + 1, y + 1.5, s, s * 0.6, 0.12, 0.65, a);
+    c.blob(x, y, s, s * 0.55, 0.62 + r() * 0.2, 0.95, a);
+    c.blob(x - s * 0.25, y - s * 0.2, s * 0.45, s * 0.25, 0.92, 0.8, a);
+  }
+  return c.norm(0.2);
+}
+function rngp(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function pack(chs) {
+  const d = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) for (let k = 0; k < 4; k++) d[i * 4 + k] = Math.round(chs[k].a[i] * 255);
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+
+let U = null;
+export function paintUniforms() {
+  if (U) return U;
+  let k = 1;
+  try { const q = new URLSearchParams(location.search).get('pintura'); if (q === '0') k = 0; } catch (e) { }
+  U = { uPT0: { value: pack([pasto(), tierra(), revoque(), piedra()]) }, uPT1: { value: pack([ladrillo(), teja(), madera(), hojas()]) }, uPK: { value: k } };
+  return U;
+}
+
+// Partes del shader. mode: 'city' (casas y obras), 'terrain' (suelo), 'leaf' (copas de árboles)
+const FRAG_HEAD = `
+uniform sampler2D uPT0; uniform sampler2D uPT1; uniform float uPK; varying vec3 vPW; varying float vLY;
+vec3 p64hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-5)), d / (q.x + 1e-5), q.x); }
+`;
+function fragBody(mode) {
+  const leaf = mode === 'leaf', terr = mode === 'terrain';
+  return `
+  if (uPK > 0.001) {
+    vec3 pn = normalize(cross(dFdx(vPW), dFdy(vPW)));
+    float ny = abs(pn.y), dist = length(vPW - cameraPosition), fade = 1.0 - smoothstep(${terr ? '160.0, 420.0' : '120.0, 340.0'}, dist);
+    vec2 uv;
+    if (ny > 0.92) uv = vPW.xz;
+    else { vec3 tt = normalize(vec3(-pn.z, 0.0, pn.x)); vec3 bb = cross(pn, tt); if (bb.y < 0.0) bb = -bb; uv = vec2(dot(vPW, tt), -dot(vPW, bb)); }   // v crece hacia abajo, como en la imagen
+    vec3 hv = p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)));
+    float hue = hv.x * 360.0, sat = hv.y, val = hv.z;
+    bool green = hue > 62.0 && hue < 175.0 && sat > 0.2, gray = sat < 0.15;
+    bool brown = hue >= 22.0 && hue < 50.0 && sat > 0.28 && val < 0.62, warm = !brown && hue > 4.0 && hue < 30.0 && sat > 0.3 && val < 0.86;   // teja y ladrillo: rojo anaranjado, no el rojo de un auto
+    float g = 0.5, amp = 0.0;
+    ${leaf ? `g = texture2D(uPT1, uv / 3.4).a; amp = 0.8; diffuseColor.rgb *= 0.62 + 0.38 * smoothstep(-1.0, 0.8, vLY);   // la copa más oscura abajo, como pintada` : terr ? `
+    if (ny > 0.72) {
+      float gr = texture2D(uPT0, uv / 3.6).r * 0.75 + texture2D(uPT0, uv / 13.0 + 0.37).r * 0.25, ti = texture2D(uPT0, uv / 4.2).g;
+      g = green ? gr : ti; amp = green ? 0.8 : 0.75;
+    } else { g = texture2D(uPT0, vec2(uv.x / 4.5, uv.y / 1.8)).a; amp = 0.85; }` : `
+    if (ny > 0.75) {
+      if (green) { g = texture2D(uPT0, uv / 3.4).r; amp = 0.8; }
+      else if (gray && val < 0.42) { g = texture2D(uPT0, uv / 3.0).a; amp = 0.55; }
+      else if (gray) { vec2 f = fract(uv / 1.6); float l = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)); g = texture2D(uPT0, uv / 3.0).a * 0.7 + 0.15 + 0.35 * smoothstep(0.0, 0.05, l) - 0.07; amp = 0.65; }
+      else if (warm) { g = texture2D(uPT1, uv / 3.0).g; amp = 0.75; }
+      else if (brown) { g = texture2D(uPT1, uv.yx / 2.6).b; amp = 0.75; }   // bancos, muelles y decks
+      else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { g = texture2D(uPT0, uv / 4.0).g; amp = 0.75; }
+      else { g = texture2D(uPT0, uv / 4.0).b; amp = 0.7; }
+    } else if (ny > 0.3) {
+      if (green) { g = texture2D(uPT1, uv / 2.6).a; amp = 0.75; }
+      else if (gray) { g = 0.5 + 0.22 * sin(uv.x * 18.85) + (texture2D(uPT0, uv / 3.0).a - 0.5) * 0.5; amp = 0.6; }
+      else { g = texture2D(uPT1, uv / 3.0).g; amp = 0.8; }
+    } else {
+      if (green) { g = texture2D(uPT1, uv / 2.6).a; amp = 0.75; }
+      else if (warm) { g = texture2D(uPT1, uv / 2.6).r; amp = 0.8; }
+      else if (brown) { g = texture2D(uPT1, uv / 2.6).b; amp = 0.8; }
+      else if (gray && val < 0.66) { float pl = fract(uv.y / 2.4); g = texture2D(uPT0, uv / 3.0).a * 0.8 + 0.1 + 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)) - 0.07; amp = 0.6; }
+      else { g = texture2D(uPT0, uv / 4.0).b; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); }
+    }`}
+    float lo = texture2D(uPT0, vPW.xz / 37.0).b;   // variación suave de tono, como pintada a pincel
+    diffuseColor.rgb *= mix(1.0, 0.42 + 1.16 * g, amp * uPK * fade) * mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.93), vec3(0.95, 1.0, 1.06), lo), 0.7 * uPK);
+  }`;
+}
+
+// Agrega la pintura a un material de MeshStandard que ya pasó por su propio onBeforeCompile (sh ya modificado)
+export function paintShader(sh, mode) {
+  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; sh.uniforms.uPK = u.uPK;
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying float vLY;').replace('#include <begin_vertex>', `#include <begin_vertex>
+    vLY = transformed.y; { vec4 pw = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        pw = instanceMatrix * pw;
+      #endif
+      vPW = (modelMatrix * pw).xyz; }`);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD).replace('#include <color_fragment>', '#include <color_fragment>\n' + fragBody(mode));
+}
+
+// Pinta de una vez todo lo fijo de la maqueta que usa un material común (sin agregados propios, sin imagen y opaco).
+// Se llama cuando el mundo está armado y antes de que aparezcan Capi, los vecinos y los animales, que no se pintan.
+// Segunda pasada (o.big): lo que se arma más tarde (destinos de la Gira, fiestas, ruinas). Para no pintar autos, gente
+// ni animales, ahí solo entran piezas con color por vértice que miden al menos 6 unidades.
+const _b = new THREE.Box3();
+export function paintStatic(root, o2 = {}) {
+  const proto = THREE.MeshStandardMaterial.prototype.onBeforeCompile, done = new Set(); let n = 0;
+  root.traverse(o => {
+    if (!o.isMesh || o.userData.noPaint) return;
+    if (o2.big) { if (o.isInstancedMesh) return; const ge = o.geometry; if (!ge.boundingBox) ge.computeBoundingBox(); _b.copy(ge.boundingBox).applyMatrix4(o.matrixWorld); if (Math.max(_b.max.x - _b.min.x, _b.max.z - _b.min.z) < 6) return; }
+    for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+      if (!m || !m.isMeshStandardMaterial || done.has(m) || m.onBeforeCompile !== proto || m.map || m.transparent || m.alphaTest > 0 || m.userData.noPaint) continue;
+      if (o2.big && !m.vertexColors) continue;
+      if (m.emissive && m.emissive.getHex() !== 0 && m.emissiveIntensity > 0.05) continue;   // pantallas y luces, tal cual
+      done.add(m); n++;
+      m.onBeforeCompile = sh => paintShader(sh, 'city'); m.customProgramCacheKey = () => 'painted-auto'; m.needsUpdate = true;
+    }
+  });
+  return n;
+}

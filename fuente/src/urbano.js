@@ -9,7 +9,7 @@ import { makePerson } from './actors.js';
 import { rng, clamp, lerp, damp, smooth, angDiff } from './util.js';
 
 const $ = id => document.getElementById(id);
-const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75 });
+const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75 }); VC.userData.noPaint = true;   // autos: sin textura pintada
 const LIT = new THREE.MeshBasicMaterial({ vertexColors: true });
 // haz de los faros sobre el asfalto (de noche)
 const BEAM = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 128; const g = c.getContext('2d');

@@ -1,6 +1,6 @@
 // Arranque del juego: render, cámara isométrica orbital, entrada (teclado, ratón y táctil) y bucle principal.
 import * as THREE from 'three';
-import { clamp, lerp, damp, angDiff } from './util.js';
+import { clamp, lerp, damp, angDiff, smooth } from './util.js';
 import { B, BND, POS, ZONES, CITY_Y, coastD, westD, channelD, MUSEO_OFF, ESTACION } from './terrain.js';
 import { EnergyGrid } from './grid.js';
 import { World, canvasTex, offsetWorld } from './world.js';
@@ -26,6 +26,7 @@ import { Secretos } from './secretos.js';
 import { U2050 } from './u2050.js';
 import { Dron, PAD, RING_PTS } from './dron.js';
 import { SGrande, MIRADOR, buildAsahi } from './sgrande.js';
+import { paintStatic } from './pintura.js';
 import { Campo } from './campo.js';
 import { buildDestinos } from './destinos.js';
 import { Viajes } from './viajes.js';
@@ -103,7 +104,7 @@ class Game {
     await L.step('barrios', () => { buildBarrios(w); buildStops(w); buildIntlSalto(w); });
     await L.step('museo', () => { buildMuseo(offsetWorld(w, MUSEO_OFF[0], MUSEO_OFF[1])); buildCorte(w); });
     await L.step('flora', () => { buildFlora(w); buildSur(w); buildSalto(w); buildSocial(w); buildPradera(w); buildArqueo(w); buildAsahi(w); w.noTrees.push([PAD[0] - 9, PAD[0] + 10, PAD[1] - 6, PAD[1] + 7], [MIRADOR[0] - 8, MIRADOR[0] + 7, MIRADOR[1] - 15, MIRADOR[1] + 15], [-84, -77, -117, -109], ...RING_PTS.map(([x, z]) => [x - 4, x + 4, z - 4, z + 4])); });
-    await L.step('unir', () => { w.finalize(); });
+    await L.step('unir', () => { w.finalize(); paintStatic(this.scene); });   // texturas pintadas de 64 bits en todo lo fijo
     await L.step('luces', () => { w.nightLights(); w.groundShadows(); w.buildPuddles(); });
     await L.step('detalle', () => { this.detalle = new Detalle(w); });
     await L.step('capi', () => { this.capi = new Capi(this.scene, w, this.fx, this.audio); this.actors = new Actors(w, this.scene); });
@@ -111,6 +112,7 @@ class Game {
     await L.step('viajes', () => { buildDestinos(w); });
     await L.step('sistemas', () => this.systems());
     await L.step('fiestas', async sub => { const ks = Object.keys(FIESTAS); for (const [i, k] of ks.entries()) { this.fiestas.prebuild(k); await sub((i + 1) / ks.length); } });
+    this.scene.updateMatrixWorld(true); paintStatic(this.scene, { big: true });   // lo fijo que se armó después: destinos, fiestas, ruinas
     await L.step('mapa', () => { this.mapa.build(true); });
     await L.step('sonidos', sub => { this.muestras.onProgress = u => { sub(u); }; return this.muestras.predecode().then(() => { this.muestras.onProgress = null; }); });
     await L.step('sombreadores', () => this.warmCompile());
@@ -542,14 +544,23 @@ class Game {
     this.ui.prompt(this.cand ? this.cand.label : null);
     this.ring.visible = this.ring.visible && !!c.goto; if (this.ring.visible) { this.ring.scale.setScalar(1 + 0.25 * Math.sin(this.time * 9)); }
     // --- Cámara: seguimiento con amortiguación, órbita y zoom ---
+    // Cámara de 64 bits: si Capi camina de costado (con teclado, palanca o el control táctil), la cámara se va acomodando
+    // sola detrás de él, despacito. Si va hacia la cámara o se aleja, no gira. Si el jugador la giró a mano, la deja 3 s quieta.
+    if (Math.abs(cam.yawT - (cam.yawA ?? cam.yawT)) > 1e-4) cam.manualT = this.time;
+    if (play && !this.locked && !this.cine && !cam.follow && !cam.inspect && !this.photo && !this.riding && !c.goto && !c.swimming && this.time - (cam.manualT ?? -9) > 3) {
+      const vx = c.vel.x, vz = c.vel.z, sp = Math.hypot(vx, vz);
+      if (sp > 4) { const lat = Math.abs((vx * Math.cos(cam.yaw) - vz * Math.sin(cam.yaw)) / sp), behind = Math.atan2(vx, vz) + Math.PI;
+        cam.yawT += angDiff(cam.yawT, behind) * clamp(sp / 11.5, 0, 1) * lat * 0.5 * cdt; }
+    }
     if (!play) { cam.yawT += cdt * 0.06; }
     cam.inspectT -= cdt; if (cam.inspectT <= 0) cam.inspect = null;
     if (this.cine) cam.yawT = this.cineYaw + Math.sin(this.time * 0.22) * 0.24;
     cam.cineK = damp(cam.cineK || 0, this.cine ? 1 : 0, 2.2, cdt);
+    cam.yawA = cam.yawT;
     cam.yaw = damp(cam.yaw, cam.yawT, this.cine ? 2 : 9, cdt); cam.dist = damp(cam.dist, this.cine ? (this.cineWide ? 20 : 7.4) : cam.follow ? cam.followD : cam.inspect ? 95 : cam.distT, this.cine ? 2.2 : 4, cdt);
     const goal = this.cine ? new THREE.Vector3(c.pos.x, c.pos.y + (this.cineWide ? 0.6 : 1.95), c.pos.z + (this.cineWide ? 4.2 : 0)) : cam.follow ? cam.follow : cam.inspect ? cam.inspect : !play ? cam.target : new THREE.Vector3(c.pos.x + c.vel.x * 0.4, c.pos.y + 1.5, c.pos.z + c.vel.z * 0.4);
     cam.target.x = damp(cam.target.x, goal.x, cam.inspect ? 2.5 : 6, cdt); cam.target.y = damp(cam.target.y, goal.y, 4, cdt); cam.target.z = damp(cam.target.z, goal.z, cam.inspect ? 2.5 : 6, cdt);
-    const zt = clamp((cam.dist - 20) / 175, 0, 1), base = (40 + 5 * zt) * Math.PI / 180;
+    const zt = clamp((cam.dist - 20) / 175, 0, 1), base = lerp(33, 45, smooth(0, 0.6, zt)) * Math.PI / 180;   // de cerca, cámara más baja (más de plataforma 3D); de lejos, la maqueta
     // Si un edificio tapa a Capi, se abre un corte en los edificios entre la cámara y él
     const occ = play && !cam.inspect && !cam.follow && !this.cine && w.occluded(c.pos.x + Math.sin(cam.yaw) * Math.cos(base) * cam.dist, c.pos.y + 1.5 + Math.sin(base) * cam.dist, c.pos.z + Math.cos(cam.yaw) * Math.cos(base) * cam.dist, c.pos.x, c.pos.y + 1.6, c.pos.z);
     cam.cut = damp(cam.cut || 0, occ ? 1 : 0, occ ? 7 : 3, cdt); w.setCutaway(cam.cut, c.pos, cam.yaw);

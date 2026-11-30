@@ -1,9 +1,10 @@
 // WorldBuilder (núcleo): relieve, agua, cielo, ciclo día/noche, lotes de geometría e instancias, colisiones.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly } from './util.js';
 import { B, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
 import { RX, RZ0, railNear } from './rail.js';
+import { paintShader } from './pintura.js';
 const _rnC = {};
 
 export const C = {
@@ -128,6 +129,12 @@ void main(){
   float px=fwidth(q.x)+fwidth(q.y), near=1.0-smoothstep(0.25,0.7,px);
   float tw=smoothstep(0.2,0.04,length(f-o))*smoothstep(0.0,0.15,ph)*smoothstep(0.45,0.2,ph)*near;
   col+=uSunColor*(smoothstep(0.2,0.95,spec)*0.3+smoothstep(0.35,0.75,spec)*tw*0.75);
+  // ondas pintadas de 64 bits: líneas claras y onduladas que se desplazan despacio (se apagan a lo lejos para no titilar)
+  float wn=vn(vWorld.xz*vec2(0.11,0.19)+vec2(uTime*0.045,uTime*0.018))*0.62+vn(vWorld.xz*vec2(0.23,0.13)-vec2(uTime*0.025,uTime*0.05))*0.38;
+  float wl=wn*4.0, wc=abs(fract(wl)-0.5), wfw=fwidth(wl);
+  float wline=smoothstep(0.5-max(wfw,0.02)*1.5-0.05,0.5-0.02,wc)*(1.0-smoothstep(0.12,0.35,wfw));
+  wline*=smoothstep(0.38,0.62,vn(vWorld.xz*0.06+vec2(uTime*0.02,-uTime*0.012)));   // tramos sueltos, no un mapa de curvas de nivel
+  col=mix(col,col*1.22+vec3(0.05,0.07,0.08)*uLight,wline*0.45);
   // espuma que va y viene en la orilla, cortada por un ruido suave que se desplaza
   float edge=0.75+0.3*sin(uTime*1.2+vWorld.x*0.3+vWorld.z*0.23);
   float fm=(1.0-smoothstep(0.05,edge,vDepth))*smoothstep(-0.6,-0.05,vDepth)*(0.3+0.7*smoothstep(0.32,0.7,vn(vWorld.xz*1.1+vec2(uTime*0.25,uTime*0.17))));
@@ -173,16 +180,12 @@ export class World {
   }
 
   makeMaterials() {
-    const grain = canvasTex(64, 64, (g) => {
-      const r = rng(5);
-      for (let y = 0; y < 64; y += 2) for (let x = 0; x < 64; x += 2) { const v = 222 + Math.floor(r() * 33); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, y, 2, 2); }
-    }, { repeat: 70 });
     // Planos de corte: abren un corredor en los edificios que tapan a Capi (vista en corte tipo maqueta)
     this.clip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 80), new THREE.Plane(new THREE.Vector3(1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
     this.mats = {
       city: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.clip, clipIntersection: true }), this.cloudU, 'city'),
       solid: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0 }), this.cloudU, 'solid'),
-      terrain: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 1, metalness: 0, map: grain }), this.cloudU, 'terrain'),
+      terrain: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), this.cloudU, 'terrain'),   // sombreado suave, como en los 64 bits
       glass: new THREE.MeshStandardMaterial({ color: 0xaee3ff, transparent: true, opacity: 0.32, roughness: 0.15, metalness: 0.2, depthWrite: false }),
       win: [0, 1, 2].map(() => winLife(new THREE.MeshStandardMaterial({ color: 0x34495e, emissive: 0xffc56e, emissiveIntensity: 0, roughness: 0.4, clippingPlanes: this.clip, clipIntersection: true }), this.winU)),
       screen: new THREE.MeshStandardMaterial({ color: 0x103040, emissive: 0x4fd6ff, emissiveIntensity: 1.1, roughness: 0.4 }),
@@ -409,6 +412,7 @@ export class World {
     this.sun = new THREE.DirectionalLight(0xffffff, 3); this.sun.castShadow = true;
     const sh = this.sun.shadow; sh.mapSize.set(2048, 2048); sh.camera.left = -85; sh.camera.right = 85; sh.camera.top = 85; sh.camera.bottom = -85; sh.camera.near = 20; sh.camera.far = 420; sh.bias = -0.0006; sh.normalBias = 0.5;
     s.add(this.sun); s.add(this.sun.target);
+    this.buildSkyDome();
     this.sunDisc = new THREE.Mesh(new THREE.SphereGeometry(16, 16, 12), new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false })); s.add(this.sunDisc);
     this.moonDisc = new THREE.Mesh(new THREE.SphereGeometry(11, 16, 12), new THREE.MeshBasicMaterial({ color: 0xe8eeff, fog: false })); s.add(this.moonDisc);
     const sp = [], r = rng(9);
@@ -428,6 +432,49 @@ export class World {
       m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; m.userData.r = [(bb.max.x - bb.min.x) * 0.5 + 2, (bb.max.z - bb.min.z) * 0.5 + 2];
       s.add(m); this.clouds.push(m);
     }
+  }
+
+  // Cielo pintado de 64 bits: degradé, resplandor del sol, nubes pintadas con su panza en sombra y dos filas de cerros
+  // lejanos en el horizonte. Es una esfera que sigue a la cámara y se dibuja primero, sin escribir profundidad.
+  buildSkyDome() {
+    const U = this.skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
+      uCloud: { value: new THREE.Color(1, 1, 1) }, uNight: { value: 0 }, uStorm: { value: 0 }, uTime: { value: 0 } };
+    const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, depthWrite: false, fog: false,
+      vertexShader: `varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
+      fragmentShader: `uniform vec3 uTop, uHor, uSunDir, uSunCol, uCloud; uniform float uNight, uStorm, uTime; varying vec3 vD;
+        float h1(float x) { return fract(sin(x * 127.1) * 43758.5453); }
+        float n1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h1(i), h1(i + 1.0), f); }
+        float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float n2(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+        float fb(vec2 p) { return n2(p) * 0.5 + n2(p * 2.03 + 7.1) * 0.27 + n2(p * 4.1 + 3.3) * 0.15 + n2(p * 8.3 + 1.7) * 0.08; }
+        void main() {
+          vec3 d = normalize(vD); float el = d.y, az = atan(d.z, d.x);
+          vec3 col = mix(uHor, uTop, pow(smoothstep(-0.02, 0.55, el), 0.75));
+          float sg = max(dot(d, uSunDir), 0.0); col += uSunCol * (pow(sg, 6.0) * 0.22 + pow(sg, 60.0) * 0.25) * (1.0 - uNight * 0.7);
+          // nubes pintadas: manchas de borde nítido, panza más oscura y borde iluminado del lado del sol
+          if (el > 0.0) {
+            vec2 p = d.xz / (el + 0.12) * 1.15 + vec2(uTime * 0.004, uTime * 0.0015);
+            float cov = mix(0.6, 0.42, uStorm), c = fb(p), cb = fb(p + uSunDir.xz * 0.09);
+            float a = smoothstep(cov, cov + 0.035, c) * smoothstep(0.0, 0.1, el);
+            vec3 lit = uCloud, dark = mix(uCloud * vec3(0.72, 0.76, 0.86), uHor, 0.25);
+            vec3 cc = mix(lit, dark, smoothstep(cov + 0.02, cov + 0.16, cb) * 0.8);
+            cc = mix(cc, lit * 1.08 + uSunCol * 0.08, smoothstep(cov + 0.05, cov, cb) * 0.6);
+            col = mix(col, cc, a * 0.95);
+          }
+          // cerros lejanos: una fila azulada atrás y una verdosa adelante
+          float far = 0.028 + 0.035 * n1(az * 2.2 + 3.0) + 0.018 * n1(az * 7.0);
+          float near = 0.012 + 0.03 * n1(az * 3.1 + 11.0) + 0.012 * n1(az * 11.0 + 5.0);
+          vec3 cFar = mix(uHor, vec3(0.42, 0.55, 0.68) * (1.0 - uNight * 0.75), 0.35), cNear = mix(uHor, vec3(0.33, 0.48, 0.34) * (1.0 - uNight * 0.8), 0.48);
+          if (el < far) col = mix(cFar, uHor, smoothstep(far - 0.06, far, el) * 0.25);
+          if (el < near) col = mix(cNear, cFar, smoothstep(near - 0.05, near, el) * 0.3);
+          col = mix(col, uHor, smoothstep(-0.01, -0.12, el));
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }` });
+    const dome = this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), m);
+    dome.renderOrder = -100; dome.frustumCulled = false; dome.matrixAutoUpdate = true;
+    dome.onBeforeRender = (r, sc, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); };
+    this.scene.add(dome);
   }
 
   setTime(hour, focus) {
@@ -471,6 +518,8 @@ export class World {
     this.cloudMat.color.set(0xffffff).lerp(_c2.set(0x39456e), this.night * 0.85);
     if (hour > 17.4 && hour < 19.4) this.cloudMat.color.lerp(_c2.set(0xffb27a), 0.5 * (1 - Math.abs(hour - 18.4)));
     this.cloudMat.color.lerp(_c2.set(0x55606c), stm * 0.8);
+    if (this.skyU) { const U = this.skyU; U.uTop.value.copy(s.background); U.uHor.value.copy(s.fog.color); U.uSunDir.value.copy(el > -0.1 ? this.sunDisc.position : this.moonDisc.position).sub(focus).normalize(); U.uSunCol.value.copy(this.sun.color).multiplyScalar(el > -0.1 ? 1 : 0.25);
+      U.uCloud.value.copy(this.cloudMat.color); U.uNight.value = this.night; U.uStorm.value = stm; U.uTime.value = performance.now() / 1000; }
   }
 
   // ---------- Carreteras: cinta apoyada en el relieve ----------
@@ -577,8 +626,8 @@ export class World {
   // Árboles con instancias (troncos, copas y penachos); también lo usan los destinos de la Gira, con los mismos materiales
   plantTrees(trees) {
     if (!this.treeMats) this.treeMats = {
-      fl: new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }),
-      flC: windSway(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), this.windU, 0.4, false),
+      fl: painted(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), 'fl'),
+      flC: windSway(new THREE.MeshStandardMaterial({ roughness: 1 }), this.windU, 0.4, false, 'leaf'),
       flF: windSway(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), this.windU, 0.38, true) };
     const out = [], trunk = [], crown = [], frond = [];
     for (const t of trees) {
@@ -591,7 +640,7 @@ export class World {
     out.push(this.instanced(new THREE.CylinderGeometry(0.75, 1, 1, 5), fl, trunk));
     if (!this.crownGeo) { const cg = new THREE.IcosahedronGeometry(1, 1), p = cg.attributes.position, h = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (h(Math.round(x * 50), Math.round(y * 50), Math.round(z * 50)) - 0.5) * 0.34; p.setXYZ(i, x * k, y * k * (y < -0.5 ? 0.8 : 1), z * k); }
-      cg.computeVertexNormals(); this.crownGeo = cg; }
+      cg.deleteAttribute('normal'); cg.deleteAttribute('uv'); const cs = mergeVertices(cg, 1e-4); cs.computeVertexNormals(); this.crownGeo = cs; }   // copa redonda y suave, sin facetas
     const cm = this.instanced(this.crownGeo, flC, crown, 0.08); out.push(cm);
     if (cm) { this.bloom = this.bloom || []; crown.forEach((o, i) => { if (o.c === 0xe2383f || o.c === 0x8f7fd6) { const c0 = new THREE.Color(); cm.getColorAt(i, c0); this.bloom.push({ m: cm, i, c0, jaca: o.c === 0x8f7fd6 }); } }); }
     const fg = [];
@@ -704,7 +753,7 @@ export function offsetWorld(w, dx, dz) {
 // Color del suelo por zona, altura y pendiente.
 const cA = new THREE.Color(), cB = new THREE.Color();
 // Viento visible: las copas y las hojas de palmera se mecen; arriba más que abajo, cada árbol a su ritmo y con ráfagas
-export function windSway(m, U, amp, radial) {
+export function windSway(m, U, amp, radial, paint) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uWind = U.uWind; sh.uniforms.uWindDir = U.uWindDir; sh.uniforms.uTime = U.uTime;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; uniform vec2 uWindDir; uniform float uTime;').replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0);
@@ -718,11 +767,14 @@ export function windSway(m, U, amp, radial) {
         mvPosition.y -= abs(sw) * 0.07 * hg;
       #endif
       mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
+    if (paint) paintShader(sh, paint);
   };
-  m.customProgramCacheKey = () => 'windSway-' + amp + radial; return m;
+  m.customProgramCacheKey = () => 'windSway-' + amp + radial + (paint || ''); return m;
 }
 
 // Sombras de nubes: cada nube oscurece un óvalo suave del suelo, proyectado según la posición del sol
+// Material común con la pintura de 64 bits y sin otros agregados
+function painted(m, key) { m.onBeforeCompile = sh => paintShader(sh, 'city'); m.customProgramCacheKey = () => 'painted-' + key; return m; }
 function cloudShade(m, U, key) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uCS = U.uCS; sh.uniforms.uCSk = U.uCSk; sh.uniforms.uWet = U.uWet; sh.uniforms.uFrost = U.uFrost; const wetOn = key !== 'terrain';
@@ -733,6 +785,7 @@ function cloudShade(m, U, key) {
       ${wetOn ? 'float wetK = uWet * smoothstep(0.82, 0.97, vUpN); diffuseColor.rgb *= 1.0 - 0.32 * wetK;' : ''}`);
     if (wetOn) fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.18, wetK);');   // piso mojado: brilla
     sh.fragmentShader = fs;
+    paintShader(sh, key === 'terrain' ? 'terrain' : 'city');
   };
   m.customProgramCacheKey = () => 'cloudShade-' + key; return m;
 }

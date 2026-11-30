@@ -1,6 +1,6 @@
 // EnergyGridSimulator: balance de MW en tiempo real, clima, reloj y baterías.
 // Lógica pura (sin gráficos) para poder probarla por separado.
-import { clamp, lerp, keyAt } from './util.js';
+import { clamp, lerp, keyAt, angDiff } from './util.js';
 
 export const CAP = { hydro: 36, wind: 8, solar: 12, bio: 40, batP: 60, batE: 120, bus: 16, ev: 22, h2: 14 };
 // Carga de los autos eléctricos de la ciudad. Sin programar, la gente enchufa al llegar a casa y la carga cae en la
@@ -55,7 +55,9 @@ export class EnergyGrid {
     this.cloud += clamp(this.cloudTarget - this.cloud, -0.15 * dt, 0.15 * dt);
     const g = (Math.sin(this.t * 0.21) + 0.6 * Math.sin(this.t * 0.53 + 1) + 0.4 * Math.sin(this.t * 1.13 + 2)) / 2;
     this.wind = clamp(this.windBase + this.gustiness * g, 0, 1);
-    this.windDir = 0.55 + 0.35 * Math.sin(this.t * 0.03);
+    // dirección del viento: va sola de un lado a otro, salvo que la Melodía del viento la haya fijado (windFix)
+    const wGoal = this.windFix != null ? this.windFix : 0.55 + 0.35 * Math.sin(this.t * 0.03);
+    const wr = this.windFix != null ? 1.1 : 0.3; this.windDir += clamp(angDiff(this.windDir, wGoal), -wr * dt, wr * dt); if (dt === 0) this.windDir = this.windFix != null ? this.windFix : this.windDir;
     this.demandExtra += clamp(this.demandExtraTarget - this.demandExtra, -6 * dt, 6 * dt);
 
     // Generación por fuente
@@ -66,11 +68,12 @@ export class EnergyGrid {
     const live = this.windP.tx && !this.windP.txFault;
     this.windP.t.forEach((u, i) => {
       const wf = clamp(this.wind * (0.94 + 0.12 * Math.sin(this.t * 0.31 + i * 1.7)), 0, 1);
-      const p = live && u.on && !u.fault ? CAP.wind * wf : 0; this.windUnit[i] = p; o.wind += p;
+      const p = live && u.on && !u.fault ? CAP.wind * wf * (this.yawEff ? this.yawEff[i] ?? 1 : 1) : 0; this.windUnit[i] = p; o.wind += p;   // un molino que todavía no mira al viento produce menos
     });
     o.solar = 0;
     const sun = this.sun() * (1 - 0.65 * this.cloud);
-    this.solar.a.forEach((u, i) => { const p = u.on && !u.fault ? CAP.solar * sun : 0; this.solarUnit[i] = p; o.solar += p; });
+    this.solar.a.forEach((u, i) => { const p = u.on && !u.fault ? CAP.solar * sun * (1 - (this.solar.dust ? this.solar.dust[i] || 0 : 0)) : 0;   // el polvo tapa parte de la luz
+      this.solarUnit[i] = p; o.solar += p; });
     const bioGoal = this.bio.on && !this.bio.fault ? 1 : 0;
     this.bio.pressure += clamp(bioGoal - this.bio.pressure, -0.2 * dt, 0.3 * dt);
     o.bio = CAP.bio * this.bio.pressure * (this.bioBoost || 1);

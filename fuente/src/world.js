@@ -146,7 +146,7 @@ void main(){
   #include <fog_fragment>
 }`;
 
-const TREE = {
+export const TREE = {
   euca: { th: 6.4, tr: 0.2, tc: 0xddd6c8, crowns: [[0.5, 1.15, 1.7, 0x467f6a], [0.74, 1.3, 1.9, 0x4d8f76], [1.0, 0.95, 1.5, 0x63a585]] },
   native: { th: 2.3, tr: 0.28, tc: 0x6b4a2f, crowns: [[1.05, 1.9, 1.5, 0x4f9a3f]] },
   ceibo: { th: 2.1, tr: 0.26, tc: 0x5f4630, crowns: [[1.0, 1.7, 1.25, 0x4c9442], [1.45, 0.9, 0.7, 0xe2383f]] },

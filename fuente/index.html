@@ -251,6 +251,34 @@ body.bigText .eTxt b{font-size:21px} body.bigText .eTxt small{font-size:15px} bo
 #mExtra{display:flex;flex-wrap:wrap;row-gap:5px;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:2px solid #2a4374;font-size:12.5px;color:var(--sun)}
 #bFauna small,#bVit small{color:var(--leaf);margin-left:3px;font-size:11px} #bWard,#bFauna,#bVit{white-space:nowrap;flex:none;border:2px solid #2a4374;background:var(--navy-2);border-radius:9px;padding:2px 8px;font-size:12px;font-weight:900}
 #bWard:hover,#bFauna:hover,#bVit:hover{border-color:var(--sun)}
+#bView{font-size:14px}
+#vitrinas .oBox{width:min(980px,96vw)} #vtFact{min-height:44px;margin:8px 0;padding:8px 12px;border-radius:10px;background:#0f1f3d;font-size:14px;text-align:left} #vtFact b{color:var(--sun)} #vtList{display:grid;gap:12px;width:100%;max-height:min(54vh,560px);overflow:auto;padding-right:4px;box-sizing:border-box} .vtCase{width:100%;box-sizing:border-box}
+.vtCase{border:3px solid #8fd3ff55;border-radius:14px;padding:8px 10px;background:linear-gradient(180deg,#1b3560,#102347);box-shadow:inset 0 0 24px #8fd3ff22} .vtCase h3{margin:0 0 6px;font:20px 'Lilita One','Arial Black',sans-serif;color:var(--sun)} .vtCase h3 small{font-size:14px;color:#cfe3ff}
+.vtGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px} .vtCard{display:grid;gap:4px;justify-items:center;text-align:center;padding:6px;border-radius:10px;background:#0f1f3d;border:0;color:inherit;font:inherit;cursor:pointer} .vtCard canvas,.vtCard img{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:6px;border:2px solid #efe6d2} .vtCard:focus-visible{outline:3px solid var(--sun)}
+.vtCard b{font-size:14px} .vtCard p{margin:2px 0 0;font-size:12px;line-height:1.3} .vtCard small{font-size:12px;opacity:.8} .vtCard.unk{opacity:.7} .vtCard.new{outline:3px solid var(--sun);animation:vtNew 1.2s ease-in-out 3}
+@keyframes vtNew{50%{outline-color:#fff7e6}}
+#photoBtns{display:none;position:fixed;right:18px;bottom:64px;gap:8px;z-index:7} body.photo #photoBtns{display:flex} #photoBtns .btn{touch-action:none;user-select:none} #bShot{font-size:20px;padding:12px 20px} #bZin,#bZout{font-size:26px;width:56px}
+#shotCard{position:fixed;right:18px;top:18px;width:min(340px,88vw);padding:10px 12px;display:grid;gap:4px;z-index:7} #shotCard img{width:100%;border-radius:8px;border:2px solid #fff7e6} #shotCard b{font:18px 'Lilita One','Arial Black',sans-serif;color:var(--sun)} #shotCard small{font-size:13px}
+.sfSt{color:#ffd23f;font-size:20px;letter-spacing:2px} .sfBar{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px;font-size:13px} .sfBar i{font-style:normal} .sfBar em{height:8px;border-radius:4px;background:linear-gradient(90deg,#57d98a var(--v),#24375a var(--v))} .sfTip{color:#bfe9ff}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:8} #flash.go{animation:flash .35s ease-out} @keyframes flash{0%{opacity:.85}100%{opacity:0}}
+#sfList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:min(60vh,520px);overflow:auto} .sfCard{display:grid;gap:2px;padding:6px;border-radius:10px;background:#13274a;text-align:center} .sfCard img{width:100%;border-radius:6px} .sfCard small{font-size:12px} .sfCard.unk{opacity:.6} .sfPh{aspect-ratio:16/9;border-radius:6px;background:#0b1830;display:grid;place-items:center;font:30px 'Lilita One',sans-serif;color:#2f4a78}
+body.postal #shotCard{top:auto;bottom:130px}
+#hoseHud{position:absolute;top:150px;left:50%;transform:translateX(-50%);padding:8px 16px;display:grid;gap:2px;text-align:center;border-color:#9fe8ff;pointer-events:none!important;width:min(520px,92vw)}
+#hoseHud b{font:18px 'Lilita One','Arial Black',sans-serif;color:#dffcff} #hoseHud span{font-size:15px}
+#hoseBtns{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);display:none;gap:8px} body.hoseOn #hoseBtns{display:flex} body.photo #hoseBtns{display:none!important}
+#bSpray{font-size:20px;padding:12px 22px;touch-action:none;user-select:none}
+#yawHud{position:absolute;top:150px;left:50%;transform:translateX(-50%);padding:8px 16px;display:grid;gap:2px;text-align:center;border-color:#8fe3ff;pointer-events:none!important;width:min(460px,92vw)}
+#yawHud b{font:18px 'Lilita One','Arial Black',sans-serif;color:#dffcff} #yawHud span{font-size:15px}
+.guBox{max-width:520px;text-align:center} .guSong{font-size:26px;letter-spacing:6px;color:var(--sun)}
+#guSlots{display:flex;gap:10px;justify-content:center;margin:6px 0 12px} #guSlots span{width:54px;height:54px;border-radius:12px;border:3px solid #2f4a78;display:grid;place-items:center;font:30px 'Lilita One',sans-serif;color:#fff7e6;background:#13274a}
+#guSlots span.ok{border-color:#57d98a;background:#174a35} #guSlots span.bad{border-color:#ff6b6b;background:#4a1a22}
+#guPad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,64px);gap:6px;justify-content:center;margin:0 auto 12px}
+#guPad button{font-size:30px;padding:0} #guPad [data-n=u]{grid-column:2;grid-row:1} #guPad [data-n=l]{grid-column:1;grid-row:2} #guPad [data-n=r]{grid-column:3;grid-row:2} #guPad [data-n=d]{grid-column:2;grid-row:3}
+#guPad button.hit{transform:scale(.92);filter:brightness(1.4)}
+#guRosa{display:grid;grid-template-columns:repeat(3,minmax(84px,120px));gap:6px;justify-content:center;margin:0 auto 12px} #guRosa button{display:grid;padding:8px 4px} #guRosa b{font-size:20px} #guRosa small{font-size:12px;opacity:.8} #guRosa .mid{font-size:26px;opacity:1}
+#chisN{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);padding:4px 14px;font:20px 'Lilita One','Arial Black',sans-serif;color:#dffcff;border-color:#8ff3ff;pointer-events:none!important}
+#chisN i{color:#8ff3ff;font-style:normal;margin-right:4px} #chisN small{font-size:14px;opacity:.75}
+body.photo #chisN{display:none}
 #fact{position:absolute;top:172px;left:50%;transform:translateX(-50%);width:min(560px,92vw);padding:10px 16px;display:grid;gap:3px;opacity:0;transition:opacity .25s;pointer-events:none!important;border-color:var(--sun)}
 #fact.on{opacity:1;pointer-events:auto!important;cursor:pointer}
 @media (min-width:901px){ body:has(#fact.on) #toast{top:max(372px,48%)} }
@@ -487,7 +515,7 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
     <div>
       <div id="mTitle"></div><div id="mSub"></div>
       <ul id="mList"></ul>
-      <div id="mExtra"><span id="sparkCount">Chispas de saber: 0/26</span><span style="display:flex;flex-wrap:wrap;gap:5px"><button id="bAlb" type="button">Álbum <kbd>B</kbd></button><button id="bWard" type="button">Vestuario <kbd>V</kbd></button><button id="bFauna" type="button">Fauna</button><button id="bVit" type="button">Vitrina</button></span></div>
+      <div id="mExtra"><span id="sparkCount">Chispas de saber: 0/26</span><span style="display:flex;flex-wrap:wrap;gap:5px"><button id="bAlb" type="button">Álbum <kbd>B</kbd></button><button id="bWard" type="button">Vestuario <kbd>V</kbd></button><button id="bFauna" type="button">Fauna</button><button id="bVit" type="button">Vitrina</button><button id="bGuit" class="hidden" type="button">Guitarra <kbd>G</kbd></button></span></div>
       <div id="favLine" class="hidden"></div>
       <button id="ride" class="hidden" type="button"><svg viewBox="0 0 40 22" width="34" height="19" aria-hidden="true"><path d="M3 15V6.5Q3 4 5.5 4H25l7 5.5h3.5Q38 9.5 38 12v3z" fill="#f4f1ea"/><path d="M5 6h8v4H5zM15 6h8v4h-8zM25 6l5 4h-5z" fill="#4fc3f7"/><rect x="3" y="11" width="35" height="2" fill="#2ed3c6"/><circle cx="10" cy="16.5" r="3.3" fill="#1c1e22"/><circle cx="31" cy="16.5" r="3.3" fill="#1c1e22"/><path d="M19 13.5l2.5-4h-2l1-3-3.5 4.5h2z" fill="#ffd23f"/></svg><span>Queda lejos: ir en la camioneta eléctrica</span><kbd>T</kbd></button>
     </div>
@@ -513,6 +541,10 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
   <div id="fact" class="pane"><b id="factT"></b><span id="factX"></span></div>
   <div id="prompt" class="pane hidden"></div>
   <div id="toast"><h2></h2><p></p></div>
+  <div id="chisN" class="pane hidden" aria-live="polite"></div>
+  <div id="yawHud" class="pane hidden" aria-live="polite"></div>
+  <div id="hoseHud" class="pane hidden" aria-live="polite"></div>
+  <div id="hoseBtns"><button class="btn" id="bSpray" type="button">Rociar <kbd>Espacio</kbd></button><button class="btn ghost" id="bHoseDrop" type="button">Dejar la manguera</button></div>
   <div id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Espacio</kbd> saltar · <kbd>E</kbd> interactuar · <kbd>Q</kbd>/<kbd>R</kbd> girar cámara · rueda: zoom</div>
   <div id="cam">
     <button class="btn ghost" id="cL" type="button" aria-label="Girar cámara a la izquierda">⟲</button>
@@ -610,6 +642,32 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
   <div id="fpList"></div>
   <p id="fpMsg"></p>
   <button class="btn" id="fpClose" type="button">Guardar en el álbum</button>
+</div></div>
+<div id="vitrinas" class="ov hidden"><div class="oBox pane vtBox">
+  <h2>Vitrinas de Energimundo · <span id="vtCount"></span></h2>
+  <p class="faSub">Lo que Capi donó al museo. Tocá una pieza para leer su cartel.</p>
+  <div id="vtList"></div>
+  <div id="vtFact" aria-live="polite"></div>
+  <button class="btn" id="vtClose" type="button">Cerrar</button>
+</div></div>
+<div id="safari" class="ov hidden"><div class="oBox pane">
+  <h2>Safari de fotos · <span id="sfCount"></span></h2>
+  <p class="faSub">La mejor foto de cada especie. Ana las usa para su informe de monitoreo.</p>
+  <div id="sfList"></div>
+  <button class="btn" id="sfClose" type="button">Cerrar</button>
+</div></div>
+<div id="guit" class="ov hidden"><div class="oBox pane guBox">
+  <h2 id="guTitle">Melodía del viento</h2>
+  <p id="guSub" class="faSub"></p>
+  <div id="guSlots" aria-live="polite"></div>
+  <div id="guPadBox"><div id="guPad">
+    <button class="btn" type="button" data-n="u" aria-label="Arriba (sol)">↑</button>
+    <button class="btn" type="button" data-n="l" aria-label="Izquierda (re)">←</button>
+    <button class="btn" type="button" data-n="r" aria-label="Derecha (si)">→</button>
+    <button class="btn" type="button" data-n="d" aria-label="Abajo (mi)">↓</button>
+  </div></div>
+  <div id="guRosaBox" class="hidden"><div id="guRosa"></div></div>
+  <button class="btn ghost" id="guClose" type="button">Cerrar <kbd>Esc</kbd></button>
 </div></div>
 <div id="drRec" class="ov hidden"><div class="oBox pane drRecBox">
   <h2>Carrera de drones · mejores tiempos</h2>
@@ -751,7 +809,10 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
   </div>
   <button class="btn" id="gClose" type="button">Cerrar <kbd>Esc</kbd></button>
 </div></div>
-<div id="photoHint">Modo foto · Q R: girar · W S: inclinar · A D: acercar y alejar · C: marco de postal · P: salir</div>
+<div id="photoHint">Modo foto · Espacio: sacar foto · Z X: zoom · F: vista · Q R: girar · W S: inclinar · A D: acercar y alejar · C: postal · P: salir</div>
+<div id="photoBtns"><button class="btn ghost" id="bView" type="button">Vista: postal</button><button class="btn ghost" id="bZout" type="button" aria-label="Alejar el zoom">−</button><button class="btn" id="bShot" type="button">📷 Sacar foto</button><button class="btn ghost" id="bZin" type="button" aria-label="Acercar el zoom">+</button></div>
+<div id="shotCard" class="pane hidden" aria-live="polite"></div>
+<div id="flash" aria-hidden="true"></div>
 <div id="rideCap" class="hidden" role="status" aria-live="polite"><div class="rcBox"><b id="rcTitle"></b><p id="rcText"></p></div><button class="btn ghost" id="rcSkip" type="button">Bajar ahora <kbd>E</kbd></button></div>
 <div id="fade"><canvas id="fadeFace" width="24" height="24"></canvas><span id="fadeTxt"></span></div>
 <div id="postal" aria-hidden="true"><div class="pcStamp"><canvas id="pcFace" width="24" height="24"></canvas><span>URUGUAY</span></div><div class="pcTitle">Saludos desde <b>Salto</b></div><div class="pcFoot"><span id="pcDate"></span> · Capi, Guardián de la Matriz Verde · Energimundo</div></div>

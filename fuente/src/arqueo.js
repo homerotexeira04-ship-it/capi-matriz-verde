@@ -40,6 +40,8 @@ const D = {
     g.fillStyle = '#8f4c26'; for (let j = 0; j < 4; j++) for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(-50 + i * 17 + (j % 2) * 8, -22 + j * 18 - Math.abs(i - 3) * 2, 6, 4, 0.4, 0, 7); g.fill(); } g.restore(); }
 };
 
+export const drawFind = (g, k, x, y, s) => { if (D[k]) D[k](g, x, y, s); };   // también para las vitrinas de Energimundo
+
 // ---------- los hallazgos ----------
 export const FINDS = [
   { k: 'placa', name: 'Placa grabada', place: 'la orilla del lago de Salto Grande', x: -80, z: -131, age: 'Unos 4.600 años', layers: [PASTO, NEGRA, PARDA, ARCILLA], t: [

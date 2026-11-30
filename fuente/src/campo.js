@@ -229,7 +229,9 @@ export class Campo {
   talkAna() {
     const g = this.g, opts = [['¿Qué hacés acá?', ''], ['¿Qué animales hay en la pradera?', '']], st = this.camState;
     const ci = opts.length; opts.push(st === 'listas' ? ['Ya coloqué las tres cámaras', 'A esperar la noche'] : st === 'colocar' ? ['¿Dónde iban las cámaras?', 'Las marcas amarillas'] : this.ct ? ['Revisar las cámaras otra vez', 'Otra noche, otras fotos'] : ['¿Te ayudo con las cámaras trampa?', 'Monitoreo de fauna']);
-    const ai = opts.length; opts.push(['Ver el álbum de fauna', `${this.count()} de ${FAUNA.length} especies`]); opts.push(['Nada más, ¡gracias!', '']);
+    const ai = opts.length; opts.push(['Ver el álbum de fauna', `${this.count()} de ${FAUNA.length} especies`]);
+    const si = opts.length; if (g.safari) opts.push(g.safari.option());
+    opts.push(['Nada más, ¡gracias!', '']);
     g.extras.choose(NAMES.biologa, st === 'listas' ? '¡Bien ahí, Capi! Las cámaras ya están en su lugar.' : '¡Hola, Capi! Estoy estudiando la fauna de la pradera y del monte.', opts, i => {
       if (i === 0) g.ui.dialog([L('biologa', 'Hago monitoreo de fauna: contamos qué animales viven acá y cómo les va. Muchos andan de noche y se esconden de la gente.'), L('biologa', 'Por eso usamos cámaras trampa: se disparan solas cuando pasa un animal, con una luz infrarroja que ellos casi no ven.')]);
       else if (i === 1) g.ui.dialog([L('biologa', 'Venados de campo, ñandúes, mulitas, zorros, horneros, lechucitas… La pradera natural de Uruguay es un tesoro.'), L('biologa', 'Y a veces aparece alguien muy especial: el aguará guazú, el zorro de patas largas. Se lo creía extinguido en Uruguay y en 2021 lo filmaron acá, en Salto.'), L('biologa', 'Del puma hay muy pocos avistamientos en todo el país. Si sale en una foto, ¡es una noticia!')]);
@@ -239,6 +241,7 @@ export class Campo {
         else if (this.ct) this.night();
         else g.ui.dialog([L('biologa', '¡Me vendría bárbaro! Tengo tres cámaras: una para el monte de la quebrada, otra para la orilla del arroyo y otra para la pradera abierta.'), L('biologa', 'Colocalas en las marcas amarillas y volvé a avisarme. A la mañana revisamos juntos qué pasó por ahí.')], () => { this.camState = 'colocar'; this.cams.forEach(c => { c.set = false; c.m.visible = c.post.visible = false; }); g.ui.note('Colocá las 3 cámaras trampa en las marcas amarillas.', 5); });
       } else if (i === ai) this.openAlbum();
+      else if (g.safari && i === si) g.safari.talk();
     });
   }
   talkRamon() {

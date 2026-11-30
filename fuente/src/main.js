@@ -27,6 +27,11 @@ import { U2050 } from './u2050.js';
 import { Dron, PAD, RING_PTS } from './dron.js';
 import { SGrande, MIRADOR, buildAsahi } from './sgrande.js';
 import { paintStatic } from './pintura.js';
+import { Chispitas } from './chispitas.js';
+import { Viento, buildPiedra } from './viento.js';
+import { Limpieza, buildReel } from './limpieza.js';
+import { Safari } from './safari.js';
+import { Vitrinas } from './vitrinas.js';
 import { Campo } from './campo.js';
 import { buildDestinos } from './destinos.js';
 import { Viajes } from './viajes.js';
@@ -100,7 +105,7 @@ class Game {
     });
     await L.step('calles', () => { buildRoads(w); buildCity(w); });
     await L.step('represa', () => { buildHydro(w); });
-    await L.step('centrales', () => { buildWind(w); buildSolar(w); buildBiomass(w); buildTransicion(w); buildLines(w); });
+    await L.step('centrales', () => { buildWind(w); buildPiedra(w); buildSolar(w); buildReel(w); buildBiomass(w); buildTransicion(w); buildLines(w); });
     await L.step('barrios', () => { buildBarrios(w); buildStops(w); buildIntlSalto(w); });
     await L.step('museo', () => { buildMuseo(offsetWorld(w, MUSEO_OFF[0], MUSEO_OFF[1])); buildCorte(w); });
     await L.step('flora', () => { buildFlora(w); buildSur(w); buildSalto(w); buildSocial(w); buildPradera(w); buildArqueo(w); buildAsahi(w); w.noTrees.push([PAD[0] - 9, PAD[0] + 10, PAD[1] - 6, PAD[1] + 7], [MIRADOR[0] - 8, MIRADOR[0] + 7, MIRADOR[1] - 15, MIRADOR[1] + 15], [-84, -77, -117, -109], ...RING_PTS.map(([x, z]) => [x - 4, x + 4, z - 4, z + 4])); });
@@ -142,7 +147,9 @@ class Game {
     this.ui = new UI(this); { const ff = $('fadeFace'); if (ff) drawFace(ff.getContext('2d'), 'capi', 0, false, null); } this.mg = new Minigames(this.audio); this.missions = new Missions(this);
     this.stats = new Stats(); window.__capiSettings = Settings; Settings.apply(); this.guide = new Guide(this);
     this.extras = new Extras(this); this.vida = new Vida(this); this.social = new Social(this); this.tut = new Tutorial(this); this.vecinos = new Vecinos(this); this.fiestas = new Fiestas(this); this.urbano = new Urbano(this); this.intl = new Internacional(this); this.mapa = new Mapa(this); this.muestras = new Muestras(this.audio); this.corte = new Corte(this); this.museo = new Museo(this); this.escuela = new Escuela(this); Settings.onFest = k => this.fiestas.set(k); this.fiestas.set(Settings.fest);
-    this.campo = new Campo(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this); this.u2050 = new U2050(this); this.dron = new Dron(this); this.sgrande = new SGrande(this);
+    this.chis = new Chispitas(this); this.viento = new Viento(this); this.limpieza = new Limpieza(this); this.mods = [this.viento, this.limpieza];
+    this.campo = new Campo(this); this.safari = new Safari(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this); this.u2050 = new U2050(this); this.dron = new Dron(this); this.sgrande = new SGrande(this);
+    this.vitrinas = new Vitrinas(this);
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
@@ -240,7 +247,7 @@ class Game {
     this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
     this.missions.level = level || (saved && saved.level) || 'ingeniero'; this.missions.swap = !!(saved && saved.swap); this.mg.base = this.missions.level === 'explorador' ? 0.75 : 1;
     if (saved) this.extras.restore(saved); else this.extras.reset();
-    this.arqueo.reset(); this.secretos.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset();
+    this.arqueo.reset(); this.secretos.reset(); this.chis.reset(); this.viento.reset(); this.limpieza.reset(); this.safari.reset(); this.vitrinas.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset();
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
     this.viajes.leave();
     this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.keysFor(45); this.ui.cardWake(12);
@@ -360,7 +367,8 @@ class Game {
     this.grid.hour = A.hour0; this.cam.low = 0; this.cam.distT = this.cam.dist = 150; this.cam.target.set(-14, 3, 14); this.capi.teleport(POS.startCapi[0], POS.startCapi[1]); this.vida.rainbowT = 0;
   }
   // Modo foto: sin carteles y con la cámara libre
-  togglePhoto() { this.photo = !this.photo; this.keys = {}; if (this.photo) { this.ui.hide(); this.cam.lowP = 0; this.cam.dist0 = this.cam.distT; this.postal(); } else { this.ui.show(); this.cam.distT = this.cam.dist0 || 56; } document.body.classList.toggle('photo', this.photo); this.audio.click(); }
+  setFp(on) { this.fp = on; document.body.classList.toggle('fp', on); const b = $('bView'); if (b) b.textContent = on ? 'Vista: ojos de Capi' : 'Vista: postal'; this.audio.click(); }
+  togglePhoto() { if (!this.photo) { const cp = this.capi.pos; this.fp = !!(this.safari && this.safari.started && (cp.x > 110 || cp.z > 110)); document.body.classList.toggle('fp', this.fp); const b = $('bView'); if (b) b.textContent = this.fp ? 'Vista: ojos de Capi' : 'Vista: postal'; } this.photo = !this.photo; this.keys = {}; if (this.photo) { this.ui.hide(); this.cam.lowP = 0; this.cam.dist0 = this.cam.distT; this.postal(); } else { this.ui.show(); this.cam.distT = this.cam.dist0 || 56; } document.body.classList.toggle('photo', this.photo); this.audio.click(); }
   // Marco de postal del modo foto: fecha de hoy y sello con Capi (con su atuendo)
   postal() {
     document.body.classList.toggle('postal', !this.postalOff);
@@ -390,7 +398,7 @@ class Game {
   toTitle() {
     if (this.photo) this.togglePhoto();
     this.intl.cancel(); this.tut.stop(); this.setPaused(false); this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); this.clockStopped = null; this.stats.endSession(); if (this.extras.open === 'guide') this.guide.close();
-    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'album', 'vitrina', 'u2050', 'drRec', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
+    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
     this.refreshTitle(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
@@ -426,8 +434,9 @@ class Game {
       }
       if (this.mode === 'title') { if (c === 'KeyM' && !e.repeat) this.toggleMute(); if (c === 'Enter' && !$('bLong').disabled && $('credits').classList.contains('hidden')) { if (this.saved && this.saved.phase > 0) this.play(this.saved.mode, this.saved.phase, this.saved); else this.play('larga', 0); } return; }
       if (c === 'KeyP' && !e.repeat && this.mode === 'play' && (this.photo || !this.locked)) { this.togglePhoto(); return; }
-      if (this.photo) { if (c === 'Escape') this.togglePhoto(); else if (c === 'KeyC' && !e.repeat) { this.postalOff = !this.postalOff; this.postal(); this.audio.click(); } else this.keys[c] = true; return; }
+      if (this.photo) { if ((c === 'Space' || c === 'Enter') && !e.repeat) { this.safari.shoot(); return; } if (c === 'KeyF' && !e.repeat) { this.setFp(!this.fp); return; } if (c === 'Escape') this.togglePhoto(); else if (c === 'KeyC' && !e.repeat) { this.postalOff = !this.postalOff; this.postal(); this.audio.click(); } else this.keys[c] = true; return; }
       if (this.riding) { if (!e.repeat && ['KeyE', 'Space', 'Enter', 'Escape', 'KeyF'].includes(c)) this.intl.skip(); if (c === 'KeyM' && !e.repeat) this.toggleMute(); return; }
+      if (c === 'Space' && !this.locked && this.limpieza.key(c, true)) return;   // con la manguera, Espacio riega
       if (this.dron.flying && !this.extras.open && !this.ui.dlg && !this.mg.active && !this.panel && !this.help && !e.repeat && this.dron.key(c)) return;
       if (c === 'Escape' && this.tut.on && !this.extras.open && !this.mg.active && !this.ui.dlg) { this.tut.skip(); return; }
       if (c === 'Escape') { if (this.extras.open) this.extras.close(); else if (this.mg.active) this.mg.cancel(); else if (this.panel) this.togglePanel(false); else if (this.help) this.toggleHelp(false); return; }
@@ -436,6 +445,7 @@ class Game {
       if (this.extras.open) { if (!e.repeat) { if (c === 'KeyV' || c === 'KeyB') this.extras.close(); else this.extras.key(c); } return; }
       if (c === 'KeyB' && !e.repeat && !this.locked) { this.social.openAlbum(); return; }
       if (c === 'KeyV' && !e.repeat && !this.locked) { this.extras.toggleWardrobe(); return; }
+      if (c === 'KeyG' && !e.repeat && !this.locked && !this.dron.flying) { this.viento.open(); return; }
       if (this.mg.active) { if (!e.repeat) this.mg.key(c, true); return; }
       if (c === 'Tab') { if (!e.repeat && !this.cine) this.togglePanel(); return; }
       if (this.ui.dlg) { if (!e.repeat && (c === 'KeyE' || c === 'Space' || c === 'Enter' || c === 'KeyF')) this.ui.advance(); return; }
@@ -447,7 +457,7 @@ class Game {
       if (c === 'KeyE' || c === 'KeyF' || c === 'Enter') { if (this.cand) this.interact(this.cand.id); }   // E solo usa: la cámara gira con Q y R
       if (e.shiftKey && (c === 'KeyQ' || c === 'KeyR')) { const s = Math.PI / 4; this.cam.yawT = (c === 'KeyQ' ? Math.floor(this.cam.yawT / s + 1e-3) + 1 : Math.ceil(this.cam.yawT / s - 1e-3) - 1) * s; }
     });
-    window.addEventListener('keyup', e => { this.keys[e.code] = false; if (this.mg.active) this.mg.key(e.code, false); });
+    window.addEventListener('keyup', e => { this.keys[e.code] = false; this.limpieza.key(e.code, false); if (this.mg.active) this.mg.key(e.code, false); });
     window.addEventListener('blur', () => { this.keys = {}; });
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('pointerdown', e => {
@@ -530,7 +540,7 @@ class Game {
     this.jump = false;
     this.attractStep(dt, Math.min(real, 1)); this.pad(dt);
     if (this.mode === 'title' && !this.attract) { const fc = this.tFaceCtx || (this.tFaceCtx = $('tFace') && $('tFace').getContext('2d')); if (fc) drawFace(fc, 'capi', now / 1000, (now / 1000) % 7 > 6.4, this.extras.colors()); }
-    if (this.photo) { if (k.KeyQ || k.ArrowLeft) cam.yawT += 1.6 * cdt; if (k.KeyR || k.KeyE || k.ArrowRight) cam.yawT -= 1.6 * cdt; if (k.KeyW || k.ArrowUp) cam.lowP = clamp((cam.lowP || 0) + cdt * 0.7, 0, 0.92); if (k.KeyS || k.ArrowDown) cam.lowP = clamp((cam.lowP || 0) - cdt * 0.7, 0, 0.92); if (k.KeyA) cam.distT = clamp(cam.distT - 40 * cdt, 8, 195); if (k.KeyD) cam.distT = clamp(cam.distT + 40 * cdt, 8, 195); }
+    if (this.photo) { if (k.KeyQ || k.ArrowLeft) cam.yawT += 1.6 * cdt; if (k.KeyR || k.KeyE || k.ArrowRight) cam.yawT -= 1.6 * cdt; if (k.KeyW || k.ArrowUp) cam.lowP = clamp((cam.lowP || 0) + cdt * 0.7, 0, 0.92); if (k.KeyS || k.ArrowDown) cam.lowP = clamp((cam.lowP || 0) - cdt * 0.7, 0, 0.92); if (this.fp) { if (k.KeyA) cam.yawT += 1.6 * cdt; if (k.KeyD) cam.yawT -= 1.6 * cdt; } else { if (k.KeyA) cam.distT = clamp(cam.distT - 40 * cdt, 8, 195); if (k.KeyD) cam.distT = clamp(cam.distT + 40 * cdt, 8, 195); } }
     if (this.dron.flying) { this.dron.control(dt, k); inp.mx = 0; inp.mz = 0; inp.jump = false; }
     if (play) c.update(dt, inp); else c.update(dt, { mx: 0, mz: 0, yaw: 0, jump: false, locked: !this.attract });
     // --- Simulación ---
@@ -569,6 +579,9 @@ class Game {
     const pitch = lerp(lerp(base, 0.16, cam.lowK), lerp(-0.09, 0.58, cam.wideK), cam.cineK);   // en la presentación la cámara baja y mira a Capi de frente
     this.camera.position.set(cam.target.x + Math.sin(cam.yaw) * Math.cos(pitch) * cam.dist, cam.target.y + Math.sin(pitch) * cam.dist, cam.target.z + Math.cos(cam.yaw) * Math.cos(pitch) * cam.dist);
     this.camera.lookAt(cam.target); this.camera.updateMatrixWorld();
+    // modo foto con la «cámara de Capi»: se mira desde sus ojos (para el safari), sin que él tape la foto
+    if (this.photo && this.fp) { const p = 0.16 - (cam.lowP || 0) * 0.5, e = c.pos, ey = e.y + 1.75; this.camera.position.set(e.x, ey, e.z); this.camera.lookAt(e.x - Math.sin(cam.yaw) * Math.cos(p) * 10, ey - Math.sin(p) * 10, e.z - Math.cos(cam.yaw) * Math.cos(p) * 10); this.camera.updateMatrixWorld(); c.root.visible = false; this.fpHid = true; }
+    else if (this.fpHid) { c.root.visible = true; this.fpHid = false; }
     this.muestras.listen(play ? c.pos : cam.target, this.camera);   // los sonidos grabados se oyen desde donde está Capi
     // --- Mundo ---
     const night = G.night(), pct = G.out.pct, needs = w.interList.filter(it => it.state === 'need');
@@ -579,6 +592,10 @@ class Game {
     if (c.rimU) c.rimU.uRim.value = lerp(0.14, 0.3, night); this.fx.setLight(lerp(1, 0.4, night) * (1 - 0.25 * (w.storm || 0)));   // halo suave: con la noche oscura y el resplandor, más quemaba
     for (const it of needs) if (Math.random() < 5 * dt) this.fx.sparks(it.x + (Math.random() - 0.5), it.y + 1.6, it.z + (Math.random() - 0.5), 3, 0xffb020);
     this.extras.update(dt, { fx: this.fx, play: play && !this.cine && !this.riding }); this.vida.update(dt, st); this.campo.update(dt, st); this.viajes.update(dt, st); this.arqueo.update(dt, st); this.secretos.update(dt, st); this.dron.update(dt, st); if (this.sgrande) this.sgrande.update(dt, st); this.detalle.update(dt, this.cam.target, this.cam.dist, !!this.viajes.cur); this.social.update(dt, st); this.vecinos.update(dt, st); this.fiestas.update(dt, st); this.intl.update(dt, st); this.corte.update(dt, st); this.urbano.update(dt, st); this.museo.update(dt, st); this.escuela.update();
+    this.viento.update(dt, play && !this.cine); this.safari.update(dt);
+    // zoom del modo foto (teleobjetivo): Z acerca, X aleja
+    { const zk = (k.KeyZ ? -1 : 0) + (k.KeyX ? 1 : 0) + (this.zoomHold || 0); this.pfov = this.photo ? clamp((this.pfov || FOV) + zk * 22 * cdt, 12, FOV) : FOV; if (Math.abs(this.camera.fov - this.pfov) > 0.01) { this.camera.fov = this.pfov; this.camera.updateProjectionMatrix(); } } this.limpieza.update(dt, st, play && !this.locked);
+    this.chis.update(dt, play && !this.locked && !this.dron.flying && !this.photo && !this.tut.on && (this.missions.active || this.missions.free) && Settings.d.rastro !== false);
     this.fx.update(dt);
     // --- Audio y HUD ---
     const near = (x, z, r) => clamp(1 - Math.hypot(c.pos.x - x, c.pos.z - z) / r, 0, 1);
@@ -608,6 +625,7 @@ class Game {
       this.scene.background = bg; this.scene.overrideMaterial = null; this.camera.layers.set(0);
     }
     this.post.end({ hour: G.hour, night, storm: w.storm || 0, dist: cam.dist, focus: cam.target, camera: this.camera, title: !play });
+    if (this.snapCb) { const f = this.snapCb; this.snapCb = null; try { f(r.domElement); } catch (e) { /* sin foto */ } }   // la foto del safari, en el mismo cuadro
   }
 }
 

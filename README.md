@@ -91,6 +91,16 @@ Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha e
 - **Festejos de Capi:** cada misión cierra con un festejo propio (cometa, chapuzón, lentes de sol, bandera a cuadros, lamparita LED o paraguas). La primera vez que la red llega al 100 % renovable caen papelitos con los colores de Energimundo, y la ceremonia final termina con una cuerda de tambores y todo el elenco bailando candombe en el escenario.
 - **Una ciudad con vida:** los vecinos siguen la hora del día (mate en los bancos al mediodía, corredores en el bulevar y ciclistas en la costanera, fútbol en el pasto, casi nadie en la calle de noche), abren el paraguas con la tormenta, festejan cuando vuelve la luz al barrio y saludan a Capi. La Ing. Valeria y Don Mateo se mueven por su lugar de trabajo, Lucía sale a manejar un ómnibus, los teros defienden su nido a los gritos y Pampa, el perro de Don Mateo, acompaña a Capi un rato.
 
+## Ideas de juegos clásicos
+
+Mecánicas tomadas de juegos conocidos, con personajes, nombres, dibujos y música propios de Capi (las reglas y mecánicas de un juego no tienen derechos de autor; los personajes y los gráficos, sí).
+
+- **Rastro de chispitas** (como las notas de Banjo-Kazooie): una fila de lucecitas celestes marca el camino hacia el próximo objetivo. Cada una suena una nota más aguda que la anterior. Cada objetivo trae una cantidad fija, así que no se pueden juntar infinitas yendo y viniendo. Con cien se desbloquea el **traje de liniero** (casco con linterna, arnés, guantes aislantes y cinturón de herramientas).
+- **Melodía del viento** (como en Zelda: The Wind Waker): en el parque eólico hay una piedra con tres flechas talladas (↓ → ↑). Tocándolas en la guitarra, Capi elige de dónde sopla el viento (tecla G o botón Guitarra). Los molinos se dan vuelta solos para quedar de frente al viento y, mientras giran, producen menos: un cartel muestra cuántos ya miran al viento y cuánto producen. Al terminar se explica el sistema de orientación (en la realidad giran unos 0,3 grados por segundo; en el juego, más rápido). Las nubes, las ráfagas, el humo y el dron siguen la nueva dirección.
+- **Limpieza de paneles** (como la mochila de agua de Super Mario Sunshine): con los días, el polvo se junta en las matrices del parque solar y producen menos; la lluvia limpia en parte. Junto al inversor hay una manguera: Capi la agarra, apunta caminando y riega con Espacio (o el botón Rociar). Cada mancha que limpia devuelve producción, y el panel de red lo muestra. En el juego la pérdida está exagerada para que se note; el dato final cuenta cuánto es en la realidad.
+- **Safari de fotos con puntaje** (como Pokémon Snap): Ana, la bióloga, presta la cámara. En el modo foto (P) se saca con Espacio, se usa el zoom con Z y X, y con F se cambia entre la vista de postal y los ojos de Capi. Cada foto de un animal recibe puntos por tamaño (entero, sin cortarlo), mirada, encuadre y pose (corriendo, comiendo, atento…), con extras por otras especies, por la luz dorada y por las rarezas; si el animal queda tapado por un árbol o una loma, no cuenta. Se guarda la mejor foto de cada especie. Con cinco especies de tres estrellas o más, Ana entrega la credencial de fotógrafo de fauna.
+- **Vitrinas de Energimundo** (como el museo de Animal Crossing): en la entrada del museo, Pepe recibe las donaciones y cuenta un dato de cada pieza. Hay tres vitrinas: hallazgos de la Expedición arqueológica, las mejores fotos del safari (dos estrellas o más) y un recuerdo de cada destino de la Gira. Completar las tres da el certificado de curador.
+
 ## Cómo se ve
 
 - **Estilo 64 bits remasterizado:** la dirección de arte de los clásicos 3D de los 64 bits, pero nítida y fluida.
@@ -137,7 +147,9 @@ En el mirador de Energimundo, frente a la central uruguaya, hay una maqueta gran
 | Ir en la camioneta eléctrica cuando el objetivo queda lejos | T |
 | Vestuario | V |
 | Álbum de chispas | B |
-| Modo foto | P (en modo foto, C saca o pone el marco de postal) |
+| Modo foto | P (en modo foto: Espacio saca la foto, Z y X zoom, F cambia la vista, C saca o pone el marco de postal) |
+| Melodía del viento | G (después de leer la piedra del parque eólico) |
+| Regar con la manguera | Espacio, mientras se tiene la manguera |
 | Silenciar el sonido | M |
 | Joystick | Palanca o cruceta para moverse y elegir; A usar, B saltar, X panel, Y vestuario, LB y RB cámara |
 

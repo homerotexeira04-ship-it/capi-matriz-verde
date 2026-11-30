@@ -1,10 +1,11 @@
 // WorldBuilder (sectores): ciudad y rambla, represa, parque eólico, parque solar + baterías, biomasa, red de transmisión y flora.
 import * as THREE from 'three';
-import { clamp, lerp, damp, smooth, noise2, rng } from './util.js';
+import { clamp, lerp, damp, smooth, noise2, rng, angDiff } from './util.js';
 import { POS, CITY_Y, B0 as B, coastD, channelD, terrainH, RES, DAM_Z, HYDRO_OFF, SOLAR_OFF } from './terrain.js';
 import { C, canvasTex, textTex, Batch, offsetWorld } from './world.js';
 import { argFlag } from './barrios.js';
 import { CAP } from './grid.js';
+import { yawEffOf } from './viento.js';
 
 export const PAL = [C.cream, C.terra, C.ochre, C.rose, C.white, 0xa9cfe0, 0xd9c6a0, 0xe0d2b4];
 
@@ -578,7 +579,9 @@ export function buildWind(w) {
   w.updaters.push((dt, st) => {
     const G = st.grid, yaw = Math.atan2(-Math.cos(G.windDir), -Math.sin(G.windDir));
     turbs.forEach((t, i) => {
-      t.nac.rotation.y = damp(t.nac.rotation.y, yaw, 0.6, dt);
+      if (!t.aimed) { t.aimed = true; t.nac.rotation.y = yaw; }   // al arrancar, ya mirando al viento
+      t.nac.rotation.y += clamp(angDiff(t.nac.rotation.y, yaw), -0.16 * dt, 0.16 * dt);   // gira a velocidad fija, por el camino más corto (en la realidad, unos 0,3° por segundo)
+      (G.yawEff || (G.yawEff = [1, 1, 1, 1, 1]))[i] = yawEffOf(t.nac.rotation.y, yaw);
       const u = G.windP.t[i], free = u.on && !u.fault, p = G.windUnit[i] / CAP.wind;
       const held = w.windHold && w.windHold.has(i);   // frenado para una inspección con dron: la pala 0 queda hacia arriba
       t.speed = damp(t.speed, held ? 0 : free ? (p > 0.01 ? 0.5 + p * 2.8 : 0.3 * G.wind) : 0, held ? 2.5 : 1.2, dt);
@@ -615,6 +618,7 @@ export function buildSolar(w) {
     arrays.push({ rows, mat, clean: 0, tilt: [0.7, -0.55, 0.4, -0.75][i], miss: [0.7, -0.55, 0.4, -0.75][i] });
     w.addInter('solar:' + i, cx, cz + 7.4, { y, ry: Math.PI, h: 3.4 });
   });
+  w.solarArrays = arrays;
   const [ix, iz] = POS.inverter, iy = w.groundAt(ix, iz);
   b.boxB(ix, iy, iz, 4.2, 2.6, 2.6, C.white); b.boxB(ix, iy + 2.6, iz, 4.5, 0.2, 2.9, 0xdad4c6); b.boxB(ix, iy + 1.9, iz, 4.24, 0.3, 2.64, C.yellow);
   for (let k = -1; k <= 1; k++) b.boxB(ix + k * 1.2, iy + 0.3, iz + 1.32, 0.8, 1.2, 0.06, 0x8c949c);

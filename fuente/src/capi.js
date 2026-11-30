@@ -252,6 +252,17 @@ export class Capi {
     b.add(new THREE.ConeGeometry(0.24, 0.34, 3), 0xd62828, 0, 0.42, 0.56, 1, 1, 0.4, Math.PI, 0, 0, 0);
     b.box(0.05, 0.22, 0.62, 0.05, 0.95, 0.025, 0x7a5a32, 0, -0.12, -0.62); b.box(0.36, -0.12, 0.62, 0.32, 0.3, 0.16, 0x9a7a4a, -0.4); b.box(0.36, -0.01, 0.66, 0.33, 0.08, 0.12, 0x7a5a32, -0.4);
     done(k, ['head']);
+    // ---- Liniero: linterna en el casco, arnés con mosquetón, guantes aislantes naranja y cinturón con herramientas ----
+    k = kit('liniero'); const hl = bat(k, 'helm');
+    hl.box(0, 0.12, 0.6, 0.2, 0.14, 0.1, 0x2b2d33); hl.add(new THREE.CylinderGeometry(0.06, 0.07, 0.04, 10), 0xfff3b0, 0, 0.12, 0.66, 1, 1, 1, Math.PI / 2, 0, 0, 0);
+    hl.box(0, 0.12, 0.08, 1.12, 0.05, 0.05, 0x2b2d33);
+    b = bat(k, 'rig');
+    for (const sx of [-1, 1]) b.box(sx * 0.3, 0.18, 0.6, 0.07, 0.75, 0.03, 0xffc420, 0, 0, sx * 0.18);
+    b.cyl(0, -0.3, 0, 0.71, 0.71, 0.1, 0x3a2a1c, 16); b.box(0.42, -0.38, 0.5, 0.16, 0.2, 0.12, 0x5a3a22, 0, -0.6); b.box(-0.42, -0.38, 0.5, 0.16, 0.2, 0.12, 0x5a3a22, 0, 0.6);
+    b.box(0.44, -0.24, 0.55, 0.03, 0.18, 0.03, 0xb0b6bd, 0, -0.6); b.box(-0.4, -0.22, 0.56, 0.04, 0.16, 0.04, 0xd62828, 0, 0.6);
+    b.add(new THREE.TorusGeometry(0.07, 0.018, 6, 12), 0xc9d1d9, 0, -0.3, 0.73, 1, 1, 1, 0, 0, 0, 0);
+    for (const part of ['armL', 'armR']) { const gl = bat(k, part); gl.sph(0, -0.556, 0, 0.17, 0xff7a1a, 1, 1); gl.cyl(0, -0.46, 0, 0.15, 0.17, 0.14, 0xff7a1a, 10); }
+    done(k);
     for (const key in K) for (const m of K[key].parts) m.visible = false;
     this.kitKey = 'clasico'; this.applyKit();
   }

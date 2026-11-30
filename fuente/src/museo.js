@@ -359,11 +359,12 @@ export class Museo {
   entrada() {
     const g = this.g, say = t => g.ui.dialog([L('capi', t)]);
     g.extras.choose('Energimundo', 'Museo de energías renovables de Salto Grande. ¿Qué querés saber?', [
-      ['¿Qué hay adentro?', 'Las salas del museo'], ['¿Cuánto sale la entrada?', 'Precio y duración'], ['¿De quién es Energimundo?', 'Dónde queda'], ['Jugar a Uruguay 2050', 'Un simulador de la matriz eléctrica hasta 2050'], ['Nada más, ¡gracias!', '']
+      ['¿Qué hay adentro?', 'Las salas del museo'], ['¿Cuánto sale la entrada?', 'Precio y duración'], ['¿De quién es Energimundo?', 'Dónde queda'], ['Jugar a Uruguay 2050', 'Un simulador de la matriz eléctrica hasta 2050'], g.vitrinas ? g.vitrinas.option() : ['Las vitrinas', ''], ['Nada más, ¡gracias!', '']
     ], i => {
       if (i === 0) say('Salas interactivas sobre las energías renovables: maquetas de la represa, pantallas gigantes, juegos y realidad aumentada. Afuera hay un sendero, el domo, el Cronomundo y el escenario a pedal.');
       if (i === 1) say('¡La entrada es gratis! El recorrido lleva por lo menos una hora, adentro y afuera.');
       if (i === 3 && g.u2050) g.u2050.open();
+      if (i === 4 && g.vitrinas) g.vitrinas.visit();
       if (i === 2) say('Es de Salto Grande, la represa que comparten Uruguay y Argentina sobre el río Uruguay. El museo está del lado uruguayo, al lado de la represa.');
     });
   }

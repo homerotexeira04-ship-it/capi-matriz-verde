@@ -1,5 +1,7 @@
 // Postproceso del diorama: resplandor de las luces (fuerte de noche), desenfoque de maqueta arriba y abajo
-// cuando la cámara se aleja, color según la hora del día y viñeta suave.
+// cuando la cámara se aleja, color según la hora del día y viñeta suave. Además, sombra en los rincones (oclusión
+// ambiental hecha solo con la profundidad, a media resolución) y, en el modo foto, profundidad de campo: queda nítido
+// lo que está en el centro de la foto y se desenfoca lo que está mucho más cerca o más lejos.
 // El juego usa siempre el nivel 2 (completo). Los niveles 1 y 0 quedan solo para pruebas (?post=1 o ?post=0 en la dirección)
 // y para equipos sin WebGL 2, que no pueden hacer el antialias en la textura.
 import * as THREE from 'three';
@@ -18,14 +20,36 @@ void main(){
   c += (texture2D(t, vUv + dir * 1.3846153846).rgb + texture2D(t, vUv - dir * 1.3846153846).rgb) * 0.3162162162;
   c += (texture2D(t, vUv + dir * 3.2307692308).rgb + texture2D(t, vUv - dir * 3.2307692308).rgb) * 0.0702702703;
   gl_FragColor = vec4(c, 1.0); }`;
-const COMP = `uniform sampler2D tScene; uniform sampler2D tBlur; uniform sampler2D tB1; uniform sampler2D tB2;
+// Oclusión ambiental con pares opuestos: sobre un plano, 1/z varía en línea recta por la pantalla, así que el promedio
+// de 1/z de dos puntos opuestos coincide con el del centro. Si los dos quedan más cerca de la cámara que eso, el
+// centro está en un rincón (pared con piso, bajo un alero) y se oscurece. Los saltos grandes (bordes) no cuentan.
+const AO = `uniform sampler2D tD; uniform float uNear; uniform float uFar; uniform float uP; uniform float uAsp; uniform float uR; varying vec2 vUv;
+float lz(vec2 uv){ float z = texture2D(tD, uv).x * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
+void main(){
+  float z0 = lz(vUv); if (z0 > 260.0) { gl_FragColor = vec4(1.0); return; }
+  float rnd = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) * 6.2832, rad = uR * uP * 0.5 / z0, occ = 0.0, wsum = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float a = rnd + float(i) * 0.7854, s = (i < 2 ? 0.55 : 1.0);
+    vec2 o = vec2(cos(a) * uAsp, sin(a)) * rad * s;
+    float za = lz(vUv + o), zb = lz(vUv - o);
+    float edge = step(abs(za - z0), 2.5 + z0 * 0.04) * step(abs(zb - z0), 2.5 + z0 * 0.04);
+    float zp = 2.0 / (1.0 / za + 1.0 / zb), dz = z0 - zp;
+    occ += edge * smoothstep(0.02, 0.35 + z0 * 0.004, dz); wsum += 1.0;
+  }
+  float ao = 1.0 - occ / wsum * smoothstep(260.0, 120.0, z0);
+  gl_FragColor = vec4(vec3(ao), 1.0); }`;
+const COMP = `uniform sampler2D tScene; uniform sampler2D tBlur; uniform sampler2D tB1; uniform sampler2D tB2; uniform sampler2D tB3;
+uniform sampler2D tAO; uniform float uAO; uniform sampler2D tD; uniform float uDof; uniform float uFz; uniform float uNear; uniform float uFar;
 uniform float uTilt; uniform float uFocusY; uniform float uBand; uniform float uBloom; uniform float uVig; uniform float uSat; uniform float uCon; uniform vec3 uTint; uniform vec2 uAspect;
 varying vec2 vUv;
+float lzc(vec2 uv){ float z = texture2D(tD, uv).x * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
   vec3 c = texture2D(tScene, vUv).rgb;
   float tw = smoothstep(uBand, uBand + 0.34, abs(vUv.y - uFocusY)) * uTilt;
+  if (uDof > 0.001) { float z = lzc(vUv), zf = uFz > 0.0 ? uFz : lzc(vec2(0.5)); tw = max(tw, uDof * smoothstep(0.2, 0.75, abs(z - zf) / (zf * 0.7 + 2.0))); }   // foto: foco en Capi (o en el centro, con sus ojos)
+  c *= mix(1.0, texture2D(tAO, vUv).r, uAO);
   c = mix(c, texture2D(tBlur, vUv).rgb, tw);
-  c += (texture2D(tB1, vUv).rgb + texture2D(tB2, vUv).rgb * 0.9) * uBloom;
+  c += (texture2D(tB1, vUv).rgb + texture2D(tB2, vUv).rgb * 0.9 + texture2D(tB3, vUv).rgb * 0.75) * uBloom;   // tres tamaños de halo: chico, mediano y amplio
   c *= uTint;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
   c = max((c - 0.18) * uCon + 0.18, 0.0);
@@ -52,21 +76,27 @@ export class Post {
     this.level = this.gl2 ? 2 : 0;
     const force = typeof window !== 'undefined' && (window.CAPI_POST ?? new URLSearchParams(location.search).get('post'));
     if (force != null && force !== '') this.level = clamp(+force, 0, 2);
+    const qa = typeof window !== 'undefined' && (window.CAPI_AO ?? new URLSearchParams(location.search).get('ao'));
+    if (qa === '0' || qa === 0) this.ao = false;   // ?ao=0 apaga la sombra de los rincones (para comparar)
     this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad);
     const half = { type: this.gl2 ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false };
     this.rt = new THREE.WebGLRenderTarget(1, 1, { samples: this.gl2 ? 4 : 0, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, stencilBuffer: true });
+    if (this.gl2) { const dt = new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type); dt.format = THREE.DepthStencilFormat; this.rt.depthTexture = dt; }   // profundidad para la oclusión y el foco
     this.h = new THREE.WebGLRenderTarget(1, 1, half); this.hb = new THREE.WebGLRenderTarget(1, 1, half); this.hc = new THREE.WebGLRenderTarget(1, 1, half);
     this.q = new THREE.WebGLRenderTarget(1, 1, half); this.qb = new THREE.WebGLRenderTarget(1, 1, half);
     this.e = new THREE.WebGLRenderTarget(1, 1, half); this.eb = new THREE.WebGLRenderTarget(1, 1, half);
+    this.f = new THREE.WebGLRenderTarget(1, 1, half); this.fb = new THREE.WebGLRenderTarget(1, 1, half);
     const sm = (fs, u) => new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
     this.mDown = sm(DOWN, { t: { value: null }, px: { value: new THREE.Vector2() } });
     this.mBright = sm(BRIGHT, { t: { value: null }, px: { value: new THREE.Vector2() }, thr: { value: 0.9 }, knee: { value: 0.25 } });
     this.mBlur = sm(BLUR, { t: { value: null }, dir: { value: new THREE.Vector2() } });
-    this.mComp = sm(COMP, { tScene: { value: null }, tBlur: { value: null }, tB1: { value: null }, tB2: { value: null },
+    this.mAO = sm(AO, { tD: { value: null }, uNear: { value: 1 }, uFar: { value: 2200 }, uP: { value: 2.7 }, uAsp: { value: 1 }, uR: { value: 0.7 } });
+    this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
+    this.mComp = sm(COMP, { tScene: { value: null }, tBlur: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null },
       uTilt: { value: 0 }, uFocusY: { value: 0.5 }, uBand: { value: 0.16 }, uBloom: { value: 0.2 }, uVig: { value: 0.2 }, uSat: { value: 1 }, uCon: { value: 1 },
-      uTint: { value: new THREE.Color(1, 1, 1) }, uAspect: { value: new THREE.Vector2(1, 1) } });
+      uTint: { value: new THREE.Color(1, 1, 1) }, uAspect: { value: new THREE.Vector2(1, 1) }, tAO: { value: null }, uAO: { value: 0 }, tD: { value: null }, uDof: { value: 0 }, uFz: { value: 0 }, uNear: { value: 1 }, uFar: { value: 2200 } });
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
     this.w = 1; this.hgt = 1;
   }
@@ -74,7 +104,7 @@ export class Post {
   setSize(w, h) {
     this.w = w; this.hgt = h; this.rt.setSize(w, h);
     const s = (t, d) => t.setSize(Math.max(1, Math.round(w / d)), Math.max(1, Math.round(h / d)));
-    s(this.h, 2); s(this.hb, 2); s(this.hc, 2); s(this.q, 4); s(this.qb, 4); s(this.e, 8); s(this.eb, 8);
+    s(this.h, 2); s(this.hb, 2); s(this.hc, 2); s(this.q, 4); s(this.qb, 4); s(this.e, 8); s(this.eb, 8); s(this.f, 16); s(this.fb, 16);
     this.mComp.uniforms.uAspect.value.set(w / h, 1);
   }
   // antes de dibujar la escena: todo va a la textura con antialias
@@ -98,13 +128,24 @@ export class Post {
     this.mDown.uniforms.t.value = this.rt.texture; this.mDown.uniforms.px.value.set(1 / this.rt.width, 1 / this.rt.height); this.pass(this.mDown, this.h);
     mb.t.value = this.h.texture; mb.px.value.set(1 / this.h.width, 1 / this.h.height); this.pass(this.mBright, this.q);
     this.blur(this.q, this.qb, 1); this.blur(this.q, this.qb, 2);
-    U.tB1.value = this.q.texture; U.tB2.value = this.black;
-    if (full) { this.mDown.uniforms.t.value = this.q.texture; this.mDown.uniforms.px.value.set(1 / this.q.width, 1 / this.q.height); this.pass(this.mDown, this.e); this.blur(this.e, this.eb, 1.5); this.blur(this.e, this.eb, 3); U.tB2.value = this.e.texture; }
+    U.tB1.value = this.q.texture; U.tB2.value = this.black; U.tB3.value = this.black;
+    if (full) { this.mDown.uniforms.t.value = this.q.texture; this.mDown.uniforms.px.value.set(1 / this.q.width, 1 / this.q.height); this.pass(this.mDown, this.e); this.blur(this.e, this.eb, 1.5); this.blur(this.e, this.eb, 3); U.tB2.value = this.e.texture;
+      this.mDown.uniforms.t.value = this.e.texture; this.mDown.uniforms.px.value.set(1 / this.e.width, 1 / this.e.height); this.pass(this.mDown, this.f); this.blur(this.f, this.fb, 1.5); this.blur(this.f, this.fb, 3); U.tB3.value = this.f.texture; }
+    // ---- sombra en los rincones (media resolución) y foco del modo foto, si hay textura de profundidad
+    const cam = o.camera, dtex = this.rt.depthTexture;
+    U.tD.value = dtex || this.white; U.uNear.value = cam.near; U.uFar.value = cam.far; this.mAO.uniforms.uNear.value = cam.near; this.mAO.uniforms.uFar.value = cam.far;
+    U.uAO.value = 0; U.tAO.value = this.white;
+    if (full && dtex && this.ao !== false) {
+      const a = this.mAO.uniforms; a.tD.value = dtex; a.uP.value = cam.projectionMatrix.elements[5]; a.uAsp.value = this.hgt / this.w;
+      this.pass(this.mAO, this.hc); this.blur(this.hc, this.hb, 1); U.tAO.value = this.hc.texture; U.uAO.value = lerp(0.55, 0.3, n) * (1 - 0.3 * st);
+    }
+    U.uDof.value = full && dtex && o.photo ? 1 : 0;
+    U.uFz.value = o.photo && o.photo !== 'fp' ? -_v.copy(o.focus).applyMatrix4(cam.matrixWorldInverse).z : 0;
     // ---- maqueta: desenfoque arriba y abajo, más fuerte cuanto más lejos está la cámara
     const tilt = full ? clamp((o.dist - 40) / 120, 0, 1) * (o.title ? 1 : 0.45) : 0;   // jugando, poco desenfoque de maqueta: el mundo se ve entero, como en los 64 bits
     U.uTilt.value = tilt;
-    if (tilt > 0.01) {
-      _v.copy(o.focus).project(o.camera); U.uFocusY.value = clamp(_v.y * 0.5 + 0.5, 0.25, 0.75); U.uBand.value = lerp(0.22, 0.12, tilt);
+    if (tilt > 0.01 || U.uDof.value > 0) {
+      if (tilt > 0.01) { _v.copy(o.focus).project(o.camera); U.uFocusY.value = clamp(_v.y * 0.5 + 0.5, 0.25, 0.75); U.uBand.value = lerp(0.22, 0.12, tilt); }
       this.blur(this.h, this.hb, 1.2); this.blur(this.h, this.hb, 2.4); U.tBlur.value = this.h.texture;
     } else U.tBlur.value = this.rt.texture;
     U.tScene.value = this.rt.texture; this.pass(this.mComp, null);

@@ -1,5 +1,6 @@
 // Modo SuperCapi para el personal (se abre escribiendo "energimundo"), contador de visitas y ajustes de pantalla.
 import { drawFace } from './ui.js';
+import { quizReport } from './preguntas.js';
 import { SEQ } from './missions.js';
 const $ = id => document.getElementById(id);
 // Cara partida al medio: a la izquierda Capi de siempre, a la derecha Capi robot (24 x 24 píxeles, como los retratos)
@@ -72,6 +73,7 @@ export class Stats {
     L.push(`Tutorial: empezado ${d.tut.start}, completo ${d.tut.done}, salteado ${d.tut.skip}`);
     L.push(`Chispas de saber encontradas: ${d.sparks} · Favores cumplidos: ${d.favors} · Juegos en la feria: ${d.feria}`);
     L.push('', 'Misiones completadas:'); for (const k in MIS) L.push(`  ${MIS[k]}: ${d.missions[k] || 0}`);
+    L.push(...quizReport(d));
     L.push('', 'Minijuegos (jugados / completados / tiempo medio):'); for (const k in MG_NAMES) { const r = d.mg[k]; if (r) L.push(`  ${MG_NAMES[k]}: ${r.n} / ${r.won} / ${r.won ? Math.round(r.sec / r.won) + ' s' : '-'}`); }
     L.push('', 'Partidas nuevas por día:'); Object.keys(d.days).sort().forEach(k => L.push(`  ${fmtDate(k)}: ${d.days[k]}`));
     return L.join('\n');

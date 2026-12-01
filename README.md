@@ -101,6 +101,17 @@ Mecánicas tomadas de juegos conocidos, con personajes, nombres, dibujos y músi
 - **Safari de fotos con puntaje** (como Pokémon Snap): Ana, la bióloga, presta la cámara. En el modo foto (P) se saca con Espacio, se usa el zoom con Z y X, y con F se cambia entre la vista de postal y los ojos de Capi. Cada foto de un animal recibe puntos por tamaño (entero, sin cortarlo), mirada, encuadre y pose (corriendo, comiendo, atento…), con extras por otras especies, por la luz dorada y por las rarezas; si el animal queda tapado por un árbol o una loma, no cuenta. Se guarda la mejor foto de cada especie. Con cinco especies de tres estrellas o más, Ana entrega la credencial de fotógrafo de fauna.
 - **Vitrinas de Energimundo** (como el museo de Animal Crossing): en la entrada del museo, Pepe recibe las donaciones y cuenta un dato de cada pieza. Hay tres vitrinas: hallazgos de la Expedición arqueológica, las mejores fotos del safari (dos estrellas o más) y un recuerdo de cada destino de la Gira. Completar las tres da el certificado de curador.
 
+## Lo que aprenden los visitantes
+
+Al cerrar cada misión, un personaje hace **una pregunta rápida** de tres opciones (se puede seguir sin responder). Cada opción equivocada corresponde a una confusión frecuente (por ejemplo, creer que los molinos guardan la energía, o que las baterías la fabrican), así que la respuesta muestra qué se entendió y qué no.
+
+- Si acierta, gana 3 chispitas y una explicación corta.
+- Si se equivoca, recibe una explicación pensada para esa confusión en particular, y después la respuesta correcta. No hay puntaje ni nota.
+- Al terminar la hora pico llega un **repaso final**: dos preguntas de misiones anteriores, elegidas al azar, para que lo aprendido vuelva a aparecer un rato después.
+- El **informe del modo SuperCapi** suma, para cada pregunta, cuántas respuestas hubo, el porcentaje de aciertos y cuál fue la opción equivocada más elegida. Así el equipo del museo ve qué conviene reforzar en la visita guiada. No se guarda ningún dato personal.
+
+Temas: el viento que afloja, la represa como reserva, las baterías del parque solar, la biomasa, el ahorro con LED, la sudestada, cuándo cargar el auto eléctrico y la hora pico.
+
 ## Cómo se ve
 
 - **Estilo 64 bits remasterizado:** la dirección de arte de los clásicos 3D de los 64 bits, pero nítida y fluida.
@@ -111,6 +122,10 @@ Mecánicas tomadas de juegos conocidos, con personajes, nombres, dibujos y músi
   - **Cámara de plataforma 3D:** de cerca la cámara queda más baja, y si Capi camina de costado con teclado, palanca o el control táctil, se va acomodando sola detrás de él, despacito. Si el jugador la gira a mano, la deja quieta 3 segundos.
   - **Capi más elástico:** se estira más al saltar y se aplasta más al caer.
   - Para comparar, `?pintura=0` en la dirección apaga las texturas pintadas.
+- **Efectos de imagen:**
+  - **Sombra en los rincones** (oclusión ambiental): se oscurece suave donde una pared se junta con el piso, bajo los aleros, entre columnas y al pie de los bancos y los monumentos. Se calcula a media resolución, solo con la profundidad de la imagen, y de noche es más leve. `?ao=0` la apaga para comparar.
+  - **Profundidad de campo en el modo foto:** Capi queda nítido y se desenfoca lo que está mucho más cerca o mucho más lejos, como con una cámara de verdad. Con la vista "ojos de Capi" hace foco en el centro de la imagen.
+  - **Resplandor en tres tamaños:** las luces tienen un halo chico, uno mediano y uno amplio, así que de noche brillan más suave y con más profundidad.
 - **Aspecto de maqueta:** cuando la cámara se aleja mucho, la parte de arriba y la de abajo de la imagen se desenfocan suavemente, como en una foto de una maqueta de verdad (jugando, apenas; en la portada, más). El color cambia con la hora (rosado al amanecer, dorado al atardecer, azul de noche) y hay una viñeta suave en los bordes.
 - **Sombras de maqueta:** el suelo se oscurece suave al pie de las manzanas y bajo cada árbol, y las nubes proyectan su sombra sobre el campo según dónde esté el sol.
 - **Noche de verdad:** cielo azul profundo y luces que resplandecen. Cada ventana tiene vida propia: con las horas se van apagando, unas tienen luz cálida y otras fría, y en algunas titila la luz azulada de la tele. Los autos llevan el haz de los faros sobre el asfalto y las luces traseras rojas; el Teatro Larrañaga, la Catedral, el frente de la represa y el monumento a Artigas se iluminan, y la cúpula de Energimundo es una tira LED que cambia de color.

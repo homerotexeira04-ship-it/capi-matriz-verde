@@ -543,9 +543,9 @@ export class Missions {
       if (m.t <= 0) {
         this.flags.m5won = true; g.stats.mission('pico'); U.timer(null); U.toast(`¡100${N}% RENOVABLE!`, 'Pasó la hora pico sin un solo apagón', 4.5); g.audio.fanfare(); g.capi.celebrate(3); g.actors.celebrate = 10; this.fw = 60; this.fwNorth = false;
         this.clearFaults(); G.energyRate = 1 / 20; G.gustiness = 0.1;
-        if (this.school) { this.schoolDone = true; setTimeout(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Así se maneja una red 100 % renovable.')], () => g.escuela.complete('pico')), 4200); return; }
+        if (this.school) { this.schoolDone = true; setTimeout(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Así se maneja una red 100 % renovable.')], () => g.preguntas.ask('pico', () => g.escuela.complete('pico'))), 4200); return; }
         this.ceremony = true; g.actors.gather(true);
-        setTimeout(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Vení a la Plaza Artigas: te armamos un escenario y te estamos esperando todos.')]), 4200);
+        setTimeout(() => g.preguntas.ask('pico', () => g.preguntas.review(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Vení a la Plaza Artigas: te armamos un escenario y te estamos esperando todos.')])), '¡Pasó la hora pico! Una pregunta rápida'), 4200);
       }
       return;
     }
@@ -556,7 +556,7 @@ export class Missions {
       if (K === 'tormenta') { G.cloudTarget = 0; G.cloud = Math.min(G.cloud, 0.3); g.vida.showRainbow(45); }   // escampa y sale el arcoíris
       const done = K, fs = Math.round(this.fossilT || 0), extra = K !== 'tormenta' ? null : L('valeria', (this.flags.first === 'dam' ? 'Cuidaste el agua primero, y el viento tardó un poco más en volver.' : 'Recuperaste potencia rápido, aunque el embalse siguió perdiendo agua un rato.') + (fs > 0 ? ` La ciudad pasó ${fs} segundos con respaldo fósil.` : ' Y la ciudad no necesitó respaldo fósil.'));
       setTimeout(() => {
-        if (this.school) { this.schoolDone = true; const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); const fin = () => { this.pending = 0; g.escuela.complete(done); }; return out.length ? U.dialog(out, fin) : fin(); }
+        if (this.school) { this.schoolDone = true; const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); const fin = () => g.preguntas.ask(done, () => { this.pending = 0; g.escuela.complete(done); }); return out.length ? U.dialog(out, fin) : fin(); }
         if (this.mode === 'rapida') { const out = this.lines(OUTRO[done]); return U.dialog(out, () => { this.pending = 0; g.quickEnd(); }); }
         if (this.mode === 'arqueo') { return U.dialog(this.lines(OUTRO.arqueo), () => { this.pending = 0; this.quietFree = true; this.start('arqueo', 1, false); g.arqueo.openVitrina(); }); }
         if (this.mode === 'dron') { return U.dialog(this.lines(OUTRO.dron), () => { this.pending = 0; this.quietFree = true; this.start('dron', 1, false); }); }
@@ -564,7 +564,8 @@ export class Missions {
         if (this.mode === 'gira') { return U.dialog(this.lines(OUTRO.gira), () => { this.pending = 0; this.quietFree = true; this.start('gira', 1, false); g.viajes.openPasaporte(); }); }
         const next = () => { this.pending = 0; this.flags = {}; this.phase++; this.save(); this.step = 0; this.preset(this.phase); this.scenario(this.key, false); this.begin(); };
         const go = done !== 'viento' ? next : () => g.extras.choose('¿Por dónde seguimos?', 'Valeria: “Tenemos dos frentes abiertos. Elegí vos el orden: igual vamos a ir a los dos.”', [['A la Central Hidroeléctrica', 'El río: energía de base, firme y regulable'], ['Al Parque Solar', 'El sol del mediodía, guardado en baterías']], i => { this.swap = i === 1; this.seq = SEQ[this.mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } next(); });
-        const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); if (out.length) U.dialog(out, go); else go();
+        const ask = () => g.preguntas.ask(done, go);   // una pregunta bisagra antes de seguir
+        const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); if (out.length) U.dialog(out, ask); else ask();
       }, 3000);
     }
   }

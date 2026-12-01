@@ -256,6 +256,7 @@ body.bigText .eTxt b{font-size:21px} body.bigText .eTxt small{font-size:15px} bo
 #bFauna small,#bVit small{color:var(--leaf);margin-left:3px;font-size:11px} #bWard,#bFauna,#bVit{white-space:nowrap;flex:none;border:2px solid #2a4374;background:var(--navy-2);border-radius:9px;padding:2px 8px;font-size:12px;font-weight:900}
 #bWard:hover,#bFauna:hover,#bVit:hover{border-color:var(--sun)}
 #bView{font-size:14px}
+#choice button.qSkip{opacity:.72;background:transparent;box-shadow:none}
 #vitrinas .oBox{width:min(980px,96vw)} #vtFact{min-height:44px;margin:8px 0;padding:8px 12px;border-radius:10px;background:#0f1f3d;font-size:14px;text-align:left} #vtFact b{color:var(--sun)} #vtList{display:grid;gap:12px;width:100%;max-height:min(54vh,560px);overflow:auto;padding-right:4px;box-sizing:border-box} .vtCase{width:100%;box-sizing:border-box}
 .vtCase{border:3px solid #8fd3ff55;border-radius:14px;padding:8px 10px;background:linear-gradient(180deg,#1b3560,#102347);box-shadow:inset 0 0 24px #8fd3ff22} .vtCase h3{margin:0 0 6px;font:20px 'Lilita One','Arial Black',sans-serif;color:var(--sun)} .vtCase h3 small{font-size:14px;color:#cfe3ff}
 .vtGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px} .vtCard{display:grid;gap:4px;justify-items:center;text-align:center;padding:6px;border-radius:10px;background:#0f1f3d;border:0;color:inherit;font:inherit;cursor:pointer} .vtCard canvas,.vtCard img{width:100%;aspect-ratio:3/2;height:auto;object-fit:cover;border-radius:6px;border:2px solid #efe6d2} .vtCard:focus-visible{outline:3px solid var(--sun)}
@@ -876,7 +877,7 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 1830965, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 1843518, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

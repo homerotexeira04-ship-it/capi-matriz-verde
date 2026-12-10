@@ -46,8 +46,8 @@ export const POS = {
   puerto: [-89.5, 41.2], muelle: { z: 47.5, x0: -96, x1: -117 }, faro: [-107.5, 62.5], orilla: { z: 47.5, x0: -149, x1: -164 },
   startCapi: [-31.2, 31.4],
   // Energimundo, en la margen oriental de la represa (armado a partir de fotos del lugar)
-  museo: { x0: -86, x1: -51, z0: -96, z1: -50 }, edificio: { x0: -75, x1: -58, z0: -82.5, z1: -75 },
-  crono: [-66.5, -69], domo: [-58.5, -60.5], portal: [-68, -56.4], escenario: { x0: -55, x1: -51.8, z0: -74.5, z1: -67 }
+  museo: { x0: -86, x1: -51, z0: -96, z1: -50 }, edificio: { x0: -65, x1: -51.1, z0: -71.5, z1: -67.5 },
+  crono: [-59.6, -62.4], domo: [-62.9, -78.3], portal: [-66, -54.9], escenario: { x0: -75.8, x1: -72.8, z0: -81.6, z1: -75.6 }
 };
 
 // Zonas planas (sin ondulación) con borde difuminado: [x0, x1, z0, z1]

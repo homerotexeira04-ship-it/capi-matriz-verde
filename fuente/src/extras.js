@@ -52,10 +52,10 @@ const SPARKS = [
   [-150, -100.2, 0, 'el puente sobre la represa', 'El puente sobre la represa de Salto Grande une Salto con Concordia desde 1982. Por arriba pasan autos y camiones, y tiene también vía de tren.'],
   [-6, -8.4, 0, 'el borde de la cancha del barrio', 'Un motor eléctrico convierte en movimiento casi toda la energía que recibe; un motor a nafta pierde la mayor parte en calor. Por eso los autos eléctricos gastan mucha menos energía.'],
   // Energimundo
-  [-63.2, -70, 0, 'la plaza del Cronomundo', 'El Cronomundo de Energimundo es un reloj de sol: la sombra marca la hora solar en números romanos, de 5 en 5 minutos, y sobre otra escala marca también la fecha.'],
-  [-58.5, -55.6, 0, 'la vuelta del domo', 'Un domo geodésico es una cúpula armada con triángulos: reparte el peso por toda la estructura y cubre mucho espacio con poco material. El de Energimundo funciona como cine.'],
-  [-56.4, -66.4, 0, 'las bicicletas del escenario', 'En el escenario a pedal de Energimundo el público pedalea bicicletas generadoras: con las piernas se produce la electricidad del espectáculo.'],
-  [-64.8, -89.2, 0, 'el sendero de las estaciones', 'El sendero de Energimundo muestra seis energías renovables: solar, eólica, hidráulica, biomasa, mareomotriz y geotérmica. En Uruguay las dos últimas no se usan para generar electricidad.'],
+  [-56.6, -63.6, 0, 'la plaza del Cronomundo', 'El Cronomundo de Energimundo es un reloj de sol: la sombra marca la hora solar en números romanos, de 5 en 5 minutos, y sobre otra escala marca también la fecha.'],
+  [-59.6, -78.3, 0, 'la vuelta del domo', 'Un domo geodésico es una cúpula armada con triángulos: reparte el peso por toda la estructura y cubre mucho espacio con poco material. El de Energimundo funciona como cine.'],
+  [-71.2, -78.6, 0, 'el escenario a pedal', 'En el escenario a pedal de Energimundo el público pedalea bicicletas generadoras: con las piernas se produce la electricidad del espectáculo.'],
+  [-58.4, -82.4, 0, 'el sendero de las estaciones', 'El sendero de Energimundo muestra seis energías renovables: solar, eólica, hidráulica, biomasa, mareomotriz y geotérmica. En Uruguay las dos últimas no se usan para generar electricidad.'],
   // Geografía nueva: plaza, lago y naranjales
   [-40.2, 47.2, 0, 'el monumento de la Plaza Artigas', 'El monumento a Artigas de la plaza que lleva su nombre, en Salto, es obra del escultor Edmundo Prati y se inauguró el 29 de septiembre de 1940.'],
   [-85, -118, 0, 'la orilla del lago de Salto Grande', 'Al cerrar la represa se formó el lago de Salto Grande: ocupa 783 km² y se estira unos 140 km río arriba.'],

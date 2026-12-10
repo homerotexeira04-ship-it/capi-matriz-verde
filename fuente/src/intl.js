@@ -64,7 +64,7 @@ export function buildIntlConcordia(w) {
 // ---------- Recorrido ----------
 // Las rutas se dibujan como curvas Catmull-Rom (igual que world.road): el ómnibus sigue la misma curva para no salirse del asfalto
 const ROAD_N = [[-44, 11], [-44, 0], [-44.6, -7], [-46, -12]];
-const ROAD_M = [[-46, -42], [-47, -52], [-47.6, -72], [-49, -90], [-56, -99.2], [-70, -100.4], [-86.4, -100.2]];
+const ROAD_M = [[-46, -42], [-47, -52], [-45.6, -60], [-43.4, -66.8], [-36, -67.2], [-12, -67.2], [-5.6, -69.4], [-3.8, -76], [-3.8, -94], [-6.4, -100.4], [-20, -101.4], [-56, -101.4], [-70, -100.6], [-86.4, -100.2]];
 const ROAD_A = [[-166, -100.2], [-174, -99.6], [-179, -93], [-178.6, -84], [-177.4, -77]];
 const CREST_Z = -100.4;
 function curve(pts, step = 1) {
@@ -195,7 +195,7 @@ export class Internacional {
     // Cruces donde hay que ceder el paso (entrada a la calle -28, cruce de la calle del Barrio Norte, entrada a la calle 12)
     // (el punto de espera queda 6 m antes del cruce: el frente del ómnibus va 5,6 m adelante de su centro)
     this.yields = [{ s: 0.4, x: -28, z: 55, r: 8 }, { s: near(-44.6, -6.1, mid, n), x: -44, z: -1, r: 8 }, { s: near(-44, 6.4, mid, n), x: -44, z: 12, r: 9 }];
-    this.ride0 = [near(-49, -90, 0, mid), near(-178.6, -84, 0, mid)]; this.ride1 = [near(-178.6, -84, mid, n), near(-49, -90, mid, n)];
+    this.ride0 = [near(-3.8, -90, 0, mid), near(-178.6, -84, 0, mid)]; this.ride1 = [near(-178.6, -84, mid, n), near(-3.8, -90, mid, n)];
     // Ómnibus
     const m = coachMesh(); this.m = m; sc.add(m.g);
     this.s = 0; this.v = 0; this.state = 'dwell'; this.wait = 8; this.ei = this.events.findIndex(e => e.at === 'salto'); this.y = CITY_Y; this.yieldT = 0; this.blockT = 0; this.honkT = 0; this.ghost = 0; this.at = 'salto';

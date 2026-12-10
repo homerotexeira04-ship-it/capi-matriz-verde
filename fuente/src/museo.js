@@ -13,7 +13,7 @@ import { argFlag } from './barrios.js';
 const $ = id => document.getElementById(id);
 const L = (who, text) => ({ who, text });
 // La flora al azar no planta dentro del predio (los árboles del museo se plantan a mano)
-export const CLEAR4 = [[POS.museo.x0, POS.museo.x1, POS.museo.z0, POS.museo.z1], [POS.museo.x0 + 2, POS.museo.x1, POS.museo.z1 - 1, POS.museo.z1 + 9.5]];   // y el pasto frente a las letras
+export const CLEAR4 = [[POS.museo.x0, POS.museo.x1, POS.museo.z0, -68.4], [POS.museo.x0, -44, -68.4, POS.museo.z1], [-50, -2, -106, -97], [-48, -38, -68, -50]];   // y el pasto frente a las letras
 // El predio se arma en sus coordenadas de siempre (locales) y main.js lo ubica junto a la represa con una vista desplazada
 const [MX, MZ] = MUSEO_OFF, loc = r => ({ x0: r.x0 - MX, x1: r.x1 - MX, z0: r.z0 - MZ, z1: r.z1 - MZ }), lp = p => [p[0] - MX, p[1] - MZ];
 const LP = { edificio: loc(POS.edificio), crono: lp(POS.crono), domo: lp(POS.domo), portal: lp(POS.portal), escenario: loc(POS.escenario) };
@@ -188,9 +188,9 @@ function frame(w, glow, led, quads, lines, quad, o, outerB, bollardW, lightsB) {
 }
 // Dónde va cada pieza (coordenadas del predio, medidas sobre la foto satelital; el norte del juego es el lado de la represa)
 // Orientación: el Acceso CTM es el camino del sur del predio, el camino vecinal el del este y la represa queda al norte.
-const BLD = { ox: 28.77, oz: -14.22, th: 0, k: 0.67 }, FE = { x0: 33.6, x1: 51, z0: -88.5, z1: -82.5 };
-const DOMO_F = { ox: 51.1, oz: -80.3, th: Math.PI / 2 }, STAGE_F = { ox: 39.8, oz: -80.6, th: Math.PI / 2 }, RRPP_F = { ox: 129.2, oz: -42, th: Math.PI / 2 };
-const LETRAS_F = { ox: 47.0, oz: -67.8, th: 0 }, PORTAL_F = { ox: 48.0, oz: -56.9, th: 0 };
+const BLD = { ox: 104.5, oz: -83, th: Math.PI, k: 1 };
+const DOMO_F = { ox: 79, oz: -91.5, th: Math.PI / 2 }, STAGE_F = { ox: 57.4, oz: -88.5, th: Math.PI / 2 }, RRPP_F = { ox: 163.75, oz: -44.25, th: Math.PI / 2, k: 1.25 };
+const LETRAS_F = { ox: 72.8, oz: -72.4, th: 0 }, PORTAL_F = { ox: 59.0, oz: -55.4, th: 0 };
 
 export function buildMuseo(w) {
   const b = w.batch, gb = w.glassBatch, R = w.rand, M = w.mats, gy = (x, z) => w.terrainAt(x, z);
@@ -209,125 +209,116 @@ export function buildMuseo(w) {
   const line = (ax, ay, az, bx, by, bz) => lines.push(ax, ay, az, bx, by, bz);
   const bollard = (x, z) => { const y = gy(x, z); b.cyl(x, y, z, 0.09, 0.1, 0.5, 0xd9d6cf, 8); led.box(x, y + 0.42, z, 0.12, 0.05, 0.12, 0xfff3d6); w.addCircle(x, z, 0.12); };
 
-  // El edificio, paralelo al Acceso CTM y pegado al camino vecinal, con la fachada hacia el Acceso; la torre en la punta oeste
   const inF = o => frame(w, glow, led, quads, lines, quad, o, b, bollard, lights).ctx;
+  // ---------- Edificio de Energimundo, según la foto satelital y las fotos de la fachada ----------
+  // Se arma en su marco: la fachada de entrada mira a +z y el largo va sobre x, desde la torre (x = 0) hasta el bloque
+  // bajo del otro extremo. Girado 180°, la entrada queda al norte, hacia la explanada de pedregullo, y la torre al este,
+  // del lado del camino vecinal. De este a oeste: torre negra, marquesina con los mástiles, caja de vidrio, pared roja,
+  // galería gris con su talud y el bloque bajo negro. Medidas del satélite (unos 44 × 10 m más los agregados) a la mitad.
   { const { w, b, gb, glow, led, quad, line, plant, gy, rod } = inF(BLD);
-  // ---------- Edificio principal: largo y bajo, chapa roja en franjas, techo plateado ----------
-  const { x0, x1, z0, z1 } = FE, y = gy((x0 + x1) / 2, (z0 + z1) / 2), yb = y + 0.25, H = 3.3, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, L = x1 - x0, D = z1 - z0;
-  {
-    b.boxB(cx, y - 0.4, cz, L + 0.4, 0.65, D + 0.4, CONC);
-    b.boxB(cx, yb, cz, L - 0.2, H, D - 0.2, 0x2a2a2e);
-    // la chapa roja: paneles de dos o tres tonos (como el policarbonato de verdad), con las ondas marcadas
-    const reds = [0xb42a30, 0x9a2127, 0xc6363b, 0xa8262c];
-    const clad = (face, from, to, ylo, yhi) => {
-      const n = Math.max(1, Math.round((to - from) / 1.55)), pw = (to - from) / n, rows = 3, rh = (yhi - ylo) / rows;
-      for (let i = 0; i < n; i++) for (let r = 0; r < rows; r++) {
-        const c = reds[(i * 3 + r * 5 + (i >> 1)) % reds.length], u = from + (i + 0.5) * pw, v = ylo + (r + 0.5) * rh;
-        if (face === 'S') b.box(u, v, z1 + 0.04, pw, rh, 0.08, c); else if (face === 'N') b.box(u, v, z0 - 0.04, pw, rh, 0.08, c);
-        else b.box(face === 'E' ? x1 + 0.04 : x0 - 0.04, v, u, 0.08, rh, pw, c);
-      }
-      for (let v = ylo + 0.2; v < yhi; v += 0.2) {   // ondas de la chapa
-        if (face === 'S') b.box((from + to) / 2, v, z1 + 0.09, to - from, 0.035, 0.03, 0x7a1a1f);
-        else if (face === 'N') b.box((from + to) / 2, v, z0 - 0.09, to - from, 0.035, 0.03, 0x7a1a1f);
-        else b.box(face === 'E' ? x1 + 0.09 : x0 - 0.09, v, (from + to) / 2, 0.03, 0.035, to - from, 0x7a1a1f);
-      }
-      // franja de arriba más clara: el policarbonato deja pasar la luz
-      if (face === 'S' || face === 'N') b.box((from + to) / 2, yhi - 0.12, face === 'S' ? z1 + 0.1 : z0 - 0.1, to - from, 0.22, 0.03, 0xe0676b);
+    const y = gy(11, -2.7), yb = y + 0.2, H = 3.4, L0 = 2.8, L1 = 22, D = 5.4, cx = (L0 + L1) / 2;
+    const reds = [0xb42a30, 0x9a2127, 0xc6363b, 0xa8262c], RED_L = 0xe0676b, GROOVE = 0x7a1a1f;
+    // chapa roja: paneles de varios tonos (es policarbonato), ondas horizontales claras y la franja de arriba más clara
+    const clad = (x0, x1, z, ylo, yhi, out = 1) => {
+      const n = Math.max(1, Math.round((x1 - x0) / 1.4)), pw = (x1 - x0) / n, rows = 3, rh = (yhi - ylo) / rows;
+      for (let i = 0; i < n; i++) for (let r = 0; r < rows; r++) b.box(x0 + (i + 0.5) * pw, ylo + (r + 0.5) * rh, z + out * 0.04, pw, rh, 0.08, reds[(i * 3 + r * 5 + (i >> 1)) % 4]);
+      for (let v = ylo + 0.17; v < yhi - 0.05; v += 0.17) b.box((x0 + x1) / 2, v, z + out * 0.09, x1 - x0, 0.03, 0.025, (Math.round(v * 6) % 2) ? GROOVE : 0xe8a0a3);
+      b.box((x0 + x1) / 2, yhi - 0.13, z + out * 0.1, x1 - x0, 0.24, 0.03, RED_L);
     };
-    clad('S', x0, 35.2, yb, yb + H); clad('S', 40, 45.4, yb + 2.1, yb + H); clad('S', 45.4, x1, yb + 2.2, yb + H);
-    clad('N', x0, x1, yb + 1.5, yb + H); b.box(cx, yb + 0.75, z0 - 0.05, L, 1.5, 0.1, BLACK);    // atrás: zócalo negro, chapa arriba
-    clad('E', z0, z1, yb, yb + H);
-    // techo de chapa plateada con lucernarios
-    b.boxB(cx, yb + H, cz, L + 0.3, 0.14, D + 0.3, 0xc4c8cc);
-    for (let x = x0 + 0.2; x < x1; x += 0.45) b.box(x, yb + H + 0.17, cz, 0.06, 0.05, D + 0.2, 0xa9adb3);
-    for (const lx of [37.5, 42.5, 47.5]) { gb.box(lx, yb + H + 0.3, cz, 2.2, 0.3, 1.6, 0xffffff); b.box(lx, yb + H + 0.46, cz, 2.3, 0.04, 1.7, 0xdfe5ea); }
-    b.boxB(46.5, yb + H + 0.14, z0 + 1.2, 1.4, 0.6, 0.9, 0xa9aeb5);   // equipo de aire en el techo
-    // galería: pórtico gris oscuro con columnas cuadradas y vidrio oscuro detrás, sobre un muro de contención gris
-    const gz = z1 + 0.95;
-    b.box((45.4 + x1) / 2, yb + 2.02, gz, x1 - 45.4 + 0.2, 0.26, 0.3, 0x4a4d53);
-    for (let x = 45.6; x <= x1 + 0.01; x += 1.12) { b.boxB(x, yb, gz, 0.2, 1.9, 0.24, 0x4a4d53); w.addCircle(x, gz, 0.18); }
-    gb.box((45.4 + x1) / 2, yb + 1.05, z1 + 0.06, x1 - 45.4, 2.0, 0.04, 0xffffff); glow.box((45.4 + x1) / 2, yb + 1.05, z1 - 0.05, x1 - 45.6, 1.9, 0.04, 0xffffff);
-    b.boxB((45 + x1) / 2, y, z1 + 1.9, x1 - 45 + 0.3, 0.55, 0.22, 0x6b6e73);    // muro de contención
-    b.boxB((45 + x1) / 2, y, z1 + 2.5, x1 - 45 + 0.3, 0.28, 1.0, 0x6f9a47);     // talud de pasto
-    w.addSolid(45, x1 + 0.2, z1 + 1.78, z1 + 2.02, y + 0.55);
-    w.addSolid(x0, x1, z0, z1, yb + H + 0.3); w.addOcc(x0, x1, z0, z1, yb + H + 0.3);
-  }
-  // ---------- Torre negra de paneles con puntos blancos, con la otra entrada y las letras ----------
-  {
-    const tx0 = 30.2, tx1 = 33.9, tz0 = z0 - 0.7, tz1 = z1 + 0.7, TH = 5.6, tcx = (tx0 + tx1) / 2, tcz = (tz0 + tz1) / 2;
-    b.boxB(tcx, yb, tcz, tx1 - tx0, TH, tz1 - tz0, 0x17171b);
-    b.boxB(tcx, yb + TH, tcz, tx1 - tx0 + 0.06, 0.08, tz1 - tz0 + 0.06, 0x2b2b30);
-    // juntas de los paneles y puntos en las caras que se ven (oeste y sur)
-    for (let v = yb + 0.95; v < yb + TH; v += 0.95) { b.box(tx0 - 0.02, v, tcz, 0.03, 0.03, tz1 - tz0, 0x34343a); b.box(tcx, v, tz1 + 0.02, tx1 - tx0, 0.03, 0.03, 0x34343a); }
-    for (let u = tz0 + 1.1; u < tz1; u += 1.1) b.box(tx0 - 0.02, yb + TH / 2, u, 0.03, TH, 0.03, 0x34343a);
-    for (let u = tx0 + 1.2; u < tx1; u += 1.2) b.box(u, yb + TH / 2, tz1 + 0.02, 0.03, TH, 0.03, 0x34343a);
-    let k = 0;
-    for (let v = yb + 0.35; v < yb + TH - 0.2; v += 0.48) for (let u = tz0 + 0.3; u < tz1 - 0.2; u += 0.55) { k++; if (k % 3 === 0 || (v < yb + 2.9 && Math.abs(u - tcz) < 1.5)) continue; led.box(tx0 - 0.03, v + ((k * 7) % 5) * 0.04, u + ((k * 3) % 4) * 0.05, 0.03, 0.07, 0.07, 0xf4f4f4); }
-    for (let v = yb + 0.35; v < yb + TH - 0.2; v += 0.48) for (let u = tx0 + 0.3; u < tx1 - 0.2; u += 0.55) { k++; if (k % 3 === 0) continue; led.box(u + ((k * 3) % 4) * 0.05, v + ((k * 7) % 5) * 0.04, tz1 + 0.03, 0.07, 0.07, 0.03, 0xf4f4f4); }
-    // entrada oeste: vidrios de colores, cartel ENERGIMUNDO blanco y el isotipo
-    b.box(tx0 - 0.12, yb + 2.65, tcz, 0.2, 0.7, 2.8, 0x101014); quad('word', tx0 - 0.23, yb + 2.65, tcz, 2.6, 0.4, -PI / 2);
-    quad('iso', tx0 - 0.05, yb + 3.75, tcz - 1.5, 0.75, 0.7, -PI / 2);
-    const vid = [0xd8453c, 0x2f6fe4, 0xffc93c, 0x1fb5ad, 0xe6007e];
-    for (let i = 0; i < 5; i++) gb.box(tx0 - 0.04, yb + 1.1, tcz - 1.0 + i * 0.5, 0.04, 2.2, 0.46, vid[i]);
-    glow.box(tx0 + 0.05, yb + 1.1, tcz, 0.04, 2.1, 2.4, 0xffffff);
-    w.addSolid(tx0, tx1, tz0, tz1, yb + TH); w.addOcc(tx0, tx1, tz0, tz1, yb + TH);
-  }
-  // ---------- Entrada principal: puertas de vidrio, marquesina curva y mástiles con tensores ----------
-  {
-    const ex0 = 35.4, ex1 = 39.8, ez = z1;
-    b.boxB((ex0 + ex1) / 2, yb, ez + 0.55, ex1 - ex0, 2.6, 1.1, 0x1b1b20);
-    gb.box((ex0 + ex1) / 2, yb + 1.2, ez + 1.12, ex1 - ex0 - 0.3, 2.3, 0.04, 0xffffff); glow.box((ex0 + ex1) / 2, yb + 1.2, ez + 1.05, ex1 - ex0 - 0.4, 2.2, 0.04, 0xffffff);
-    for (let x = ex0 + 0.15; x <= ex1 - 0.1; x += 0.73) b.box(x, yb + 1.2, ez + 1.14, 0.06, 2.4, 0.06, 0x101014);
-    b.box((ex0 + ex1) / 2, yb + 0.95, ez + 1.15, ex1 - ex0 - 0.2, 0.05, 0.05, 0xcfd3d8);    // tiradores
-    // marquesina: chapa clara apenas curvada, sobre columnas blancas en V
-    const mz0 = ez + 0.1, mz1 = ez + 3.6, my = yb + 3.25;
-    for (let i = 0; i < 4; i++) { const zz = mz0 + (i + 0.5) * (mz1 - mz0) / 4, yy = my + Math.sin((i + 0.5) / 4 * PI) * 0.22 - i * 0.07; b.box((ex0 + ex1) / 2, yy, zz, ex1 - ex0 + 1.6, 0.07, (mz1 - mz0) / 4 + 0.05, 0xece6d6, 0, 0.06 - i * 0.04); }
-    for (let x = ex0 - 0.7; x <= ex1 + 0.8; x += 0.55) b.box(x, my - 0.06, (mz0 + mz1) / 2, 0.05, 0.08, mz1 - mz0, 0xcfc8b6);
-    for (const bx of [ex0 + 0.2, ex1 - 0.2]) { rod(bx - 0.5, y, mz1 - 0.6, bx, my - 0.05, mz1 - 0.2, 0.08, WHITE); rod(bx + 0.5, y, mz1 - 0.6, bx, my - 0.05, mz1 - 0.2, 0.08, WHITE); w.addCircle(bx, mz1 - 0.6, 0.6); }
-    for (const mx of [ex0 - 0.6, ex1 + 0.4]) {
-      rod(mx, yb + H, ez - 0.6, mx + 0.25, yb + H + 5.2, ez - 1.1, 0.1, WHITE);
-      for (let j = 0; j < 5; j++) line(mx + 0.22, yb + H + 4.9 - j * 0.32, ez - 1.05, mx - 0.6 + j * 0.85 * (mx < 37 ? 1 : 0.4), my + 0.15, mz0 + 0.6 + j * 0.6);
+    b.boxB(cx, y - 0.35, -D / 2, L1 - L0 + 0.3, 0.55, D + 0.3, CONC);
+    b.boxB(cx, yb, -D / 2, L1 - L0, H, D, 0x2a2a2e);
+    clad(L0, 15.4, 0, yb, yb + H);                                         // fachada de entrada: roja entera
+    clad(15.4, 19.6, -0.02, yb + 2.15, yb + H);                            // sobre la galería, solo la franja roja
+    b.box(17.5, yb + 1.05, -0.05, 4.2, 2.1, 0.08, 0x1d1d22);
+    // bloque bajo del extremo oeste: chapa negra abajo y la franja roja retirada arriba
+    b.boxB(20.8, yb, -D / 2, 2.4, 2.3, D + 0.04, 0x17171b); for (let v = yb + 0.15; v < yb + 2.3; v += 0.17) { b.box(20.8, v, 0.03, 2.4, 0.03, 0.02, 0x2a2a30); b.box(L1 + 0.03, v, -D / 2, 0.02, 0.03, D, 0x2a2a30); }
+    clad(19.6, L1, -0.35, yb + 2.3, yb + H);
+    for (const wx of [20.2, 21.4]) { gb.box(wx, yb + 1.3, 0.05, 0.5, 0.6, 0.03, 0xffffff); glow.box(wx, yb + 1.3, 0.0, 0.45, 0.55, 0.02, 0xffffff); }
+    // fachada de atrás (al camino): zócalo negro con ventanitas y la chapa roja arriba; el otro extremo, rojo
+    b.box(cx, yb + 1.1, -D - 0.05, L1 - L0, 2.2, 0.1, 0x17171b);
+    for (let x = L0 + 1.4; x < L1 - 1; x += 2.6) { gb.box(x, yb + 1.3, -D - 0.11, 0.9, 0.55, 0.03, 0xffffff); glow.box(x, yb + 1.3, -D - 0.06, 0.85, 0.5, 0.02, 0xffffff); }
+    clad(L0, L1, -D, yb + 2.2, yb + H, -1);
+    // techo plateado con lucernarios y equipos
+    b.boxB(cx, yb + H, -D / 2, L1 - L0 + 0.3, 0.12, D + 0.3, 0xc6cacd);
+    for (let x = L0 + 0.2; x < L1; x += 0.42) b.box(x, yb + H + 0.15, -D / 2, 0.05, 0.05, D + 0.2, 0xaab0b5);
+    for (const lx of [6.4, 10.2, 14.0, 17.8]) { gb.box(lx, yb + H + 0.32, -1.3, 2.0, 0.34, 1.3, 0xffffff); b.box(lx, yb + H + 0.5, -1.3, 2.1, 0.04, 1.4, 0xdfe5ea); }
+    b.boxB(12.5, yb + H + 0.12, -4.2, 1.6, 0.6, 1.0, 0xa9aeb5); b.boxB(16.4, yb + H + 0.12, -4.2, 1.2, 0.5, 0.9, 0xa9aeb5);
+    w.addSolid(L0, L1, -D, 0, yb + H + 0.2); w.addOcc(L0, L1, -D, 0, yb + H + 0.2);
+    // galería: pórtico gris con columnas cuadradas, vidrio oscuro detrás, muro de contención y talud de pasto delante
+    const gx0 = 15.4, gx1 = 19.6, gd = 1.4;
+    b.box((gx0 + gx1) / 2, yb + 2.05, gd, gx1 - gx0 + 0.2, 0.24, 0.3, 0x4a4d53); b.boxB((gx0 + gx1) / 2, yb + 2.17, gd / 2, gx1 - gx0 + 0.2, 0.08, gd + 0.3, 0x4a4d53);
+    for (let x = gx0 + 0.1; x <= gx1 + 0.01; x += (gx1 - gx0 - 0.2) / 4) { b.boxB(x, yb, gd, 0.2, 2.05, 0.22, 0x4a4d53); w.addCircle(x, gd, 0.16); }
+    gb.box((gx0 + gx1) / 2, yb + 1.05, 0.06, gx1 - gx0, 2.0, 0.04, 0xffffff); glow.box((gx0 + gx1) / 2, yb + 1.05, -0.02, gx1 - gx0 - 0.2, 1.9, 0.03, 0xffffff);
+    b.boxB((gx0 + gx1) / 2 + 0.6, y, gd + 0.75, gx1 - gx0 + 2.6, 0.5, 0.2, 0x6b6e73);
+    b.add(new THREE.BoxGeometry(1, 1, 1), 0x6f9a47, (gx0 + gx1) / 2 + 0.6, y + 0.18, gd + 1.6, gx1 - gx0 + 2.6, 0.32, 1.5, -0.25, 0, 0, 0.02);
+    w.addSolid(gx0 - 0.4, L1 + 0.6, gd + 0.65, gd + 0.85, y + 0.5);
+    // ---------- Torre negra: paneles con puntos blancos; en su cara del extremo, la otra entrada con ENERGIMUNDO ----------
+    { const t0 = 0, t1 = L0, tz0 = -D - 0.3, tz1 = 0.7, TH = 5.6, tcz = (tz0 + tz1) / 2;
+      b.boxB((t0 + t1) / 2, yb, tcz, t1 - t0, TH, tz1 - tz0, 0x16161a); b.boxB((t0 + t1) / 2, yb + TH, tcz, t1 - t0 + 0.06, 0.08, tz1 - tz0 + 0.06, 0x2b2b30);
+      for (let v = yb + 0.7; v < yb + TH; v += 0.7) { b.box(t0 - 0.02, v, tcz, 0.03, 0.03, tz1 - tz0, 0x33333a); b.box((t0 + t1) / 2, v, tz1 + 0.02, t1 - t0, 0.03, 0.03, 0x33333a); }
+      for (let u = tz0 + 1.15; u < tz1; u += 1.15) b.box(t0 - 0.02, yb + TH / 2, u, 0.03, TH, 0.03, 0x33333a);
+      for (let u = t0 + 0.93; u < t1; u += 0.93) b.box(u, yb + TH / 2, tz1 + 0.02, 0.03, TH, 0.03, 0x33333a);
+      let k = 0;   // un punto blanco por panel, corrido para que no se vea en grilla
+      for (let v = yb + 0.35; v < yb + TH - 0.2; v += 0.35) for (let u = tz0 + 0.3; u < tz1 - 0.2; u += 0.575) { k++; if (k % 2 || (v < yb + 3.3 && Math.abs(u - tcz) < 1.7)) continue; led.box(t0 - 0.03, v, u + ((k * 7) % 5) * 0.07, 0.03, 0.07, 0.07, 0xf4f4f4); }
+      for (let v = yb + 0.35; v < yb + TH - 0.2; v += 0.35) for (let u = t0 + 0.25; u < t1 - 0.1; u += 0.465) { k++; if (k % 2) continue; led.box(u + ((k * 3) % 4) * 0.05, v, tz1 + 0.03, 0.07, 0.07, 0.03, 0xf4f4f4); }
+      // entrada del extremo: hueco oscuro, banda negra con ENERGIMUNDO en blanco, isotipo arriba y vidrios de colores
+      b.box(t0 - 0.05, yb + 1.4, tcz, 0.12, 2.8, 3.0, 0x0e0e11); b.box(t0 - 0.16, yb + 3.05, tcz, 0.22, 0.65, 3.2, 0x121216);
+      quad('word', t0 - 0.28, yb + 3.05, tcz, 2.7, 0.42, -PI / 2); quad('iso', t0 - 0.06, yb + 3.95, tcz - 0.4, 0.62, 0.58, -PI / 2);
+      const vid = [0xd8453c, 0x2f6fe4, 0xffc93c, 0xd8453c, 0x1fb5ad, 0xe6007e];
+      for (let i = 0; i < 6; i++) { b.box(t0 - 0.08, yb + 1.15, tcz - 1.25 + i * 0.5, 0.03, 2.2, 0.44, vid[i]); b.box(t0 - 0.1, yb + 1.15, tcz - 1.5 + i * 0.5, 0.04, 2.3, 0.05, 0x0b0b0e); }
+      glow.box(t0 + 0.05, yb + 1.15, tcz, 0.04, 2.1, 2.8, 0xffffff);
+      w.addSolid(t0, t1, tz0, tz1, yb + TH); w.addOcc(t0, t1, tz0, tz1, yb + TH);
     }
-    w.addSolid(ex0, ex1, ez, ez + 1.1, yb + 2.6);
-    w.addInter('museo:entrada', (ex0 + ex1) / 2, ez + 2.2, { console: false, y, h: 4.6 });
-    // araucaria con su cantero de pasto y cordón curvo
-    b.boxB(32.6, y, z1 + 2.0, 3.8, 0.08, 3.4, 0x6f9a47); b.boxB(32.6, y, z1 + 3.75, 3.9, 0.14, 0.16, CONC); b.boxB(34.55, y, z1 + 2.0, 0.16, 0.14, 3.6, CONC);
-    plant('arauca', 33.0, z1 + 2.3, 1.12);
-  }
-  // ---------- Caja de vidrio con el isotipo en colores, sobre un deck de madera ----------
-  {
-    const px0 = 40.5, px1 = 45.2, pz0 = z1, pz1 = z1 + 2.5, ph = 2.95, pcx = (px0 + px1) / 2;
-    b.boxB(pcx + 0.3, y, (pz0 + pz1) / 2 + 0.35, px1 - px0 + 1.8, 0.24, pz1 - pz0 + 1.3, C.wood); w.addPlatform(px0 - 0.6, px1 + 1.2, pz0, pz1 + 1.0, y + 0.24);
-    for (let x = px0 - 0.5; x < px1 + 1.2; x += 0.3) b.box(x, y + 0.245, (pz0 + pz1) / 2 + 0.35, 0.02, 0.01, pz1 - pz0 + 1.2, 0x7a5a3c);
-    const fy = y + 0.24;
-    for (const sx of [px0, px1]) for (const sz of [pz0 + 0.05, pz1]) b.boxB(sx, fy, sz, 0.12, ph, 0.12, 0x1b1b20);
-    b.boxB(pcx, fy + ph - 0.18, (pz0 + pz1) / 2, px1 - px0 + 0.16, 0.22, pz1 - pz0 + 0.14, 0x1b1b20);
-    b.box(pcx, fy + 2.05, pz1, px1 - px0, 0.06, 0.08, 0x1b1b20); b.box(pcx, fy + 0.05, pz1, px1 - px0, 0.1, 0.08, 0x1b1b20);
-    for (const x of [pcx - 1.15, pcx + 0.1]) b.box(x, fy + ph / 2, pz1, 0.06, ph, 0.08, 0x1b1b20);
-    gb.box(pcx, fy + ph / 2, pz1, px1 - px0, ph - 0.2, 0.04, 0xffffff); gb.box(px1, fy + ph / 2, (pz0 + pz1) / 2, 0.04, ph - 0.2, pz1 - pz0, 0xffffff); gb.box(px0, fy + ph / 2, (pz0 + pz1) / 2, 0.04, ph - 0.2, pz1 - pz0, 0xffffff);
-    quad('deco', pcx, fy + 1.05, pz1 + 0.045, px1 - px0 - 0.1, 1.95, 0); quad('deco', px1 + 0.045, fy + 1.05, (pz0 + pz1) / 2, pz1 - pz0 - 0.1, 1.95, PI / 2);
-    quad('word', pcx + 1.25, fy + 1.9, pz1 + 0.05, 1.4, 0.21, 0);
-    glow.box(pcx, fy + 1.3, (pz0 + pz1) / 2, px1 - px0 - 0.4, 2.3, pz1 - pz0 - 0.4, 0xffffff);
-    w.addSolid(px0, px1, pz0, pz1, fy + ph);
-    // tres mástiles blancos: Uruguay, Argentina y uno sin bandera
-    flag(w, 46.6, y, z1 + 3.9, 1.4, 0.95, 6.6); argFlag(w, 48.0, y, z1 + 3.9, 1.4, 0.95, 6.9); b.cyl(45.2, y, z1 + 3.9, 0.06, 0.08, 5.9, WHITE, 6);
-    for (const fx of [45.2, 46.6, 48.0]) w.addCircle(fx, z1 + 3.9, 0.22);
-  }
+    clad(L0, 3.6, 0, yb, yb + H);
+    // ---------- Entrada principal: puertas de vidrio, marquesina curva sobre columnas en V y dos mástiles con tensores ----------
+    { const ex0 = 3.9, ex1 = 7.5, my = yb + 2.95, mz1 = 3.4;
+      b.boxB((ex0 + ex1) / 2, yb, 0.3, ex1 - ex0, 2.55, 0.6, 0x1b1b20);
+      gb.box((ex0 + ex1) / 2, yb + 1.15, 0.62, ex1 - ex0 - 0.3, 2.2, 0.04, 0xffffff); glow.box((ex0 + ex1) / 2, yb + 1.15, 0.55, ex1 - ex0 - 0.4, 2.1, 0.03, 0xffffff);
+      for (let x = ex0 + 0.15; x <= ex1 - 0.1; x += 0.66) b.box(x, yb + 1.15, 0.64, 0.06, 2.3, 0.06, 0x101014);
+      b.box((ex0 + ex1) / 2, yb + 0.95, 0.66, ex1 - ex0 - 0.2, 0.05, 0.05, 0xcfd3d8);
+      for (let i = 0; i < 4; i++) { const zz = 0.1 + (i + 0.5) * (mz1 - 0.1) / 4, yy = my + Math.sin((i + 0.5) / 4 * PI) * 0.22 - i * 0.07; b.box((ex0 + ex1) / 2, yy, zz, ex1 - ex0 + 1.2, 0.07, (mz1 - 0.1) / 4 + 0.05, 0xece6d6, 0, 0.06 - i * 0.04); }
+      for (let x = ex0 - 0.5; x <= ex1 + 0.6; x += 0.5) b.box(x, my - 0.06, (0.1 + mz1) / 2, 0.05, 0.08, mz1 - 0.1, 0xcfc8b6);
+      for (const bx of [ex0 + 0.3, ex1 - 0.3]) { rod(bx - 0.45, y, mz1 - 0.5, bx, my - 0.05, mz1 - 0.2, 0.08, WHITE); rod(bx + 0.45, y, mz1 - 0.5, bx, my - 0.05, mz1 - 0.2, 0.08, WHITE); w.addCircle(bx, mz1 - 0.5, 0.55); }
+      for (const mx of [ex0 - 0.2, ex1 + 0.3]) {
+        rod(mx, yb + H, -0.5, mx + 0.2, yb + H + 5.0, -0.9, 0.09, WHITE);
+        for (let j = 0; j < 5; j++) line(mx + 0.18, yb + H + 4.8 - j * 0.3, -0.85, mx + (mx < 5 ? -0.3 + j * 0.7 : 0.3 - j * 0.7), my + 0.15, 0.6 + j * 0.6);
+      }
+      w.addSolid(ex0, ex1, 0, 0.6, yb + 2.55);
+      w.addInter('museo:entrada', (ex0 + ex1) / 2, 2.2, { console: false, y, h: 4.4 });
+      // araucaria en su cantero de pasto con cordón curvo, entre la torre y la marquesina
+      b.boxB(1.8, y, 2.3, 3.2, 0.08, 3.0, 0x6f9a47); b.add(new THREE.CylinderGeometry(1, 1, 1, 20, 1, true, 0, PI), CONC, 1.8, y + 0.07, 2.3, 1.65, 0.14, 1.55, 0, -PI / 2, 0, 0);
+      plant('arauca', 1.8, 2.6, 1.15);
+    }
+    // ---------- Caja de vidrio con los anillos del isotipo, sobre un deck de madera, y los tres mástiles ----------
+    { const px0 = 8.1, px1 = 11.9, pd = 2.5, ph = 2.75, pcx = (px0 + px1) / 2;
+      b.boxB(pcx, y, 1.55, px1 - px0 + 1.0, 0.22, 3.1, C.wood); w.addPlatform(px0 - 0.5, px1 + 0.5, 0, 3.1, y + 0.22);
+      for (let x = px0 - 0.4; x < px1 + 0.5; x += 0.3) b.box(x, y + 0.225, 1.55, 0.02, 0.01, 3.0, 0x7a5a3c);
+      const fy = y + 0.22;
+      for (const sx of [px0, px1]) for (const sz of [0.05, pd]) b.boxB(sx, fy, sz, 0.11, ph, 0.11, 0x1b1b20);
+      b.boxB(pcx, fy + ph - 0.18, pd / 2, px1 - px0 + 0.14, 0.22, pd + 0.12, 0x1b1b20);
+      b.box(pcx, fy + 2.0, pd, px1 - px0, 0.06, 0.08, 0x1b1b20); b.box(pcx, fy + 0.05, pd, px1 - px0, 0.1, 0.08, 0x1b1b20); b.box(pcx, fy + 0.95, pd, 0.06, 1.8, 0.08, 0x1b1b20);
+      gb.box(pcx, fy + ph / 2, pd, px1 - px0, ph - 0.2, 0.04, 0xffffff); for (const sx of [px0, px1]) gb.box(sx, fy + ph / 2, pd / 2, 0.04, ph - 0.2, pd, 0xffffff);
+      quad('deco', pcx, fy + 1.0, pd + 0.045, px1 - px0 - 0.1, 1.85, 0); quad('deco', px0 - 0.045, fy + 1.0, pd / 2, pd - 0.1, 1.85, -PI / 2);
+      quad('word', pcx - 0.9, fy + 1.85, pd + 0.05, 1.3, 0.2, 0);
+      glow.box(pcx, fy + 1.3, pd / 2, px1 - px0 - 0.4, 2.2, pd - 0.4, 0xffffff);
+      w.addSolid(px0, px1, 0, pd, fy + ph);
+      flag(w, pcx - 1.4, y, 4.4, 1.4, 0.95, 6.6); argFlag(w, pcx, y, 4.4, 1.4, 0.95, 6.9); b.cyl(pcx + 1.4, y, 4.4, 0.06, 0.08, 5.9, WHITE, 6);
+      for (const fx of [pcx - 1.4, pcx, pcx + 1.4]) w.addCircle(fx, 4.4, 0.22);
+    }
   }
 
   // ---------- Explanada de pedregullo rojizo, cordones y caminos ----------
   const py = gy(49, -68);
   {
-    const PX0 = 49.0, PX1 = 63.4, PZ0 = -69.4, PZ1 = -61.4;
+    const PX0 = 89.6, PX1 = 108.4, PZ0 = -95.4, PZ1 = -83.0;
     b.boxB((PX0 + PX1) / 2, py, (PZ0 + PZ1) / 2, PX1 - PX0, 0.05, PZ1 - PZ0, GRAVEL, 0);
     for (let i = 0; i < 110; i++) { const x = PX0 + 0.3 + R() * (PX1 - PX0 - 0.6), z = PZ0 + 0.3 + R() * (PZ1 - PZ0 - 0.6); b.box(x, py + 0.055, z, 0.4 + R() * 0.9, 0.012, 0.3 + R() * 0.7, R() < 0.5 ? 0xa8754f : 0xc39a72, R() * 3); }
     for (const [x, z, sx, sz] of [[(PX0 + PX1) / 2, PZ1, PX1 - PX0 + 0.2, 0.2], [(PX0 + PX1) / 2, PZ0, PX1 - PX0 + 0.2, 0.2], [PX0, (PZ0 + PZ1) / 2, 0.2, PZ1 - PZ0]]) b.boxB(x, py, z, sx, 0.1, sz, CONC);
-    b.boxB(54.0, py, -65.6, 1.0, 0.08, 7.6, CONC);   // vereda de hormigón hasta la puerta, como en la foto
     // la cancha grande de pedregullo, entre el Acceso CTM y las letras (girada como en la foto satelital)
-    const FX = 45.4, FZ = -61.0, FR2 = 0.972;
-    b.boxB(FX, py - 0.012, FZ, 11.6, 0.05, 8.6, GRAVEL, FR2);
-    for (let i = 0; i < 70; i++) { const u = (R() - 0.5) * 10.8, v = (R() - 0.5) * 7.6, x = FX + u * Math.cos(FR2) + v * Math.sin(FR2), z = FZ - u * Math.sin(FR2) + v * Math.cos(FR2); b.box(x, py + 0.045, z, 0.4 + R() * 0.8, 0.012, 0.3 + R() * 0.6, R() < 0.5 ? 0xa8754f : 0xc39a72, R() * 3); }
-    for (const [x, z, ry] of [[49.4, -61.0, 0], [63.2, -61.0, PI], [41.6, -66.6, 0]]) w.lamp(x, z, ry);
+    const FX = 55.5, FZ = -60.6, FR2 = 0.25;
+    b.boxB(FX, py - 0.012, FZ, 19.0, 0.05, 11.0, GRAVEL, FR2);
+    for (let i = 0; i < 110; i++) { const u = (R() - 0.5) * 18.2, v = (R() - 0.5) * 10.2, x = FX + u * Math.cos(FR2) + v * Math.sin(FR2), z = FZ - u * Math.sin(FR2) + v * Math.cos(FR2); b.box(x, py + 0.045, z, 0.4 + R() * 0.8, 0.012, 0.3 + R() * 0.6, R() < 0.5 ? 0xa8754f : 0xc39a72, R() * 3); }
+    for (const [x, z, ry] of [[90.2, -94.8, 0], [107.8, -94.8, PI], [68.4, -54.0, 0], [46.6, -54.0, 0]]) w.lamp(x, z, ry);
   }
   // ---------- Cronomundo: esfera armilar de acero corten, con el eje paralelo al de la Tierra ----------
   {
@@ -354,7 +345,7 @@ export function buildMuseo(w) {
   }
   // ---------- Semáforo solar (reloj de sombra que avisa cuánto daña el sol) ----------
   {
-    const x = 61.6, z = -63.4, y = py;
+    const x = 96.0, z = -93.6, y = py;
     b.boxB(x, y, z, 0.9, 0.95, 0.5, 0xeef0f2); b.box(x, y + 1.1, z + 0.08, 0.92, 0.04, 0.66, 0xf4f4f4, 0, 0.55);
     { const gq = new THREE.PlaneGeometry(0.86, 0.6), uv = gq.attributes.uv, [cx0, cy0, cw, ch] = CELL.semaf; for (let i = 0; i < uv.count; i++) { const u = uv.getX(i), v = uv.getY(i); uv.setXY(i, (cx0 + u * cw) / AW, 1 - (cy0 + (1 - v) * ch) / AH); } gq.rotateX(-PI / 2 + 0.55); gq.translate(x, y + 1.135, z + 0.08); quads.push(gq); }
     quad('sgLogo', x, y + 0.5, z + 0.255, 0.8, 0.8, 0);
@@ -392,7 +383,7 @@ export function buildMuseo(w) {
     for (const lx of [x - 2.4, x - 0.8, x + 0.8, x + 2.4]) { const ly = gy(lx, z + 0.55); b.boxB(lx, ly, z + 0.55, 0.14, 0.1, 0.12, 0x1d1d22); }   // reflectores
     // cinco cipreses altos en fila, la marca del parque que se ve desde lejos
       }
-  for (let i = 0; i < 5; i++) plant('cipres', 44.6 + i * 0.85, -72.2 - i * 0.75, 1.5 + (i === 1 || i === 3 ? 0.3 : 0) + R() * 0.12);   // los cinco cipreses, entre las gradas y el domo
+  for (let i = 0; i < 5; i++) plant('cipres', 71.2 + i * 0.6, -85.4 - i * 1.4, 1.5 + (i === 1 || i === 3 ? 0.3 : 0) + R() * 0.12);   // los cinco cipreses, entre las gradas y el domo
   // ---------- Domo geodésico de lona gris pardo (cine), con su vestíbulo de chapa negra ----------
   { const { w, b, quad, plant, gy, bollard } = inF(DOMO_F);   // el vestíbulo mira al sur, hacia el edificio y las letras
     const [x, z] = [0, 0], y = gy(x, z) + 0.12, Rd = 2.6, el = [0, 0.32, 0.64, 0.96, 1.22], n = 15, apex = [0, Rd, 0];
@@ -429,7 +420,7 @@ export function buildMuseo(w) {
   }
   // ---------- La Luna, a escala del Cronomundo, en lo alto de un poste ----------
   {
-    const x = 39.4, z = -57.6, y = gy(x, z), Hp = 4.2, Rl = 0.34;
+    const x = 43.5, z = -63.8, y = gy(x, z), Hp = 4.2, Rl = 0.34;
     b.cyl(x, y, z, 0.07, 0.09, Hp, 0x2a2a2e, 8); w.addCircle(x, z, 0.15);
     const cy = y + Hp + Rl, tor = new THREE.TorusGeometry(Rl, 0.018, 3, 26);
     for (let k = 0; k < 4; k++) b.add(tor, CORTEN, x, cy, z, 1, 1, 1, 0, k * PI / 4, 0, 0.04);
@@ -440,8 +431,8 @@ export function buildMuseo(w) {
     w.addSolid(x + 0.95, x + 1.85, z + 0.95, z + 1.05, y + 1.35);
     w.addInter('museo:luna', x + 0.4, z + 1.4, { console: false, y, h: 5.6 });
     // contenedores negros de los baños, con su cartel rosado
-    for (const [bx, sign] of [[35.0, 0], [37.6, 1]]) { const bz = -55.4, by = gy(bx, bz); b.boxB(bx, by, bz, 2.5, 2.45, 1.15, 0x18181c); for (let u = bx - 1.2; u <= bx + 1.2; u += 0.22) b.box(u, by + 1.22, bz + 0.585, 0.04, 2.4, 0.03, 0x26262b); b.box(bx + 0.5, by + 1.35, bz + 0.6, 0.75, 1.5, 0.02, 0xd9a7bd); quad(sign ? 'wcH' : 'wcM', bx + 0.5, by + 1.55, bz + 0.62, 0.6, 0.6, 0); w.addSolid(bx - 1.25, bx + 1.25, bz - 0.58, bz + 0.58, by + 2.45); }
-    plant('jaca', 41.4, -55.2, 1.0);
+    for (const [bx, sign] of [[42.8, 0], [45.4, 1]]) { const bz = -67.8, by = gy(bx, bz); b.boxB(bx, by, bz, 2.5, 2.45, 1.15, 0x18181c); for (let u = bx - 1.2; u <= bx + 1.2; u += 0.22) b.box(u, by + 1.22, bz + 0.585, 0.04, 2.4, 0.03, 0x26262b); b.box(bx + 0.5, by + 1.35, bz + 0.6, 0.75, 1.5, 0.02, 0xd9a7bd); quad(sign ? 'wcH' : 'wcM', bx + 0.5, by + 1.55, bz + 0.62, 0.6, 0.6, 0); w.addSolid(bx - 1.25, bx + 1.25, bz - 0.58, bz + 0.58, by + 2.45); }
+    plant('jaca', 48.4, -66.6, 1.0);
   }
 
   // ---------- Escenario a pedal: tarima, fondo negro, membrana blanca tensada y gradas de hormigón ----------
@@ -485,7 +476,7 @@ export function buildMuseo(w) {
     w.museoBeams = beams;
     // gradas: bancos de hormigón en tres arcos, con un pasillo al medio
     const acx = sx, acz = fz - 0.6;
-    for (const [r, span] of [[3.4, 0.98], [4.8, 0.98], [6.2, 0.92]]) {
+    for (const [r, span] of [[6.6, 0.95], [9.3, 0.9], [12.0, 0.85]]) {
       for (const side of [-1, 1]) {
         const a0 = 0.12, a1 = span, n2 = Math.max(2, Math.round((a1 - a0) * r / 1.6));
         for (let i = 0; i < n2; i++) {
@@ -529,25 +520,25 @@ export function buildMuseo(w) {
   }
   // ---------- Estacionamiento con cocheras solares y un ómnibus de excursión (oeste) ----------
   {
-    const qx0 = 28.4, qx1 = 36.4, qz0 = -69.8, qz1 = -59.8, y = gy((qx0 + qx1) / 2, (qz0 + qz1) / 2);
+    const qx0 = 28.4, qx1 = 40.6, qz0 = -69.6, qz1 = -60.6, y = gy((qx0 + qx1) / 2, (qz0 + qz1) / 2);
     b.boxB((qx0 + qx1) / 2, y, (qz0 + qz1) / 2, qx1 - qx0, 0.06, qz1 - qz0, 0xb08a66);   // tosca, como en las fotos
-    w.road([[32.4, -59.8], [32.4, -51.6]], 2.6, 0xb08a66);
+    w.road([[34.0, -60.6], [34.0, -51.6]], 2.6, 0xb08a66);
     // cochera solar: estructura metálica con paneles inclinados
     for (let zz = qz0 + 0.6; zz <= qz1 - 0.5; zz += 3.4) { b.cyl(qx1 - 0.35, y, zz, 0.07, 0.07, 2.5, 0x6d7178, 6); b.cyl(qx1 - 3.3, y, zz, 0.07, 0.07, 2.1, 0x6d7178, 6); b.box(qx1 - 1.8, y + 2.3, zz, 3.3, 0.07, 0.07, 0x6d7178, 0, 0, 0.12); w.addCircle(qx1 - 0.35, zz, 0.12); w.addCircle(qx1 - 3.3, zz, 0.12); }
     b.box(qx1 - 1.8, y + 2.36, (qz0 + qz1) / 2, 3.6, 0.06, qz1 - qz0 - 0.6, 0x1f2c4a, 0, 0, 0.12);
     for (let zz = qz0 + 0.8; zz < qz1 - 0.5; zz += 1.05) b.box(qx1 - 1.8, y + 2.4, zz, 3.62, 0.02, 0.04, 0x8aa0c8, 0, 0, 0.12);
-    for (const [zz, col] of [[-67.6, LOGO.red], [-64.4, 0xf4f1ea], [-61.2, 0x2ed3c6]]) {
+    for (const [zz, col] of [[-67.6, LOGO.red], [-65.0, 0xf4f1ea], [-62.4, 0x2ed3c6]]) {
       const x = qx1 - 1.9; b.boxB(x, y + 0.2, zz, 3.6, 0.58, 1.7, col); b.boxB(x + 0.2, y + 0.78, zz, 1.9, 0.52, 1.46, 0x22303c); b.boxB(x + 0.2, y + 1.3, zz, 1.96, 0.07, 1.5, col);
       for (const dx of [-1.15, 1.15]) for (const dz of [-0.8, 0.8]) b.cyl(x + dx, y + 0.32, zz + dz, 0.32, 0.32, 0.22, 0x1c1e22, 10, PI / 2);
       w.addSolid(x - 1.8, x + 1.8, zz - 0.85, zz + 0.85, y + 1.4);
     }
     // ómnibus blanco con franja azul
-    const bx = qx0 + 1.25, bz = -64.8; b.boxB(bx, y + 0.4, bz, 2.3, 2.5, 8.6, 0xf4f4f2); b.box(bx, y + 2.0, bz, 2.32, 0.9, 8.4, 0x22303c); b.box(bx, y + 1.0, bz, 2.34, 0.22, 8.62, 0x2f6fe4); b.box(bx, y + 2.92, bz, 2.1, 0.06, 8.2, 0xdcdcdc);
+    const bx = qx0 + 1.25, bz = -65.1; b.boxB(bx, y + 0.4, bz, 2.3, 2.5, 8.6, 0xf4f4f2); b.box(bx, y + 2.0, bz, 2.32, 0.9, 8.4, 0x22303c); b.box(bx, y + 1.0, bz, 2.34, 0.22, 8.62, 0x2f6fe4); b.box(bx, y + 2.92, bz, 2.1, 0.06, 8.2, 0xdcdcdc);
     for (const dz of [-2.9, 2.6]) for (const s of [-1, 1]) b.cyl(bx + s * 1.1, y + 0.45, bz + dz, 0.45, 0.45, 0.3, 0x1c1e22, 10, 0, 0, PI / 2);
     w.addSolid(bx - 1.15, bx + 1.15, bz - 4.3, bz + 4.3, y + 2.9); w.addOcc(bx - 1.15, bx + 1.15, bz - 4.3, bz + 4.3, y + 2.9);
   }
   // ---------- Cocheras solares a los costados del escenario (como en las fotos) ----------
-  for (const [cx0, cz0] of [[36.8, -90.2]]) {
+  for (const [cx0, cz0] of [[51.2, -82.0], [51.6, -97.6]]) {
     const y = gy(cx0, cz0); b.boxB(cx0 + 1.6, y, cz0 + 2.0, 3.6, 0.05, 4.6, 0xb08a66);
     for (const dz of [0.3, 3.7]) { b.cyl(cx0, y, cz0 + dz, 0.06, 0.06, 2.3, 0x6d7178, 6); b.cyl(cx0 + 3.2, y, cz0 + dz, 0.06, 0.06, 2.0, 0x6d7178, 6); w.addCircle(cx0, cz0 + dz, 0.1); w.addCircle(cx0 + 3.2, cz0 + dz, 0.1); }
     b.box(cx0 + 1.6, y + 2.2, cz0 + 2.0, 3.6, 0.06, 4.2, 0x1f2c4a, 0, 0, 0.1);
@@ -555,19 +546,22 @@ export function buildMuseo(w) {
   // ---------- Sendero de pedregullo oscuro que serpentea por el parque (al norte y al este, hacia el lago), con las seis estaciones ----------
   {
     const TR = 0x6e665d;
-    w.road([[63.4, -68.6], [63.6, -74.6], [61.4, -78.6], [57.6, -82.4], [53.4, -85.6], [47.6, -86.4], [42.6, -87.4], [38.4, -88.6], [35.0, -87.6]], 1.2, TR);
-    w.road([[48.4, -69.4], [48.8, -72.6], [50.6, -75.0]], 1.1, TR);       // de la plaza al domo, entre la torre y los cipreses
-    w.road([[40.6, -60.4], [42.4, -66.0], [43.4, -72.6]], 1.1, TR);       // de la Luna a las gradas
-    const ST = [[57.0, -77.4], [60.6, -80.8], [55.6, -84.8], [50.4, -88.6], [45.0, -90.4], [40.4, -91.8]];
+    w.road([[82.0, -74.6], [88.0, -73.0], [94.0, -73.6], [100.0, -72.8], [106.6, -73.4]], 1.2, TR);   // detrás del edificio, junto al camino
+    w.road([[82.0, -75.4], [76.6, -73.8]], 1.1, TR);                              // a las letras
+    w.road([[74.6, -75.4], [76.8, -80.8], [78.6, -85.8], [79.0, -87.4]], 1.1, TR);   // de las letras al domo, al lado de los cipreses
+    w.road([[89.6, -90.4], [85.0, -89.8], [80.6, -88.6]], 1.1, TR);               // de la explanada al domo
+    w.road([[52.4, -66.4], [53.6, -74.0], [55.0, -79.2]], 1.1, TR);               // de la cancha a las gradas
+    w.road([[46.0, -63.8], [48.6, -62.4]], 1.0, TR);
+    const ST = [[84.6, -75.6], [88.8, -71.6], [93.0, -75.4], [97.2, -71.4], [101.4, -75.2], [105.6, -71.6]];
     STATIONS.forEach(([k, , col], i) => {
       const [x, z] = ST[i], y = gy(x, z), ry = i % 2 ? PI : 0;
       b.boxB(x, y, z, 0.14, 1.1, 0.14, DARK); b.box(x, y + 1.5, z, 0.95, 0.92, 0.09, new THREE.Color(col).getHex(), ry);
       quad(k, x, y + 1.5, z + (ry ? -0.055 : 0.055), 0.86, 0.8, ry); w.addSolid(x - 0.48, x + 0.48, z - 0.09, z + 0.09, y + 2.0);
     });
-    for (const [x, z] of [[60.4, -90.6], [62.4, -95.6], [44.2, -95.6], [31.2, -91.8], [55.4, -94.4], [36.2, -95.2]]) plant('pino', x, z, 1.0 + R() * 0.15);
-    for (const [x, z] of [[57.4, -89.6], [62.6, -84.4], [49.6, -92.6], [61.6, -73.6], [39.6, -96.4], [51.8, -96.8]]) plant('native', x, z, 1.1 + R() * 0.2);
-    plant('jaca', 63.8, -64.6, 1.0); plant('jaca', 56.4, -59.6, 0.95);
-    for (const [x, z, ry] of [[59.2, -79.6, 0], [48.6, -85.4, PI], [38.6, -86.4, 0]]) w.lamp(x, z, ry);
+    for (const [x, z] of [[98.4, -99.0], [88.6, -99.2], [62.0, -99.2], [30.4, -97.6], [36.0, -98.6], [106.6, -98.6]]) plant('pino', x, z, 1.0 + R() * 0.15);
+    for (const [x, z] of [[84.0, -97.6], [94.4, -98.0], [66.4, -77.4], [48.6, -76.4], [30.6, -74.4], [68.0, -97.8], [86.6, -84.6], [83.4, -95.0], [108.4, -80.2]]) plant('native', x, z, 1.1 + R() * 0.2);
+    plant('jaca', 77.8, -70.6, 1.0); plant('jaca', 66.4, -71.2, 0.95); plant('jaca', 108.2, -76.4, 1.0);
+    for (const [x, z, ry] of [[86.6, -92.6, 0], [99.6, -97.4, PI], [73.0, -78.6, 0], [50.2, -74.6, 0]]) w.lamp(x, z, ry);
   }
 
   // ---------- Mallas propias: carteles, luces interiores, puntos de la torre, tensores y luces del escenario ----------

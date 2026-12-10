@@ -156,7 +156,7 @@ export class UI {
     g.fillRect(X(-96), Z(38), X(-83.4) - X(-96), Z(60) - Z(38));
     g.fillRect(X(Mu.x1), Z(Mu.z - 1.7), X(Mu.x0) - X(Mu.x1), 3); g.fillRect(X(O.x1), Z(O.z - 1.7), X(O.x0) - X(O.x1), 3); g.fillRect(X(-88), Z(POS.faro[1] - 1.3), X(-88) - X(POS.faro[0]) > 0 ? X(-88) - X(POS.faro[0]) : 1, 2);
     for (const z of [69, 77.6]) g.fillRect(X(-104), Z(z - 1.2), X(-84) - X(-104), 2);
-    { const E = POS.edificio; g.fillStyle = '#b8865e'; g.fillRect(X(-65), Z(-67.4), X(-50.6) - X(-65), Z(-59.4) - Z(-67.4)); g.fillStyle = '#8a4634'; g.fillRect(X(-83.4), Z(-81), X(-77.4) - X(-83.4), Z(-69) - Z(-81)); g.fillStyle = '#8b2f2a'; g.fillRect(X(E.x0), Z(E.z0), X(E.x1) - X(E.x0), Z(E.z1) - Z(E.z0)); g.fillStyle = '#2d2d33'; g.beginPath(); g.arc(X(POS.domo[0]), Z(POS.domo[1]), 3.3 / W * S, 0, 7); g.fill(); }
+    { const E = POS.edificio; g.fillStyle = '#b8865e'; g.fillRect(X(-24.4), Z(-93.4), X(-5.6) - X(-24.4), Z(-81) - Z(-93.4)); g.fillRect(X(-68), Z(-64), X(-49) - X(-68), Z(-53) - Z(-64)); g.fillStyle = '#8a4634'; g.fillRect(X(-73.5), Z(-93.5), X(-66) - X(-73.5), Z(-78.5) - Z(-93.5)); g.fillStyle = '#8b2f2a'; g.fillRect(X(E.x0), Z(E.z0), X(E.x1) - X(E.x0), Z(E.z1) - Z(E.z0)); g.fillStyle = '#2d2d33'; g.beginPath(); g.arc(X(POS.domo[0]), Z(POS.domo[1]), 3.3 / W * S, 0, 7); g.fill(); }
     g.fillStyle = '#1f3f9a'; for (const [x, z] of POS.solar) g.fillRect(X(x - 6), Z(z - 5.5), 13, 12);
     g.fillStyle = '#fff'; for (const [x, z] of POS.windT) { g.beginPath(); g.arc(X(x), Z(z), 2.2, 0, 7); g.fill(); }
     this.map = c; this.mapScale = S / W;

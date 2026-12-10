@@ -75,9 +75,18 @@ Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha e
   - **Barrio Jardín:** casas con paneles solares mirando al norte, autos eléctricos enchufados y una huerta comunitaria.
   - **Vida urbana:** autos eléctricos que frenan en los semáforos y ante Capi, ciclistas por la bicisenda, chicos jugando al fútbol y vecinos en la huerta, el mercado y la feria.
   - Tres paradas de ómnibus nuevas: Barrio Norte, Puerto y Barrio Jardín.
-- **Energimundo junto a la represa,** rehecho a partir de fotos del lugar (de dron y desde el piso) y de la vista satelital, del lado uruguayo. Las distancias y los tamaños siguen las proporciones medidas en el satélite, achicadas para que el predio entre en la maqueta. El Acceso CTM es el camino del sur, el camino vecinal el del este y la represa queda al norte.
-  - **El edificio:** largo y bajo, paralelo al Acceso CTM y pegado al camino vecinal, con la chapa roja en paneles de varios tonos y la franja clara arriba, y el techo plateado con lucernarios. En la punta oeste está la torre negra de paneles con puntos blancos, con las letras ENERGIMUNDO y el isotipo sobre una entrada de vidrios de colores. Al lado están la marquesina curva sobre columnas blancas en V y los dos mástiles con tensores, la caja de vidrio con los anillos del isotipo sobre un deck de madera, la galería gris con su muro de contención y la araucaria en su cantero.
-  - **Explanada y cancha de pedregullo:** pedregullo rojizo frente a la entrada, con los tres mástiles (Uruguay, Argentina y uno sin bandera). La cancha grande va junto al Acceso CTM, con el pórtico de caños blancos, la malla con las letras y la boletería negra con los matafuegos.
+- **Energimundo junto a la represa,** rehecho a partir de fotos del lugar (de dron y desde el piso) y de la vista satelital, del lado uruguayo. El predio es más del doble de grande que antes (82 × 48 en la maqueta), así las cosas no quedan encimadas: distancias y tamaños siguen las proporciones medidas en el satélite, casi sin achicar. El Acceso CTM es el camino del sur y la represa queda al norte. El camino a la represa ahora rodea el predio: pasa frente al museo y sube por el este, entre el museo y el Parque Solar (como el camino vecinal).
+  - **El edificio,** con la planta de la foto satelital (unos 44 × 10 m más los agregados, a la mitad) y la fachada de las fotos. Está paralelo al Acceso CTM y con la torre del lado del camino vecinal. La entrada mira al norte, a la explanada de pedregullo. De este a oeste:
+    - la torre negra de paneles con un punto blanco cada uno; en su cara del extremo, la otra entrada con vidrios de colores, la banda con ENERGIMUNDO en blanco y el isotipo;
+    - la araucaria en su cantero de cordón curvo;
+    - la marquesina de chapa clara apenas curva, sobre columnas blancas en V, con los dos mástiles y sus tensores;
+    - la caja de vidrio con los anillos del isotipo sobre el deck de madera, con los tres mástiles delante;
+    - la pared de chapa roja en paneles de varios tonos y ondas claras;
+    - la galería gris de columnas cuadradas, con el muro de contención y el talud de pasto;
+    - el bloque bajo negro del extremo.
+    
+    Atrás, hacia el camino, el zócalo negro con ventanitas y la franja roja. El techo es plateado, con lucernarios.
+  - **Explanada y cancha de pedregullo:** pedregullo rojizo frente a la entrada, con el Cronomundo del lado de la torre y los tres mástiles (Uruguay, Argentina y uno sin bandera). La cancha grande va junto al Acceso CTM, con el pórtico de caños blancos, la malla con las letras y la boletería negra con los matafuegos.
   - **Cronomundo:** la esfera armilar de acero corten, con el eje paralelo al de la Tierra, la escalera en cada punta y los banquitos de hormigón. Con la tecla E, Capi lee la hora solar.
   - **La Luna:** una esferita de corten en lo alto de un poste, junto a los baños. En el parque real, la Luna y la Tierra (el Cronomundo) están a escala, y también la distancia entre ellas. En el juego la Luna está más cerca, para que entre.
   - **Semáforo solar:** la punta de la sombra cae en verde, amarillo o rojo según cuánto daña el sol a la piel; con la tecla E, Capi dice en qué color está ahora.

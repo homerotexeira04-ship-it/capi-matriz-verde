@@ -703,9 +703,10 @@ export function buildRoads(w) {
   w.road([[22, 69], [28, 66.5], [44, 62.5]], 3.6, A);
   // al norte: puente sobre el arroyo, Energimundo y la represa (el coronamiento sigue a Concordia)
   w.road([[-44, 11], [-44, 0], [-44.6, -7], [-46, -12]], 3.4, A);
-  w.road([[-46, -42], [-47, -52], [-47.6, -72], [-49, -90], [-56, -99.2], [-70, -100.4], [-86.4, -100.2]], 3.4, A);
+  // el camino a la represa rodea el predio ampliado de Energimundo: pasa frente al museo y sube por el este
+  w.road([[-46, -42], [-47, -52], [-45.6, -60], [-43.4, -66.8], [-36, -67.2], [-12, -67.2], [-5.6, -69.4], [-3.8, -76], [-3.8, -94], [-6.4, -100.4], [-20, -101.4], [-56, -101.4], [-70, -100.6], [-86.4, -100.2]], 3.4, A);
   w.road([[-47.4, -49.6], [-60, -49.4], [-74, -49.6], [-82, -50], [-86.8, -50.6]], 3.0, A);   // acceso a Energimundo
-  for (const [x, z, r] of [[-49.4, -56, Math.PI / 2], [-50.2, -76, Math.PI / 2], [-49.6, -95.4, -0.92], [-66, -97.5, Math.PI], [-80, -97.6, Math.PI], [-60, -47.4, Math.PI], [-74, -47.4, Math.PI]]) w.lamp(x, z, r);   // de noche el camino a la represa y al museo queda iluminado
+  for (const [x, z, r] of [[-48.4, -58, Math.PI / 2], [-30, -65.2, Math.PI], [-16, -65.2, Math.PI], [-1.8, -84, -Math.PI / 2], [-30, -103.4, 0], [-66, -103.2, 0], [-60, -47.4, Math.PI], [-74, -47.4, Math.PI]]) w.lamp(x, z, r);   // de noche el camino a la represa y al museo queda iluminado
   w.road([[-166, -100.2], [-174, -99.6], [-179, -93], [-178.6, -84], [-177.4, -77]], 3.4, A);   // del lado argentino, hasta la avenida de Concordia
   // al noreste: Barrio Jardín y el Parque Solar
   w.road([[-12, 13], [4, 2], [16, -14], [24, -34], [27.5, -49], [27, -54.6]], 3.4, A);
@@ -767,7 +768,7 @@ export function buildLines(w) {
   };
   const S = [POS.substation[0] - 1.4, POS.substation[1] - 4.1, 7];
   mk('eolica', [[POS.windTx[0] + 2.6, POS.windTx[1] - 1.4, 6.5], [33, 12], [17, 8.2], [-6, 4], S], 0x9be7ff, 40);
-  mk('hidro', [[-92.5, -93, 5], [-80, -111.5], [-62, -109.5], [-44, -96], [-41.5, -74], [-40, -52], [-35.5, -14], S], 0x5ad1ff, 144);
+  mk('hidro', [[-92.5, -93, 5], [-80, -111.5], [-62, -109.5], [-36, -104.6], [-40.4, -60.8], [-40, -52], [-35.5, -14], S], 0x5ad1ff, 144);
   mk('solar', [[POS.batYard[0], POS.batYard[1] - 7.6, 6], [23, -50], [17, -38], [9, -24], [2, -6], S], 0xffe066, 98);
   mk('biomasa', [[POS.bioSub[0] + 2.2, POS.bioSub[1] - 1.6, 6.3], [56, 46], [51, 18], [33, 12], [17, 8.2], [-6, 4], S], 0xb6f27a, 40);
   // Alimentador urbano en postes de baja tensión (con nidos de hornero), por la vereda este del ensanche

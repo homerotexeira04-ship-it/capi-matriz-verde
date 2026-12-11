@@ -185,8 +185,53 @@ export class UI {
     if (this.cardT > 0 && !busy && !this.cardHover) { this.cardT -= dt; if (this.cardT <= 0) $('card').classList.add('quiet'); }
   }
   hide() { $('hud').classList.add('hidden'); this.prompt(null); this.timer(null); $('toast').classList.remove('on'); $('note').classList.remove('on'); }
-  toast(title, sub = '', t = 3.2) { const el = $('toast'); el.querySelector('h2').textContent = title; el.querySelector('p').textContent = sub; el.classList.add('on'); this.toastT = t; }
-  note(text, t = 3.5) { const el = $('note'); el.textContent = text; el.classList.add('on'); this.noteT = t; }
+  toast(title, sub = '', t = 3.2) { const el = $('toast'); el.querySelector('h2').textContent = title; el.querySelector('p').textContent = sub; el.classList.add('on'); this.toastT = t; this.placeToast(); }
+  // Fila de arriba: tarjeta de misión a la izquierda, tablero de la red (más chico) en el medio y botones a la derecha,
+  // los tres en la misma fila para que se vea más mapa y más juego. Si la pantalla es muy angosta, queda como antes.
+  layoutTop() {
+    const tele = $('tele'), card = $('card'), tr = $('tr'); if (!tele || !card || !tr) return;
+    if (!this._ro && window.ResizeObserver) { this._ro = new ResizeObserver(() => this.layoutTop()); this._ro.observe(card); this._ro.observe(tr); window.addEventListener('resize', () => this.layoutTop()); }
+    tele.style.left = tele.style.top = tele.style.transform = tele.style.transformOrigin = ''; card.style.top = ''; tr.style.top = '';
+    if (getComputedStyle(tele).display === 'none' || document.body.classList.contains('dron')) return;
+    const W = innerWidth, wide = W >= 640 && innerHeight >= 330; if (!wide) return;
+    card.style.top = '10px'; tr.style.top = '10px';
+    const c = card.getBoundingClientRect(), t = tr.getBoundingClientRect(), L = c.width ? c.right + 10 : 10, R = t.width ? t.left - 10 : W - 10;
+    const nat = tele.offsetWidth, s = Math.min(W > 1250 ? 0.8 : 0.78, (R - L) / nat);
+    if (s < 0.6) {   // no entran los tres: la tarjeta baja (como antes) y el tablero queda arriba, sin pisar los botones
+      card.style.top = ''; const s2 = Math.min(0.82, (R - 20) / nat); if (s2 < 0.5) return;
+      const half = nat * s2 / 2, cx = W / 2 + half <= R ? W / 2 : 10 + half; tele.style.left = cx + 'px'; tele.style.top = '6px'; tele.style.transformOrigin = 'top center'; tele.style.transform = `translateX(-50%) scale(${s2.toFixed(3)})`; return;
+    }
+    const half = nat * s / 2, cx = W / 2 - half >= L && W / 2 + half <= R ? W / 2 : (L + R) / 2; tele.style.left = cx + 'px'; tele.style.top = '10px'; tele.style.transformOrigin = 'top center'; tele.style.transform = `translateX(-50%) scale(${s.toFixed(3)})`;
+  }
+  // Los avisos flotantes (dato, nota y cartel grande) no se enciman con la tarjeta de misión, el tablero, los botones,
+  // el minimapa ni entre ellos: si en su lugar de siempre pisan algo, se busca el lugar libre más cercano.
+  placeToast() { this.placeFloats(); }
+  placeFloats() {
+    const base = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'dialog'], placed = [];
+    // orden de prioridad: el dato, después el cartel grande (si no entran, se achican un poco) y por último la nota,
+    // que espera escondida mientras no haya lugar libre
+    for (const id of ['fact', 'toast', 'note']) { const el = $(id); if (el) this.placeFloat(el, base, placed, id === 'note' ? [1] : [1, 0.9, 0.8, 0.72], id === 'note'); }
+  }
+  placeFloat(el, ids, placed, scales, hideIfFull) {
+    if (!el.classList.contains('on')) return;   // mientras se apaga queda donde estaba
+    const st = el.style; st.left = st.top = st.right = st.bottom = st.transform = st.visibility = '';
+    const vis = e => e && e !== el && !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none';
+    const avoid = ids.map(id => $(id)).filter(vis).map(e => e.getBoundingClientRect()).concat(placed).filter(b => b.width > 0);
+    const r0 = el.getBoundingClientRect(), W = innerWidth, H = innerHeight, cx0 = r0.left + r0.width / 2, cy0 = r0.top + r0.height / 2;
+    for (const k of scales) {
+      const w = r0.width * k, h = r0.height * k;
+      const hits = (cx, cy) => { const L = cx - w / 2, T = cy - h / 2; if (L < 6 || T < 6 || L + w > W - 6 || T + h > H - 6) return Infinity; let a = 0; for (const b of avoid) { const x = Math.min(L + w, b.right) - Math.max(L, b.left), y = Math.min(T + h, b.bottom) - Math.max(T, b.top); if (x > 0 && y > 0) a += x * y; } return a; };
+      if (k === 1 && !hits(cx0, cy0)) { placed.push(r0); return; }
+      let best = null, bestD = Infinity;
+      for (let x = w / 2 + 6; x <= W - w / 2 - 6; x += 16) for (let y = h / 2 + 6; y <= H - h / 2 - 6; y += 10) { if (hits(x, y)) continue; const d = Math.abs(x - cx0) * 2 + Math.abs(y - cy0); if (d < bestD) { bestD = d; best = [x, y]; } }
+      if (best) {
+        st.right = st.bottom = 'auto'; st.transform = `translate(-50%,-50%)${k < 1 ? ` scale(${k})` : ''}`; st.left = best[0] + 'px'; st.top = best[1] + 'px';
+        placed.push({ left: best[0] - w / 2, right: best[0] + w / 2, top: best[1] - h / 2, bottom: best[1] + h / 2, width: w }); return;
+      }
+    }
+    if (hideIfFull) st.visibility = 'hidden'; else placed.push(r0);   // sin lugar: la nota espera; lo demás queda en su lugar de siempre
+  }
+  note(text, t = 3.5) { const el = $('note'); el.textContent = text; el.classList.add('on'); this.noteT = t; this.placeFloats(); }
   prompt(text) { const el = $('prompt'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); if (this._p !== text) { el.innerHTML = '<kbd>E</kbd> ' + text; this._p = text; } }
   timer(text, warn) { const el = $('timer'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); el.textContent = text; el.classList.toggle('warn', !!warn); }
   mission(title, sub, items) {
@@ -210,7 +255,9 @@ export class UI {
 
   update(dt, st) {
     this.t += dt; const G = this.g.grid, o = G.out; this.hudLite(dt);
+    if ((this.topT = (this.topT || 0) - dt) <= 0) { this.topT = 0.5; this.layoutTop(); }
     if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) $('toast').classList.remove('on'); }
+    if ((this.toastP = (this.toastP || 0) - dt) <= 0) { this.toastP = 0.25; this.placeFloats(); }
     if (this.noteT > 0) { this.noteT -= dt; if (this.noteT <= 0) $('note').classList.remove('on'); }
     const d = this.dlg;
     if (d) {

@@ -42,7 +42,7 @@ const SPARKS = [
   [93.15, 40.75, 0, 'el monte de eucaliptos', 'En Uruguay la biomasa para generar electricidad sale de residuos forestales, del licor negro de las plantas de celulosa y de la cáscara de arroz, entre otros.'],
   [-46, -27, 0, 'lo más alto del puente', 'El ceibo, de flores rojas, es la flor nacional del Uruguay. Crece a orillas de ríos y arroyos, como los que se ven desde este puente.'],
   // Ciudad ampliada
-  [-20, 55.4, 0, 'la vereda de la terminal de bóvedas', 'Eladio Dieste fue un ingeniero uruguayo que inventó la cerámica armada: bóvedas finísimas de ladrillo. En Salto hizo la Terminal de Ómnibus de 1974, con voladizos de 14 metros, y la de la empresa Turlit.'],
+  [-20, 55.4, 0, 'la vereda de la terminal de bóvedas', 'Eladio Dieste fue un ingeniero uruguayo que inventó la cerámica armada: bóvedas finísimas de ladrillo. En Salto hizo la Terminal de Ómnibus de 1974, con bóvedas de ladrillo de 14 metros de luz, y la de la empresa Turlit, de 1980.'],
   [-68, 39.6, 0, 'las escalinatas del Teatro Larrañaga', 'El Teatro Larrañaga de Salto se inauguró el 6 de octubre de 1882 y lleva el nombre de Dámaso Antonio Larrañaga. Hoy es Monumento Histórico Nacional.'],
   [-116.2, 47.5, 0, 'la punta del muelle de pasajeros', 'Entre Salto y Concordia, en Argentina, cruza una lancha de pasajeros: el viaje por el río Uruguay dura unos 15 o 20 minutos. El servicio volvió en 2025.'],
   [24.5, -2.1, 0, 'la calle del Barrio Jardín', 'Desde 2010 una casa uruguaya puede poner paneles solares, conectarse a la red de UTE y venderle la energía que le sobra. Se llama microgeneración.'],
@@ -59,7 +59,7 @@ const SPARKS = [
   // Geografía nueva: plaza, lago y naranjales
   [-40.2, 47.2, 0, 'el monumento de la Plaza Artigas', 'El monumento a Artigas de la plaza que lleva su nombre, en Salto, es obra del escultor Edmundo Prati y se inauguró el 29 de septiembre de 1940.'],
   [-85, -118, 0, 'la orilla del lago de Salto Grande', 'Al cerrar la represa se formó el lago de Salto Grande: ocupa 783 km² y se estira unos 140 km río arriba.'],
-  [33.5, 125, 0, 'los cajones del packing de citrus', 'Salto y Paysandú dan alrededor del 90 % de los cítricos que exporta el Uruguay, y lo que más se produce son mandarinas sin semilla.']
+  [33.5, 125, 0, 'los cajones del packing de citrus', 'En el litoral norte (Salto, Paysandú y Artigas) está cerca del 90 % de las plantaciones de cítricos del país, y lo que más se exporta son mandarinas sin semilla.']
 ];
 
 export class Extras {

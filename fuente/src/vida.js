@@ -189,7 +189,16 @@ function buildTermas(w, R) {
   const b = w.batch, RIM = 0xe3e7ea, HOT = 0x35c9d2, KID = 0x86e6ee, DECK = 0xeadfc6, steam = [];
   w.road([[6.6, AV_Z], [40, AV_Z], [98, AV_Z]], 3.4, 0x4b5058);
   // --- Complejo Termal Municipal: piso, muro bajo y entrada (boletería y vestuarios) ---
-  const X0 = 12, X1 = 50, Z0 = 270.6, Z1 = 300, ty = slab(w, (X0 + X1) / 2, (Z0 + Z1) / 2, X1 - X0, Z1 - Z0, DECK);
+  const X0 = 12, X1 = 50, Z0 = 270.6, Z1 = 300, PX0 = 29.6, PX1 = 32.4, ZE = 274.4;
+  // el piso del complejo queda más alto que la vereda: el pasaje de la entrada es una rampa (si no, sólo se entraba saltando)
+  let lo = 1e9, hi = -1e9;
+  for (let x = X0; x <= X1; x += 1.5) for (let z = Z0; z <= Z1; z += 1.5) { const h = w.terrainAt(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
+  const ty = hi + 0.12, deck = (x0, x1, z0, z1) => { b.boxB((x0 + x1) / 2, lo - 0.6, (z0 + z1) / 2, x1 - x0, ty - lo + 0.6, z1 - z0, DECK); w.addPlatform(x0, x1, z0, z1, ty); };
+  deck(X0, X1, ZE, Z1); deck(X0, PX0, Z0, ZE); deck(PX1, X1, Z0, ZE);
+  { const g0 = w.terrainAt((PX0 + PX1) / 2, Z0 - 0.3) + 0.04, L = ZE - Z0, ang = Math.atan2(ty - g0, L);
+    w.addPlatform(PX0, PX1, Z0 - 0.2, ZE, (x, z) => g0 + (ty - g0) * Math.min(1, Math.max(0, (z - Z0) / L)));
+    b.box((PX0 + PX1) / 2, (g0 + ty) / 2 - 0.12, Z0 + L / 2, PX1 - PX0, 0.24, Math.hypot(L, ty - g0), DECK, 0, -ang, 0);
+    b.boxB((PX0 + PX1) / 2, lo - 0.6, Z0 + L / 2, PX1 - PX0, g0 - lo + 0.55, L, DECK); }
   const wall = (x0, x1, z0, z1) => { b.boxB((x0 + x1) / 2, ty, (z0 + z1) / 2, x1 - x0, 0.9, z1 - z0, 0xf4efe4); w.addSolid(x0, x1, z0, z1, ty + 1); };
   wall(X0, X0 + 0.3, Z0, Z1); wall(X1 - 0.3, X1, Z0, Z1); wall(X0, X1, Z1 - 0.3, Z1);
   wall(X0, 22, Z0, Z0 + 0.3); wall(40, X1, Z0, Z0 + 0.3);

@@ -187,7 +187,7 @@ También funciona con pantalla táctil.
 ## Archivos
 
 - `index.html` y `game.js`: el juego listo para publicar. No necesita servidor ni conexión a internet: las tipografías y los logos van incluidos.
-- `kiosco.html`: el mismo juego en modo kiosco, para una PC del museo. Vuelve solo a la pantalla de inicio tras 3 minutos sin actividad y no guarda partidas entre visitantes.
+- `kiosco.html`: el mismo juego en modo kiosco, para una PC del museo. Vuelve solo a la pantalla de inicio tras un minuto y medio sin actividad, con botones de al menos 80 píxeles y textos para el dedo y no guarda partidas entre visitantes.
 - `fuente/`: el código fuente.
 
 ## Cómo modificarlo

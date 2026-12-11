@@ -33,7 +33,7 @@ export class Loader {
     this.dl = window.__cgDl || null;
     this.base = this.dl ? clamp01(Math.max(this.dl.share || 0, this.dl.ms / (this.dl.ms + this.total))) : 0;
     this.el = { root: $('carga'), fill: $('cgFill'), run: $('cgRun'), bar: $('cgBar'), pct: $('cgPct'), label: $('cgLabel'), tip: $('cgTip') };
-    const fine = !window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    const fine = !window.CAPI_KIOSCO && (!window.matchMedia || window.matchMedia('(hover: hover) and (pointer: fine)').matches);
     this.tips = TIPS.filter(t => typeof t === 'string' || fine).map(t => typeof t === 'string' ? t : t.k);
     // si la pestaña queda en segundo plano el navegador frena la carga: esa vez no se usa para medir
     this.onVis = () => { if (document.hidden) this.tainted = true; };

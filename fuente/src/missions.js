@@ -31,7 +31,7 @@ const DEF = {
   ahorro: { title: 'Ciudad que Ahorra', scn: { hour: 11.6, rate: 1 / 60, hold: 13.6, wind: 0.5, gust: 0.06, extra: 0 } },
   tormenta: { title: 'Sudestada sobre la Red', scn: { hour: 14.5, rate: 1 / 60, hold: 16.5, wind: 1, gust: 0.3, extra: 0, cloud: 0.95, energy: 1 / 70 } },
   transicion: { title: 'La Segunda Transición', scn: { hour: 18.3, rate: 1 / 60, hold: 18.95, wind: 1, gust: 0.08, extra: 0, energy: 1 / 40 } },
-  pico: { title: 'Desafío 100% Renovable', scn: { hour: 19.3, rate: 1 / 45, hold: 19.8, wind: 0.6, gust: 0.1, extra: 0 } },
+  pico: { title: 'Desafío 100 % Renovable', scn: { hour: 19.3, rate: 1 / 45, hold: 19.8, wind: 0.6, gust: 0.1, extra: 0 } },
   libre: { title: 'Modo libre', scn: { hour: null, rate: 1 / 20, hold: null, wind: 0.6, gust: 0.14, extra: 0 } }
 };
 

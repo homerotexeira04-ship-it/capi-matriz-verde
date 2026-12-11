@@ -541,7 +541,7 @@ export class World {
   }
   nearRoad(x, z, d) { for (const l of this.roads) if (distPoly(x, z, l) < d) return true; return false; }
 
-  tree(type, x, z, s = 1, y = null) { if (this.clear && this.clear.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) return; this.trees.push({ type, x, z, s, y: y == null ? this.groundAt(x, z) : y }); this.addCircle(x, z, type === 'ombu' ? 1.1 : type === 'bush' ? 0 : 0.4); }
+  tree(type, x, z, s = 1, y = null) { if (this.clear && this.clear.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) return; if (type !== 'bush' && this.trees.some(t => t.type !== 'bush' && Math.abs(t.x - x) < 0.8 && Math.abs(t.z - z) < 0.8)) return; /* dos troncos en el mismo lugar se ven encimados */ this.trees.push({ type, x, z, s, y: y == null ? this.groundAt(x, z) : y }); this.addCircle(x, z, type === 'ombu' ? 1.1 : type === 'bush' ? 0 : 0.4); }
   lamp(x, z, ry = 0, y = null) { this.lamps.push({ x, z, ry, y: y == null ? this.groundAt(x, z) : y }); }
 
   // Consola de nodo + marcador flotante de interacción

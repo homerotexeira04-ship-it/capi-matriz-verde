@@ -871,11 +871,11 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
   <div id="cgErr" class="cgErr" hidden><p>Algo falló al preparar el juego. Probá de nuevo; si sigue pasando, recargá la página.</p><p class="cgMsg" id="cgMsg"></p><button class="btn" id="cgRetry" type="button">Reintentar</button></div>
 </div><div class="cgFoot">Energimundo · Salto, Uruguay</div></div>
 
-<script>window.CAPI_KIOSCO={idle:90,warn:20};</script>
+<script>window.CAPI_KIOSCO={idle:150,warn:30};</script>
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 1901684, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 1901685, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

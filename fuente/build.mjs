@@ -19,5 +19,5 @@ fs.writeFileSync('dist/index.html', web);   // el artefacto también lleva las t
 fs.mkdirSync('web', { recursive: true });
 fs.writeFileSync('web/index.html', web); fs.copyFileSync('dist/game.js', 'web/game.js');
 if (!web.includes('<script id="cgBoot">')) throw new Error('falta el cargador en index.html');
-fs.writeFileSync('web/kiosco.html', web.replace('<script id="cgBoot">', () => '<script>window.CAPI_KIOSCO={idle:90,warn:20};</script>\n<script id="cgBoot">'));
+fs.writeFileSync('web/kiosco.html', web.replace('<script id="cgBoot">', () => '<script>window.CAPI_KIOSCO={idle:150,warn:30};</script>\n<script id="cgBoot">'));
 console.log('built', (fs.statSync('dist/game.js').size / 1024).toFixed(0) + ' KB js,', (html.length / 1024).toFixed(0) + ' KB html');

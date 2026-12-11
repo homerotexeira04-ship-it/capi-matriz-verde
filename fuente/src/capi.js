@@ -1,5 +1,6 @@
 // CapiController: modelo 3D de Capi, física, colisiones suaves, detección agua/tierra y máquina de estados de animación.
 import * as THREE from 'three';
+import { Huellas } from './huellas.js';
 import { clamp, lerp, damp, smooth, angDiff, rng } from './util.js';
 import { B, BND, POS, CITY_Y } from './terrain.js';
 import { canvasTex, Batch } from './world.js';
@@ -13,7 +14,7 @@ export class Capi {
     this.vel = new THREE.Vector3(); this.vy = 0; this.heading = Math.PI; this.state = S.IDLE; this.grounded = true; this.swimming = false;
     this.t = 0; this.detour = 0; this.side = 1; this.stuckAll = 0; this.lastGoto = null; this.phase = 0; this.dash = 0; this.busy = 0; this.cele = 0; this.goto = null; this.stuck = 0; this.blink = 2; this.sniff = 3; this.led = 0;
     this.j = { legL: 0, legR: 0, armL: 0, armR: 0, armLz: 0, armRz: 0, tilt: 0, roll: 0, headX: 0, lift: 0, sy: 1 };
-    this.build(scene);
+    this.build(scene); this.huellas = new Huellas(scene, world);
   }
 
   build(scene) {
@@ -348,7 +349,7 @@ export class Capi {
     const path = this.nav && x < 1000 && this.pos.x < 1000 ? this.nav.find(this.pos.x, this.pos.z, x, z) : null;   // en los destinos de la Gira se camina derecho
     this.goto = { x, z, r, done, path, pi: 0 };
   }
-  teleport(x, z) { this.pos.set(x, this.world.groundAt(x, z), z); this.vel.set(0, 0, 0); this.vy = 0; this.goto = null; this.swimming = false; this.grounded = true; }
+  teleport(x, z) { this.huellas.wet = 0; this.pos.set(x, this.world.groundAt(x, z), z); this.vel.set(0, 0, 0); this.vy = 0; this.goto = null; this.swimming = false; this.grounded = true; }
 
   update(dt, inp) {
     const w = this.world, p = this.pos;
@@ -404,7 +405,7 @@ export class Capi {
     // Vertical: suelo, salto, agua
     const g = w.groundAt(p.x, p.z, p.y), wl2 = w.waterAt(p.x, p.z), deep = g < wl2 - 1.2, floatY = wl2 - 1.1;
     if (this.swimming) {
-      if (!deep) { this.swimming = false; this.grounded = true; p.y = Math.max(g, p.y); }
+      if (!deep) { this.swimming = false; this.grounded = true; p.y = Math.max(g, p.y); this.huellas.mojar(7); }   // sale goteando
       else { p.y = damp(p.y, floatY + Math.sin(this.t * 2.4) * 0.05, 8, dt); this.vy = 0; }
     }
     if (!this.swimming) {
@@ -415,7 +416,7 @@ export class Capi {
       } else {
         this.vy -= 30 * dt; p.y += this.vy * dt;
         if (deep && p.y <= floatY) { this.swimming = true; p.y = floatY - 0.3; this.fx.splash(p.x, wl2 + 0.1, p.z, 22); this.audio.splash(1); }
-        else if (p.y <= g && this.vy <= 0) { p.y = g; this.grounded = true; if (this.vy < -3.5) this.landSq = clamp(-this.vy / 13, 0.35, 1); if (this.vy < -7) { this.fx.puff(p.x, g + 0.15, p.z, 9, g < wl2 ? 0xffffff : 0xd9c9a3); this.audio.land(); } this.vy = 0; }
+        else if (p.y <= g && this.vy <= 0) { p.y = g; this.grounded = true; if (this.vy < -3.5) { this.landSq = clamp(-this.vy / 13, 0.35, 1); this.huellas.land(p.x, p.z); } if (this.vy < -7) { this.fx.puff(p.x, g + 0.15, p.z, 9, g < wl2 ? 0xffffff : 0xd9c9a3); this.audio.land(); } this.vy = 0; }
       }
     }
     const sp = Math.hypot(this.vel.x, this.vel.z);
@@ -429,7 +430,7 @@ export class Capi {
       const hx = Math.sin(this.heading), hz = Math.cos(this.heading);
       for (const s of [-1, 1]) this.fx.soft.emit(p.x - hx * 0.6 + hz * s * 0.35, wl2 + 0.08, p.z - hz * 0.6 - hx * s * 0.35, hz * s * 1.6 - hx * 0.4, 0, -hx * s * 1.6 - hz * 0.4, 1.5, 0.28, 0.7, 0xffffff, 0.75, 0, 0.6);
     }
-    this.animate(dt, sp, g, wl2, prev);
+    this.animate(dt, sp, g, wl2, prev); this.huellas.update(dt, this);
     this.root.position.copy(p); this.root.rotation.y = this.heading;
   }
 
@@ -443,7 +444,8 @@ export class Capi {
       if (Math.floor(before / Math.PI) !== Math.floor(this.phase / Math.PI)) {
         const wade = ground < wl, hard = this.world.groundAt(this.pos.x, this.pos.z) - this.world.terrainAt(this.pos.x, this.pos.z) > 0.05;
         this.audio.step(wade ? 'agua' : hard ? 'hormigon' : 'pasto');
-        if (wade) this.fx.splash(this.pos.x, wl + 0.05, this.pos.z, 4);
+        this.huellas.step(this.pos.x, this.pos.z, this.heading, Math.floor(this.phase / Math.PI) % 2 ? 1 : -1);
+        if (wade) { this.fx.splash(this.pos.x, wl + 0.05, this.pos.z, 4); this.huellas.mojar(3); }
         else if (sp > 5) this.fx.puff(this.pos.x - Math.sin(this.heading) * 0.4, this.pos.y + 0.12, this.pos.z - Math.cos(this.heading) * 0.4, 2, hard ? 0xd9d3c4 : 0xcdbb8c, 0.5);
       }
       const s = Math.sin(this.phase), k = clamp(sp / 11, 0.3, 1);

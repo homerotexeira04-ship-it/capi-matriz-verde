@@ -27,7 +27,6 @@ import { U2050 } from './u2050.js';
 import { Dron, PAD, RING_PTS } from './dron.js';
 import { SGrande, MIRADOR, buildAsahi } from './sgrande.js';
 import { paintStatic } from './pintura.js';
-import { Chispitas } from './chispitas.js';
 import { Viento, buildPiedra } from './viento.js';
 import { Limpieza, buildReel } from './limpieza.js';
 import { Safari } from './safari.js';
@@ -148,7 +147,7 @@ class Game {
     this.ui = new UI(this); { const ff = $('fadeFace'); if (ff) drawFace(ff.getContext('2d'), 'capi', 0, false, null); } this.mg = new Minigames(this.audio); this.missions = new Missions(this);
     this.stats = new Stats(); window.__capiSettings = Settings; Settings.apply(); this.guide = new Guide(this);
     this.extras = new Extras(this); this.vida = new Vida(this); this.social = new Social(this); this.tut = new Tutorial(this); this.vecinos = new Vecinos(this); this.fiestas = new Fiestas(this); this.urbano = new Urbano(this); this.intl = new Internacional(this); this.mapa = new Mapa(this); this.muestras = new Muestras(this.audio); this.corte = new Corte(this); this.museo = new Museo(this); this.escuela = new Escuela(this); Settings.onFest = k => this.fiestas.set(k); this.fiestas.set(Settings.fest);
-    this.chis = new Chispitas(this); this.viento = new Viento(this); this.limpieza = new Limpieza(this); this.mods = [this.viento, this.limpieza];
+    this.viento = new Viento(this); this.limpieza = new Limpieza(this); this.mods = [this.viento, this.limpieza];
     this.campo = new Campo(this); this.safari = new Safari(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this); this.u2050 = new U2050(this); this.dron = new Dron(this); this.sgrande = new SGrande(this);
     this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
@@ -248,7 +247,7 @@ class Game {
     this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
     this.missions.level = level || (saved && saved.level) || 'ingeniero'; this.missions.swap = !!(saved && saved.swap); this.mg.base = this.missions.level === 'explorador' ? 0.75 : 1;
     if (saved) this.extras.restore(saved); else this.extras.reset();
-    this.arqueo.reset(); this.secretos.reset(); this.chis.reset(); this.viento.reset(); this.limpieza.reset(); this.safari.reset(); this.vitrinas.reset(); this.preguntas.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset();
+    this.arqueo.reset(); this.secretos.reset(); this.viento.reset(); this.limpieza.reset(); this.safari.reset(); this.vitrinas.reset(); this.preguntas.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset();
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
     this.viajes.leave();
     this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.keysFor(45); this.ui.cardWake(12);
@@ -596,7 +595,6 @@ class Game {
     this.viento.update(dt, play && !this.cine); this.safari.update(dt);
     // zoom del modo foto (teleobjetivo): Z acerca, X aleja
     { const zk = (k.KeyZ ? -1 : 0) + (k.KeyX ? 1 : 0) + (this.zoomHold || 0); this.pfov = this.photo ? clamp((this.pfov || FOV) + zk * 22 * cdt, 12, FOV) : FOV; if (Math.abs(this.camera.fov - this.pfov) > 0.01) { this.camera.fov = this.pfov; this.camera.updateProjectionMatrix(); } } this.limpieza.update(dt, st, play && !this.locked);
-    this.chis.update(dt, play && !this.locked && !this.dron.flying && !this.photo && !this.tut.on && (this.missions.active || this.missions.free) && Settings.d.rastro !== false);
     this.fx.update(dt);
     // --- Audio y HUD ---
     const near = (x, z, r) => clamp(1 - Math.hypot(c.pos.x - x, c.pos.z - z) / r, 0, 1);

@@ -62,6 +62,10 @@ const NAME = { viento: 'Vientos en la Cuchilla', rio: 'El río', sol: 'El sol', 
 export class Preguntas {
   constructor(g) { this.g = g; this.reset(); }
   reset() { this.asked = []; this.ok = 0; this.n = 0; }
+  // Traje de liniero: se gana con 3 respuestas acertadas (se cuentan entre partidas en esta PC)
+  bien() { try { return +localStorage.getItem('capi-liniero') || 0; } catch (e) { return this._bien || 0; } }
+  liniero() { return this.bien() >= 3; }
+  sumar() { const n = this.bien() + 1; this._bien = n; try { localStorage.setItem('capi-liniero', String(n)); } catch (e) { /* sin almacenamiento */ } return n; }
   // Una pregunta; cb() sigue con el juego. kicker distingue la pregunta de cierre del repaso final.
   ask(key, cb, kicker = 'Una pregunta rápida') {
     const g = this.g, P = PREG[key]; if (!P || g.missions.quizOff) { cb(); return; }
@@ -73,8 +77,11 @@ export class Preguntas {
       this.asked.push(key); this.n++; if (right) this.ok++;
       const S = g.stats, d = S.d.q || (S.d.q = {}), r = d[key] || (d[key] = { n: 0, ok: 0, pick: {} }); r.n++; if (right) r.ok++; else S.inc(r.pick, i); S.dirty = true;
       if (right) {
-        g.audio.ok(); if (g.chis) { g.chis.n += 3; g.chis.save(); g.chis.hud(); }
-        g.ui.dialog([L(P.who, `¡Exacto! ${P.why} Te ganaste 3 chispitas.`)], cb);
+        g.audio.ok(); const nb = this.sumar();
+        g.ui.dialog([L(P.who, `¡Exacto! ${P.why}`)], () => {
+          if (nb === 3) { g.audio.fanfare(); g.capi.celebrate && g.capi.celebrate(1.5); g.ui.toast('¡TRES RESPUESTAS BIEN!', 'Nuevo traje en el vestuario: Liniero', 4);
+            g.extras.fact('Traje de liniero', 'Los linieros trabajan en las líneas eléctricas: suben a las torres con casco, arnés y guantes que aíslan la electricidad. Ya lo tenés en el vestuario.', 9); g.extras.refresh && g.extras.refresh(); }
+          cb(); });
       } else {
         g.audio.tone(220, 0.18, 'triangle', 0.05);
         g.ui.dialog([L(P.who, `Mmm, no. ${op[2]}`), L(P.who, `La respuesta es: «${P.ops.find(o => !o[1])[0]}». ${P.why}`)], cb);

@@ -277,9 +277,6 @@ body.postal #shotCard{top:auto;bottom:130px}
 #guPad button{font-size:30px;padding:0} #guPad [data-n=u]{grid-column:2;grid-row:1} #guPad [data-n=l]{grid-column:1;grid-row:2} #guPad [data-n=r]{grid-column:3;grid-row:2} #guPad [data-n=d]{grid-column:2;grid-row:3}
 #guPad button.hit{transform:scale(.92);filter:brightness(1.4)}
 #guRosa{display:grid;grid-template-columns:repeat(3,minmax(84px,120px));gap:6px;justify-content:center;margin:0 auto 12px} #guRosa button{display:grid;padding:8px 4px} #guRosa b{font-size:20px} #guRosa small{font-size:12px;opacity:.8} #guRosa .mid{font-size:26px;opacity:1}
-#chisN{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);padding:4px 14px;font:20px 'Lilita One','Arial Black',sans-serif;color:#dffcff;border-color:#8ff3ff;pointer-events:none!important}
-#chisN i{color:#8ff3ff;font-style:normal;margin-right:4px} #chisN small{font-size:14px;opacity:.75}
-body.photo #chisN{display:none}
 #fact{position:absolute;top:172px;left:50%;transform:translateX(-50%);width:min(560px,92vw);padding:10px 16px;display:grid;gap:3px;opacity:0;transition:opacity .25s;pointer-events:none!important;border-color:var(--sun)}
 #fact.on{opacity:1;pointer-events:auto!important;cursor:pointer}
 @media (min-width:901px){ body:has(#fact.on) #toast{top:max(372px,48%)} }
@@ -560,7 +557,6 @@ body.kiosco #guide button,body.kiosco #guide .btn{min-height:44px;min-width:44px
   <div id="fact" class="pane"><b id="factT"></b><span id="factX"></span></div>
   <div id="prompt" class="pane hidden"></div>
   <div id="toast"><h2></h2><p></p></div>
-  <div id="chisN" class="pane hidden" aria-live="polite"></div>
   <div id="yawHud" class="pane hidden" aria-live="polite"></div>
   <div id="hoseHud" class="pane hidden" aria-live="polite"></div>
   <div id="hoseBtns"><button class="btn" id="bSpray" type="button">Rociar <kbd>Espacio</kbd></button><button class="btn ghost" id="bHoseDrop" type="button">Dejar la manguera</button></div>

@@ -541,7 +541,7 @@ export class World {
   }
   nearRoad(x, z, d) { for (const l of this.roads) if (distPoly(x, z, l) < d) return true; return false; }
 
-  tree(type, x, z, s = 1, y = null) { if (this.clear && this.clear.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) return; if (type !== 'bush' && this.trees.some(t => t.type !== 'bush' && Math.abs(t.x - x) < 0.8 && Math.abs(t.z - z) < 0.8)) return; /* dos troncos en el mismo lugar se ven encimados */ this.trees.push({ type, x, z, s, y: y == null ? this.groundAt(x, z) : y }); this.addCircle(x, z, type === 'ombu' ? 1.1 : type === 'bush' ? 0 : 0.4); }
+  tree(type, x, z, s = 1, y = null) { if (this.clear && this.clear.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) return; if (type !== 'bush' && this.trees.some(t => t.type !== 'bush' && Math.abs(t.x - x) < 0.8 && Math.abs(t.z - z) < 0.8)) return; /* dos troncos en el mismo lugar se ven encimados */ if (y == null) { const g = this.groundAt(x, z); if (g < waterAt(x, z) + 0.15) return; let lo = 1e9, hi = -1e9; for (const [dx, dz] of [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) { const h = this.groundAt(x + dx, z + dz); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > 0.9) return; }   /* ni en el agua ni colgando de una barranca */ this.trees.push({ type, x, z, s, y: y == null ? this.groundAt(x, z) : y }); this.addCircle(x, z, type === 'ombu' ? 1.1 : type === 'bush' ? 0 : 0.4); }
   lamp(x, z, ry = 0, y = null) { this.lamps.push({ x, z, ry, y: y == null ? this.groundAt(x, z) : y }); }
 
   // Consola de nodo + marcador flotante de interacción
@@ -592,7 +592,7 @@ export class World {
       this.trees = keep(this.trees); if (this.treesNew) this.treesNew = keep(this.treesNew);
       if (gone.length) this.circles = this.circles.filter(c => !gone.some(t => Math.abs(t.x - c.x) < 1e-6 && Math.abs(t.z - c.z) < 1e-6)); }
     // sin árboles sobre la vía ni en el área de la estación
-    { const rn = {}, on = (x, z, m) => railNear(x, z, rn).d < m || (x > -86 && x < -64 && z > 92 && z < 164) || !!(this.noTrees && this.noTrees.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])); this.trees = this.trees.filter(t => !on(t.x, t.z, 3)); if (this.treesNew) this.treesNew = this.treesNew.filter(t => !on(t.x, t.z, 3)); this.circles = this.circles.filter(c => !on(c.x, c.z, 2.2)); }
+    { const rn = {}, on = (x, z, m) => railNear(x, z, rn).d < m || (x > -86 && x < -64 && z > 92 && z < 164) || !!(this.noTrees && this.noTrees.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])); const pared = t => t.type !== 'bush' && this.boxes.some(b => { const m = t.type === 'palm' ? 0.9 : 0.6; return t.x > b.x0 - m && t.x < b.x1 + m && t.z > b.z0 - m && t.z < b.z1 + m && b.top > (t.y || 0) + 1.5; });   /* ni copas metidas en paredes y techos */ const sacar = this.trees.filter(pared); this.trees = this.trees.filter(t => !on(t.x, t.z, 3) && !pared(t)); if (sacar.length) this.circles = this.circles.filter(c => !sacar.some(t => Math.abs(t.x - c.x) < 1e-6 && Math.abs(t.z - c.z) < 1e-6)); if (this.treesNew) this.treesNew = this.treesNew.filter(t => !on(t.x, t.z, 3)); this.circles = this.circles.filter(c => !on(c.x, c.z, 2.2)); }
     // Árboles (InstancedMesh): troncos, copas y penachos de palmera
     this.plantTrees(this.trees);
     if (this.treesNew) { const cells = new Map(); for (const t of this.treesNew) { const k = Math.floor(t.x / 90) + ',' + Math.floor(t.z / 90); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }

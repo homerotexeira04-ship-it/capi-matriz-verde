@@ -11,7 +11,7 @@ import { sign } from './sectors.js';
 export const ESTANCIA = [150, 182];
 export const BIOLOGA = [192, 96];
 // Lugares para las cámaras trampa: borde del monte de la quebrada, orilla del arroyo y la pradera abierta
-export const CAMS = [[214, 30, 'Monte de la quebrada'], [214, 128, 'Orilla del arroyo'], [176, 214, 'Pradera abierta']];
+export const CAMS = [[214, 30, 'Monte de la quebrada'], [218.6, 124.4, 'Orilla del arroyo'], [176, 214, 'Pradera abierta']];
 export const NESTS = [[134, 196], [134, 160], [178, 120], [178, 204]], CUEVAS = [[214, 196], [246, 72], [160, 92]];
 const TRI_X = new THREE.CylinderGeometry(1, 1, 1, 3).rotateX(-Math.PI / 2).rotateY(Math.PI / 2);   // techo a dos aguas, cumbrera a lo largo de x
 const gable = (b, x, y0, z, len, h, wid, color) => { const sy = h / 1.5; b.add(TRI_X, color, x, y0 + 0.5 * sy, z, len, sy, wid / 1.732); };
@@ -57,8 +57,9 @@ export function buildPradera(w) {
       if (s > 1.2) w.addCircle(x, z, s * 0.8);
     }
   }
-  { const [mx, mz] = MESAS[0], y = terrainH(mx, mz);
-    b.boxB(mx, y, mz, 6, 0.3, 6, 0xb89a74); for (const [sx, sz] of [[-3, -3], [3, -3], [3, 3], [-3, 3]]) b.boxB(mx + sx, y + 0.3, mz + sz, 0.16, 1.1, 0.16, C.wood);
+  { const [mx, mz] = MESAS[0]; let lo = 1e9, y = -1e9;   // el deck del mirador queda parejo aunque la cima de la mesa tenga pendiente
+    for (let x = -3; x <= 3; x += 1) for (let z = -3; z <= 3; z += 1) { const h = terrainH(mx + x, mz + z); lo = Math.min(lo, h); y = Math.max(y, h); }
+    b.boxB(mx, lo - 0.3, mz, 6, y - lo + 0.6, 6, 0xb89a74); w.addPlatform(mx - 3, mx + 3, mz - 3, mz + 3, y + 0.3); for (const [sx, sz] of [[-3, -3], [3, -3], [3, 3], [-3, 3]]) b.boxB(mx + sx, y + 0.3, mz + sz, 0.16, 1.1, 0.16, C.wood);
     for (const s of [-3, 3]) { b.boxB(mx, y + 1.3, mz + s, 6, 0.12, 0.12, C.wood); b.boxB(mx + s, y + 1.3, mz, 0.12, 0.12, 6, C.wood); }
     sign(w, 'MIRADOR · CUCHILLA DE HAEDO', mx + 6, terrainH(mx + 6, mz + 5), mz + 5, -0.5, 7.4, 1.1, { bg: '#5c4a3e', border: '#ffd23f' });
   }

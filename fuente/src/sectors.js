@@ -818,6 +818,7 @@ export function buildStops(w) {
     b.cyl(x + 1.9, y, z - 0.6, 0.06, 0.07, 3.4, C.steelD, 6); w.addCircle(x + 1.9, z - 0.6, 0.25); w.addSolid(x - 1.4, x + 1.4, z - 1.85, z - 1.6, y + 2.7);
     for (const r of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.56), mat); m.position.set(x + 1.9, y + 3.2, z - 0.6 + (r ? -0.03 : 0.03)); m.rotation.y = r; w.scene.add(m); }
     w.addInter('stop:' + i, x, z, { console: false, y, h: 4.4 });
+    (w.noTrees || (w.noTrees = [])).push([x - 2.6, x + 2.8, z - 2.6, z + 0.4]);   // ninguna palmera atraviesa el techo de la parada
   });
 }
 

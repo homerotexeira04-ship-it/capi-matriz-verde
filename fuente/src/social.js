@@ -128,6 +128,7 @@ export function buildSocial(w) {
   w.addSolid(fx - 2.9, fx + 2.9, fz - 1.1, fz + 1.1); w.addOcc(fx - 2.9, fx + 2.9, fz - 1.1, fz + 1.5, fy + 3.2);
   sign(w, 'FERIA DEL BULEVAR', fx, fy + 1.0, fz - 1.5, 0, 6.4, 1.1, { bg: '#6a2c91', border: '#ffc420' });
   w.addInter('feria', fx, fz + 2.3, { console: false, h: 3.9, r: 3 });
+  (w.noTrees || (w.noTrees = [])).push([fx - 3.6, fx + 4.6, fz - 2, fz + 2]);   // la palmera del bulevar no atraviesa el toldo
   // Corral de Don Mateo
   const P = PEN, post = (x, z) => b.boxB(x, w.groundAt(x, z), z, 0.18, 1.15, 0.18, 0x7b5a3a), rail = (x0, z0, x1, z1) => { const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, y = w.groundAt(mx, mz), len = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(x1 - x0, z1 - z0); for (const h of [0.45, 0.9]) b.box(mx, y + h, mz, 0.08, 0.1, len, 0x9a7650, ry); w.addSolid(Math.min(x0, x1) - 0.12, Math.max(x0, x1) + 0.12, Math.min(z0, z1) - 0.12, Math.max(z0, z1) + 0.12, y + 1.0); };
   for (let x = P.x0; x <= P.x1 + 0.01; x += 2) { post(x, P.z1); if (x <= P.g0 || x >= P.g1) post(x, P.z0); } for (let z = P.z0 + 1.75; z < P.z1; z += 1.75) { post(P.x0, z); post(P.x1, z); }

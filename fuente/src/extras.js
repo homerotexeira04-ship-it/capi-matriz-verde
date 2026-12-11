@@ -26,8 +26,18 @@ export const OUTFITS = [
   { name: 'Viajero', kit: 'viajero', need: 0, favor: 'graciela', helmet: 0xffffff, vest: 0x75aadb, band: 0xffffff, desc: 'Piluso con el Sol de Mayo, cámara de fotos y escudos de los dos países' },
   { name: 'Arqueólogo', kit: 'arqueologo', need: 0, arq: true, helmet: 0xc9b07a, vest: 0xb59a6a, band: 0xf2e6c9, desc: 'Sombrero de ala ancha, chaleco de campo, pincel y libreta' },
   { name: 'Explorador', kit: 'selva', need: 0, sec: true, helmet: 0xe8d9a8, vest: 0x6b8f4e, band: 0xd62828, desc: 'Sombrero de paja, pañuelo rojo y morral para andar por el monte' },
-  { name: 'Liniero', kit: 'liniero', need: 0, liniero: true, helmet: 0xf4f4f4, vest: 0xff7a1a, band: 0xffffff, desc: 'Casco con linterna, arnés, guantes aislantes y cinturón de herramientas' }
+  { name: 'Liniero', kit: 'liniero', need: 0, liniero: true, helmet: 0xf4f4f4, vest: 0xff7a1a, band: 0xffffff, desc: 'Casco con linterna, arnés, guantes aislantes y cinturón de herramientas' },
+  // Trajes especiales: solo aparecen si el personal del museo los habilita desde el modo SuperCapi
+  { name: 'Cowboy', kit: 'cowboy', need: 0, special: true, helmet: 0x8a5a2b, vest: 0x7a4a24, band: 0xc1272d, desc: 'Sombrero de ala ancha, pañuelo, chaleco con estrella, lazo, cartuchera y botas con espuelas',
+    fact: 'En el campo, mucho antes de que llegara la electricidad, los molinos de viento ya movían bombas para sacar agua de los pozos para el ganado.' },
+  { name: 'Capitán Voltio', kit: 'voltio', need: 0, special: true, helmet: 0x18a3a0, vest: 0x18a3a0, band: 0xffc420, desc: 'Súper héroe de la energía: capa, antiparras, insignia del rayo, muñequeras y botas',
+    fact: 'El voltio mide la tensión eléctrica. En los enchufes de Uruguay hay 230 voltios, y las líneas de alta tensión de Salto Grande llevan 500.000.' },
+  { name: 'Capi Hidrógeno', kit: 'hidrogeno', need: 0, special: true, helmet: 0xf4f4f4, vest: 0xf4f4f4, band: 0x57e389, desc: 'Traje de piloto con mochila a hidrógeno verde: en el aire, saltá otra vez para volar',
+    fact: 'El hidrógeno verde se hace separando el agua con electricidad renovable. Cuando se usa como combustible, lo que sale es vapor de agua.' },
+  { name: 'Forzudo', kit: 'forzudo', need: 0, special: true, helmet: 0xd62828, vest: 0xd62828, band: 0xffffff, desc: 'Forzudo de circo: brazos enormes, malla a rayas, bigote y pesa',
+    fact: 'Una persona pedaleando fuerte da unos 100 vatios. Muchos aerogeneradores de Uruguay son de unos 2 megavatios: con buen viento, cada uno da tanto como 20.000 personas pedaleando juntas.' }
 ];
+export const SPECIAL = OUTFITS.map((o, i) => o.special ? i : -1).filter(i => i >= 0);
 
 // [x, z, altura extra, pista del lugar, dato]
 const SPARKS = [
@@ -83,14 +93,18 @@ export class Extras {
     $('dpName').addEventListener('keydown', e => { if (e.key === 'Enter') $('dGo').click(); });
     this.refresh();
   }
-  data() { return { sparks: [...this.got], outfit: this.outfit, favors: this.g.social ? this.g.social.saved() : [], acc: [...this.acc], accOn: this.accOn }; }
+  data() { return { sparks: [...this.got], outfit: this.outfit, favors: this.g.social ? this.g.social.saved() : [], acc: [...this.acc], accOn: this.accOn, aura: !!this.aura }; }
   reset() { if (this.g.social) this.g.social.reset(); this.got.clear(); this.setOutfit(0); this.acc.clear(); this.setAcc(null); this.refresh(); }
-  restore(s) { this.got = new Set((s && Array.isArray(s.sparks) ? s.sparks : []).filter(i => i >= 0 && i < SPARKS.length)); if (this.g.social) this.g.social.restore(s); const O = s && OUTFITS[s.outfit], o = O && this.unlocked(O) ? s.outfit : 0; this.setOutfit(o); this.acc = new Set((s && Array.isArray(s.acc) ? s.acc : []).filter(k => ACCS[k])); this.setAcc(s && s.accOn); this.refresh(); }
+  restore(s) { this.got = new Set((s && Array.isArray(s.sparks) ? s.sparks : []).filter(i => i >= 0 && i < SPARKS.length)); if (this.g.social) this.g.social.restore(s); const O = s && OUTFITS[s.outfit], o = O && this.unlocked(O) ? s.outfit : 0; this.setOutfit(o); this.acc = new Set((s && Array.isArray(s.acc) ? s.acc : []).filter(k => ACCS[k])); this.setAcc(s && s.accOn); this.setAura(s && s.aura); this.refresh(); }
   refresh() { this.sparks.forEach(s => { s.group.visible = !this.got.has(s.i); }); $('sparkCount').textContent = `Chispas de saber: ${this.got.size}/${SPARKS.length}`; }
-  unlocked(o) { if (o.liniero) return !!(this.g.preguntas && this.g.preguntas.liniero()); if (o.arq) return !!(this.g.arqueo && this.g.arqueo.everAll()); if (o.sec) return !!(this.g.secretos && this.g.secretos.all()); return o.favor ? !!(this.g.social && this.g.social.done[o.favor]) : this.got.size >= o.need || !!(o.school && this.g.escuela && this.g.escuela.has(o.school)); }
+  unlocked(o) { if (o.special) return !!(window.__capiSettings && window.__capiSettings.especiales); if (o.liniero) return !!(this.g.preguntas && this.g.preguntas.liniero()); if (o.arq) return !!(this.g.arqueo && this.g.arqueo.everAll()); if (o.sec) return !!(this.g.secretos && this.g.secretos.all()); return o.favor ? !!(this.g.social && this.g.social.done[o.favor]) : this.got.size >= o.need || !!(o.school && this.g.escuela && this.g.escuela.has(o.school)); }
   setOutfit(i) { this.outfit = i; this.g.capi.setOutfit(OUTFITS[i]); }
   setAcc(k) { this.accOn = k && this.acc.has(k) ? k : null; this.g.capi.setAccessory(this.accOn); }
   giveAcc(k) { this.acc.add(k); this.setAcc(k); }
+  // aura eléctrica: efecto especial que se suma a cualquier atuendo (solo con los trajes especiales habilitados)
+  setAura(on) { this.aura = !!on && this.unlocked({ special: true }); this.g.capi.setAura && this.g.capi.setAura(this.aura); }
+  // si el personal deshabilita los trajes especiales, Capi vuelve al atuendo clásico
+  checkSpecial() { if (OUTFITS[this.outfit] && OUTFITS[this.outfit].special && !this.unlocked(OUTFITS[this.outfit])) this.setOutfit(0); if (this.aura && !this.unlocked({ special: true })) this.setAura(false); if (this.open === 'wardrobe') this.drawWardrobe(); }
   colors(i = this.outfit) { const o = OUTFITS[i], h = c => '#' + c.toString(16).padStart(6, '0'); return { helmet: h(o.helmet), vest: h(o.vest), band: h(o.band), kit: o.kit }; }
   close() { if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
 
@@ -114,12 +128,21 @@ export class Extras {
   }
   drawWardrobe() {
     const box = $('wList'), h = c => '#' + c.toString(16).padStart(6, '0'); box.textContent = '';
+    const esp = this.unlocked({ special: true });
     OUTFITS.forEach((o, i) => {
+      if (o.special && !esp) return;
+      if (o.special && i === SPECIAL[0]) { const hd = document.createElement('div'); hd.className = 'wHead'; hd.textContent = 'Trajes especiales (modo SuperCapi)'; box.appendChild(hd); }
       const ok = this.unlocked(o), b = document.createElement('button'); b.type = 'button'; b.className = 'wItem' + (i === this.outfit ? ' on' : ''); b.disabled = !ok;
       b.innerHTML = `<canvas class="wFace" width="24" height="24" aria-hidden="true"></canvas><b>${o.name}</b><small>${o.desc}</small><em>${ok ? (i === this.outfit ? 'puesto' : 'disponible') : o.liniero ? 'respondiendo bien 3 preguntas' : o.arq ? 'en la Expedición arqueológica' : o.sec ? 'con los 7 secretos de Salto' : o.favor ? 'por un favor' : `con ${o.need} chispas` + (o.school ? ' o su medalla' : '')}</em>`;
       drawFace(b.querySelector('canvas').getContext('2d'), 'capi', 1, false, this.colors(i));
-      b.onclick = () => { this.setOutfit(i); this.g.audio.ok(); this.g.missions.save(); this.drawWardrobe(); };
+      b.onclick = () => { this.setOutfit(i); this.g.audio.ok(); this.g.missions.save(); this.drawWardrobe(); if (o.fact) this.fact(o.name, o.fact, 12); };
       box.appendChild(b);
+      if (o.special && i === SPECIAL[SPECIAL.length - 1]) {   // efecto especial que se suma a cualquier atuendo
+        const a = document.createElement('button'); a.type = 'button'; a.className = 'wItem' + (this.aura ? ' on' : '');
+        a.innerHTML = `<span class="sw"><i style="background:#2ed3c6"></i></span><b>Aura eléctrica</b><small>Chispas turquesas y amarillas alrededor de Capi, con cualquier atuendo</small><em>${this.aura ? 'puesta · tocá para sacarla' : 'disponible'}</em>`;
+        a.onclick = () => { this.setAura(!this.aura); this.g.audio.ok(); this.g.missions.save(); this.drawWardrobe(); };
+        box.appendChild(a);
+      }
     });
     const head = document.createElement('div'); head.className = 'wHead'; head.textContent = 'Accesorios de fiesta'; box.appendChild(head);
     for (const k in ACCS) {

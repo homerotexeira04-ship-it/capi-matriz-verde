@@ -85,7 +85,7 @@ export class Capi {
     this.lamp = add(new THREE.BoxGeometry(0.16, 0.1, 0.06), new THREE.MeshStandardMaterial({ color: 0xe8fbff, emissive: 0x9ff0ff, emissiveIntensity: 0.6 }), 0, 0.2, 0.57, helm);
     this.wrench.visible = false; this.tablet.visible = false;
     this.helmetParts = [...helm.children];
-    this.buildKits(M);
+    this.furM = mFur; this.buildKits(M);
     // Capa 1 + estarcido: permite dibujar la silueta de Capi cuando queda detrás de un edificio
     root.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.renderOrder = 3; const m = o.material; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.AlwaysStencilFunc; m.stencilZPass = THREE.ReplaceStencilOp; } });
     root.position.copy(this.pos); scene.add(root);
@@ -187,7 +187,7 @@ export class Capi {
     const capeG = new THREE.PlaneGeometry(1.45, 1.55, 6, 8); capeG.translate(0, -0.775, 0);
     { const a = capeG.attributes.position; for (let i = 0; i < a.count; i++) { const u = -a.getY(i) / 1.55; a.setX(i, a.getX(i) * (0.6 + 0.4 * u)); } }   // angosta en los hombros, ancha abajo
     const capeM = new THREE.MeshStandardMaterial({ color: 0xe6007e, roughness: 0.7, side: THREE.DoubleSide });
-    const cape = mesh(k, 'rig', capeG, capeM, 0, 0.55, -0.9, 0.12, 0, 0); this.cape = { m: cape, base: capeG.attributes.position.array.slice() };
+    const cape = mesh(k, 'rig', capeG, capeM, 0, 0.55, -0.9, 0.12, 0, 0); this.cape = { m: cape, base: capeG.attributes.position.array.slice() }; this.capes = { guardian: this.cape };
     const hem = mesh(k, 'rig', new THREE.BoxGeometry(1.46, 0.08, 0.03), new THREE.MeshStandardMaterial({ color: 0x2ed3c6, emissive: 0x2ed3c6, emissiveIntensity: 0.4 }), 0, -1.55, 0, 0, 0, 0); cape.attach(hem); hem.position.set(0, -1.55, 0.01); hem.rotation.set(0, 0, 0);
     bat(k, 'rig').add(new THREE.TorusGeometry(0.12, 0.03, 4, 10), 0xffd23f, 0, 0.55, -0.86, 1, 1, 1, 0, 0, 0, 0);
     done(k);
@@ -264,6 +264,64 @@ export class Capi {
     b.add(new THREE.TorusGeometry(0.07, 0.018, 6, 12), 0xc9d1d9, 0, -0.3, 0.73, 1, 1, 1, 0, 0, 0, 0);
     for (const part of ['armL', 'armR']) { const gl = bat(k, part); gl.sph(0, -0.556, 0, 0.17, 0xff7a1a, 1, 1); gl.cyl(0, -0.46, 0, 0.15, 0.17, 0.14, 0xff7a1a, 10); }
     done(k);
+
+    // ======== Trajes especiales (se habilitan desde el modo SuperCapi) ========
+    const tex = (w, h, f) => canvasTex(w, h, f), std = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o));
+    const boots = (k, c, top) => { for (const part of ['legL', 'legR']) { const bb = bat(k, part); bb.cyl(0, -0.29, 0, 0.205, 0.215, 0.27, c, 12); bb.add(new THREE.SphereGeometry(0.225, 10, 7), c, 0, -0.436, 0.07, 1.05, 0.66, 1.55, 0, 0, 0, 0); if (top) bb.add(new THREE.TorusGeometry(0.205, 0.035, 5, 14), top, 0, -0.155, 0, 1, 1, 1, Math.PI / 2, 0, 0, 0); } };
+    const cuffs = (k, c) => { for (const part of ['armL', 'armR']) bat(k, part).add(new THREE.TorusGeometry(0.15, 0.045, 5, 12), c, 0, -0.42, 0, 1, 1, 1, Math.PI / 2, 0, 0, 0); };
+    // ---- Cowboy: sombrero de ala ancha con las alas levantadas, pañuelo, chaleco abierto con estrella, lazo, cartuchera y botas con espuelas ----
+    k = kit('cowboy', { noHelmet: true, noVest: true }); const leather = 0x7a4a24, hatC = 0x8a5a2b, hh = bat(k, 'head');
+    hh.cyl(0, 0.36, -0.03, 0.8, 0.8, 0.05, hatC, 20, -0.12, 0, 0);
+    for (const sx of [-1, 1]) hh.box(sx * 0.72, 0.46, -0.03, 0.26, 0.05, 1.12, hatC, 0, 0, sx * 0.55);
+    hh.cyl(0, 0.6, -0.06, 0.44, 0.52, 0.46, hatC, 14, -0.12, 0, 0);
+    hh.add(new THREE.TorusGeometry(0.515, 0.045, 5, 18), 0x3a2414, 0, 0.42, -0.05, 1, 1, 1, Math.PI / 2 - 0.12, 0, 0, 0);
+    b = bat(k, 'rig');
+    b.add(new THREE.TorusGeometry(0.6, 0.075, 6, 20), 0xc1272d, 0, 0.52, 0, 1, 1, 0.94, Math.PI / 2, 0, 0, 0);
+    b.add(new THREE.ConeGeometry(0.26, 0.42, 3), 0xc1272d, 0, 0.32, 0.62, 1, 1, 0.3, Math.PI + 0.25, 0, 0, 0);
+    mesh(k, 'rig', new THREE.CylinderGeometry(0.66, 0.715, 0.72, 16, 1, true, 0.62, Math.PI * 2 - 1.24), std(leather, { side: THREE.DoubleSide }), 0, 0.14, 0).scale.z = 0.95;
+    { const sh = new THREE.Shape(); for (let i = 0; i < 12; i++) { const r = i % 2 ? 0.055 : 0.13, a = i / 12 * Math.PI * 2; i ? sh.lineTo(Math.sin(a) * r, Math.cos(a) * r) : sh.moveTo(Math.sin(a) * r, Math.cos(a) * r); }
+      mesh(k, 'rig', new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false }), std(0xffd23f, { metalness: 0.6, roughness: 0.35 }), -0.33, 0.3, 0.6, 0, -0.5, 0); }
+    b.add(new THREE.TorusGeometry(0.665, 0.06, 6, 18), 0x4a2c14, 0, -0.32, 0, 1, 1, 0.96, Math.PI / 2, 0, 0, 0); b.box(0, -0.32, 0.66, 0.18, 0.13, 0.04, 0xd8dde3);
+    b.box(0.6, -0.5, 0.2, 0.12, 0.34, 0.2, 0x5a3a22, 0, -0.5, 0.12); b.box(0.63, -0.3, 0.24, 0.08, 0.18, 0.1, 0x3a2414, 0, -0.5, -0.35); b.cyl(0.62, -0.43, 0.2, 0.035, 0.035, 0.3, 0x2b2d33, 6);   // cartuchera con el revólver guardado
+    b.add(new THREE.TorusGeometry(0.17, 0.03, 5, 16), 0xd9c08a, -0.66, -0.34, 0.08, 1, 1, 1, 0, Math.PI / 2, 0, 0); b.add(new THREE.TorusGeometry(0.14, 0.03, 5, 16), 0xd9c08a, -0.68, -0.36, 0.1, 1, 1, 1, 0.3, Math.PI / 2, 0, 0);   // lazo enrollado
+    boots(k, 0x6b4226, 0x3a2414);
+    for (const part of ['legL', 'legR']) bat(k, part).add(new THREE.TorusGeometry(0.06, 0.018, 4, 8), 0xc9d1d9, 0, -0.42, -0.22, 1, 1, 1, 0, Math.PI / 2, 0, 0);
+    done(k, ['head']);
+    // ---- Capitán Voltio: súper héroe propio de la energía (capa amarilla, antiparras, insignia del rayo) ----
+    k = kit('voltio', { noHelmet: true, noEmblem: true, noBands: true });
+    lenses(k, 0xffc420, glass(0x2ed3c6, 0.6), true); bat(k, 'head').add(new THREE.TorusGeometry(0.57, 0.04, 5, 22), 0xffc420, 0, 0.06, 0.02, 1, 1, 1, Math.PI / 2 + 0.08, 0, 0, 0);
+    const bolt = tex(64, 64, (g) => { g.fillStyle = '#ffc420'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.fillStyle = '#0e6f6c'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(37, 8); g.lineTo(18, 36); g.lineTo(31, 36); g.lineTo(26, 57); g.lineTo(46, 27); g.lineTo(33, 27); g.closePath(); g.fill(); });
+    mesh(k, 'rig', new THREE.CircleGeometry(0.27, 20), std(0xffffff, { map: bolt, emissive: 0xffffff, emissiveMap: bolt, emissiveIntensity: 0.35 }), 0, 0.22, 0.655);
+    b = bat(k, 'rig'); b.add(new THREE.TorusGeometry(0.665, 0.06, 6, 18), 0xffc420, 0, -0.32, 0, 1, 1, 0.96, Math.PI / 2, 0, 0, 0); b.box(0, -0.32, 0.67, 0.16, 0.14, 0.04, 0x0e6f6c);
+    for (const sx of [-1, 1]) b.add(new THREE.SphereGeometry(0.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0xffc420, sx * 0.6, 0.44, 0.04, 1.1, 0.6, 1, 0, 0, -sx * 0.5, 0);
+    { const cg = new THREE.PlaneGeometry(1.4, 1.5, 6, 8); cg.translate(0, -0.75, 0); const a = cg.attributes.position; for (let i = 0; i < a.count; i++) { const u = -a.getY(i) / 1.5; a.setX(i, a.getX(i) * (0.6 + 0.4 * u)); }
+      const cm = mesh(k, 'rig', cg, std(0xffc420, { side: THREE.DoubleSide, roughness: 0.6 }), 0, 0.55, -0.9, 0.12, 0, 0); this.capes.voltio = { m: cm, base: cg.attributes.position.array.slice(), len: 1.5 };
+      const hem = mesh(k, 'rig', new THREE.BoxGeometry(1.41, 0.08, 0.03), std(0x0e6f6c), 0, -1.5, 0); cm.attach(hem); hem.position.set(0, -1.5, 0.01); hem.rotation.set(0, 0, 0); }
+    cuffs(k, 0xffc420); boots(k, 0x0e6f6c, 0xffc420);
+    done(k);
+    // ---- Capi Hidrógeno: traje de piloto y mochila a hidrógeno verde (vuela con saltos en el aire) ----
+    k = kit('hidrogeno', { noEmblem: true }); b = bat(k, 'rig');
+    const h2 = tex(64, 64, (g) => { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.fillStyle = '#2bb673'; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H₂', 32, 34); });
+    mesh(k, 'rig', new THREE.CircleGeometry(0.19, 18), std(0xffffff, { map: h2 }), -0.3, 0.3, 0.6, 0, -0.5, 0);
+    for (const sx of [-1, 1]) { b.cyl(sx * 0.25, 0.14, -0.98, 0.14, 0.14, 0.78, 0xf4f4f4, 12); b.sph(sx * 0.25, 0.53, -0.98, 0.14, 0x2bb673, 0.6); b.cyl(sx * 0.25, -0.3, -0.98, 0.09, 0.13, 0.12, 0x4a4f57, 10); b.box(sx * 0.25, 0.25, -1.12, 0.05, 0.4, 0.02, 0x2bb673); }
+    b.box(0, 0.2, -0.86, 0.36, 0.1, 0.16, 0x9aa3ad); b.box(0, 0.42, 0.62, 0.3, 0.06, 0.04, 0x2bb673);
+    for (const part of ['armL', 'armR']) bat(k, part).sph(0, -0.556, 0, 0.17, 0xe8ecf0, 1, 1);
+    bat(k, 'helm').box(0, 0.16, 0.56, 0.62, 0.14, 0.08, 0x2ed3c6);   // visera de piloto
+    boots(k, 0xe8ecf0, 0x2bb673);
+    done(k);
+    { const fm = new THREE.MeshBasicMaterial({ color: 0x9be7ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }); this.jetFlames = [];
+      for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.55, 10), fm); f.rotation.x = Math.PI; f.position.set(sx * 0.25, -0.63, -0.98); f.visible = false; this.rig.add(f); this.jetFlames.push(f); } }
+    // ---- Forzudo de circo: brazos enormes, malla a rayas con tirante, bigote enrulado y pesa ----
+    k = kit('forzudo', { noHelmet: true, noVest: true, noBands: true, noEmblem: true, muscle: true });
+    const rayas = tex(16, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#d62828'; g.fillRect(0, i * 8, 16, 8); } });
+    mesh(k, 'rig', new THREE.CylinderGeometry(0.655, 0.715, 0.8, 18, 1, true), std(0xffffff, { map: rayas, side: THREE.DoubleSide }), 0, 0.1, 0).scale.z = 0.95;
+    b = bat(k, 'rig'); b.box(-0.32, 0.52, 0.02, 0.14, 0.05, 1.28, 0xd62828, 0, 0, 0.32); b.add(new THREE.TorusGeometry(0.67, 0.07, 6, 18), 0x2b2d33, 0, -0.3, 0, 1, 1, 0.96, Math.PI / 2, 0, 0, 0); b.box(0, -0.3, 0.68, 0.22, 0.16, 0.04, 0xffd23f);
+    { const mh = bat(k, 'head'); for (const sx of [-1, 1]) { mh.add(new THREE.TorusGeometry(0.09, 0.03, 5, 10, Math.PI * 1.3), 0x1a1210, sx * 0.13, -0.17, 0.83, 1, 1, 1, 0, 0, sx > 0 ? -0.4 : Math.PI - 0.9, 0); } }
+    { const db = bat(k, 'armR'); db.cyl(0, -0.62, 0.12, 0.035, 0.035, 0.7, 0x9aa3ad, 8, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) db.sph(sx * 0.33, -0.62, 0.12, 0.15, 0x1c1c1e, 1, 1); }
+    for (const part of ['armL', 'armR']) { const bi = mesh(k, part, new THREE.SphereGeometry(0.2, 12, 8), this.furM, 0, -0.2, 0.02); bi.scale.set(1.05, 1.25, 1); }   // bíceps de forzudo
+    for (const sx of [-1, 1]) { const pe = mesh(k, 'rig', new THREE.SphereGeometry(0.26, 12, 8), this.furM, sx * 0.3, 0.42, 0.42); pe.scale.set(1.1, 0.7, 0.55); }   // pecho inflado arriba de la malla
+    cuffs(k, 0x2b2d33);
+    done(k, ['head']);
     for (const key in K) for (const m of K[key].parts) m.visible = false;
     this.kitKey = 'clasico'; this.applyKit();
   }
@@ -290,8 +348,22 @@ export class Capi {
     const frame = M(0x26262b); add(new THREE.TorusGeometry(0.07, 0.015, 4, 10, Math.PI), frame, 0, -0.02, 0, fa);
     add(new THREE.BoxGeometry(0.2, 0.04, 0.2), frame, 0, -0.06, 0, fa); add(new THREE.BoxGeometry(0.2, 0.04, 0.2), frame, 0, -0.34, 0, fa);
     this.farolGlass = add(new THREE.BoxGeometry(0.15, 0.24, 0.15), new THREE.MeshStandardMaterial({ color: 0xfff1b8, emissive: 0xffc420, emissiveIntensity: 1.4 }), 0, -0.2, 0, fa);
+    // Corona de Rey (Noche de Reyes): calzada sobre el casco, como el gorro
+    const co = A.corona = new THREE.Group(); co.position.set(0, 0.08, 0); this.helm.add(co); const oro = M(0xffd23f, { metalness: 0.6, roughness: 0.35 });   // rodea el ala del casco
+    add(new THREE.CylinderGeometry(0.78, 0.74, 0.3, 20, 1, true), M(0xffd23f, { metalness: 0.6, roughness: 0.35, side: THREE.DoubleSide }), 0, 0.12, 0, co);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new THREE.ConeGeometry(0.11, 0.3, 5), oro, Math.sin(a) * 0.77, 0.41, Math.cos(a) * 0.77, co); add(new THREE.SphereGeometry(0.06, 6, 5), M([0xd62828, 0x2ed3c6, 0x57e389][i % 3]), Math.sin(a) * 0.79, 0.12, Math.cos(a) * 0.79, co); }
+    // Banderita uruguaya (Fiestas patrias): en la mano izquierda
+    const bd = A.banderita = new THREE.Group(); bd.position.set(0, -0.6, 0.2); this.armL.add(bd);
+    add(new THREE.CylinderGeometry(0.02, 0.02, 0.95, 5), M(0x8a6a3a), 0, 0.3, 0, bd);
+    const uy = canvasTex(96, 64, (g, W, H) => { for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#1f4fae' : '#ffffff'; g.fillRect(0, i * H / 9, W, H / 9 + 1); } g.fillStyle = '#ffffff'; g.fillRect(0, 0, W * 0.38, H * 5 / 9); g.fillStyle = '#fcd116'; g.beginPath(); g.arc(W * 0.19, H * 2.5 / 9, 9, 0, 7); g.fill(); });
+    add(new THREE.PlaneGeometry(0.5, 0.33), new THREE.MeshStandardMaterial({ map: uy, side: THREE.DoubleSide }), -0.26, 0.6, 0, bd);
+    // Lentes de laboratorio (Semana de la Ciencia): banda turquesa y visor transparente
+    const le = A.lentes = new THREE.Group(); this.head.add(le);
+    const lb = add(new THREE.TorusGeometry(0.575, 0.035, 5, 24), M(0x2ed3c6), 0, 0.06, 0.02, le); lb.rotation.x = Math.PI / 2 + 0.08;
+    for (const sx of [-1, 1]) { const v = add(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xcff4ff, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2 }), sx * 0.39, 0.05, 0.43, le); v.rotation.y = sx * 0.62; v.scale.z = 0.5; }
     for (const k in A) A[k].visible = false;
   }
+  setAura(on) { this.aura = !!on; }
   setAccessory(k) { for (const key in this.accs) this.accs[key].visible = key === k; this.accKey = k; this.applyKit(); }
   // Objetos de los festejos de cada misión
   buildProps(scene, add, M) {
@@ -336,11 +408,12 @@ export class Capi {
   setOutfit(o) { this.mats.helmet.color.set(o.helmet); this.mats.vest.color.set(o.vest); this.mats.band.color.set(o.band); this.mats.band.emissive.set(o.band).multiplyScalar(0.7); this.kitKey = o.kit || 'clasico'; this.applyKit(); }
   // Muestra las piezas propias del atuendo y esconde lo que tapan (casco, chaleco, bandas)
   applyKit() {
-    const K = this.kits; if (!K) return; const k = K[this.kitKey] || K.clasico, hat = this.accKey === 'gorro';
+    const K = this.kits; if (!K) return; const k = K[this.kitKey] || K.clasico, hat = this.accKey === 'gorro' || this.accKey === 'corona';
     for (const key in K) for (const m of K[key].parts) m.visible = key === this.kitKey && !(hat && m.userData.hat);
     const helmetOff = k.noHelmet && !hat;
     for (const m of this.helmetParts) m.visible = !helmetOff; for (const r of this.rims) r.visible = !helmetOff;
     this.vestM.visible = !k.noVest; for (const b of this.bands) b.visible = !k.noVest && !k.noBands; this.emblem.visible = !k.noVest && !k.noEmblem;
+    for (const a of [this.armL, this.armR]) a.scale.set(k.muscle ? 1.35 : 1, k.muscle ? 1.1 : 1, k.muscle ? 1.35 : 1);
   }
   celebrate(t = 2.4) { this.cele = t; this.celeProp = null; this.celeKind = ((this.celeKind || 0) + 1) % 4; this.celeT = 0; }
   work(t = 1.2) { this.busy = t; }
@@ -382,7 +455,9 @@ export class Capi {
     if (inp.jump && !locked) {
       if (this.swimming) { if (this.dash <= 0) { this.dash = 0.55; this.fx.splash(p.x, wl + 0.1, p.z, 10); this.audio.splash(0.5); } }
       else if (this.grounded) { this.vy = 11.2; this.grounded = false; this.audio.jump(); }
+      else if (this.kitKey === 'hidrogeno' && this.h2 > 0) { const alto = p.y - this.world.groundAt(p.x, p.z); this.vy = Math.max(this.vy, alto < 12 ? 9.5 : 3); this.h2--; this.thrust = 0.65; this.audio.jump(); }   // mochila a hidrógeno: cada salto en el aire es un impulso
     }
+    if (this.grounded || this.swimming) this.h2 = 4;
     // Movimiento horizontal con prueba de pendiente/escalón
     const tryMove = (dx, dz) => {
       const nx = clamp(p.x + dx, BND.minX + 1, BND.maxX - 1), nz = clamp(p.z + dz, BND.minZ + 1, BND.maxZ - 1), dist = Math.hypot(nx - p.x, nz - p.z);
@@ -431,6 +506,13 @@ export class Capi {
       for (const s of [-1, 1]) this.fx.soft.emit(p.x - hx * 0.6 + hz * s * 0.35, wl2 + 0.08, p.z - hz * 0.6 - hx * s * 0.35, hz * s * 1.6 - hx * 0.4, 0, -hx * s * 1.6 - hz * 0.4, 1.5, 0.28, 0.7, 0xffffff, 0.75, 0, 0.6);
     }
     this.animate(dt, sp, g, wl2, prev); this.huellas.update(dt, this);
+    // llamitas y vapor de agua de la mochila a hidrógeno
+    if (this.jetFlames) { const on = this.kitKey === 'hidrogeno' && (this.thrust || 0) > 0; if (this.thrust > 0) this.thrust -= dt;
+      for (const f of this.jetFlames) { f.visible = on; if (on) f.scale.set(1, 0.7 + Math.random() * 0.6, 1); }
+      if (on && Math.random() < 30 * dt) { const hx = Math.sin(this.heading), hz = Math.cos(this.heading); this.fx.soft.emit(p.x - hx * 0.95 + (Math.random() - 0.5) * 0.5, p.y + 0.3, p.z - hz * 0.95 + (Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.6, -2.5, (Math.random() - 0.5) * 0.6, 0.8, 0.25, 0.9, 0xffffff, 0.6, -1, 1.5); } }
+    // aura eléctrica (efecto especial): chispas turquesas y amarillas que suben alrededor de Capi
+    if (this.aura && Math.random() < 45 * dt) { const a = Math.random() * 6.283, r = 0.75 + Math.random() * 0.3, y = p.y + 0.3 + Math.random() * 1.9; this.fx.glow.emit(p.x + Math.cos(a) * r, y, p.z + Math.sin(a) * r, -Math.sin(a) * 1.2, 1.4 + Math.random(), Math.cos(a) * 1.2, 0.45 + Math.random() * 0.3, 0.22, 0.04, Math.random() < 0.6 ? 0x2ed3c6 : 0xffd23f, 1, -1, 1); }
+    if (this.aura && Math.random() < 1.2 * dt) this.fx.sparks(p.x + (Math.random() - 0.5), p.y + 1 + Math.random(), p.z + (Math.random() - 0.5), 6, 0x9be7ff);
     this.root.position.copy(p); this.root.rotation.y = this.heading;
   }
 
@@ -527,10 +609,11 @@ export class Capi {
     // atuendos con partes móviles: el molinito del casco y la capa del Guardián
     const spd = Math.hypot(this.vel.x, this.vel.z);
     if (this.kitKey === 'eolico' && this.kitRotor) this.kitRotor.rotation.z -= dt * (5 + spd * 2.5);
-    if (this.kitKey === 'guardian' && this.cape) {
-      const c = this.cape, a = c.m.geometry.attributes.position, fl = Math.min(1, spd / 7);
+    const capa = this.capes && this.capes[this.kitKey];
+    if (capa) {
+      const c = capa, a = c.m.geometry.attributes.position, fl = Math.min(1, spd / 7), LEN = c.len || 1.55;
       c.m.rotation.x = damp(c.m.rotation.x, 0.12 + fl * 0.75 + (this.vy > 1 ? 0.3 : 0), 6, dt);
-      for (let i = 0; i < a.count; i++) { const y = c.base[i * 3 + 1], x = c.base[i * 3], u = -y / 1.55; a.setZ(i, -Math.sin(u * 4 - t * (4 + fl * 6) + x * 1.5) * 0.09 * u * (0.6 + fl)); }
+      for (let i = 0; i < a.count; i++) { const y = c.base[i * 3 + 1], x = c.base[i * 3], u = -y / LEN; a.setZ(i, -Math.sin(u * 4 - t * (4 + fl * 6) + x * 1.5) * 0.09 * u * (0.6 + fl)); }
       a.needsUpdate = true;
     }
   }

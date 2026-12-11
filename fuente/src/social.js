@@ -11,9 +11,9 @@ const $ = id => document.getElementById(id);
 const L = (who, text) => ({ who, text });
 const PEN = { x0: 23.5, x1: 31.5, z0: 37.5, z1: 44.5, g0: 26, g1: 29 };   // corral: tranquera sobre el lado norte
 const METERS = [[-36, 53.5, 'la Plaza Artigas', 0.08], [-82.2, 28.6, 'la costanera', 0.15], [5.6, 72.6, 'el bulevar', 0.22]];
-const NEW = { rosa: [68, -61.3, 0.2], beto: [-97, 78.4, 0], sofi: [28.6, 284.9, 2.6], guia: [-51.5, 45.5, 1.2], mamavieja: [-36.6, 40.6, 0.4], marta: [-44, 37.2, 0], papanoel: [-34, 42.6, -0.5], payador: [56.6, 19.0, 0.3], nico: [-35.2, 43.8, -0.9], graciela: [-169.6, 51.2, 1.86], quiroga: [-35.4, -51.4, -2.2] };
+const NEW = { rosa: [68, -61.3, 0.2], beto: [-97, 78.4, 0], sofi: [28.6, 284.9, 2.6], guia: [-51.5, 45.5, 1.2], mamavieja: [-36.6, 40.6, 0.4], marta: [-44, 37.2, 0], papanoel: [-34, 42.6, -0.5], payador: [56.6, 19.0, 0.3], nico: [-35.2, 43.8, -0.9], melchor: [-36.4, 41.2, -0.7], ines: [-37.0, 41.6, -0.6], clara: [-36.9, 41.9, 0.2], graciela: [-169.6, 51.2, 1.86], quiroga: [-35.4, -51.4, -2.2] };
 // Personajes que solo aparecen con su fiesta (modo festivo del modo guía)
-const FEST_NPC = { mamavieja: 'carnaval', marta: 'patrimonio', papanoel: 'fiestas', payador: 'criolla', nico: 'museos' };
+const FEST_NPC = { mamavieja: 'carnaval', marta: 'patrimonio', papanoel: 'fiestas', payador: 'criolla', nico: 'museos', melchor: 'reyes', ines: 'patrias', clara: 'ciencia' };
 const PAS = [2, 3, 4];
 export const CLEAR2 = [[22, 33.5, 36, 46.5]];
 
@@ -102,9 +102,21 @@ const WHO = {
   nico: { hi: '¡Bienvenido a Museos en la Noche, Capi! ¿Te animás con la bicicleta generadora?', q: [
     ['¿Qué es Museos en la Noche?', 'Una noche al año, en diciembre, museos de todo el país abren en un horario distinto y con entrada libre, con actividades para toda la familia.'],
     ['¿Cómo funciona la bicicleta generadora?', 'Al pedalear, un pequeño generador transforma el movimiento en electricidad. Es lo mismo que pasa en una turbina o en un molino, pero con tus piernas.'],
-    ['¿Cuánta energía da una persona pedaleando?', 'Pedaleando parejo, unos 100 vatios: alcanza para varias lamparitas LED, pero no para una estufa. ¡Por eso usamos el agua, el viento y el sol!']] }
+    ['¿Cuánta energía da una persona pedaleando?', 'Pedaleando parejo, unos 100 vatios: alcanza para varias lamparitas LED, pero no para una estufa. ¡Por eso usamos el agua, el viento y el sol!']] },
+  melchor: { hi: '¡Bienvenido, Capi! Somos Melchor, Gaspar y Baltasar. Los camellos ya están descansando.', q: [
+    ['¿Qué es la Noche de Reyes?', 'Es la noche del 5 de enero. Los chicos dejan los zapatos, con pasto y agua para los camellos, y el 6 de enero a la mañana aparecen los regalos.'],
+    ['¿Cómo encontraron el camino?', 'Así lo cuenta la tradición: nos guió una estrella. Y un consejo de Rey: las estrellas se ven mucho mejor donde no quedan luces prendidas sin necesidad.'],
+    ['¿Traen juguetes a pilas?', 'Si llevan pilas, que sean recargables. Y cuando se gastan, las pilas usadas no van a la basura común: los comercios que las venden tienen que recibirlas.']] },
+  ines: { hi: '¡Hola, Capi! Soy la maestra Inés. La escuela está por desfilar por el bulevar, ¿te sumás a la fiesta?', q: [
+    ['¿Qué se recuerda el 18 de julio?', 'La Jura de la primera Constitución del país, el 18 de julio de 1830.'],
+    ['¿Y el 25 de agosto?', 'La Declaratoria de la Independencia: el 25 de agosto de 1825, la Sala de Representantes reunida en la Florida aprobó las leyes fundamentales.'],
+    ['¿Cuáles son las tres banderas?', 'La bandera nacional, con nueve franjas y el sol; la de Artigas, azul y blanca con una franja roja en diagonal; y la de los Treinta y Tres, azul, blanca y roja.']] },
+  clara: { hi: '¡Hola, Capi! Soy la profe Clara. Bienvenido a la feria de ciencia: acá casi todo se puede tocar.', q: [
+    ['¿Qué es la Semana de la Ciencia?', 'Es el evento de divulgación científica más grande del país. Nació en 2006 alrededor del 23 de mayo, Día del Investigador, la Ciencia y la Tecnología, que es el día en que nació Clemente Estable.'],
+    ['¿Cómo funciona la pila de papas?', 'Se clavan dos metales distintos, cobre y zinc, en cada papa. El jugo de la papa deja pasar cargas entre ellos y aparece una corriente chiquita. Con varias papas en fila alcanza para prender un LED.'],
+    ['¿Por qué saltan chispas en la esfera?', 'La máquina va juntando carga eléctrica en la esfera de metal. Cuando hay mucha, salta una chispa por el aire hasta la bolita de al lado: ¡es como un rayo en miniatura!']] }
 };
-export const SOCIAL_NAMES = { rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'la Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'el payador', nico: 'Nico, guía nocturno', graciela: 'Graciela, maestra de Concordia', quiroga: 'Horacio Quiroga' };
+export const SOCIAL_NAMES = { rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'la Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'el payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', quiroga: 'Horacio Quiroga' };
 const FAV = {
   mateo: { title: 'Arrear las 3 ovejas al corral', outfit: 'Gaucho', ask: 'Se me escaparon tres ovejas del corral del bajo, al sur del rancho. Arrimate por atrás y van solas para adentro: la tranquera está del lado del rancho.', done: '¡Las tres adentro! Tenés mano para el campo, m\'hijo. Tomá, para que no te falte abrigo en la cuchilla.' },
   lucia: { title: 'Avisar a 3 pasajeros en las paradas', outfit: 'Chofer', ask: 'Hay vecinos esperando en las paradas de la Represa de Salto Grande, el Parque Eólico y el Parque Solar. ¿Les avisás que el ómnibus eléctrico ya pasa por ahí?', done: '¡Los tres ya viajaron! Con vos de inspector, la línea anda sola. Te ganaste el uniforme.' },

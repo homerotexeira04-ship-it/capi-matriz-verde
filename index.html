@@ -453,7 +453,7 @@ body.cine #dialog{z-index:5;bottom:calc(8vh + 10px)}
 @media (max-width:560px){ #zone{bottom:345px;max-width:200px;font-size:15px} }
 @media (max-width:560px) and (orientation:portrait){ #toast{top:40%;width:94vw} #toast p{font-size:15px;padding:4px 12px} }   /* celular vertical: el cartel no tapa la tarjeta de misión */
 #festTag{display:inline-block;margin:8px auto 0;padding:3px 16px;border-radius:999px;background:#e6007e;color:#fff;border:3px solid #fff7e6;font-family:var(--display);font-size:18px;letter-spacing:1px;box-shadow:0 4px 0 #071226}
-body[data-fest=patrimonio] #festTag{background:#2f7fc1} body[data-fest=fiestas] #festTag{background:#1f7a3a} body[data-fest=criolla] #festTag{background:#8a5a2b} body[data-fest=museos] #festTag{background:#3a1f6b}
+body[data-fest=patrimonio] #festTag{background:#2f7fc1} body[data-fest=fiestas] #festTag{background:#1f7a3a} body[data-fest=criolla] #festTag{background:#8a5a2b} body[data-fest=museos] #festTag{background:#3a1f6b} body[data-fest=reyes] #festTag{background:#1b2a5a} body[data-fest=patrias] #festTag{background:#1f5fbf} body[data-fest=ciencia] #festTag{background:#0e6f6c}
 #guide .gSel{background:var(--sun);color:#3a2500;border-color:#3a2500} #guide .gKick:not(:disabled){background:#e6007e;color:#fff;border-color:#fff7e6}
 @media (max-height:520px){#festTag{margin-top:4px;font-size:14px;padding:2px 12px}}
 /* Cursor propio: flecha casco con el rayo de Energimundo */
@@ -891,7 +891,7 @@ body.kiosco #guide button,body.kiosco #guide .btn{min-height:44px;min-width:44px
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 1866652, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 1902027, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

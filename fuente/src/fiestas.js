@@ -1,31 +1,38 @@
-// Modo festivo (se elige desde el modo guía y queda guardado en la PC): Carnaval, Día del Patrimonio y Fin de año.
+// Modo festivo (se elige desde el modo guía y queda guardado en la PC): Carnaval, Semana Criolla, Día del Patrimonio, Museos en la Noche, Fin de año, Noche de Reyes, Fiestas patrias y Semana de la Ciencia.
 // Decoraciones de temporada en la plaza y la rambla, gente que celebra, sonido y frases de los personajes.
 import * as THREE from 'three';
 import { makePerson } from './actors.js';
 import { canvasTex, textTex } from './world.js';
 import { clamp } from './util.js';
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-export const FIESTAS = { carnaval: 'Carnaval', criolla: 'Semana Criolla', patrimonio: 'Día del Patrimonio', museos: 'Museos en la Noche', fiestas: 'Fin de año' };
+export const FIESTAS = { carnaval: 'Carnaval', criolla: 'Semana Criolla', patrimonio: 'Día del Patrimonio', museos: 'Museos en la Noche', fiestas: 'Fin de año', reyes: 'Noche de Reyes', patrias: 'Fiestas patrias', ciencia: 'Semana de la Ciencia' };
 // Accesorio que regala el personaje de cada fiesta (se elige después en el vestuario)
 export const ACCS = {
   antifaz: { name: 'Antifaz de Carnaval', fest: 'carnaval', npc: 'mamavieja', color: 0x6a2c91, gift: '¡Tomá, para que bailes de incógnito! Un antifaz de Carnaval, con plumas y todo.' },
   panuelo: { name: 'Pañuelo criollo', fest: 'criolla', npc: 'payador', color: 0x5aa9e6, gift: 'Para el cuello, como se usa en el campo: un pañuelo criollo. ¡Ya parece de la cuchilla, compañero!' },
   escarapela: { name: 'Escarapela', fest: 'patrimonio', npc: 'marta', color: 0x2f7fc1, gift: 'Te regalo una escarapela celeste y blanca. El patrimonio es de todos, y entre todos se cuida.' },
   farol: { name: 'Farol de museo', fest: 'museos', npc: 'nico', color: 0xffc420, gift: '¡Prendiste las seis lamparitas con tus piernas! Tomá este farol LED para recorrer los museos de noche.' },
-  gorro: { name: 'Gorro navideño', fest: 'fiestas', npc: 'papanoel', color: 0xd42a2a, gift: '¡Jo, jo, jo! Un gorro como el mío. Eso sí: con este calor, usalo un ratito nomás.' }
+  gorro: { name: 'Gorro navideño', fest: 'fiestas', npc: 'papanoel', color: 0xd42a2a, gift: '¡Jo, jo, jo! Un gorro como el mío. Eso sí: con este calor, usalo un ratito nomás.' },
+  corona: { name: 'Corona de Rey', fest: 'reyes', npc: 'melchor', color: 0xffd23f, gift: 'Para vos, Capi, una corona de Rey. Guardianes de la energía también merecen una.' },
+  banderita: { name: 'Banderita uruguaya', fest: 'patrias', npc: 'ines', color: 0x1f5fbf, gift: '¡Tomá una banderita, Capi! Así desfilás con la escuela. Las franjas son nueve, y el sol tiene dieciséis rayos.' },
+  lentes: { name: 'Lentes de laboratorio', fest: 'ciencia', npc: 'clara', color: 0x9be7ff, gift: 'En el laboratorio, primero la seguridad: unos lentes de protección para el científico Capi.' }
 };
 const ACC_OF = Object.fromEntries(Object.entries(ACCS).map(([k, a]) => [a.npc, k]));
 const L = (who, text) => ({ who, text });
 // Guitarra del payador: milonga en La menor (Am – E7)
 const AM = [57, 60, 64, 69], E7 = [52, 56, 59, 62, 64];
 const RUEDO = { x: 67, z: 20, r: 6 }, FOGON = { x: 58.6, z: 17.4 }, PAY = [56.6, 19.0];
-const TAG = { carnaval: 'Edición Carnaval', criolla: 'Edición Semana Criolla', patrimonio: 'Edición Día del Patrimonio', museos: 'Edición Museos en la Noche', fiestas: '¡Felices fiestas!' };
+const TAG = { carnaval: 'Edición Carnaval', criolla: 'Edición Semana Criolla', patrimonio: 'Edición Día del Patrimonio', museos: 'Edición Museos en la Noche', fiestas: '¡Felices fiestas!', reyes: 'Edición Noche de Reyes', patrias: 'Edición Fiestas patrias', ciencia: 'Edición Semana de la Ciencia y la Tecnología' };
 const PAL = {
   carnaval: [0xe6007e, 0xffc420, 0x2ed3c6, 0x6a2c91, 0xff6b35, 0x57e389],
   patrimonio: [0x5aa9e6, 0xffffff],
   fiestas: [0xff3b3b, 0xffd23f, 0x57e389, 0x5ad1ff, 0xff8fab, 0xffffff],
   criolla: [0x5aa9e6, 0xffffff, 0xffd23f],
-  museos: [0xffe2a8, 0xfff3d6, 0xffd08a]
+  museos: [0xffe2a8, 0xfff3d6, 0xffd08a],
+  reyes: [0xffd23f, 0xfff3d6, 0xffb347],
+  patrias: [0x1f5fbf, 0xffffff, 0xfcd116],
+  ciencia: [0x2ed3c6, 0xffc420, 0x57e389, 0x9b6bd8, 0xff6b35]
 };
 // La primera vez que se habla con cada personaje en la partida, saluda con algo de la fiesta
 const LINES = {
@@ -61,6 +68,24 @@ const LINES = {
     guia: '¡Hoy es Museos en la Noche! Museos de todo el país abren de noche, con entrada libre. Hay una bicicleta generadora en la plaza.',
     mateo: 'De noche y en un museo... ¡a mi edad! Igual me voy a dar una vuelta, m\'hijo.',
     lucia: 'Hoy la flota trabaja hasta tarde: hay gente recorriendo museos toda la noche.'
+  },
+  reyes: {
+    guia: '¡Esta noche es Noche de Reyes! Los chicos dejan los zapatos, con pasto y agua para los camellos, y el 6 de enero amanecen los regalos.',
+    valeria: 'Si los Reyes traen juguetes a pilas, mejor que sean recargables. Y las pilas usadas no van a la basura común.',
+    mateo: 'Pasto para los camellos no falta en la cuchilla, m\'hijo. ¡Que vengan nomás!',
+    lucia: 'Hoy hay gente que sale de noche a ver a los Reyes en la plaza. La flota hace horario especial.'
+  },
+  patrias: {
+    guia: 'En las fiestas patrias recordamos el 18 de julio de 1830, la Jura de la Constitución, y el 25 de agosto de 1825, la Declaratoria de la Independencia.',
+    valeria: 'La mayor parte de la electricidad del país sale de recursos propios: el agua, el viento, el sol y la biomasa.',
+    mateo: '¡Hoy desfilan las escuelas por el bulevar, m\'hijo! Túnica blanca y moña azul, como cuando yo era gurí.',
+    lucia: 'Con el desfile, la flota desvía por las calles de atrás del bulevar. ¡Atentos en las paradas!'
+  },
+  ciencia: {
+    guia: '¡Es la Semana de la Ciencia y la Tecnología! En la plaza hay experimentos: la esfera de chispas, la pila de papas y la carrera de autitos solares.',
+    valeria: 'En el despacho usamos ciencia todos los días: pronósticos de viento, de sol y de lluvia para saber cuánta energía va a haber.',
+    mateo: 'Una pila hecha con papas, me dijeron... ¡en mi época las papas eran para el puchero, m\'hijo!',
+    lucia: 'Los ómnibus eléctricos también son tecnología: al frenar recuperan un poco de energía para la batería.'
   }
 };
 // Recorrido de la visita guiada: escenario → frente del monumento a Artigas (la placa mira al norte, como el prócer) → lado este → vuelta
@@ -196,6 +221,9 @@ export class Fiestas {
     }
     if (k === 'criolla') this.buildCriolla(S);
     if (k === 'museos') this.buildMuseos(S);
+    if (k === 'reyes') this.buildReyes(S);
+    if (k === 'patrias') this.buildPatrias(S);
+    if (k === 'ciencia') this.buildCiencia(S);
     if (S.cast) for (const c of S.cast.list) { c.p.group.position.set(c.x, 2.2, c.z); c.p.group.rotation.y = c.ry; S.root.add(c.p.group); S.solids.push({ x: c.x, z: c.z, r: 0.55 }); }
     return S;
   }
@@ -285,6 +313,90 @@ export class Fiestas {
     S.cast = { kind: 'museos', list: [{ p: nico, key: 'nico', x: -35.2, z: 43.8, ry: -0.9, dance: 'nico' }, { p: vis[0], x: -38.7, z: 45.0, ry: 2.6, dance: 'kid' }, { p: vis[1], x: -36.9, z: 45.4, ry: 3.1, dance: 'kid' }, { p: vis[2], x: -35.6, z: 45.9, ry: -2.7, dance: 'kid' }] };
     this.litHold = 0; this.spinT = 0;
   }
+
+  arco(S, text, bg, fg, border, size = 92) {   // arco de bienvenida en la entrada norte de la plaza
+    const arch = new THREE.Group(), tex = textTex(text, { w: 1024, h: 160, bg, fg, border, size });
+    for (const sx of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.14, 4.5, 8), mat(0xf2efe8)); post.position.set(sx * 3.7, 2.25, 0); arch.add(post); S.solids.push({ x: -44 + sx * 3.7, z: 52.1, r: 0.25 }); }
+    for (const ry of [0, Math.PI]) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.15), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.28 })); bn.position.set(0, 3.85, ry ? -0.02 : 0.02); bn.rotation.y = ry; arch.add(bn); }
+    arch.position.set(-44, 2.2, 52.1); S.root.add(arch); return arch;
+  }
+  // ---- Noche de Reyes: los tres Reyes Magos con sus camellos, la estrella sobre el arco y los zapatitos con pasto y agua ----
+  buildReyes(S) {
+    const an = this.anchors(); this.garlands(S, an.ring.concat(an.cross), 'bulbs', PAL.reyes);
+    const arch = this.arco(S, 'NOCHE DE REYES', '#1b2a5a', '#ffd23f', '#ffd23f');
+    const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = i % 2 ? 0.26 : 0.62; i ? sh.lineTo(Math.sin(a) * r, Math.cos(a) * r) : sh.moveTo(0, r); }
+    const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: false }); sg.translate(0, 0, -0.06);
+    const sm = new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0xffb000, emissiveIntensity: 0.6, roughness: 0.4, metalness: 0.3 }), star = new THREE.Mesh(sg, sm); star.position.set(0, 5.25, 0); arch.add(star);
+    S.star = { m: star, mat: sm };
+    const R = [
+      { key: 'melchor', skin: 0xf1c9a5, shirt: 0xb0302a, cape: 0xffd23f, hair: 0xf4f4f4, beard: 0xf4f4f4, gift: 0xffd23f, x: -36.4, z: 41.2, ry: -0.7 },
+      { skin: 0xe0ac86, shirt: 0x2f6b3a, cape: 0xb0302a, hair: 0x6b4a2a, beard: 0x6b4a2a, gift: 0xc0c6cf, x: -37.9, z: 40.2, ry: -0.4 },
+      { skin: 0x6b4a33, shirt: 0x6a2c91, cape: 0x2ed3c6, hair: 0x1a1412, beard: 0x1a1412, gift: 0x8a5a2b, x: -35.0, z: 42.5, ry: -1.0 }];
+    const list = R.map((r, i) => { const p = makePerson({ skin: r.skin, shirt: r.shirt, pants: r.shirt, hair: r.hair, beard: r.beard }); corona(p.head); manto(p, r.cape); p.armL.add(held(regalo(r.gift, i), 0, 0.08)); return { p, key: r.key, x: r.x, z: r.z, ry: r.ry, dance: 'rey', i }; });
+    S.camels = [[-33.2, 39.6, -0.9, 0xc9a06b], [-32.4, 42.2, -1.3, 0xb88a55], [-33.4, 44.8, -1.8, 0xd2b07a]].map(([x, z, ry, c], i) => { const cm = camello(c, PAL.carnaval[i]); cm.group.position.set(x, 2.2, z); cm.group.rotation.y = ry; S.root.add(cm.group); S.solids.push({ x, z, r: 0.9 }); return cm; });
+    const zap = zapatitos(); zap.position.set(-39.6, 2.2, 44.6); zap.rotation.y = 0.3; S.root.add(zap); S.solids.push({ x: -39.6, z: 44.6, r: 0.7 });
+    const kids = [0, 1].map(i => makePerson({ skin: SKINS[(i * 2 + 1) % SKINS.length], shirt: [0xff8fab, 0x57e389][i], pants: 0x23395d, hair: HAIRS[i + 1], scale: 0.62 }));
+    S.cast = { kind: 'reyes', list: list.concat([{ p: kids[0], x: -38.4, z: 45.4, ry: 2.5, dance: 'kid' }, { p: kids[1], x: -40.8, z: 45.6, ry: -2.6, dance: 'kid' }]) };
+    this.reyesT = 0;
+  }
+  // ---- Fiestas patrias: las tres banderas en el arco, banderines celestes y blancos, desfile escolar con banda por el bulevar ----
+  buildPatrias(S) {
+    const an = this.anchors(); this.garlands(S, an.ring.concat(an.cross, an.rambla), 'flags', PAL.patrias);
+    const arch = this.arco(S, 'FIESTAS PATRIAS', '#1f5fbf', '#ffffff', '#fcd116');
+    S.flags = [['artigas', -2.4], ['nacional', 0], ['treinta', 2.4]].map(([k, x]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 2.1, 6), mat(0xd9d9d9)); pole.position.set(x, 5.45, 0); arch.add(pole);
+      const fl = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.8, 6, 1), new THREE.MeshStandardMaterial({ map: banderaTex(k), side: THREE.DoubleSide, roughness: 0.85 })); fl.geometry.translate(0.6, 0, 0); fl.position.set(x + 0.04, 6.05, 0); arch.add(fl);
+      return { m: fl, base: fl.geometry.attributes.position.array.slice() };
+    });
+    // desfile escolar: abanderado, banda (bombos y trompetas) y la escuela con túnica blanca y moña azul
+    const P = S.parade = { s: LL_START, members: [] };
+    const ab = makePerson({ skin: SKINS[3], shirt: 0xffffff, pants: 0x23395d, hair: HAIRS[1], scale: 0.7 }); moña(ab); const fl = banderin(); ab.armR.add(fl); ab.armR.rotation.x = -0.9;
+    P.members.push({ p: ab, back: 0, lat: 0 });
+    for (let i = 0; i < 4; i++) { const m = makePerson({ skin: SKINS[(i + 1) % SKINS.length], shirt: 0x1f3a6b, pants: 0x1f3a6b, hair: HAIRS[i % HAIRS.length], hat: 'gorra', hatColor: 0xffffff }); if (i < 2) m.group.add(bombo()); else m.armR.add(trompeta()); P.members.push({ p: m, back: 1.5 + Math.floor(i / 2) * 1.2, lat: i % 2 ? 0.5 : -0.5, band: i < 2 ? 'bombo' : 'trompeta', i }); }
+    for (let i = 0; i < 10; i++) { const k = makePerson({ skin: SKINS[(i + 2) % SKINS.length], shirt: 0xffffff, pants: 0xffffff, hair: HAIRS[(i + 1) % HAIRS.length], scale: 0.62 }); moña(k); P.members.push({ p: k, back: 4.2 + Math.floor(i / 2) * 1.0, lat: i % 2 ? 0.45 : -0.45, kid: true, i }); }
+    for (const mb of P.members) S.root.add(mb.p.group);
+    const ines = makePerson({ skin: 0xe0ac86, shirt: 0xffffff, pants: 0x23395d, hair: 0x3b2a1e }); ines.armL.add(held(banderin(0.6), 0, 0.06));
+    const kids = [0, 1, 2].map(i => { const k = makePerson({ skin: SKINS[(i + 4) % SKINS.length], shirt: 0xffffff, pants: 0xffffff, hair: HAIRS[i], scale: 0.62 }); moña(k); k.armR.add(held(banderin(0.45), 0, 0.06)); return k; });
+    S.cast = { kind: 'patrias', list: [{ p: ines, key: 'ines', x: -37.0, z: 41.6, ry: -0.6, dance: 'nico' }, { p: kids[0], x: -35.6, z: 42.8, ry: 2.4, dance: 'flag' }, { p: kids[1], x: -38.4, z: 43.2, ry: 2.9, dance: 'flag' }, { p: kids[2], x: -36.4, z: 43.9, ry: -2.8, dance: 'flag' }] };
+    this.desfileT = 0;
+  }
+  // ---- Semana de la Ciencia y la Tecnología: experimentos en la plaza ----
+  buildCiencia(S) {
+    const an = this.anchors(); this.garlands(S, an.ring.concat(an.cross), 'flags', PAL.ciencia);
+    this.arco(S, 'SEMANA DE LA CIENCIA', '#0e6f6c', '#fff7e6', '#ffc420');
+    const metal = new THREE.MeshStandardMaterial({ color: 0xd8dde3, metalness: 0.85, roughness: 0.22 });
+    // 1) generador de chispas: esfera de metal sobre una columna y una bolita a tierra al lado
+    const vg = mesa(1.4, 0.9, 'GENERADOR DE CHISPAS'); vg.position.set(-35.0, 2.2, 40.0); vg.rotation.y = -0.6; S.root.add(vg); S.solids.push({ x: -35.0, z: 40.0, r: 0.85 });
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.9, 10), mat(0xf2efe8)); col.position.set(-0.25, 1.35, 0); vg.add(col);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.34, 18, 12), metal); ball.position.set(-0.25, 2.0, 0); vg.add(ball);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 6), mat(0x3a3a3a)); rod.position.set(0.45, 1.3, 0); vg.add(rod);
+    const g2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), metal); g2.position.set(0.45, 1.75, 0); vg.add(g2);
+    const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 8 }, () => new THREE.Vector3())), new THREE.LineBasicMaterial({ color: 0xbfe9ff })); arc.visible = false; vg.add(arc);
+    S.vdg = { group: vg, arc, a: new THREE.Vector3(-0.25 + 0.32, 2.0, 0), b: new THREE.Vector3(0.45 - 0.09, 1.75, 0), t: 1 };
+    // 2) pila de papas: tres papas en fila con láminas de cobre y zinc, cables y un LED
+    const pt = mesa(1.4, 0.8, 'PILA DE PAPAS'); pt.position.set(-38.9, 2.2, 40.3); pt.rotation.y = 0.5; S.root.add(pt); S.solids.push({ x: -38.9, z: 40.3, r: 0.8 });
+    for (let i = 0; i < 3; i++) { const x = -0.42 + i * 0.36, pa = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), mat(0x9a6b3a)); pa.scale.set(1.2, 0.75, 0.85); pa.position.set(x, 0.98, 0.05); pt.add(pa);
+      const cu = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, 0.06), mat(0xc87533)); cu.position.set(x - 0.06, 1.1, 0.05); pt.add(cu); const zn = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.16, 0.06), mat(0x9aa3ad)); zn.position.set(x + 0.06, 1.1, 0.05); pt.add(zn); }
+    const wires = []; for (let i = 0; i < 3; i++) wires.push(new THREE.Vector3(-0.36 + i * 0.36, 1.19, 0.05), new THREE.Vector3(-0.12 + i * 0.36, 1.19, 0.05));
+    wires.push(new THREE.Vector3(-0.48, 1.19, 0.05), new THREE.Vector3(0.42, 1.25, -0.2), new THREE.Vector3(0.36, 1.19, 0.05), new THREE.Vector3(0.48, 1.25, -0.2));
+    pt.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wires), new THREE.LineBasicMaterial({ color: 0x1c1c1e })));
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff4d4d })); led.position.set(0.45, 1.3, -0.2); pt.add(led); S.led = led;
+    // 3) pista de autitos solares
+    const tr = mesa(2.6, 1.5, 'CARRERA DE AUTITOS SOLARES'); tr.position.set(-37.0, 2.2, 44.8); S.root.add(tr); S.solids.push({ x: -37.9, z: 44.8, r: 0.85 }, { x: -36.1, z: 44.8, r: 0.85 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.6, 32), new THREE.MeshStandardMaterial({ color: 0x2b2d33, roughness: 0.9 })); ring.rotation.x = -Math.PI / 2; ring.scale.set(1.9, 1, 1); ring.position.set(0, 0.95, 0); tr.add(ring);
+    S.cars = [0x1f5fbf, 0xff6b35].map((c, i) => { const car = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.05, 0.2), mat(c)); b.position.y = 0.04; car.add(b); const pv = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.012, 0.15), new THREE.MeshStandardMaterial({ color: 0x1a2a5a, metalness: 0.4, roughness: 0.3 })); pv.position.y = 0.075; car.add(pv); car.position.y = 0.96; tr.add(car); return { g: car, a: i * Math.PI, r: i ? 0.46 : 0.56, v: 0 }; });
+    // 4) túnel de viento: ventilador y un aerogenerador chiquito que gira
+    const wt = mesa(1.3, 0.8, 'TÚNEL DE VIENTO'); wt.position.set(-34.0, 2.2, 43.4); wt.rotation.y = -1.1; S.root.add(wt); S.solids.push({ x: -34.0, z: 43.4, r: 0.8 });
+    const fb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.16), mat(0x2b2d33)); fb.position.set(-0.4, 1.15, 0); fb.rotation.y = Math.PI / 2; wt.add(fb);
+    const fan2 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 3), mat(0x9aa3ad)); fan2.rotation.z = Math.PI / 2; fan2.position.set(-0.31, 1.15, 0); wt.add(fan2);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 0.5, 6), mat(0xf4f4f4)); tower.position.set(0.35, 1.13, 0); wt.add(tower);
+    const rotor = new THREE.Group(); rotor.position.set(0.33, 1.38, 0); wt.add(rotor); for (let i = 0; i < 3; i++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.035), mat(0xf4f4f4)); bl.position.y = 0.1; const h = new THREE.Group(); h.rotation.x = i * Math.PI * 2 / 3; h.add(bl); rotor.add(h); }
+    S.wind = { fan: fan2, rotor };
+    const clara = makePerson({ skin: 0xd9a17a, shirt: 0xf4f4f4, pants: 0x2b3a55, hair: 0x5a3a22, jacket: 0xf4f4f4 }); labGoggles(clara.head);
+    const vis = [0, 1, 2].map(i => makePerson({ skin: SKINS[(i + 2) % SKINS.length], shirt: [0x57e389, 0xffc420, 0x9b6bd8][i], pants: 0x2b3a55, hair: HAIRS[(i + 2) % HAIRS.length], scale: i === 2 ? 1 : 0.64 }));
+    S.cast = { kind: 'ciencia', list: [{ p: clara, key: 'clara', x: -36.9, z: 41.9, ry: 0.2, dance: 'nico' }, { p: vis[0], x: -36.0, z: 46.2, ry: Math.PI, dance: 'kid' }, { p: vis[1], x: -38.2, z: 46.2, ry: Math.PI, dance: 'kid' }, { p: vis[2], x: -33.6, z: 41.4, ry: -2.2, dance: 'listen' }] };
+    this.carreraT = 0;
+  }
   // Baile y gestos de los personajes de la fiesta; miran a Capi cuando se acerca o cuando hablan con él
   animCast(C, dt, t, st) {
     const cp = st.capi;
@@ -299,6 +411,8 @@ export class Fiestas {
       if (c.dance === 'payador') { const fast = this.payadaT > 0; p.armR.rotation.x = -0.9 + Math.sin(t * (fast ? 14 : 8)) * 0.18; p.armR.rotation.z = 0.5; p.armL.rotation.x = -1.3; p.armL.rotation.z = -0.5; p.head.rotation.x = Math.sin(t * 2) * 0.08; }
       if (c.dance === 'listen') { p.armR.rotation.x = Math.sin(t * 0.7 + c.x) > 0.6 ? -1.6 : -0.3; p.head.rotation.y = Math.sin(t * 0.5 + c.z) * 0.3; }
       if (c.dance === 'nico') { p.armL.rotation.x = -0.6 + Math.sin(t * 1.4) * 0.5; }
+      if (c.dance === 'rey') { y += Math.sin(t * 1.2 + c.i) * 0.015; p.armR.rotation.x = this.reyesT > 0 ? -2.5 + Math.sin(t * 5 + c.i) * 0.3 : -0.25 + Math.sin(t * 0.8 + c.i * 2) * 0.12; p.armL.rotation.x = -0.9; }
+      if (c.dance === 'flag') { y += Math.abs(Math.sin(t * 3 + c.x)) * 0.04; p.armR.rotation.x = -2.3 + Math.sin(t * 6 + c.z) * 0.35; }
       if (c.dance === 'kid') { y += Math.abs(Math.sin(t * 3 + c.x)) * 0.05; p.armR.rotation.x = Math.sin(t * 2 + c.x) > 0.9 ? -2.6 : 0; }
       if (face) { ry = Math.atan2(cp.x - c.x, cp.z - c.z); rz = 0; rx = 0; if (talk) p.armR.rotation.x = -1.2 + Math.sin(t * 7) * 0.35; }
       g.position.set(c.x, (c.sit || C.kind === 'criolla' ? this.g.world.groundAt(c.x, c.z) - 2.2 : 0) + y, c.z); g.rotation.set(rx, ry, rz);
@@ -311,6 +425,9 @@ export class Fiestas {
     if (k === 'patrimonio') { G.hour = 10.5; const T = S.tour; T.i = 0; T.wait = 2; T.x = TOUR[0][0]; T.z = TOUR[0][1]; T.vis.forEach(v => { v.x = T.x + v.o[0]; v.z = T.z + v.o[1]; }); if (play) this.bring(-38.4, 36.2, -0.6, 0.55, 'Capi va a la Plaza Artigas…', 'Arranca la visita guiada del Día del Patrimonio en la Plaza Artigas.', 26, 0.3); }
     if (k === 'fiestas') { G.hour = 23.9; this.count = 10.999; this.countN = 11; if (play) this.bring(-40.5, 46.5, Math.PI, 0.1, 'Capi va a la plaza a esperar el Año Nuevo…', '¡Se viene el Año Nuevo! Mirá los fuegos sobre el Barrio Norte.', 34, 0.5); }
     if (k === 'criolla') { G.hour = 15.5; this.trotT = 14; if (play) this.bring(61, 12.6, 2.3, -2.45, 'Capi sube a la cuchilla para la Semana Criolla…', '¡Arranca el desfile de tropillas en el ruedo de la cuchilla, al lado del rancho de Don Mateo!'); }
+    if (k === 'reyes') { G.hour = 21.5; this.reyesT = 30; if (play) this.bring(-37.4, 46.6, Math.PI, 0.15, 'Capi va a la plaza a ver a los Reyes Magos…', '¡Llegaron los Reyes Magos con sus camellos! Mirá la estrella sobre el arco.', 30, 0.45); }
+    if (k === 'patrias') { G.hour = 10; S.parade.s = LL_START; this.desfileT = 45; if (play) this.bring(-55, 71.3, 0, 0.18, 'Capi baja al bulevar para ver el desfile…', '¡Arranca el desfile escolar por el bulevar! Mirá la banda y las túnicas con moña azul.', 28, 0.3); }
+    if (k === 'ciencia') { G.hour = 11; G.cloudTarget = 0; G.cloud = Math.min(G.cloud, 0.2); this.carreraT = 14; this.carW = null; S.cars.forEach(c => { c.lap = 0; }); if (play) this.bring(-37.0, 47.6, Math.PI, 0.1, 'Capi va a la feria de ciencia de la plaza…', '¡Arranca la carrera de autitos solares! El sol carga los paneles: cuanto más sol, más rápido van.', 26, 0.5); }
     if (k === 'museos') { G.hour = 21; this.show = 40; if (play) this.bring(-39.6, 46.2, Math.PI, 0.12, 'Capi va a la plaza para Museos en la Noche…', '¡Empieza Museos en la Noche! Mirá la proyección en la torre; la bicicleta generadora está acá al lado.', 34, 0.45); }
   }
   // Lleva a Capi al lugar de la fiesta (con un fundido, como el ómnibus) si está lejos; si ya está cerca, solo avisa
@@ -368,6 +485,9 @@ export class Fiestas {
     if (k === 'patrimonio') this.tour(S.tour, dt, t, h, st);
     if (k === 'criolla') this.criolla(S, dt, t, st, L);
     if (k === 'museos') this.museos(S, dt, t, st, L);
+    if (k === 'reyes') this.reyes(S, dt, t, st, L);
+    if (k === 'patrias') this.patrias(S, dt, t, st, L);
+    if (k === 'ciencia') this.ciencia(S, dt, t, st, L);
     if (S.cast) this.animCast(S.cast, dt, t, st);
     this.countdown(dt, st);
     if (k === 'fiestas' && (h >= 20.5 || h < 1.5 || this.bigFw > 0) && !g.cine && (this.fwT -= dt) <= 0) {
@@ -417,6 +537,57 @@ export class Fiestas {
     if (this.litHold > 0) this.litHold -= dt; if (this.spinT > 0) { this.spinT -= dt; S.bike.crank.rotation.x -= dt * 9; }
     const chase = Math.floor(t * 3) % 8;
     S.leds.forEach((b, i) => { b.material.color.setHex(this.litHold > 0 || show ? 0xfff3b0 : i === chase ? 0xffd34a : 0x33415c); });
+  }
+
+  reyes(S, dt, t, st, L) {
+    const g = this.g, show = this.reyesT > 0; if (show) this.reyesT -= dt;
+    const sm = S.star; sm.m.rotation.y = t * 0.6; sm.mat.emissiveIntensity = 0.5 + st.night * 0.9 + (show ? 0.6 + Math.sin(t * 6) * 0.3 : Math.sin(t * 1.7) * 0.15);
+    S.camels.forEach((c, i) => { const f = t * (show ? 2.2 : 0.9) + i * 1.7; c.neck.rotation.x = Math.sin(f) * (show ? 0.12 : 0.06); c.head.rotation.x = Math.sin(f * 1.7) * 0.08; c.tail.rotation.z = Math.sin(t * 2 + i) * 0.3; c.group.position.y = 2.2 + (show ? Math.abs(Math.sin(f * 1.5)) * 0.04 : 0); });
+    if (st.fx && st.fx.glow && Math.random() < (show ? 18 : 3) * dt) { const a = Math.random() * 6.283, r = Math.random() * 0.9; st.fx.glow.emit(-44 + Math.cos(a) * r, 7.45 + Math.sin(a) * r, 52.1, (Math.random() - 0.5) * 0.6, -0.4 - Math.random() * 0.6, (Math.random() - 0.5) * 0.6, 1.2 + Math.random(), 0.28, 0.03, Math.random() < 0.7 ? 0xffd23f : 0xffffff, 1, 0.2, 1); }
+    const A = g.audio, d = Math.hypot(L.x + 36.4, L.z - 41.2);
+    if (A && d < 26 && (this.bellT = (this.bellT || 0) - dt) <= 0) { this.bellT = show ? 1.4 + Math.random() : 4 + Math.random() * 4; A.bell((1 - d / 26) * (show ? 1.2 : 0.6)); }
+  }
+  patrias(S, dt, t, st, L) {
+    const g = this.g, h = st.hour, P = S.parade, on = (h >= 9 && h < 17) || this.desfileT > 0; if (this.desfileT > 0) this.desfileT -= dt;
+    S.flags.forEach((f, j) => { const a = f.m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { const x = f.base[i * 3]; a.setZ(i, Math.sin(x * 4.2 - t * 4 + j) * 0.07 * x); } a.needsUpdate = true; });
+    const q = this.llq || (this.llq = {}), q2 = this.llq2 || (this.llq2 = {});
+    if (st.demo && st.focus.z > 58) { llPoint(P.s, q); if (Math.abs(q.x - st.focus.x) > 24) P.s = llAt(clamp(st.focus.x + 6, LL.x0 + 2, LL.x1 - 2)); }
+    if (on) P.s += 0.85 * dt;
+    const step = t * 4.4;
+    for (const mb of P.members) {
+      const p = mb.p; p.group.visible = on; if (!on) continue;
+      llPoint(P.s - mb.back, q); llPoint(P.s - mb.back + 0.08, q2); const hd = Math.atan2(q2.x - q.x, q2.z - q.z), x = q.x + Math.cos(hd) * mb.lat, z = q.z - Math.sin(hd) * mb.lat;
+      p.group.position.set(x, 2.2 + Math.abs(Math.sin(step)) * 0.04, z); p.group.rotation.y = hd;
+      p.legL.rotation.x = Math.sin(step) * 0.5; p.legR.rotation.x = -Math.sin(step) * 0.5;
+      if (mb.band === 'bombo') { p.armR.rotation.x = -0.9 - Math.max(0, Math.sin(step * 2)) * 0.7; p.armL.rotation.x = -0.9 - Math.max(0, -Math.sin(step * 2)) * 0.7; }
+      if (mb.band === 'trompeta') { p.armR.rotation.x = -1.55; p.armL.rotation.x = -1.3; }
+      if (mb.kid) { p.armL.rotation.x = -Math.sin(step) * 0.35; p.armR.rotation.x = Math.sin(step) * 0.35; }
+    }
+    S.cast.list.forEach(c => { if (c.dance === 'flag') c.p.armR.children.forEach(o => { o.rotation.z = Math.sin(t * 7 + c.x) * 0.2; }); });
+    // marcha de la banda: bombo en cada paso y un toque de trompetas propio (no es ninguna marcha ni himno conocido)
+    const A = g.audio; if (!on || !A) { this.lead = null; return; }
+    llPoint(P.s - 2, q); const d = Math.hypot(L.x - q.x, L.z - q.z), v = clamp(1 - d / 40, 0, 1); this.soft = v * 0.6;
+    const beat = Math.floor(t / 0.36); if (v > 0.03 && beat !== this.lastBeat) {
+      const pos = beat % 16; A.tone(pos % 4 === 0 ? 70 : 95, 0.16, 'sine', 0.16 * v, 0, 48); if (pos % 2 === 1) A.noise(0.05, 0.05 * v, 'highpass', 2600);
+      const MEL = [67, 0, 72, 72, 76, 0, 74, 72, 74, 0, 71, 67, 72, 0, 0, 0], m = MEL[pos]; if (m) { A.tone(mtof(m), 0.3, 'sawtooth', 0.025 * v, 0, null, null, 0.02); A.tone(mtof(m + 12), 0.25, 'square', 0.008 * v, 0.01); }
+    } this.lastBeat = beat;
+    if (this.desfileT > 0 && d < 30 && (this.cheerT = (this.cheerT || 0) - dt) <= 0) { this.cheerT = 3 + Math.random() * 3; A.cheer(1 - d / 30); }
+  }
+  ciencia(S, dt, t, st, L) {
+    const g = this.g, A = g.audio, race = this.carreraT > 0; if (race) this.carreraT -= dt;
+    // chispas de la esfera: cada tanto salta un rayito hasta la bolita
+    const V = S.vdg; V.t -= dt; const dV = Math.hypot(L.x + 35, L.z - 40);
+    if (V.t <= 0) { V.t = race ? 0.7 + Math.random() : 1.6 + Math.random() * 2.2; const a = V.arc.geometry.attributes.position; for (let i = 0; i < 8; i++) { const k = i / 7; a.setXYZ(i, V.a.x + (V.b.x - V.a.x) * k, V.a.y + (V.b.y - V.a.y) * k + (i % 7 ? (Math.random() - 0.5) * 0.12 : 0), (i % 7 ? (Math.random() - 0.5) * 0.1 : 0)); } a.needsUpdate = true; V.arc.visible = true; V.off = 0.12;
+      if (st.fx && st.fx.sparks) { const w = V.group.localToWorld(V.b.clone()); st.fx.sparks(w.x, w.y, w.z, 5, 0x9be7ff); } if (A && dV < 16) A.spark(); }
+    if (V.off > 0 && (V.off -= dt) <= 0) V.arc.visible = false;
+    S.led.material.color.setHex(Math.sin(t * 2) > -0.6 ? 0xff4d4d : 0x5a1a1a);
+    S.wind.fan.rotation.y += dt * 30; S.wind.rotor.rotation.x += dt * 9;
+    // autitos solares: andan con el sol; en la carrera cada uno tiene su ritmo
+    const sun = clamp(1 - st.night, 0, 1) * (1 - 0.6 * clamp(g.grid.cloud || 0, 0, 1));
+    S.cars.forEach((c, i) => { const want = sun * (race ? 1.6 + (i ? 0.25 * Math.sin(t * 0.9) : 0.3) : 0.7); c.v += (want - c.v) * Math.min(1, dt * 2); const prev = c.a; c.a += c.v * dt / c.r;
+      if (race && Math.floor(c.a / 6.283) > Math.floor(prev / 6.283)) { c.lap = (c.lap || 0) + 1; if (c.lap >= 3 && !this.carW) { this.carW = i ? 'naranja' : 'azul'; if (g.mode === 'play') g.ui.toast('¡GANÓ EL AUTITO ' + this.carW.toUpperCase() + '!', 'Los dos andan solo con la luz del sol', 3.5); A && A.fanfare(); } }
+      c.g.position.set(Math.cos(c.a) * c.r * 1.9, 0.96, Math.sin(c.a) * c.r); c.g.rotation.y = Math.atan2(-Math.sin(c.a) * 1.9, Math.cos(c.a)); });
+    if (race && A && (this.cheerT = (this.cheerT || 0) - dt) <= 0) { const d = Math.hypot(L.x + 37, L.z - 44.8); if (d < 26) A.cheer(1 - d / 26); this.cheerT = 2.5 + Math.random() * 2; }
   }
   tour(T, dt, t, h, st) {
     const on = h >= 9 && h < 19.5, all = [T.guide].concat(T.vis.map(v => v.p)); all.forEach(p => { p.group.visible = on; }); if (!on) return;
@@ -528,6 +699,74 @@ function puesto(label) {   // puesto de feria con toldo a rayas, mesa con mates 
   const lt = textTex(label, { w: 512, h: 108, bg: '#8a5a2b', fg: '#fff7e6', size: 58 }), sg = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.42), new THREE.MeshStandardMaterial({ map: lt, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.3 })); sg.position.set(0, 2.0, 0.62); g.add(sg);
   return g;
 }
+
+// ---- Piezas de las fiestas nuevas ----
+function corona(head) {   // corona dorada con puntas y piedras
+  const g = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xffd23f, metalness: 0.6, roughness: 0.35 }); g.position.y = 0.3; head.add(g);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.31, 0.16, 14, 1, true), gold); band.material.side = THREE.DoubleSide; g.add(band);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.16, 5), gold); c.position.set(Math.sin(a) * 0.32, 0.15, Math.cos(a) * 0.32); g.add(c);
+    const j = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), mat([0xd62828, 0x2ed3c6, 0x57e389][i % 3])); j.position.set(Math.sin(a) * 0.335, 0, Math.cos(a) * 0.335); g.add(j); }
+}
+function manto(p, c) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.86, 1.5, 0.06), mat(c)); m.position.set(0, 1.0, -0.26); m.rotation.x = 0.06; p.group.add(m); const col = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.5), mat(0xf4f4f4)); col.position.set(0, 1.7, -0.02); p.group.add(col); }
+function regalo(c, i) { const g = new THREE.Group(); const b = new THREE.Mesh(i === 1 ? new THREE.CylinderGeometry(0.1, 0.14, 0.24, 8) : new THREE.BoxGeometry(0.26, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: c, metalness: 0.5, roughness: 0.4 })); b.position.y = 0.12; g.add(b); const top = new THREE.Mesh(i === 1 ? new THREE.SphereGeometry(0.07, 8, 6) : new THREE.BoxGeometry(0.28, 0.05, 0.22), mat(0xffd23f)); top.position.y = i === 1 ? 0.27 : 0.23; g.add(top); return g; }
+function camello(c, cloth) {
+  const g = new THREE.Group(), m = mat(c), d = mat(0x3a2a1a);
+  const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 1), m); body.scale.set(0.72, 0.6, 1.3); body.position.y = 1.55; g.add(body);
+  const hump = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), m); hump.scale.set(0.85, 0.85, 1.05); hump.position.set(0, 1.98, -0.08); g.add(hump);
+  const cl = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.5, 0.5, 10, 1, true, -Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: cloth, side: THREE.DoubleSide, roughness: 0.8 })); cl.rotation.set(0, 0, Math.PI / 2); cl.position.set(0, 1.78, 0.45); cl.scale.set(1, 1, 1); g.add(cl);
+  const neck = new THREE.Group(); neck.position.set(0, 1.62, 0.7); g.add(neck);
+  const n = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.9, 7), m); n.position.set(0, 0.32, 0.24); n.rotation.x = 0.6; neck.add(n);
+  const head = new THREE.Group(); head.position.set(0, 0.72, 0.5); neck.add(head);
+  const hd = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.5), m); hd.position.z = 0.12; head.add(hd);
+  const sn = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.12), mat(0xa07850)); sn.position.set(0, -0.04, 0.4); head.add(sn);
+  for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.05), d); e.position.set(sx * 0.12, 0.05, 0.12); head.add(e); const ea = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.04), m); ea.position.set(sx * 0.1, 0.16, -0.06); head.add(ea); }
+  const legs = []; for (const [x, z] of [[-0.24, 0.5], [0.24, 0.5], [-0.24, -0.5], [0.24, -0.5]]) { const l = new THREE.Group(); l.position.set(x, 1.3, z); g.add(l); const lm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 1.3, 6), m); lm.position.y = -0.65; l.add(lm); const f = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.05, 8), d); f.position.y = -1.28; l.add(f); legs.push(l); }
+  const tail = new THREE.Group(); tail.position.set(0, 1.62, -0.78); g.add(tail); const tm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.5, 5), m); tm.position.y = -0.25; tail.add(tm);
+  return { group: g, neck, head, legs, tail };
+}
+function zapatitos() {   // zapatos con pasto y un bol de agua para los camellos
+  const g = new THREE.Group(), cols = [0xd62828, 0x1f5fbf, 0x2b2d33];
+  cols.forEach((c, i) => { for (const sx of [-1, 1]) { const z = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.26), mat(c)); z.position.set(-0.45 + i * 0.36 + sx * 0.07, 0.04, 0.15); g.add(z); } });
+  for (let i = 0; i < 9; i++) { const p = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.22, 4), mat(0x5aa83a)); p.position.set(-0.3 + (i % 3) * 0.08 + Math.floor(i / 3) * 0.28, 0.11, -0.2 + (i % 2) * 0.05); p.rotation.z = (Math.random() - 0.5) * 0.5; g.add(p); }
+  const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, 0.1, 12), mat(0xf2efe8)); bol.position.set(0.5, 0.05, -0.18); g.add(bol); const ag = new THREE.Mesh(new THREE.CircleGeometry(0.15, 12), new THREE.MeshStandardMaterial({ color: 0x5ad1ff, roughness: 0.1 })); ag.rotation.x = -Math.PI / 2; ag.position.set(0.5, 0.095, -0.18); g.add(ag);
+  return g;
+}
+function banderaTex(k) {
+  return canvasTex(192, 128, (c, W, H) => {
+    const B = '#1f4fae';
+    if (k === 'nacional') {   // nueve franjas, cinco blancas y cuatro azules, con el sol en el cantón blanco
+      for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? B : '#ffffff'; c.fillRect(0, i * H / 9, W, H / 9 + 1); }
+      c.fillStyle = '#ffffff'; c.fillRect(0, 0, W * 0.38, H * 5 / 9);
+      const cx = W * 0.19, cy = H * 2.5 / 9; c.fillStyle = '#fcd116'; c.strokeStyle = '#7a5a10'; c.lineWidth = 1;
+      for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r1 = 12, r2 = i % 2 ? 22 : 25; c.beginPath(); c.moveTo(cx + Math.cos(a - 0.12) * r1, cy + Math.sin(a - 0.12) * r1); c.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2); c.lineTo(cx + Math.cos(a + 0.12) * r1, cy + Math.sin(a + 0.12) * r1); c.fill(); }
+      c.beginPath(); c.arc(cx, cy, 12.5, 0, 7); c.fill(); c.stroke();
+    } else if (k === 'artigas') {   // azul, blanca y azul, cruzada por una franja roja en diagonal
+      c.fillStyle = B; c.fillRect(0, 0, W, H); c.fillStyle = '#ffffff'; c.fillRect(0, H / 3, W, H / 3);
+      c.fillStyle = '#d0202a'; c.beginPath(); c.moveTo(0, 0); c.lineTo(W * 0.14, 0); c.lineTo(W, H * 0.86); c.lineTo(W, H); c.lineTo(W * 0.86, H); c.lineTo(0, H * 0.14); c.closePath(); c.fill();
+    } else {   // Treinta y Tres: azul, blanca y roja
+      c.fillStyle = B; c.fillRect(0, 0, W, H / 3); c.fillStyle = '#ffffff'; c.fillRect(0, H / 3, W, H / 3); c.fillStyle = '#d0202a'; c.fillRect(0, H * 2 / 3, W, H / 3 + 1);
+    }
+  });
+}
+let flagUY = null;
+function banderin(s = 0.7) {   // banderita uruguaya en un palito, para la mano
+  const g = new THREE.Group(); flagUY = flagUY || banderaTex('nacional');
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, s * 1.2, 5), mat(0x8a6a3a)); st.position.y = s * 0.6; g.add(st);
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(s * 0.6, s * 0.4), new THREE.MeshStandardMaterial({ map: flagUY, side: THREE.DoubleSide })); f.position.set(s * 0.3, s * 1.0, 0); g.add(f);
+  return g;
+}
+function moña(p) { const B = mat(0x1f5fbf); for (const sx of [-1, 1]) { const w = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.3, 4), B); w.rotation.z = sx * Math.PI / 2; w.position.set(sx * 0.15, 1.66, 0.25); w.scale.z = 0.4; p.group.add(w); } const k = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), B); k.position.set(0, 1.66, 0.26); p.group.add(k); }
+function bombo() { const g = new THREE.Group(), d = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.32, 14), mat(0xf4f4f4)); d.rotation.z = Math.PI / 2; g.add(d); for (const sx of [-1, 1]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.03, 5, 16), mat(0x1f5fbf)); r.rotation.y = Math.PI / 2; r.position.x = sx * 0.16; g.add(r); } g.position.set(0, 1.0, 0.42); return g; }
+function trompeta() { const g = new THREE.Group(), gold = new THREE.MeshStandardMaterial({ color: 0xe8b830, metalness: 0.8, roughness: 0.3 }); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.5, 6), gold); g.add(t); const c = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.18, 10, 1, true), gold); c.position.y = -0.32; c.rotation.x = Math.PI; g.add(c); g.position.set(0, -0.8, 0.25); g.rotation.x = 0.2; return g; }
+function mesa(w, d, label) {   // mesa de la feria de ciencia con su cartel
+  const g = new THREE.Group(); const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), mat(0xf2efe8)); top.position.y = 0.88; g.add(top);
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.86, 0.06), mat(0x5a6070)); l.position.set(x * (w / 2 - 0.08), 0.43, z * (d / 2 - 0.08)); g.add(l); }
+  const front = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, 0.03), mat(0x0e6f6c)); front.position.set(0, 0.6, d / 2 - 0.02); g.add(front);
+  const tx = textTex(label, { w: 768, h: 96, bg: '#0e6f6c', fg: '#fff7e6', size: label.length > 18 ? 40 : 54 }), sg = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.95, w * 0.95 / 8), new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.25 }));
+  sg.position.set(0, 0.62, d / 2 + 0.001); g.add(sg); return g;
+}
+function labGoggles(head) { const g = new THREE.Group(); head.add(g); const band = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 5, 18), mat(0x2ed3c6)); band.rotation.x = Math.PI / 2; band.position.y = 0.05; g.add(band);
+  const gl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.08), new THREE.MeshStandardMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.6, roughness: 0.1 })); gl.position.set(0, 0.05, 0.31); g.add(gl); }
 function carpa() {   // carpa del puesto de la bicicleta generadora
   const g = new THREE.Group();
   for (const [x, z] of [[-1.25, -1.25], [1.25, -1.25], [-1.25, 1.25], [1.25, 1.25]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), mat(0xe8e8e8)); p.position.set(x, 1.2, z); g.add(p); }

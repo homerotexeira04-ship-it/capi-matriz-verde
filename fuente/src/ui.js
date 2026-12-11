@@ -4,7 +4,7 @@ import { B, ZONES, terrainH, waterAt, coastD, westD, POS } from './terrain.js';
 import { CAP } from './grid.js';
 
 const $ = id => document.getElementById(id);
-export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
+export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
 
 // Retratos pixelados (grilla 24×24) con parpadeo y boca animada
 export function drawFace(g, who, t, talking, col) {
@@ -31,6 +31,10 @@ export function drawFace(g, who, t, talking, col) {
     else if (k === 'control') { R(3, 6, 2, 6, '#3a3f4a'); R(19, 6, 2, 6, '#3a3f4a'); R(5, 14, 4, 1, '#3a3f4a'); R(6, 9, 4, 3, 'rgba(207,234,255,.45)'); R(14, 9, 4, 3, 'rgba(207,234,255,.45)'); R(11, 20, 3, 4, '#f4f4f4'); }
     else if (k === 'arqueologo') { R(1, 5, 22, 2, '#c9b07a'); R(5, 0, 14, 6, '#c9b07a'); R(5, 4, 14, 1, '#5a3a22'); R(9, 17, 6, 3, '#2a9d8f'); R(17, 18, 2, 5, '#c98a3a'); }
     else if (k === 'selva') { R(0, 5, 24, 2, '#e8d9a8'); R(5, 0, 14, 6, '#e8d9a8'); R(5, 4, 14, 1, '#d62828'); R(9, 17, 6, 3, '#d62828'); R(16, 19, 5, 4, '#9a7a4a'); }
+    else if (k === 'cowboy') { R(4, 0, 16, 8, '#3f8fd0'); R(6, 1, 12, 5, '#8a5a2b'); R(6, 4, 12, 1, '#3a2414'); R(1, 5, 22, 2, '#8a5a2b'); R(1, 3, 2, 2, '#8a5a2b'); R(21, 3, 2, 2, '#8a5a2b'); R(4, 17, 16, 7, '#c9a46a'); R(4, 17, 4, 7, '#7a4a24'); R(16, 17, 4, 7, '#7a4a24'); R(8, 17, 8, 2, '#c1272d'); R(6, 20, 2, 2, '#ffd23f'); }
+    else if (k === 'voltio') { R(4, 0, 16, 8, '#3f8fd0'); R(5, 3, 14, 5, '#a56f3e'); R(4, 7, 16, 1, '#a56f3e'); R(5, 8, 6, 4, '#ffc420'); R(13, 8, 6, 4, '#ffc420'); R(6, 9, 4, 2, '#2ed3c6'); R(14, 9, 4, 2, '#2ed3c6'); R(0, 15, 3, 9, '#ffc420'); R(21, 15, 3, 9, '#ffc420'); R(10, 18, 4, 4, '#ffd23f'); R(11, 19, 2, 2, '#0e6f6c'); }
+    else if (k === 'hidrogeno') { R(5, 5, 14, 2, '#2ed3c6'); R(1, 15, 3, 8, '#f4f4f4'); R(20, 15, 3, 8, '#f4f4f4'); R(1, 15, 3, 1, '#2bb673'); R(20, 15, 3, 1, '#2bb673'); R(6, 18, 3, 3, '#2bb673'); }
+    else if (k === 'forzudo') { R(4, 0, 16, 8, '#3f8fd0'); R(5, 3, 14, 5, '#a56f3e'); R(4, 7, 16, 1, '#a56f3e'); R(7, 15, 10, 2, '#1a1210'); R(6, 14, 2, 2, '#1a1210'); R(16, 14, 2, 2, '#1a1210'); R(11, 17, 2, 2, '#fff'); R(4, 17, 16, 7, '#ffffff'); for (const y of [18, 21]) R(4, y, 16, 2, '#d62828'); R(6, 17, 2, 7, '#d62828'); }
     else if (k === 'clasico' || !k) R(16, 18, 2, 4, '#2b2d33');
     return;
   }
@@ -66,6 +70,9 @@ export function drawFace(g, who, t, talking, col) {
     papanoel: { bg: '#1f7a3a', skin: '#f1c9a5', hair: '#f4f4f4', body: '#d42a2a', hat: '#d42a2a' },
     payador: { bg: '#8a5a2b', skin: '#c58b62', hair: '#1a1412', body: '#f2efe8', hat: '#1c1c1e' },
     nico: { bg: '#3a1f6b', skin: '#e0ac86', hair: '#3b2a1e', body: '#ffc420', hat: '#3b2a1e' },
+    melchor: { bg: '#1b2a5a', skin: '#f1c9a5', hair: '#f4f4f4', body: '#b0302a', hat: '#ffd23f' },
+    ines: { bg: '#1f5fbf', skin: '#e0ac86', hair: '#3b2a1e', body: '#ffffff', hat: '#3b2a1e' },
+    clara: { bg: '#0e6f6c', skin: '#d9a17a', hair: '#5a3a22', body: '#f4f4f4', hat: '#5a3a22' },
     graciela: { bg: '#4a8fc8', skin: '#f1c9a5', hair: '#6b4a2a', body: '#f8f8f8', hat: '#6b4a2a' },
     biologa: { bg: '#4a6b3a', skin: '#e0ac86', hair: '#3b2314', body: '#6b8f4e', hat: '#2f5a3a' },
     estanciero: { bg: '#8a5a2b', skin: '#c58b62', hair: '#9a9a9a', body: '#f2efe8', hat: '#1c1c1e' },
@@ -99,6 +106,9 @@ export function drawFace(g, who, t, talking, col) {
   if (who === 'marta') { R(5, 3, 14, 4, P.hat); R(12, 6, 9, 1, P.hat); }
   if (who === 'payador') { R(3, 3, 18, 4, P.hat); R(9, 3, 6, 1, P.hat); R(8, 13, 8, 2, '#2a1c12'); R(9, 18, 6, 2, '#5aa9e6'); }
   if (who === 'graciela') { R(5, 4, 14, 3, P.hair); R(18, 7, 3, 10, P.hair); R(9, 18, 6, 2, '#75aadb'); R(7, 9, 4, 3, 'rgba(32,36,44,.55)'); R(13, 9, 4, 3, 'rgba(32,36,44,.55)'); }
+  if (who === 'melchor') { R(5, 2, 14, 4, P.hat); R(5, 0, 2, 2, P.hat); R(11, 0, 2, 2, P.hat); R(17, 0, 2, 2, P.hat); R(11, 3, 2, 2, '#d62828'); R(6, 13, 12, 8, P.hair); R(9, 13, 6, 1, '#c98a70'); }
+  if (who === 'ines') { R(5, 3, 14, 4, P.hair); R(4, 6, 3, 8, P.hair); R(17, 6, 3, 8, P.hair); R(7, 18, 4, 3, '#1f5fbf'); R(13, 18, 4, 3, '#1f5fbf'); R(11, 19, 2, 2, '#173f80'); }
+  if (who === 'clara') { R(5, 3, 14, 4, P.hair); R(17, 6, 3, 10, P.hair); R(5, 8, 14, 1, '#2ed3c6'); R(6, 9, 5, 3, 'rgba(191,233,255,.75)'); R(13, 9, 5, 3, 'rgba(191,233,255,.75)'); R(3, 18, 4, 6, '#e8ecf0'); R(17, 18, 4, 6, '#e8ecf0'); }
   if (who === 'nico') { R(5, 3, 14, 4, P.hair); R(6, 9, 5, 4, '#20242c'); R(13, 9, 5, 4, '#20242c'); R(11, 10, 2, 1, '#20242c'); }
   if (who === 'papanoel') { R(5, 1, 14, 5, P.hat); R(18, 0, 4, 4, '#ffffff'); R(4, 6, 16, 2, '#ffffff'); R(6, 13, 12, 6, '#f4f4f4'); R(3, 21, 18, 1, '#ffffff'); }
   if (!blink) { R(8, 10, 2, 2, '#20242c'); R(14, 10, 2, 2, '#20242c'); } else { R(8, 11, 2, 1, '#20242c'); R(14, 11, 2, 1, '#20242c'); }

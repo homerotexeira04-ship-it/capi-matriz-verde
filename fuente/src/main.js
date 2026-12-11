@@ -241,7 +241,7 @@ class Game {
     $('bShort').disabled = false; $('bLong').disabled = false; $('bSchool').disabled = false; $('bQuick').disabled = false; $('bGira').disabled = false; $('bArq').disabled = false; $('bDes').disabled = false;
     c.classList.toggle('hidden', !sv || (sv.phase === 0));
     if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : `historia ${sv.mode} · misión ${sv.phase + 1} de ${n}`) + '</small>'; }
-    $('load').textContent = this.kioskCfg ? 'Tocá un botón para empezar' : 'Teclado y mouse · también funciona con pantalla táctil';
+    $('load').textContent = 'Teclado y mouse · también funciona con pantalla táctil';
   }
   play(mode, phase, saved, level, opt = {}) {
     this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
@@ -343,7 +343,7 @@ class Game {
       else { this.missions.forget(); this.toTitle(); }
       this.lastInput = now;
     }
-    else if (left <= K.warn) this.ui.note(`¿Seguís ahí? El juego vuelve al inicio en ${left} s. Tocá la pantalla para seguir jugando.`, 1.2);
+    else if (left <= K.warn) this.ui.note(`¿Seguís ahí? El juego vuelve al inicio en ${left} s. Mové el mouse o tocá una tecla para seguir.`, 1.2);
   }
   // ---------- Demostración: si nadie toca nada en el título, la cámara pasea por el diorama ----------
   attractStep(dt, real) {
@@ -420,7 +420,7 @@ class Game {
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, e => { this.titleIdle = 0; if (this.attract) { this.stopAttract(); if (ev === 'keydown') { e.stopPropagation(); e.preventDefault(); } } }, { capture: true });
     const K = window.CAPI_KIOSCO; this.kioskCfg = K ? { idle: Math.max(30, +K.idle || 90), warn: Math.max(5, +K.warn || 20) } : null; this.lastInput = performance.now();
     document.addEventListener('visibilitychange', () => { const c = this.audio.ctx; if (!c) return; if (document.hidden) { if (c.state === 'running') c.suspend(); } else if (c.state === 'suspended') c.resume(); });   // pestaña oculta: el juego se congela y el sonido también
-    if (this.kioskCfg) { document.body.classList.add('kiosco'); { const dn = document.getElementById('dNext'); if (dn) dn.textContent = 'Tocá para seguir'; const ac = document.querySelector('#attract .aCta'); if (ac) ac.textContent = 'Tocá la pantalla para jugar'; } this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
+    if (this.kioskCfg) { this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
     window.addEventListener('pointermove', e => { this.mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('keydown', e => {

@@ -28,9 +28,9 @@ const STEPS = [
 export class Tutorial {
   constructor(game) {
     this.g = game; this.on = false; this.i = 0; this.t = 0; this.okT = 0; this.tips = null;
-    this.dev = window.CAPI_KIOSCO || (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? 'touch' : 'keys';
-    window.addEventListener('keydown', () => { if (!window.CAPI_KIOSCO) this.setDev('keys'); }, true);
-    window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('touchUsed'); this.setDev(e.pointerType === 'touch' || window.CAPI_KIOSCO ? 'touch' : 'keys'); }, true);
+    this.dev = window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'touch' : 'keys';
+    window.addEventListener('keydown', () => this.setDev('keys'), true);
+    window.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') document.body.classList.add('touchUsed'); this.setDev(e.pointerType === 'touch' ? 'touch' : 'keys'); }, true);
     // marca en el piso para el primer paso
     const ring = this.ring = new THREE.Group();
     const m = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, fog: false });

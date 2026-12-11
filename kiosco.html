@@ -506,23 +506,6 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
 @media (prefers-reduced-motion:reduce){ #carga.out{transform:none} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 
-/* ===== Kiosco táctil del museo (kiosco.html): todo se toca con el dedo ===== */
-/* las pantallas táctiles de PC a veces se anuncian como mouse: igual se muestran los controles de dedo */
-body.kiosco kbd{display:none!important}
-body.kiosco #cJump{display:block} body.kiosco #drTouch,body.touchUsed #drTouch{display:block} body.kiosco .drKeys,body.touchUsed .drKeys{display:none}
-/* botones de al menos 80 px y separados, lejos del borde */
-body.kiosco button,body.kiosco .btn{min-height:80px;min-width:80px;font-size:max(20px,1em)}
-body.kiosco #cam{left:24px;bottom:24px;gap:14px} body.kiosco #cam .btn{min-width:84px;min-height:84px;font-size:32px;padding:0 14px}
-body.kiosco #cam #cJump{font-size:24px;padding:0 20px}
-body.kiosco #tr{top:20px;right:20px;gap:14px} body.kiosco #tr .btn{min-height:80px;font-size:22px;padding:0 20px}
-body.kiosco #bMap{min-height:80px;min-width:120px;font-size:24px;right:24px;bottom:24px}
-body.kiosco #mExtra{font-size:16px} body.kiosco #mExtra>span:last-child{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-body.kiosco #mExtra button{min-height:80px;min-width:0;font-size:19px;padding:4px 10px}
-body.kiosco .ov .oBox{max-height:calc(100vh - 40px);overflow-y:auto}
-body.kiosco .ov .btn,body.kiosco .ov button{font-size:max(20px,1em)}
-body.kiosco #dNext{font-size:18px;color:var(--sun)}
-/* el panel del guía (con PIN) es para el personal: queda compacto */
-body.kiosco #guide button,body.kiosco #guide .btn{min-height:44px;min-width:44px;font-size:15px}
 </style>
 </head>
 <body class="loading">
@@ -892,7 +875,7 @@ body.kiosco #guide button,body.kiosco #guide .btn{min-height:44px;min-width:44px
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 1902027, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 1901684, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

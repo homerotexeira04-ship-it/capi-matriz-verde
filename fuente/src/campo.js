@@ -2,7 +2,7 @@
 // las flores del pastizal, el ganado de la estancia, la bióloga con sus cámaras trampa y el álbum de fauna.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { rng, lerp, smooth, clamp, damp, angDiff, distPoly } from './util.js';
+import { rng, lerp, smooth, clamp, damp, angDiff, distPoly, body as addBody } from './util.js';
 import { ARROYO, TAJAMAR, MESAS, terrainH } from './terrain.js';
 import { ESTANCIA, BIOLOGA, CAMS, NESTS, CUEVAS } from './pradera.js';
 import { S_OUT, S_HOME, railXZ, railY, railNear, railRot } from './rail.js';
@@ -107,7 +107,7 @@ export class Campo {
     // dos coches con cabina en las puntas: el tren sigue la vía (rail.js), por la costa hacia el sur
     const cabG = trainCar(true);
     this.train = new THREE.Group(); this.cars = [new THREE.Mesh(cabG, VC), new THREE.Mesh(cabG, VC)];
-    this.cars.forEach(c => { c.castShadow = true; c.rotation.order = 'YXZ'; this.train.add(c); });
+    this.cars.forEach(c => { c.castShadow = true; c.rotation.order = 'YXZ'; this.train.add(c); addBody(c, 1.5, { ax: 'x', len: 11.6, h: 3.4 }); });
     sc.add(this.train); this.tr = { s: S_HOME, v: 0, state: 'parado', t: 18, dir: 1 }; this.placeTrain();
     // --- fauna ---
     this.sp = {}; this.ani = [];
@@ -156,14 +156,14 @@ export class Campo {
     // --- interfaz del álbum de fauna ---
     $('bFauna').onclick = () => this.openAlbum(); $('faClose').onclick = () => g.extras.close(); $('fpClose').onclick = () => this.closePhotos();
     // --- tropa de ganado con su gaucho a caballo ---
-    this.horse = new THREE.Mesh(horseGeo(), VC); this.horse.castShadow = true; sc.add(this.horse);
+    this.horse = new THREE.Mesh(horseGeo(), VC); this.horse.castShadow = true; sc.add(this.horse); addBody(this.horse, 0.5, { len: 2.3, h: 2.1 });
     this.gaucho = makePerson({ skin: 0xc58b62, shirt: 0xf2efe8, jacket: 0x9b2226, pants: 0x2b2d42, hair: 0x2a1c12, hat: 'boina', hatColor: 0x1c1c1e, bigote: true });
     this.gaucho.group.position.set(0, 1.0, 0); for (const l of [this.gaucho.legL, this.gaucho.legR]) if (l) { l.rotation.x = -1.3; l.rotation.z = l === this.gaucho.legL ? 0.35 : -0.35; }
     this.horse.add(this.gaucho.group);
     this.tropa = { s: 0, dir: 1, wait: 8, len: 0 }; for (let i = 1; i < TROPA.length; i++) this.tropa.len += Math.hypot(TROPA[i][0] - TROPA[i - 1][0], TROPA[i][1] - TROPA[i - 1][1]);
     const vacas = this.sp.vaca.list; this.arreo = vacas.slice(0, 6).map((a, i) => { a.tropa = true; a.r = 0; a.off = [(i % 3 - 1) * 1.8, 3 + Math.floor(i / 3) * 2.6]; return a; });
     // --- tractor arando una chacra al este de las Termas, cerca del Daymán ---
-    this.tractor = new THREE.Mesh(tractorGeo(), VC); this.tractor.castShadow = true; sc.add(this.tractor); this.tra = { x: 110, row: 0, dir: 1 };
+    this.tractor = new THREE.Mesh(tractorGeo(), VC); this.tractor.castShadow = true; sc.add(this.tractor); addBody(this.tractor, 0.95, { len: 4.4, h: 2.4 }); this.tra = { x: 110, row: 0, dir: 1 };
     this.season = 'auto'; try { this.season = localStorage.getItem('capi-estacion') || 'auto'; } catch (e) { /* sin almacenamiento */ }
     this.refresh();
   }
@@ -395,6 +395,8 @@ export class Campo {
     for (const k in this.sp) { const S2 = this.sp[k]; S2.m.visible = S2.hm.visible = S2.lm.visible = !far; }
     if (Math.hypot(c.x + 34, c.z + 18.5) < 12) this.register('carpincho', 'visto');   // los carpinchos de la orilla de Salto también cuentan
     if (far) return;
+    { const L = g.world.dynCircles, SZ = { vaca: [0.7, 1.2], venado: [0.42, 0.55], nandu: [0.42, 0], zorro: [0.35, 0.3], mulita: [0.3, 0], chaja: [0.35, 0], garza: [0.3, 0] };   // la fauna también ocupa lugar
+      if (L) for (const a of this.ani) { const z = SZ[a.k]; if (!z || a.hidden || (a.night && !night)) continue; const hx = Math.sin(a.h || 0) * z[1], hz = Math.cos(a.h || 0) * z[1]; L.push({ x: a.x + hx, z: a.z + hz, r: z[0] }); if (z[1]) L.push({ x: a.x - hx, z: a.z - hz, r: z[0] }); } }
     this.updateTropa(dt); this.updateTractor(dt);
     const M4 = new THREE.Matrix4(), M5 = new THREE.Matrix4(), M6 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), E = new THREE.Euler();
     // aguará: de noche, cada tanto cruza la pradera a lo lejos (si Capi anda por el campo)

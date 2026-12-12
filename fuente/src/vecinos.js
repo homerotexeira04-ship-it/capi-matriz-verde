@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { CITY_Y, POS } from './terrain.js';
 import { makePerson } from './actors.js';
-import { clamp, damp, angDiff, rng, smooth } from './util.js';
+import { clamp, damp, angDiff, rng, smooth, body as addBody } from './util.js';
 import { drawFace } from './ui.js';
 
 const LOOP = 240;
@@ -69,7 +69,7 @@ export class Vecinos {
     });
     this.teroTip = false;
     // Pampa, el perro de Don Mateo
-    const dog = this.dog = { g: new THREE.Group(), x: PAMPA[0], z: PAMPA[1], h: 0, follow: 0, cool: 0, bark: 0, legs: [] }, dm = M(0xb0703a), dd = M(0x5a3a20);
+    const dog = this.dog = { g: new THREE.Group(), x: PAMPA[0], z: PAMPA[1], h: 0, follow: 0, cool: 0, bark: 0, legs: [] }, dm = M(0xb0703a), dd = M(0x5a3a20); addBody(dog.g, 0.3, { len: 1.1, h: 0.9 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.4, 0.9), dm); body.position.y = 0.55; dog.g.add(body);
     const head = new THREE.Group(); head.position.set(0, 0.85, 0.5); dog.g.add(head); dog.head = head;
     const hm = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.34, 0.36), dm); head.add(hm); const sn = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.22), M(0xd9b48a)); sn.position.set(0, -0.06, 0.26); head.add(sn); const no = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.04), M(0x111111)); no.position.set(0, 0.0, 0.38); head.add(no);

@@ -1,7 +1,7 @@
 // WorldBuilder (núcleo): relieve, agua, cielo, ciclo día/noche, lotes de geometría e instancias, colisiones.
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly } from './util.js';
+import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly, BODIES } from './util.js';
 import { B, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
 import { RX, RZ0, railNear } from './rail.js';
 import { paintShader } from './pintura.js';
@@ -161,7 +161,19 @@ export const TREE = {
   pino: { th: 4.2, tr: 0.22, tc: 0x6b4a33, crowns: [[0.86, 1.25, 0.9, 0x2f5a3a], [1.08, 0.85, 0.75, 0x3b6b45]] }
 };
 
-const _q2v = new THREE.Vector3(), _sf = new THREE.Vector3(), _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sp = new THREE.Vector3(), _sUp = new THREE.Vector3(0, 1, 0);
+// Radio de choque de un árbol: el tronco o, si la copa baja hasta la altura de Capi, lo ancho de la copa a esa altura
+// (Capi mide unos 1,75 m; un poco de roce de hojas en el borde se permite, como en la realidad).
+function treeR(type, s) {
+  const d = TREE[type]; let r = type === 'ombu' ? 1.1 : type === 'bush' ? 0 : 0.4;
+  if (d && d.crowns) for (const cr of d.crowns) {
+    const cy = d.th * s * cr[0] + (d.th ? 0 : 0.4), sx = cr[1] * s, sy = cr[2] * s * 0.85, H = 1.75;
+    let ext = 0;
+    if (cy >= 0.2 && cy <= H) ext = sx; else if (cy > H) { const q = (cy - H) / sy; if (q < 1) ext = sx * Math.sqrt(1 - q * q); } else { const q = (0.2 - cy) / sy; if (q < 1) ext = sx * Math.sqrt(1 - q * q); }
+    r = Math.max(r, ext * 0.85);
+  }
+  return r;
+}
+const _bv = new THREE.Vector3(), _q2v = new THREE.Vector3(), _sf = new THREE.Vector3(), _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sp = new THREE.Vector3(), _sUp = new THREE.Vector3(0, 1, 0);
 export class World {
   constructor(scene, renderer) {
     this.scene = scene; this.renderer = renderer; this.rand = rng(20260);
@@ -350,10 +362,44 @@ export class World {
     }
     for (const list of [this.circles, this.dynCircles || []]) for (const c of list) {
       if (!c.r) continue;
+      if (c.h && (y > c.y + c.h - 0.4 || y + 2.5 < c.y)) continue;   // por encima de la cabeza o en otro piso
+      if (c.ob) {   // caja orientada (vehículos largos): hl a lo largo del rumbo a, hw a lo ancho
+        const sa = Math.sin(c.a), ca = Math.cos(c.a), dx = p.x - c.x, dz = p.z - c.z, f = dx * sa + dz * ca, l = dx * ca - dz * sa;
+        const cf = clamp(f, -c.hl, c.hl), cl = clamp(l, -c.hw, c.hw); let ef = f - cf, el = l - cl; const d2 = ef * ef + el * el;
+        if (d2 >= r * r) continue;
+        let nf, nl;
+        if (d2 > 1e-8) { const d = Math.sqrt(d2); nf = cf + ef / d * r; nl = cl + el / d * r; }
+        else { const pf = c.hl - Math.abs(f), pl = c.hw - Math.abs(l); if (pf < pl) { nf = Math.sign(f || 1) * (c.hl + r); nl = l; } else { nf = f; nl = Math.sign(l || 1) * (c.hw + r); } }
+        p.x = c.x + nf * sa + nl * ca; p.z = c.z + nf * ca - nl * sa; hit = true; continue;
+      }
       const dx = p.x - c.x, dz = p.z - c.z, rr = r + c.r, d2 = dx * dx + dz * dz;
       if (d2 < rr * rr && d2 > 1e-8) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; hit = true; }
     }
     return hit;
+  }
+
+  // Colisión de los cuerpos registrados (personas, caballos, vehículos) que están cerca de Capi y a la vista
+  pushBodies(cx, cz, cy = null) {
+    const L = this.dynCircles || (this.dynCircles = []), n0 = L.length;
+    for (const B of BODIES) {
+      const o = B.o; let p = o, vis = true;
+      while (p) { if (!p.visible) { vis = false; break; } if (!p.parent) break; p = p.parent; }
+      if (!vis || p !== this.scene) continue;
+      const e = o.matrixWorld.elements, x = e[12], y = e[13], z = e[14];
+      if (Math.abs(x - cx) > 70 || Math.abs(z - cz) > 70) continue;
+      const sc = Math.hypot(e[0], e[1], e[2]), r = B.r * sc, h = B.h * sc;
+      if (B.len) {
+        const ai = B.ax === 'x' ? 0 : 8, sz = Math.hypot(e[ai], e[ai + 1], e[ai + 2]) || 1;
+        L.push({ x, y, z, ob: true, a: Math.atan2(e[ai] / sz, e[ai + 2] / sz), hl: B.len * sc / 2, hw: r, h, body: true });
+        continue;
+      }
+      let bx = x, bz = z;
+      // si el cuerpo se le viene encima a Capi, se corre (se dibuja al costado): nadie le pasa a través
+      if (cy != null && Math.abs(y - cy) < 1.6) { const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), m = r + 0.55; if (d < m && o.parent) { const k = d > 1e-4 ? m / d : 0; bx = cx + (d > 1e-4 ? dx * k : m); bz = cz + (d > 1e-4 ? dz * k : 0); _bv.set(bx, y, bz); o.parent.worldToLocal(_bv); o.position.x = _bv.x; o.position.z = _bv.z; o.updateMatrixWorld(true); } }
+      let dup = false;
+      for (let i = 0; i < n0; i++) { const c = L[i], dx = c.x - bx, dz = c.z - bz; if (dx * dx + dz * dz < 0.3) { dup = true; break; } }
+      if (!dup) L.push({ x: bx, y, z: bz, r, h, body: true });
+    }
   }
 
   // ---------- Agua ----------
@@ -541,7 +587,7 @@ export class World {
   }
   nearRoad(x, z, d) { for (const l of this.roads) if (distPoly(x, z, l) < d) return true; return false; }
 
-  tree(type, x, z, s = 1, y = null) { if (this.clear && this.clear.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) return; if (type !== 'bush' && this.trees.some(t => t.type !== 'bush' && Math.abs(t.x - x) < 0.8 && Math.abs(t.z - z) < 0.8)) return; /* dos troncos en el mismo lugar se ven encimados */ if (y == null) { const g = this.groundAt(x, z); if (g < waterAt(x, z) + 0.15) return; let lo = 1e9, hi = -1e9; for (const [dx, dz] of [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) { const h = this.groundAt(x + dx, z + dz); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > 0.9) return; }   /* ni en el agua ni colgando de una barranca */ this.trees.push({ type, x, z, s, y: y == null ? this.groundAt(x, z) : y }); this.addCircle(x, z, type === 'ombu' ? 1.1 : type === 'bush' ? 0 : 0.4); }
+  tree(type, x, z, s = 1, y = null) { if (this.clear && this.clear.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) return; if (type !== 'bush' && this.trees.some(t => t.type !== 'bush' && Math.abs(t.x - x) < 0.8 && Math.abs(t.z - z) < 0.8)) return; /* dos troncos en el mismo lugar se ven encimados */ if (y == null) { const g = this.groundAt(x, z); if (g < waterAt(x, z) + 0.15) return; let lo = 1e9, hi = -1e9; for (const [dx, dz] of [[0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]]) { const h = this.groundAt(x + dx, z + dz); lo = Math.min(lo, h); hi = Math.max(hi, h); } if (hi - lo > 0.9) return; }   /* ni en el agua ni colgando de una barranca */ this.trees.push({ type, x, z, s, y: y == null ? this.groundAt(x, z) : y }); }
   lamp(x, z, ry = 0, y = null) { this.lamps.push({ x, z, ry, y: y == null ? this.groundAt(x, z) : y }); }
 
   // Consola de nodo + marcador flotante de interacción
@@ -592,8 +638,11 @@ export class World {
       this.trees = keep(this.trees); if (this.treesNew) this.treesNew = keep(this.treesNew);
       if (gone.length) this.circles = this.circles.filter(c => !gone.some(t => Math.abs(t.x - c.x) < 1e-6 && Math.abs(t.z - c.z) < 1e-6)); }
     // sin árboles sobre la vía ni en el área de la estación
-    { const rn = {}, on = (x, z, m) => railNear(x, z, rn).d < m || (x > -86 && x < -64 && z > 92 && z < 164) || !!(this.noTrees && this.noTrees.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])); const pared = t => t.type !== 'bush' && this.boxes.some(b => { const m = t.type === 'palm' ? 0.9 : 0.6; return t.x > b.x0 - m && t.x < b.x1 + m && t.z > b.z0 - m && t.z < b.z1 + m && b.top > (t.y || 0) + 1.5; });   /* ni copas metidas en paredes y techos */ const sacar = this.trees.filter(pared); this.trees = this.trees.filter(t => !on(t.x, t.z, 3) && !pared(t)); if (sacar.length) this.circles = this.circles.filter(c => !sacar.some(t => Math.abs(t.x - c.x) < 1e-6 && Math.abs(t.z - c.z) < 1e-6)); if (this.treesNew) this.treesNew = this.treesNew.filter(t => !on(t.x, t.z, 3)); this.circles = this.circles.filter(c => !on(c.x, c.z, 2.2)); }
+    { const rn = {}, on = (x, z, m) => railNear(x, z, rn).d < m || (x > -86 && x < -64 && z > 92 && z < 164) || !!(this.noTrees && this.noTrees.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])); const pared = t => t.type !== 'bush' && this.boxes.some(b => { const m = t.type === 'palm' ? 0.9 : 0.6; return t.x > b.x0 - m && t.x < b.x1 + m && t.z > b.z0 - m && t.z < b.z1 + m && b.top > (t.y || 0) + 1.5; });   /* ni copas metidas en paredes y techos */ const sacar = this.trees.filter(pared); this.trees = this.trees.filter(t => !on(t.x, t.z, 3) && !pared(t)); if (sacar.length) this.circles = this.circles.filter(c => !sacar.some(t => Math.abs(t.x - c.x) < 1e-6 && Math.abs(t.z - c.z) < 1e-6)); if (this.treesNew) this.treesNew = this.treesNew.filter(t => !on(t.x, t.z, 3)); this.circles = this.circles.filter(c => !c.tree || !on(c.x, c.z, 2.2)); }
     // Árboles (InstancedMesh): troncos, copas y penachos de palmera
+    // choque de los árboles, con la lista definitiva (también los que se agregan sin pasar por tree()): tronco o copa baja
+    this.circles = this.circles.filter(c => !c.tree);
+    for (const t of this.trees.concat(this.treesNew || [])) { const r = treeR(t.type, t.s || 1); if (r > 0) this.circles.push(t.type === 'bush' ? { x: t.x, z: t.z, r, tree: true, y: t.y || 0, h: 1.15 * (t.s || 1) } : { x: t.x, z: t.z, r, tree: true }); }
     this.plantTrees(this.trees);
     if (this.treesNew) { const cells = new Map(); for (const t of this.treesNew) { const k = Math.floor(t.x / 90) + ',' + Math.floor(t.z / 90); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
       for (const list of cells.values()) for (const m of this.plantTrees(list)) { m.frustumCulled = true; m.computeBoundingSphere(); } }
@@ -604,6 +653,7 @@ export class World {
     for (const l of this.lamps) {
       const sx = Math.sin(l.ry), cz = Math.cos(l.ry);
       poles.push({ x: l.x, y: l.y + 2.1, z: l.z, sx: 0.09, sy: 4.2, sz: 0.09, c: 0x3d4650, ry: 0 });
+      this.circles.push({ x: l.x, z: l.z, r: 0.12 });   // el poste del farol
       heads.push({ x: l.x + sx * 0.5, y: l.y + 4.2, z: l.z + cz * 0.5, sx: 0.32, sy: 0.12, sz: 1.2, c: 0x3d4650, ry: l.ry });
       bulbs.push({ x: l.x + sx * 0.9, y: l.y + 4.08, z: l.z + cz * 0.9, sx: 0.2, sy: 0.1, sz: 0.3, c: 0xffffff, ry: l.ry });
       pools.push({ x: l.x + sx * 0.9, y: l.y + 0.09, z: l.z + cz * 0.9, sx: 9, sy: 1, sz: 9, c: 0xffffff, ry: 0 });

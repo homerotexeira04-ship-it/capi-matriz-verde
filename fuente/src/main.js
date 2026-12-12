@@ -599,6 +599,7 @@ class Game {
     // zoom del modo foto (teleobjetivo): Z acerca, X aleja
     { const zk = (k.KeyZ ? -1 : 0) + (k.KeyX ? 1 : 0) + (this.zoomHold || 0); this.pfov = this.photo ? clamp((this.pfov || FOV) + zk * 22 * cdt, 12, FOV) : FOV; if (Math.abs(this.camera.fov - this.pfov) > 0.01) { this.camera.fov = this.pfov; this.camera.updateProjectionMatrix(); } } this.limpieza.update(dt, st, play && !this.locked);
     this.fx.update(dt);
+    w.pushBodies(c.pos.x, c.pos.z, this.riding || !c.root.visible ? null : c.pos.y);   // personas, caballos y vehículos: Capi no los atraviesa
     // --- Audio y HUD ---
     const near = (x, z, r) => clamp(1 - Math.hypot(c.pos.x - x, c.pos.z - z) / r, 0, 1);
     let amb = null, windNear = Math.max(0.12, near(70, -12, 75)), waterNear = Math.max(near(-11, -49, 45), c.swimming ? 0.45 : 0);

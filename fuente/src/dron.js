@@ -4,6 +4,7 @@
 // calientes y un conector flojo (estas últimas sólo se ven con la cámara térmica). Después, carrera contrarreloj con aros.
 import * as THREE from 'three';
 import { Batch } from './world.js';
+import { body as addBody } from './util.js';
 import { makePerson } from './actors.js';
 import { POS } from './terrain.js';
 import { loadRecords, saveRecord } from './u2050.js';
@@ -60,7 +61,7 @@ export class Dron {
     w.addSolid(cx - 0.95, cx + 0.95, cz - 0.45, cz + 0.45, py + 1.0);
     sc.add(b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8 })));
     // ---- el dron ----
-    const d = this.mesh = new THREE.Group(), dark = std(0x2b2f35), grey = std(0x8a9099), yel = std(0xffc93c);
+    const d = this.mesh = new THREE.Group(), dark = std(0x2b2f35), grey = std(0x8a9099), yel = std(0xffc93c); addBody(d, 0.75, { h: 0.9 });
     const box = (w2, h, d2, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w2, h, d2), m); o.position.set(x, y, z); o.castShadow = true; d.add(o); return o; };
     box(0.62, 0.2, 0.8, dark, 0, 0, 0); box(0.5, 0.06, 0.6, yel, 0, 0.13, 0);
     this.props = [];

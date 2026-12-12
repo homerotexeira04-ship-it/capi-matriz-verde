@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { POS, CITY_Y, B, terrainH, farD, westBank } from './terrain.js';
 import { C, Batch, textTex, canvasTex } from './world.js';
 import { sign, flag, building, PAL } from './sectors.js';
-import { rng, clamp, lerp } from './util.js';
+import { rng, clamp, lerp, body as addBody } from './util.js';
 import { buildIntlConcordia, intlKeep, ROT } from './intl.js';
 
 const Y = 2.2;
@@ -397,7 +397,7 @@ function puerto(w, R) {
     bb.cyl(0, 0.5, 0.4, 0.05, 0.05, 4.2, 0x8a8f96, 5);
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([0, 4.5, 0.45, 0, 1.1, 0.45, 0, 1.1, -1.7, 0, 4.5, 0.45, 0, 1.1, -1.7, 0, 1.1, 0.45], 3)); sg.computeVertexNormals();
     bb.add(sg, sails[i], 0, 0, 0, 1, 1, 1, 0, 0, 0, 0);
-    const m = bb.mesh(mat); m.castShadow = true; g.add(m); g.position.set(p[0], 0, p[1]); g.rotation.y = (i % 2 ? -1 : 1) * Math.PI / 2 + 0.06 * i; w.scene.add(g); w.dyn.boats.push(g);
+    const m = bb.mesh(mat); m.castShadow = true; g.add(m); g.position.set(p[0], 0, p[1]); g.rotation.y = (i % 2 ? -1 : 1) * Math.PI / 2 + 0.06 * i; w.scene.add(g); w.dyn.boats.push(g); addBody(g, 0.7, { len: 3.6, h: 5 });
   });
   w.updaters.push((dt) => w.dyn.boats.forEach((g, i) => { g.position.y = Math.sin(w.time * 1.3 + i) * 0.12 - 0.05; g.rotation.z = Math.sin(w.time * 1.1 + i * 2) * 0.05; }));
   plaque(w, 'PUERTO DEPORTIVO', -82.7, gy + 2.4, 73.3, Math.PI / 2, 3.6, 0.5, { bg: '#0b4f7a', fg: '#ffffff', border: '#9be7ff' });

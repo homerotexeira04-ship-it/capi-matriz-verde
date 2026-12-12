@@ -260,6 +260,7 @@ export class Internacional {
     // colisión para Capi y para el tránsito (cuatro círculos a lo largo de la carrocería)
     const h = this.hh, sx = Math.sin(h), cz = Math.cos(h);
     for (const o of [-4.2, -1.4, 1.4, 4.2]) w.dynCircles.push({ x: this.x + sx * o, z: this.z + cz * o, r: 1.35, intl: true });
+    w.dynCircles.push({ x: this.x, z: this.z, ob: true, a: h, hl: 5.7, hw: 1.3, intl: true });   // la carrocería entera, sin huecos entre los círculos
     // luces de noche y pasajeros que suben
     this.m.winMat.emissiveIntensity = st.night * 0.55;
     if (st.night > 0.3) st.fx.glow.sprite(this.x + sx * 6, this.y + 0.9, this.z + cz * 6, 2.4, 0xfff0b0, 0.5 * st.night);

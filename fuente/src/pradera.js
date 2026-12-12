@@ -52,9 +52,9 @@ export function buildPradera(w) {
   // ---------- Cerros chatos: piedras de basalto en las laderas y un mirador en la cima del más alto ----------
   for (const [mx, mz, r, a] of MESAS) {
     for (let i = 0, n = Math.round(r * 2.2); i < n; i++) {
-      const an = R() * 6.283, d = r + 1 + R() * 6, x = mx + Math.cos(an) * d, z = mz + Math.sin(an) * d, s = 0.5 + R() * 1.4;
-      b.add(new THREE.DodecahedronGeometry(s, 0), BASALTO[i % 4], x, terrainH(x, z) + s * 0.3, z, 1, 0.65 + R() * 0.5, 1, R(), R() * 6, R());
-      if (s > 1.2) w.addCircle(x, z, s * 0.8);
+      const an = R() * 6.283, d = r + 1 + R() * 6, x = mx + Math.cos(an) * d, z = mz + Math.sin(an) * d, s = 0.5 + R() * 1.4, sy = 0.65 + R() * 0.5, gy0 = terrainH(x, z);
+      b.add(new THREE.DodecahedronGeometry(s, 0), BASALTO[i % 4], x, gy0 + s * 0.3, z, 1, sy, 1, R(), R() * 6, R());
+      w.circles.push({ x, z, r: s * 0.82, y: gy0, h: s * (0.3 + sy) + 0.3 });   // todas las piedras ocupan lugar; las chicas se saltan
     }
   }
   { const [mx, mz] = MESAS[0]; let lo = 1e9, y = -1e9;   // el deck del mirador queda parejo aunque la cima de la mesa tenga pendiente
@@ -122,7 +122,7 @@ export function buildPradera(w) {
     const cx = ex + 10, cz = ez + 12;
     for (let k = 0; k < 28; k++) { const a = k / 28 * 6.283; if (k === 7) continue; const x = cx + Math.cos(a) * 6, z = cz + Math.sin(a) * 6; b.boxB(x, gy(x, z), z, 0.3, 1.6 + (k % 2) * 0.2, 0.3, 0x6a4a2c); w.addCircle(x, z, 0.25); }
     // palenque, banco y fogón bajo el ombú
-    b.boxB(ex - 9, gy(ex - 9, ez + 8), ez + 8, 4, 1.1, 0.14, C.wood); for (const s of [-2, 2]) b.boxB(ex - 9 + s, gy(ex - 9 + s, ez + 8), ez + 8, 0.16, 1.2, 0.16, C.wood);
+    b.boxB(ex - 9, gy(ex - 9, ez + 8), ez + 8, 4, 1.1, 0.14, C.wood); for (const s of [-2, 2]) b.boxB(ex - 9 + s, gy(ex - 9 + s, ez + 8), ez + 8, 0.16, 1.2, 0.16, C.wood); w.addSolid(ex - 11.1, ex - 6.9, ez + 7.85, ez + 8.15, gy(ex - 9, ez + 8) + 1.2);   // el palenque
     w.tree('ombu', ex - 7, ez + 2, 1.05); w.tree('euca', ex + 3, ez - 9, 1); w.tree('euca', ex + 6, ez - 10, 0.95); w.tree('euca', ex + 9, ez - 9.5, 1.05); w.tree('euca', ex + 12, ez - 10.5, 0.9);
     sign(w, 'ESTANCIA LA CUCHILLA', ex - 9, gy(ex - 9, ez + 17), ez + 17, 0, 7.4, 1.1, { bg: '#7a5a3c', border: '#ffe0a0' });
   }
@@ -143,6 +143,7 @@ export function buildPradera(w) {
         const x = ax + (cx - ax) * k / n, z = az + (cz - az) * k / n, h = terrainH(x, z);
         const skip = h < 0.4 || distPoly(x, z, ARROYO) < 4 || w.nearRoad(x, z, 2.2) || nearRail(x, z, 3);
         if (!skip) b.boxB(x, h, z, 0.14, 1.25, 0.14, k % 5 === 0 ? 0x6a4a2c : 0x8a6f4d);
+        if (prev && !skip && !prev.skip) w.addSolid(Math.min(x, prev.x) - 0.1, Math.max(x, prev.x) + 0.1, Math.min(z, prev.z) - 0.1, Math.max(z, prev.z) + 0.1, Math.max(h, prev.h) + 1.0);   // el alambrado no se atraviesa caminando (saltando, sí)
         if (prev && !skip && !prev.skip) for (const hy of [0.45, 0.8, 1.15]) b.box((x + prev.x) / 2, (h + prev.h) / 2 + hy, (z + prev.z) / 2, Math.hypot(x - prev.x, z - prev.z), 0.025, 0.025, 0x9aa0a6, ry, 0, Math.atan2(h - prev.h, Math.hypot(x - prev.x, z - prev.z)));
         prev = { x, z, h, skip };
       }
@@ -195,7 +196,7 @@ function espejo(w) {
     add: (g, c, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => b.add(g, c, MX(x), y, MZ(z), sx, sy, sz, rx, -ry, -rz) };
   const mwb = { add: (g, c, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => wb.add(g, c, MX(x), y, MZ(z), sx, sy, sz, rx, -ry, -rz) };
   const rect = f => (x0, x1, z0, z1, ...r) => f(Math.min(MX(x0), MX(x1)), Math.max(MX(x0), MX(x1)), MZ(z0), MZ(z1), ...r);
-  return { batch: mb, winBatch: [w.winBatch[0], mwb], addSolid: rect(w.addSolid.bind(w)), addOcc: rect(w.addOcc.bind(w)), addPlatform: rect(w.addPlatform.bind(w)),
+  return { batch: mb, winBatch: [w.winBatch[0], mwb], addSolid: rect(w.addSolid.bind(w)), addOcc: rect(w.addOcc.bind(w)), addPlatform: rect(w.addPlatform.bind(w)), addCircle: (x, z, r) => w.addCircle(MX(x), MZ(z), r),
     addInter: (id, x, z, o) => w.addInter(id, MX(x), MZ(z), o), scene: { add: m => { m.position.x = MX(m.position.x); m.position.z = MZ(m.position.z); m.rotation.y = -m.rotation.y; w.scene.add(m); } } };
 }
 function plaqueMesh(w, text, x, y, z, ry, sw, sh, o = {}) {

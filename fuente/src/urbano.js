@@ -6,7 +6,7 @@ import { RX, RZ0, S_CITY } from './rail.js';
 import { Batch } from './world.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { makePerson } from './actors.js';
-import { rng, clamp, lerp, damp, smooth, angDiff } from './util.js';
+import { rng, clamp, lerp, damp, smooth, angDiff, body as addBody } from './util.js';
 
 const $ = id => document.getElementById(id);
 const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.75 }); VC.userData.noPaint = true;   // autos: sin textura pintada
@@ -154,7 +154,7 @@ export class Urbano {
     lb.boxB(0, -0.2, 0, 2.6, 0.9, 6.6, 0xf4f1ea); lb.boxB(0, -0.25, 0, 2.66, 0.35, 6.66, 0x1d6fb8); lb.add(new THREE.ConeGeometry(1.3, 1.4, 4), 0xf4f1ea, 0, 0.25, 3.95, 0.98, 1, 0.36, Math.PI / 2, Math.PI / 4, 0);
     lb.boxB(0, 0.7, -0.6, 2.2, 1.3, 3.6, 0xf4f1ea); lb.boxB(0, 1.15, -0.6, 2.24, 0.5, 3.64, 0x22303c); lb.boxB(0, 2.0, -0.6, 2.5, 0.12, 4.0, 0x2a9d8f);
     lb.boxB(0, 0.7, 2.0, 2.4, 0.5, 0.12, 0xf4f1ea); lb.cyl(0, 2.1, -2.3, 0.04, 0.04, 1.2, 0xdddddd, 5);
-    this.lancha = new THREE.Group(); const lm = lb.mesh(VC); lm.castShadow = true; this.lancha.add(lm);
+    this.lancha = new THREE.Group(); const lm = lb.mesh(VC); lm.castShadow = true; this.lancha.add(lm); addBody(this.lancha, 1.35, { len: 7.4, h: 3 });
     const lt = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0xfff4c2 })); lt.position.set(0, 3.35, -2.3); this.lancha.add(lt);
     const nm = document.createElement('canvas'); nm.width = 256; nm.height = 48; const nx = nm.getContext('2d'); nx.fillStyle = '#f4f1ea'; nx.fillRect(0, 0, 256, 48); nx.fillStyle = '#1d6fb8'; nx.font = '900 30px Nunito, Arial, sans-serif'; nx.textAlign = 'center'; nx.textBaseline = 'middle'; nx.fillText('LANCHA DEL RÍO', 128, 26);
     const ntex = new THREE.CanvasTexture(nm); ntex.colorSpace = THREE.SRGBColorSpace;
@@ -248,7 +248,7 @@ export class Urbano {
     const p = this.phase, ns = p < 7 ? 2 : p < 8.5 ? 1 : 0, ew = p >= 9 && p < 16 ? 2 : p >= 16 && p < 17.5 ? 1 : 0;
     this.lightMats.forEach((mats, grp) => mats.forEach((m, c) => { m.emissiveIntensity = c === (grp ? ew : ns) ? 2.4 : 0.05; }));
     // ---------- Obstáculos para el tránsito ----------
-    const obs = []; for (const o of (w.dynCircles || [])) obs.push({ x: o.x, z: o.z, r: o.r || 0.5, ref: o });
+    const obs = []; for (const o of (w.dynCircles || [])) if (!o.ob) obs.push({ x: o.x, z: o.z, r: o.r || 0.5, ref: o });
     obs.push({ x: st.capi.x, z: st.capi.z, r: 0.7, capi: true });
     const V = this.g.vecinos; if (V && V.bikes) for (const bk of V.bikes) obs.push({ x: bk.bike.position.x, z: bk.bike.position.z, r: 0.6 });
     for (const c of this.cars) obs.push({ x: c.x, z: c.z, r: 1.2, ref: c });

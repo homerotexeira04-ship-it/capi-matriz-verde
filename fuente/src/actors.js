@@ -1,6 +1,6 @@
 // Personajes secundarios, ciudadanos, ómnibus eléctricos y fauna autóctona (teros).
 import * as THREE from 'three';
-import { clamp, lerp, damp, angDiff } from './util.js';
+import { clamp, lerp, damp, angDiff, body as addBody } from './util.js';
 import { POS, CITY_Y } from './terrain.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -54,6 +54,7 @@ export function makePerson(o) {
   if (o.extra === 'mate') { part(new THREE.SphereGeometry(0.11, 6, 5), 0x7a4b23, 0, -0.84, 0.06, armR); part(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 4), 0xd8d8d8, 0.03, -0.72, 0.08, armR); part(new THREE.CylinderGeometry(0.08, 0.08, 0.42, 6), 0x9aa3ad, -0.16, -0.36, 0.1, armL); }
   [g, legL, legR, armL, armR, head].forEach(fuse);
   g.add(legL, legR, armL, armR, head); g.scale.setScalar(s);
+  if (!o.noBody) addBody(g, 0.45);
   return { group: g, legL, legR, armL, armR, head, phase: Math.random() * 6 };
 }
 
@@ -188,7 +189,8 @@ export class Actors {
       if (b.state === 'leaving') { b.z += 5 * dt; b.h = 0; if (b.z >= 69.5) { b.state = 'loop'; b.s = -12 - b.x; } }
       else if (b.state === 'loop') { b.s += 9 * dt * (this.busBlock ? this.busBlock(b, dt) : 1); const p = loopPoint(b.s, this.tmp); b.x = damp(b.x, p.x, 6, dt); b.z = damp(b.z, p.z, 6, dt); b.h += angDiff(b.h, p.h) * Math.min(1, dt * 3); }
       b.g.position.set(b.x, 2.12, b.z); b.g.rotation.y = b.h;
-      w.dynCircles.push({ x: b.x, z: b.z, r: 2.0 });
+      for (const k of [-2.9, -1, 1, 2.9]) w.dynCircles.push({ x: b.x + Math.sin(b.h) * k, z: b.z + Math.cos(b.h) * k, r: 1.3 });   // para el tránsito
+      w.dynCircles.push({ x: b.x, z: b.z, ob: true, a: b.h, hl: 4.15, hw: 1.3 });   // para Capi: el ómnibus entero, de punta a punta
       if (st.night > 0.3 && b.state !== 'parked') st.fx.glow.sprite(b.x + Math.sin(b.h) * 4.6, 3.1, b.z + Math.cos(b.h) * 4.6, 3.2, 0xfff0b0, 0.5 * st.night);
     }
   }

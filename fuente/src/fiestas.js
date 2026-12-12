@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { makePerson } from './actors.js';
 import { canvasTex, textTex } from './world.js';
-import { clamp } from './util.js';
+import { clamp, body as BODY } from './util.js';
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
 export const FIESTAS = { carnaval: 'Carnaval', criolla: 'Semana Criolla', patrimonio: 'Día del Patrimonio', museos: 'Museos en la Noche', fiestas: 'Fin de año', reyes: 'Noche de Reyes', patrias: 'Fiestas patrias', ciencia: 'Semana de la Ciencia' };
@@ -687,6 +687,7 @@ function horse(c, mane) {
   const tail = new THREE.Group(); tail.position.set(0, 0.2, -0.85); body.add(tail); const tm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.12), M2); tm.position.y = -0.36; tail.add(tm);
   const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.62), mat(0xe9dcc0)); saddle.position.set(0, 0.38, -0.05); body.add(saddle);
   group.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  BODY(group, 0.48, { len: 2.4, h: 2.4 });
   return { group, body, neck, legs, tail };
 }
 function puesto(label) {   // puesto de feria con toldo a rayas, mesa con mates y ponchos, y cartel
@@ -722,6 +723,7 @@ function camello(c, cloth) {
   for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.05), d); e.position.set(sx * 0.12, 0.05, 0.12); head.add(e); const ea = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.04), m); ea.position.set(sx * 0.1, 0.16, -0.06); head.add(ea); }
   const legs = []; for (const [x, z] of [[-0.24, 0.5], [0.24, 0.5], [-0.24, -0.5], [0.24, -0.5]]) { const l = new THREE.Group(); l.position.set(x, 1.3, z); g.add(l); const lm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 1.3, 6), m); lm.position.y = -0.65; l.add(lm); const f = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.05, 8), d); f.position.y = -1.28; l.add(f); legs.push(l); }
   const tail = new THREE.Group(); tail.position.set(0, 1.62, -0.78); g.add(tail); const tm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.02, 0.5, 5), m); tm.position.y = -0.25; tail.add(tm);
+  BODY(g, 0.5, { len: 2.0, h: 2.8 });
   return { group: g, neck, head, legs, tail };
 }
 function zapatitos() {   // zapatos con pasto y un bol de agua para los camellos

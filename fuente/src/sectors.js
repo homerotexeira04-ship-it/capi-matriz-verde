@@ -16,6 +16,7 @@ export function sign(w, text, x, y, z, ry, sw = 7, sh = 1.6, o = {}) {
   const m2 = m.clone(); m2.rotation.y = ry + Math.PI; w.scene.add(m2);
   const s = Math.cos(ry) * (sw / 2 - 0.3), c = -Math.sin(ry) * (sw / 2 - 0.3);
   w.batch.boxB(x + s, y, z + c, 0.2, 2.5, 0.2, C.steelD); w.batch.boxB(x - s, y, z - c, 0.2, 2.5, 0.2, C.steelD);
+  if (w.addCircle) { w.addCircle(x + s, z + c, 0.14); w.addCircle(x - s, z - c, 0.14); }   // los parantes del cartel
 }
 
 // Cartel con el logotipo del museo (textura tomada de la imagen incrustada en la página)
@@ -24,7 +25,7 @@ export function logoSign(w, x, y, z, ry, sw = 6, lift = 2.4) {
   const sh = sw * 200 / 720, mat = new THREE.MeshStandardMaterial({ map: w.logoTex, emissive: 0xffffff, emissiveMap: w.logoTex, emissiveIntensity: 0.45, roughness: 0.8 });
   for (const r of [ry, ry + Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), mat); m.position.set(x + Math.sin(r) * 0.09, y + lift + sh / 2, z + Math.cos(r) * 0.09); m.rotation.y = r; w.scene.add(m); }
   const s = Math.cos(ry) * (sw / 2 - 0.3), c = -Math.sin(ry) * (sw / 2 - 0.3);
-  w.batch.boxB(x + s, y, z + c, 0.26, lift + 0.1, 0.26, C.steelD); w.batch.boxB(x - s, y, z - c, 0.26, lift + 0.1, 0.26, C.steelD); w.batch.box(x, y + lift + sh / 2, z, sw + 0.3, sh + 0.3, 0.12, C.steelD, ry);
+  w.batch.boxB(x + s, y, z + c, 0.26, lift + 0.1, 0.26, C.steelD); w.batch.boxB(x - s, y, z - c, 0.26, lift + 0.1, 0.26, C.steelD); if (w.addCircle) { w.addCircle(x + s, z + c, 0.17); w.addCircle(x - s, z - c, 0.17); } w.batch.box(x, y + lift + sh / 2, z, sw + 0.3, sh + 0.3, 0.12, C.steelD, ry);
 }
 
 // Pabellón nacional flameando (textura procedural)
@@ -127,7 +128,7 @@ export function building(w, cx, cz, bw, bd, bh, col, barrio, style) {
   const top = y0 + bh + 0.28;
   if (style === 1) { b.boxB(cx, top, cz, bw * 0.62, 1.7, bd * 0.62, col); b.boxB(cx, top + 1.7, cz, bw * 0.66, 0.2, bd * 0.66, trim); }
   if (style === 2) for (let k = -1; k <= 1; k++) b.boxB(cx + k * bw * 0.3, y0 + 0.55, cz + bd / 2 + 0.1, 0.3, bh + 0.6, 0.26, trim);
-  if (style === 3) { b.cyl(cx + bw / 2 - 0.3, y0, cz + bd / 2 - 0.3, 1.25, 1.25, bh + 1.2, col, 10); b.cyl(cx + bw / 2 - 0.3, y0 + bh + 1.2, cz + bd / 2 - 0.3, 1.42, 1.42, 0.24, trim, 10); }
+  if (style === 3) { b.cyl(cx + bw / 2 - 0.3, y0, cz + bd / 2 - 0.3, 1.25, 1.25, bh + 1.2, col, 10); b.cyl(cx + bw / 2 - 0.3, y0 + bh + 1.2, cz + bd / 2 - 0.3, 1.42, 1.42, 0.24, trim, 10); if (w.addCircle) w.addCircle(cx + bw / 2 - 0.3, cz + bd / 2 - 0.3, 1.25); }   // la torre de la esquina sobresale de la caja
   if (R() < 0.5) b.cyl(cx + (R() - 0.5) * bw * 0.4, top, cz + (R() - 0.5) * bd * 0.4, 0.55, 0.55, 1.1, 0x8a8f96, 8);
   if (R() < 0.45) b.boxB(cx + (R() - 0.5) * bw * 0.4, top, cz + (R() - 0.5) * bd * 0.4, 1.1, 0.5, 0.8, 0xb8bcc2);
   b.boxB(cx, y0, cz + bd / 2 + 0.03, 1.0, 1.5, 0.08, 0x5b4636);
@@ -192,8 +193,8 @@ export function buildCity(w) {
   // Farolas, palmeras y bancos del bulevar (el tramo de x -68 a -48 queda libre para las llamadas)
   for (let x = -80; x <= 20; x += 8) { if (x > -68 && x < -48) continue; w.lamp(x, 75.1, Math.PI, Y); }
   for (let z = 16; z <= 92; z += 8) { if (inGap(z)) continue; w.lamp(-82.5, z, Math.PI / 2, Y); }
-  for (let x = -76; x <= 8; x += 12) { if (x > -68 && x < -48) continue; w.tree('palm', x + 4, 72.2, 0.95 + R() * 0.2, Y); if (x !== -4) b.boxB(x, Y, 74.6, 2.2, 0.45, 0.6, C.wood); }   // en x -4 está el puesto de la feria
-  for (let z = 20; z <= 86; z += 11) { w.tree('palm', -79.4, z, 1, Y); if (!inGap(z + 4)) b.boxB(-82.1, Y, z + 4, 0.6, 0.45, 2.2, C.wood); }
+  for (let x = -76; x <= 8; x += 12) { if (x > -68 && x < -48) continue; w.tree('palm', x + 4, 72.2, 0.95 + R() * 0.2, Y); if (x !== -4) { b.boxB(x, Y, 74.6, 2.2, 0.45, 0.6, C.wood); w.addPlatform(x - 1.1, x + 1.1, 74.3, 74.9, Y + 0.45); } }   // en x -4 está el puesto de la feria
+  for (let z = 20; z <= 86; z += 11) { w.tree('palm', -79.4, z, 1, Y); if (!inGap(z + 4)) { b.boxB(-82.1, Y, z + 4, 0.6, 0.45, 2.2, C.wood); w.addPlatform(-82.4, -81.8, z + 2.9, z + 5.1, Y + 0.45); } }
   for (const x of xsS) for (const z of [20, 48, 85]) { if (x === 4 && z === 48) continue; w.lamp(x + 2.4, z + 5.0, 0, Y); }
   // Letras del bulevar
   const tex = textTex('URUGUAY', { w: 1024, h: 256, fg: '#ffffff', stroke: '#1d6fb8', size: 210 });
@@ -201,6 +202,7 @@ export function buildCity(w) {
   let3.position.set(-33, Y + 1.75, 74.95); let3.castShadow = true; w.scene.add(let3);
   const let4 = let3.clone(); let4.position.z = 74.85; let4.rotation.y = Math.PI; w.scene.add(let4);
   b.boxB(-33, Y, 74.9, 13.4, 0.18, 0.7, 0xf2efe8);
+  w.addSolid(-39.7, -26.3, 74.5, 75.3, Y + 3.4);   // las letras no se atraviesan
   logoSign(w, -18.5, Y, 74.7, 0, 7);
   sign(w, 'BULEVAR', 14, Y, 74.9, 0, 4.4, 0.9);
 
@@ -269,7 +271,7 @@ function plazoleta(w, cx, cz, name) {
   for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.boxB(cx + sx * 3.7, Y, cz + sz * 2.9, 4.2, 0.07, 3.4, 0x6dbb52);
   b.boxB(cx, Y, cz, 12.6, 0.012, 1.4, 0xc9bca0); b.boxB(cx, Y, cz, 1.4, 0.012, 10.6, 0xc9bca0);
   b.cyl(cx, Y, cz, 1.1, 1.25, 0.45, 0xd6ccbf, 12); b.cyl(cx, Y + 0.45, cz, 0.35, 0.5, 2.6, 0xd6ccbf, 4); b.cyl(cx, Y + 3.05, cz, 0.06, 0.35, 0.6, 0xd6ccbf, 4); w.addCircle(cx, cz, 1.3);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { w.tree(R() < 0.5 ? 'jaca' : 'native', cx + sx * 5.6, cz + sz * 4.4, 0.75, Y); b.boxB(cx + sx * 3.7, Y, cz + sz * 0.9, 2.2, 0.45, 0.6, C.wood); }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { w.tree(R() < 0.5 ? 'jaca' : 'native', cx + sx * 5.6, cz + sz * 4.4, 0.75, Y); b.boxB(cx + sx * 3.7, Y, cz + sz * 0.9, 2.2, 0.45, 0.6, C.wood); w.addPlatform(cx + sx * 3.7 - 1.1, cx + sx * 3.7 + 1.1, cz + sz * 0.9 - 0.3, cz + sz * 0.9 + 0.3, Y + 0.45); }
   for (const [x, z] of [[cx - 6, cz], [cx + 6, cz], [cx, cz + 5.1]]) w.lamp(x, z, 0, Y);
   if (name) plaqueSign(w, name, cx, Y + 1.1, cz - 1.27, Math.PI, 2.3, 0.34);
 }
@@ -302,7 +304,7 @@ function plaza(w) {
   // Palmeras Butiá, jacarandás, bancos y farolas
   for (const x of [-57.3, -30.7]) for (const z of [36.2, 41.6, 47, 52.2]) w.tree('butia', x, z, 1 + R() * 0.25, Y);
   for (const sx of [-1, 1]) { w.tree('jaca', cx + sx * 10.5, 39.2, 0.85, Y); w.tree('jaca', cx + sx * 10.5, 48.8, 0.85, Y); w.tree('butia', cx + sx * 6.2, 50.6, 0.9, Y); }
-  for (const sx of [-1, 1]) for (const z of [38.4, 44, 49.4]) b.boxB(cx + sx * 4.6, Y, z, 0.6, 0.45, 2.2, C.wood);
+  for (const sx of [-1, 1]) for (const z of [38.4, 44, 49.4]) { b.boxB(cx + sx * 4.6, Y, z, 0.6, 0.45, 2.2, C.wood); w.addPlatform(cx + sx * 4.6 - 0.3, cx + sx * 4.6 + 0.3, z - 1.1, z + 1.1, Y + 0.45); }   // los bancos: Capi se sube, no los atraviesa
   for (const [x, z, a] of [[-57.6, 29.4, 0.8], [-30.4, 29.4, -0.8], [-57.6, 52.6, 2.3], [-30.4, 52.6, -2.3], [-57.6, 41, 1.57], [-30.4, 41, -1.57], [-51, 52.6, 3.14], [-37, 29.4, 0]]) w.lamp(x, z, a, Y);
   sign(w, 'PLAZA ARTIGAS', -51.5, Y, 52.9, 0, 5.2, 1.0);
   // nombres de las calles en las esquinas: la plaza está entre Uruguay, Artigas, 25 de Agosto (la de la catedral) y 18 de Julio
@@ -674,6 +676,8 @@ export function buildBiomass(w) {
   w.addCircle(cx - 1.6, cz - 0.5, 2.2); w.addCircle(cx + 2.2, cz + 0.6, 1.7);
   b.box(cx + 7, y + 3.4, cz + 3.2, 9.4, 0.3, 1.0, 0x3d4650, 0.38, 0, 0.42); b.boxB(cx + 4.4, y, cz + 2.2, 0.2, 1.6, 0.2, C.steel); b.boxB(cx + 8.6, y, cz + 3.8, 0.2, 4.2, 0.2, C.steel);
   for (let i = 0; i < 3; i++) for (let k = 0; k < 4 - i; k++) b.cyl(cx - 7 + k * 0.9 + i * 0.45, y + 0.42 + i * 0.75, cz + 8, 0.4, 0.4, 5, 0xa87b4f, 7, Math.PI / 2, 0, 0);
+  w.addSolid(cx - 7.45, cx - 3.85, cz + 5.45, cz + 10.55, y + 2.3); w.addSolid(cx - 5.25, cx - 1.4, cz - 6.95, cz - 5.05, y + 2.6);   // pila de rollizos y cargadora
+  w.addCircle(cx + 4.4, cz + 2.2, 0.14); w.addCircle(cx + 8.6, cz + 3.8, 0.14);
   b.boxB(cx - 4, y + 0.4, cz - 6, 2.4, 1.2, 1.6, C.yellow); b.boxB(cx - 4.4, y + 1.6, cz - 6, 1.2, 1.0, 1.4, 0x33383f); b.box(cx - 2.2, y + 0.9, cz - 6, 1.6, 0.9, 1.5, C.steelD, 0, 0, 0.3);
   for (const dx of [-0.8, 0.8]) for (const dz of [-0.85, 0.85]) b.cyl(cx - 4 + dx, y + 0.45, cz - 6 + dz, 0.45, 0.45, 0.3, 0x22252a, 8, Math.PI / 2, 0, 0);
   w.addInter('bio:chips', cx + 0.5, cz + 4.6, { ry: 0, h: 3.4 });
@@ -880,12 +884,13 @@ export function buildSur(w) {
   b.boxB(px - 3, py, pz + 4.33, 3.2, 3.0, 0.1, 0x5b5a56); b.boxB(px + 3, py, pz + 4.33, 3.2, 3.0, 0.1, 0x5b5a56);
   for (let i = 0; i < 6; i++) for (let k = 0; k < 2; k++) { const x = px - 6 + i * 1.5, z = pz + 6 + k * 1.2, y = w.groundAt(x, z); b.boxB(x, y, z, 1.2, 0.6, 0.9, 0xb98a52); b.boxB(x, y + 0.6, z, 1.0, 0.14, 0.7, 0xff9f2a); }
   w.addSolid(px - 7, px + 7, pz - 4.3, pz + 4.3); w.addOcc(px - 7, px + 7, pz - 4.3, pz + 4.3, py + 5.8);
+  w.addSolid(px - 6.65, px + 2.15, pz + 5.5, pz + 7.7, py + 0.8);   // los cajones de naranjas
   sign(w, 'PACKING DE CITRUS', px + 9.4, w.groundAt(px + 9.4, pz + 6), pz + 6, 0, 6.4, 1.1, { bg: '#c9541a', border: '#ffe0a0' });
   // tambo y casa de chacra con molino de viento para el agua
   const fx = 74, fz = 158, fy = w.groundAt(fx, fz);
   w.houses.push({ x: fx, y: fy, z: fz, w: 6, d: 4.6, h: 2.6, rh: 1.6, c: 0xf2e4c4, rc: 0xb5533c, ry: 0.1 }); w.addSolid(fx - 3, fx + 3, fz - 2.3, fz + 2.3);
   const mx = fx + 7, mz = fz - 2, my = w.groundAt(mx, mz);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.add(new THREE.CylinderGeometry(0.06, 0.08, 7.4, 4), 0x9aa0a6, mx + sx * 0.7, my + 3.6, mz + sz * 0.7, 1, 1, 1, sz * 0.1, 0, -sx * 0.1);
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) b.add(new THREE.CylinderGeometry(0.06, 0.08, 7.4, 4), 0x9aa0a6, mx + sx * 0.7, my + 3.6, mz + sz * 0.7, 1, 1, 1, sz * 0.1, 0, -sx * 0.1); w.addCircle(mx, mz, 0.85);   // la torre del molino
   for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; b.box(mx + Math.cos(a) * 0.9, my + 7.6 + Math.sin(a) * 0.9, mz + 0.3, 0.5, 1.5, 0.04, 0xd8dde2, 0, 0, a); }
   b.cyl(mx, my, mz + 2.2, 1.2, 1.2, 1.0, 0x9aa0a6, 12); w.addCircle(mx, mz, 1.0); w.addCircle(mx, mz + 2.2, 1.25);
   for (let i = 0; i < 9; i++) b.boxB(fx - 9 + i * 2.2, w.groundAt(fx - 9 + i * 2.2, fz + 7), fz + 7, 0.14, 1.1, 0.14, C.wood);

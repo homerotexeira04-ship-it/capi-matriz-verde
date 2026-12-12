@@ -53,3 +53,7 @@ export function fmtHour(h) {
   const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
   return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
 }
+// Cuerpos que se mueven (personas, caballos, vehículos): se registran al crearlos y el mundo les da colisión
+// cada cuadro, estén donde estén. r: radio en metros (a escala 1); len: largo a lo largo de su eje z local.
+export const BODIES = [];
+export function body(o, r, opt = {}) { BODIES.push({ o, r, len: opt.len || 0, h: opt.h || 2.2, ax: opt.ax || 'z' }); return o; }

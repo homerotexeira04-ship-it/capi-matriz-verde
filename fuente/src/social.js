@@ -11,7 +11,7 @@ const $ = id => document.getElementById(id);
 const L = (who, text) => ({ who, text });
 const PEN = { x0: 23.5, x1: 31.5, z0: 37.5, z1: 44.5, g0: 26, g1: 29 };   // corral: tranquera sobre el lado norte
 const METERS = [[-36, 53.5, 'la Plaza Artigas', 0.08], [-82.2, 28.6, 'la costanera', 0.15], [5.6, 72.6, 'el bulevar', 0.22]];
-const NEW = { ignacio: [-7.6, 244.2, Math.PI / 2], rosa: [68, -61.3, 0.2], beto: [-97, 78.4, 0], sofi: [28.6, 284.9, 2.6], guia: [-51.5, 45.5, 1.2], mamavieja: [-36.6, 40.6, 0.4], marta: [-44, 37.2, 0], papanoel: [-34, 42.6, -0.5], payador: [56.6, 19.0, 0.3], nico: [-35.2, 43.8, -0.9], melchor: [-36.4, 41.2, -0.7], ines: [-37.0, 41.6, -0.6], clara: [-36.9, 41.9, 0.2], graciela: [-169.6, 51.2, 1.86], quiroga: [-35.4, -51.4, -2.2] };
+const NEW = { pascual: [-7.6, 244.2, Math.PI / 2], rosa: [68, -61.3, 0.2], beto: [-97, 78.4, 0], sofi: [28.6, 284.9, 2.6], guia: [-51.5, 45.5, 1.2], mamavieja: [-36.6, 40.6, 0.4], marta: [-44, 37.2, 0], papanoel: [-34, 42.6, -0.5], payador: [56.6, 19.0, 0.3], nico: [-35.2, 43.8, -0.9], melchor: [-36.4, 41.2, -0.7], ines: [-37.0, 41.6, -0.6], clara: [-36.9, 41.9, 0.2], graciela: [-169.6, 51.2, 1.86], quiroga: [-35.4, -51.4, -2.2] };
 // Personajes que solo aparecen con su fiesta (modo festivo del modo guía)
 const FEST_NPC = { mamavieja: 'carnaval', marta: 'patrimonio', papanoel: 'fiestas', payador: 'criolla', nico: 'museos', melchor: 'reyes', ines: 'patrias', clara: 'ciencia' };
 const PAS = [2, 3, 4];
@@ -89,7 +89,7 @@ const WHO = {
   mateo: { q: [['¿Por qué los molinos están en las cuchillas?', 'Porque acá arriba el viento corre más fuerte y parejo, sin árboles ni casas que lo frenen.'], ['¿Qué pasa cuando no hay viento?', 'Los molinos descansan y cubren el agua, el sol o la biomasa. Por eso no conviene depender de una sola fuente.'], ['¿Cómo se llama el perro?', 'Pampa. Si te sigue es porque le caíste bien. Cuando se cansa, vuelve solo al fogón.']] },
   lucia: { q: [['¿Por qué ómnibus eléctricos?', 'No echan humo en la calle, hacen mucho menos ruido y andan con electricidad hecha acá, no con combustible traído de afuera.'], ['¿Cuándo conviene cargarlos?', 'Cuando sobra energía: al mediodía con mucho sol o de madrugada, cuando la ciudad duerme y gasta poco.']] },
   valeria: { q: [['¿Qué es eso de los 50 Hz?', 'Es el pulso de la red. Si se genera menos de lo que se consume, baja; si sobra, sube. Mi trabajo es mantenerlo clavado en 50.'], ['¿Para qué está el respaldo fósil?', 'Para los ratos en que lo renovable no alcanza. Cuanto mejor combinamos agua, viento, sol y biomasa, menos hay que prenderlo.']] },
-  ignacio: { hi: '¡Bienvenido a la bodega, Capi! Acá todo empieza en la viña: sol, tierra y paciencia.', q: [
+  pascual: { hi: '¡Bienvenido a la bodega, Capi! Me llamo Pascual, como Don Pascual Harriague, el que hizo famosa esta uva en Salto. Acá todo empieza en la viña: sol, tierra y paciencia.', q: [
     ['¿Quién fue Pascual Harriague?', 'Un vasco francés que llegó al Uruguay en 1838 y se quedó en Salto. En La Caballada plantó la uva que la gente llamó «Harriague», y que hoy conocemos como tannat.'],
     ['¿Qué tiene que ver el vino con la energía?', 'La viña es una fábrica de energía solar: con la luz del sol, las hojas hacen el azúcar de la uva. Y lo que sobra, el orujo y la poda, es biomasa: se puede hacer compost o biogás.'],
     ['¿Cuándo es la vendimia?', 'En el Uruguay la uva se cosecha a fines del verano y comienzos del otoño. Ahí hay que andar ligero, ¡la uva no espera!']] },
@@ -135,7 +135,7 @@ const WHO = {
     ['¿Cómo funciona la pila de papas?', 'Se clavan dos metales distintos, cobre y zinc, en cada papa. El jugo de la papa deja pasar cargas entre ellos y aparece una corriente chiquita. Con varias papas en fila alcanza para prender un LED.'],
     ['¿Por qué saltan chispas en la esfera?', 'La máquina va juntando carga eléctrica en la esfera de metal. Cuando hay mucha, salta una chispa por el aire hasta la bolita de al lado: ¡es como un rayo en miniatura!']] }
 };
-export const SOCIAL_NAMES = { ignacio: 'Don Ignacio, viñatero', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'la Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'el payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', quiroga: 'Horacio Quiroga' };
+export const SOCIAL_NAMES = { pascual: 'Don Pascual, viñatero', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'la Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'el payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', quiroga: 'Horacio Quiroga' };
 const FAV = {
   mateo: { title: 'Arrear las 3 ovejas al corral', outfit: 'Gaucho', ask: 'Se me escaparon tres ovejas del corral del bajo, al sur del rancho. Arrimate por atrás y van solas para adentro: la tranquera está del lado del rancho.', done: '¡Las tres adentro! Tenés mano para el campo, m\'hijo. Tomá, para que no te falte abrigo en la cuchilla.' },
   lucia: { title: 'Avisar a 3 pasajeros en las paradas', outfit: 'Chofer', ask: 'Hay vecinos esperando en las paradas de la Represa de Salto Grande, el Parque Eólico y el Parque Solar. ¿Les avisás que el ómnibus eléctrico ya pasa por ahí?', done: '¡Los tres ya viajaron! Con vos de inspector, la línea anda sola. Te ganaste el uniforme.' },
@@ -179,7 +179,7 @@ export class Social {
     const g = this.g = game, w = g.world, sc = g.scene, R = rng(77); this.t = 0; this.done = {}; this.active = null; this.prog = [false, false, false]; this.emoT = 2;
     const add = (o, x, z, ry) => { const p = makePerson(o); p.group.position.set(x, w.groundAt(x, z), z); p.group.rotation.y = ry; p.ry = ry; p.ph = R() * 6; sc.add(p.group); return p; };
     this.npc = {
-      ignacio: add({ skin: 0xe2b896, shirt: 0xf2ede2, jacket: 0x5a1f2a, pants: 0x3a3430, hair: 0x9a9590, hat: 'boina', hatColor: 0x2b2d33, bigote: true }, ...NEW.ignacio),
+      pascual: add({ skin: 0xe2b896, shirt: 0xf2ede2, jacket: 0x5a1f2a, pants: 0x3a3430, hair: 0x9a9590, hat: 'boina', hatColor: 0x2b2d33, bigote: true }, ...NEW.pascual),
       rosa: add({ skin: 0xd9a17a, shirt: 0xf2a93b, pants: 0x4a6b3a, hair: 0x5a4636, hat: 'boina', hatColor: 0xe9dcc0 }, ...NEW.rosa),
       beto: add({ skin: 0xc58b62, shirt: 0x3f7d8c, pants: 0x3a3a44, hair: 0x555555, hat: 'gorra', hatColor: 0xd4483b, bigote: true }, ...NEW.beto),
       sofi: add({ skin: 0xe0ac86, shirt: 0x35c9d2, pants: 0xf4f1ea, hair: 0x1a1412, pony: true }, ...NEW.sofi),

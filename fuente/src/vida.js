@@ -21,7 +21,7 @@ export function buildSalto(w) {
   // ---------- Naranjal salteño ----------
   const [nx, nz] = NAR;
   for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) w.tree('naranjo', nx - 8 + i * 3.2 + (R() - 0.5) * 0.5, nz - 8 + k * 3.2 + (R() - 0.5) * 0.5, 0.85 + R() * 0.3);
-  for (let i = 0; i < 4; i++) { const x = nx - 4.5 + i * 2.1, z = nz + 10.6, y = w.groundAt(x, z); b.boxB(x, y, z, 1.3, 0.7, 1.0, 0xb98a52); b.boxB(x, y + 0.7, z, 1.1, 0.16, 0.8, 0xff8f1f); }
+  for (let i = 0; i < 4; i++) { const x = nx - 4.5 + i * 2.1, z = nz + 10.6, y = w.groundAt(x, z); b.boxB(x, y, z, 1.3, 0.7, 1.0, 0xb98a52); b.boxB(x, y + 0.7, z, 1.1, 0.16, 0.8, 0xff8f1f); w.addSolid(x - 0.65, x + 0.65, z - 0.5, z + 0.5, y + 0.86); }   // cajones de naranjas
   sign(w, 'NARANJAS DE SALTO', nx + 7.5, w.groundAt(nx + 7.5, nz + 11.2), nz + 11.2, 0, 7.6, 1.3, { bg: '#1f5a2a', border: '#ffb347' });
   // ---------- Termas del Daymán (en la realidad, a unos 9 km al sur de Salto, sobre la ruta 3 y junto al río Daymán) ----------
   // Un pueblito termal: la avenida de acceso desde la ruta, el pozo (lo perforaron buscando petróleo y salió agua caliente del

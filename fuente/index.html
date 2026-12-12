@@ -10,7 +10,7 @@
 <style>
 :root{
   /* Diorama de consola de 64 bits: paneles azul noche de borde grueso sobre el mundo 3D; el amarillo del casco de Capi marca lo accionable */
-  --navy:#0f2140; --navy-2:#182f58; --ink:#fff7e6; --cream:var(--ink); --dim:#a9bbd6;
+  --navy:#0f2140; --navy-2:#182f58; --ink:#fff7e6; --cream:var(--ink); --dim:#c0cfe4;
   --sun:#ffc93c; --sky:#5ad1ff; --leaf:#57e389; --ember:#ff6b4a; --amber:#ffb020;
   --display:"Lilita One","Arial Black",Impact,sans-serif; --body:"Nunito","Trebuchet MS",Verdana,sans-serif;
   color-scheme:dark;
@@ -47,7 +47,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border
 #capiFace,#dFace{image-rendering:pixelated;border-radius:12px;border:3px solid var(--ink);background:#274a7a;flex:none}
 #capiFace{width:64px;height:64px}
 #mTitle{font-family:var(--display);font-weight:400;font-size:18px;color:var(--sun);line-height:1.1;text-wrap:balance}
-#mSub{font-size:12px;color:var(--dim);margin:2px 0 4px}
+#mSub{font-size:12.5px;font-weight:700;color:var(--dim);margin:2px 0 4px}
 /* HUD liviano: tarjeta compacta sin novedades (título y paso actual) y barra de teclas que se retira sola */
 #card.quiet #mExtra,#card.quiet #favLine,#card.quiet #mList li.done,#card.quiet #mList li.next{display:none}
 #card.quiet:has(#mList li.now) #mSub{display:none}
@@ -58,7 +58,7 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;border
 #mList li::before{content:"";width:13px;height:13px;margin-top:2px;border:2px solid var(--ink);border-radius:4px}
 #mList li.done{color:var(--dim)} #mList li.done::before{background:var(--leaf);border-color:var(--leaf);box-shadow:inset 0 0 0 2px var(--navy)}
 #mList li.now{color:var(--ink)} #mList li.now::before{border-color:var(--sun);animation:pulse 1s infinite}
-#mList li.next{color:#6f84a8} #mList li.next::before{border-color:#6f84a8}
+#mList li.next{color:#93a8c9} #mList li.next::before{border-color:#93a8c9}
 @keyframes pulse{50%{background:var(--sun)}}
 #tr{position:absolute;top:10px;right:10px;display:flex;gap:8px}
 #timer{position:absolute;top:122px;left:50%;transform:translateX(-50%);padding:5px 16px;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.5px;white-space:nowrap}
@@ -502,6 +502,27 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
 @media (prefers-reduced-motion:reduce){ #carga.out{transform:none} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 
+
+/* ---- Mochila: la tarjeta de misión queda corta; chispas, álbum, vestuario, fauna y vitrina se despliegan con un botón ---- */
+#bMoch{display:inline-flex;align-items:center;gap:6px;border:2px solid #2a4374;background:var(--navy-2);color:var(--ink);border-radius:9px;padding:2px 9px;font-size:12px;font-weight:900;margin-top:2px}
+#bMoch:hover,#bMoch[aria-expanded=true]{border-color:var(--sun)}
+#bMoch small{font-size:11px;font-weight:900;color:var(--sun)} #bMoch small::before{content:"✦ "}
+#bMoch::after{content:"";width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--ink);transition:transform .15s}
+#bMoch[aria-expanded=true]::after{transform:rotate(180deg)}
+#mochila{display:grid;gap:5px;margin-top:6px;padding-top:6px;border-top:1px solid #2a4374} #mochila.hidden{display:none}
+#mochila .mBtns{display:flex;flex-wrap:wrap;gap:5px}
+/* ---- El nombre del lugar va pegado arriba del minimapa, como una etiqueta del círculo ---- */
+@media (min-width:561px){
+  #zone{right:100px;bottom:196px;transform:translateX(50%);text-align:center;max-width:196px;border:3px solid var(--ink);border-bottom-width:0;border-radius:12px 12px 0 0;background:rgba(15,33,64,.92);padding:2px 12px 1px;font-size:16px;line-height:1.2}
+}
+@media (min-width:561px) and ((max-width:900px) or (max-height:520px)){ #zone{right:78px;bottom:152px;max-width:152px;font-size:14px} }
+/* ---- Íconos en los avisos: rayito en los datos, estrella en los carteles grandes, campanita en las notas ---- */
+#factT::before,#note::before,#toast h2::before{content:"";display:inline-block;vertical-align:-0.12em;margin-right:.35em;background:var(--sun);-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
+#factT::before{width:1em;height:1em;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1 4 14h6.5L9 23l11-14h-7z'/%3E%3C/svg%3E")}
+#toast h2::before{width:.78em;height:.78em;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 1.5 3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5L7 14l-5.3-5 7.2-.9z'/%3E%3C/svg%3E")}
+#note::before{width:1em;height:1em;--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2a1.6 1.6 0 0 0-1.6 1.6v.6A6.5 6.5 0 0 0 5.5 10.6v4.6L3.6 17.6V19h16.8v-1.4l-1.9-2.4v-4.6a6.5 6.5 0 0 0-4.9-6.4v-.6A1.6 1.6 0 0 0 12 2zm-2.6 18.2a2.6 2.6 0 0 0 5.2 0z'/%3E%3C/svg%3E")}
+/* ---- Kiosco: sin teclado, no se muestran las letras de los atajos en los botones ni la ayuda de teclas ---- */
+body.kiosco button kbd,body.kiosco .btn kbd,body.kiosco #prompt kbd,body.kiosco #keys{display:none}
 </style>
 </head>
 <body class="loading">
@@ -514,7 +535,7 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
     <div>
       <div id="mTitle"></div><div id="mSub"></div>
       <ul id="mList"></ul>
-      <div id="mExtra"><span id="sparkCount">Chispas de saber: 0/26</span><span style="display:flex;flex-wrap:wrap;gap:5px"><button id="bAlb" type="button">Álbum <kbd>B</kbd></button><button id="bWard" type="button">Vestuario <kbd>V</kbd></button><button id="bFauna" type="button">Fauna</button><button id="bVit" type="button">Vitrina</button><button id="bGuit" class="hidden" type="button">Guitarra <kbd>G</kbd></button></span></div>
+      <div id="mExtra"><button id="bMoch" type="button" aria-expanded="false" aria-controls="mochila">Mochila <small id="mochN">0/26</small></button><div id="mochila" class="hidden"><span id="sparkCount">Chispas de saber: 0/26</span><span class="mBtns"><button id="bAlb" type="button">Álbum <kbd>B</kbd></button><button id="bWard" type="button">Vestuario <kbd>V</kbd></button><button id="bFauna" type="button">Fauna</button><button id="bVit" type="button">Vitrina</button><button id="bGuit" class="hidden" type="button">Guitarra <kbd>G</kbd></button></span></div></div>
       <div id="favLine" class="hidden"></div>
       <button id="ride" class="hidden" type="button"><svg viewBox="0 0 40 22" width="34" height="19" aria-hidden="true"><path d="M3 15V6.5Q3 4 5.5 4H25l7 5.5h3.5Q38 9.5 38 12v3z" fill="#f4f1ea"/><path d="M5 6h8v4H5zM15 6h8v4h-8zM25 6l5 4h-5z" fill="#4fc3f7"/><rect x="3" y="11" width="35" height="2" fill="#2ed3c6"/><circle cx="10" cy="16.5" r="3.3" fill="#1c1e22"/><circle cx="31" cy="16.5" r="3.3" fill="#1c1e22"/><path d="M19 13.5l2.5-4h-2l1-3-3.5 4.5h2z" fill="#ffd23f"/></svg><span>Queda lejos: ir en la camioneta eléctrica</span><kbd>T</kbd></button>
     </div>
@@ -531,7 +552,7 @@ body.loading .tBox{opacity:0;transform:translateY(16px) scale(.985)}
   <div id="tr">
     <img id="logoIso" src="__LOGO_ISO__" alt="Energimundo" width="170" height="163">
     <img id="logoSG" src="__LOGO_SG__" alt="" width="250" height="140" hidden>
-    <button class="btn" id="bPanel" type="button">Red <kbd>Tab</kbd></button>
+    <button class="btn ghost" id="bPanel" type="button">Red <kbd>Tab</kbd></button>
     <button class="btn ghost" id="bMute" type="button">Sonido: sí</button>
     <button class="btn ghost" id="bHelp" type="button">Ayuda</button>
   </div>

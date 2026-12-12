@@ -250,7 +250,7 @@ class Game {
     this.arqueo.reset(); this.secretos.reset(); this.viento.reset(); this.limpieza.reset(); this.safari.reset(); this.vitrinas.reset(); this.preguntas.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset();
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
     this.viajes.leave();
-    this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.keysFor(45); this.ui.cardWake(12);
+    this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.learnt = null; this.ui.learnedAll = false; this.ui.keysFor(45); this.ui.cardWake(12);
     this.cam.distT = 56; this.cam.yawT = 0.35;
     this.capi.teleport(POS.startCapi[0], POS.startCapi[1]); this.capi.heading = Math.PI;
     this.missions.school = opt.school || null; this.escuela.cur = opt.school || null; ['escuela', 'eWin'].forEach(id => $(id).classList.add('hidden')); this.escuela.winOpen = false; if (this.extras.open === 'escuela' || this.extras.open === 'eWin') this.extras.open = null;
@@ -413,14 +413,14 @@ class Game {
     if (this.panel) this.togglePanel(false);
     this.cam.inspect = new THREE.Vector3(z.x, this.world.groundAt(z.x, z.z) + 2, z.z); this.cam.inspectT = 6.5;
   }
-  interact(id) { const it = this.world.inter[id]; if (!it || it.state === 'locked') return; this.capi.goto = null; this.face = Math.atan2(it.x - this.capi.pos.x, it.z - this.capi.pos.z); this.missions.interact(id); }
+  interact(id) { const it = this.world.inter[id]; if (!it || it.state === 'locked') return; this.ui.learned('use'); this.capi.goto = null; this.face = Math.atan2(it.x - this.capi.pos.x, it.z - this.capi.pos.z); this.missions.interact(id); }
 
   bind() {
     const cv = $('gl');
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, e => { this.titleIdle = 0; if (this.attract) { this.stopAttract(); if (ev === 'keydown') { e.stopPropagation(); e.preventDefault(); } } }, { capture: true });
     const K = window.CAPI_KIOSCO; this.kioskCfg = K ? { idle: Math.max(30, +K.idle || 150), warn: Math.max(5, +K.warn || 30) } : null; this.lastInput = performance.now();
     document.addEventListener('visibilitychange', () => { const c = this.audio.ctx; if (!c) return; if (document.hidden) { if (c.state === 'running') c.suspend(); } else if (c.state === 'suspended') c.resume(); });   // pestaña oculta: el juego se congela y el sonido también
-    if (this.kioskCfg) { this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
+    if (this.kioskCfg) { document.body.classList.add('kiosco'); this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
     window.addEventListener('pointermove', e => { this.mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
     window.addEventListener('resize', () => this.resize());
     window.addEventListener('keydown', e => {
@@ -452,7 +452,7 @@ class Game {
       if (this.panel || this.help) return;
       if (e.repeat) return;
       if (c === 'KeyT' && this.extras.rideTo && !this.viajes.cur) { this.extras.ride(); return; }
-      this.keys[c] = true;
+      this.keys[c] = true; this.ui.learned(c);
       if (c === 'Space') this.jump = true;
       if (c === 'KeyE' || c === 'KeyF' || c === 'Enter') { if (this.cand) this.interact(this.cand.id); }   // E solo usa: la cámara gira con Q y R
       if (e.shiftKey && (c === 'KeyQ' || c === 'KeyR')) { const s = Math.PI / 4; this.cam.yawT = (c === 'KeyQ' ? Math.floor(this.cam.yawT / s + 1e-3) + 1 : Math.ceil(this.cam.yawT / s - 1e-3) - 1) * s; }
@@ -504,7 +504,7 @@ class Game {
       if (y <= g) { let a = t0, b = t; for (let i = 0; i < 7; i++) { const m = (a + b) / 2, mx = o.x + d.x * m, my = o.y + d.y * m, mz = o.z + d.z * m; if (my <= Math.max(w.groundAt(mx, mz, my + 1.3), w.waterAt(mx, mz) - 0.3)) b = m; else a = m; } hit = { x: o.x + d.x * b, z: o.z + d.z * b }; break; }
       t0 = t;
     }
-    if (hit) { c.navigate(hit.x, hit.z, 0.6); this.ringAt(hit.x, hit.z); this.audio.click(); }
+    if (hit) { c.navigate(hit.x, hit.z, 0.6); this.ringAt(hit.x, hit.z); this.audio.click(); this.ui.learned('move'); }
   }
   // Consola o personaje más cercano al puntero en pantalla (para el clic y para el cursor)
   pickAt(px, py) {

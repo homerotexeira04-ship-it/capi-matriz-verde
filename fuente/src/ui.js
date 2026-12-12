@@ -137,11 +137,14 @@ export class UI {
     card.addEventListener('pointerleave', () => { this.cardHover = false; });
     card.addEventListener('pointerdown', () => this.cardWake());
     $('dialog').addEventListener('click', () => this.advance());
+    // Mochila: abre y cierra el grupo de chispas, álbum, vestuario, fauna y vitrina; se cierra sola al elegir algo
+    { const mb = $('bMoch'), mo = $('mochila'), set = on => { mo.classList.toggle('hidden', !on); mb.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+      mb.onclick = () => set(mo.classList.contains('hidden')); mo.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => set(false), 0); }); this.mochila = set; }
     $('bPanel').onclick = () => game.togglePanel(); $('pClose').onclick = () => game.togglePanel(false);
     $('bHelp').onclick = () => game.toggleHelp(true); $('hClose').onclick = () => game.toggleHelp(false);
     $('bMute').onclick = () => game.toggleMute(); $('hTitle').onclick = () => game.toTitle();
     $('prompt').addEventListener('click', () => { if (game.cand && !game.locked) game.interact(game.cand.id); });
-    $('cJump').addEventListener('pointerdown', () => { game.jump = true; });
+    $('cJump').addEventListener('pointerdown', () => { game.jump = true; this.learned('Space'); });
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b) b.blur(); });
     $('batMode').querySelectorAll('button').forEach(b => b.onclick = () => { if (!game.grid.bat.connected) return; game.grid.bat.mode = b.dataset.m; game.audio.click(); game.missions.event('batmode'); this.panelDom(); });
     const sl = (id, fn) => { $(id).oninput = e => { fn(+e.target.value); this.sandboxOut(); }; };
@@ -175,7 +178,13 @@ export class UI {
   show() { $('hud').classList.remove('hidden'); }
   // HUD liviano: la barra de teclas se va sola después de un rato de juego (vuelve al cerrar la Ayuda) y la tarjeta de misión
   // se achica a lo esencial (título y paso actual) cuando no hay novedades; se agranda sola con cada cambio o al tocarla
-  keysFor(t) { this.keysT = t; document.body.classList.remove('keysOff'); }
+  keysFor(t) { if (this.learnedAll && t > 20) return; this.keysT = t; document.body.classList.remove('keysOff'); }
+  // la ayuda de teclas se va sola cuando el jugador ya se movió, saltó y usó algo al menos una vez
+  learned(k) {
+    const L = this.learnt || (this.learnt = new Set());
+    if (/^(Key[WASD]|Arrow)/.test(k) || k === 'move') L.add('move'); else if (k === 'Space') L.add('jump'); else if (k === 'use') L.add('use');
+    if (L.size === 3 && !this.learnedAll) { this.learnedAll = true; this.keysT = 0; document.body.classList.add('keysOff'); }
+  }
   cardWake(t = 9) { this.cardT = t; $('card').classList.remove('quiet'); }
   hudLite(dt) {
     const g = this.g, busy = this.dlg || (g.tut && g.tut.on) || g.cine;

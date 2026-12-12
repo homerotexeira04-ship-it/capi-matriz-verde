@@ -79,7 +79,24 @@ export function landAdd(x, z) {
   const rough = hill + east * (1.0 * Math.sin(x * 0.11 + 1) * Math.cos(z * 0.09) + 0.9) + (fbm(x * 0.06 + 40, z * 0.06 + 40) - 0.5) * 1.6;
   return (PLATEAU - LAND) * smooth(-36, -54, z) + rough * (1 - fm);
 }
+// Bases niveladas: el terreno se aplana suave alrededor de lo que necesita piso parejo, para que el pasto no tape
+// la base del dron, las cuadrículas de excavación, el patio de la bodega, el packing ni la sala de turbinas en corte.
+// [x0, x1, z0, z1, borde]: adentro queda a la altura del centro; en el borde se funde con el relieve.
+export const LEVEL = [[39.5, 55, -55.5, -44.5, 5], [-24, -1, 224.5, 257.5, 5], [22.5, 46, 110.5, 123, 4], [-84.4, -78.2, -88.5, -73.5, 3], [-86, -73, -70.2, -60, 3],   // estacionamiento del ómnibus de excursión, al borde de la barranca
+ 
+  ...[[-80, -131], [-87.4, 222], [-60, -43], [230, 120], [182, 80], [-35, 290]].map(([x, z]) => [x - 3, x + 3.2, z - 2.6, z + 2.6, 3])];   // las cuadrículas de la Expedición arqueológica
+const _lvH = [];
 export function terrainH(x, z) {
+  let h = terrainBase(x, z);
+  for (let i = 0; i < LEVEL.length; i++) {
+    const [x0, x1, z0, z1, f] = LEVEL[i], dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1); if (dx > f || dz > f) continue;
+    const d = Math.hypot(dx, dz); if (d >= f) continue;
+    if (_lvH[i] == null) _lvH[i] = terrainBase((x0 + x1) / 2, (z0 + z1) / 2);
+    h = lerp(h, _lvH[i], smooth(f, 0, d));
+  }
+  return h;
+}
+function terrainBase(x, z) {
   const d = coastD(x, z);
   let h = lerp(-3.2, LAND + landAdd(x, z), smooth(-5, 2.5, d));
   const fd = westD(x, z);

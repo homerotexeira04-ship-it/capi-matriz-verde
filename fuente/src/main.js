@@ -119,7 +119,7 @@ class Game {
     await L.step('sistemas', () => this.systems());
     await L.step('fiestas', async sub => { const ks = Object.keys(FIESTAS); for (const [i, k] of ks.entries()) { this.fiestas.prebuild(k); await sub((i + 1) / ks.length); } });
     this.scene.updateMatrixWorld(true); paintStatic(this.scene, { big: true });   // lo fijo que se armó después: destinos, fiestas, ruinas
-    await L.step('mapa', () => { this.mapa.build(true); });
+    await L.step('mapa', () => { w.liftMarkers(); this.mapa.build(true); });
     await L.step('sonidos', sub => { this.muestras.onProgress = u => { sub(u); }; return this.muestras.predecode().then(() => { this.muestras.onProgress = null; }); });
     await L.step('sombreadores', () => this.warmCompile());
     await L.step('placa', () => this.warmGPU());

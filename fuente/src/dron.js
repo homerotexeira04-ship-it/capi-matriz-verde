@@ -55,7 +55,7 @@ export class Dron {
     b.cyl(px, py + 0.13, pz, 2.2, 2.2, 0.02, 0xffc93c, 24); b.cyl(px, py + 0.14, pz, 1.9, 1.9, 0.02, 0x2b2f35, 24);
     b.boxB(px - 0.55, py + 0.15, pz, 0.25, 0.02, 1.7, 0xffffff); b.boxB(px + 0.55, py + 0.15, pz, 0.25, 0.02, 1.7, 0xffffff); b.boxB(px, py + 0.15, pz, 1.1, 0.02, 0.25, 0xffffff);
     // carpa del equipo y una mesa con baterías
-    const cx = px + 5.2, cz = pz + 1.5;
+    const cx = px + 6.6, cz = pz + 1.5;   // separada de la base, para que su techo no la tape desde la cámara
     for (const [ox, oz] of [[-1.3, -1.3], [1.3, -1.3], [-1.3, 1.3], [1.3, 1.3]]) b.boxB(cx + ox, py, cz + oz, 0.08, 2.4, 0.08, 0xdedede);
     b.box(cx, py + 2.45, cz, 3, 0.12, 3, 0xe5484d); b.boxB(cx, py, cz, 1.8, 0.85, 0.8, 0x8a6a3a); b.boxB(cx - 0.4, py + 0.85, cz, 0.5, 0.18, 0.35, 0x2b2f35); b.boxB(cx + 0.4, py + 0.85, cz, 0.5, 0.18, 0.35, 0x2b2f35);
     w.addSolid(cx - 0.95, cx + 0.95, cz - 0.45, cz + 0.45, py + 1.0);

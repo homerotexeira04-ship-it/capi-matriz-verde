@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { clamp, damp } from './util.js';
 import { C, textTex, canvasTex } from './world.js';
 
-const O = { x: -84.6, z: -81 };     // centro de la maqueta (el corte mira al oeste, a la central real)
+const O = { x: -80.6, z: -81 };    // sobre tierra firme, a unos metros de la orilla (antes quedaba al borde del río y el agua se veía cortada)     // centro de la maqueta (el corte mira al oeste, a la central real)
 const STEPS = [
   { t: 'Esta es una maqueta en corte de una de las 14 unidades de la central de Salto Grande. Cada una tiene una turbina Kaplan de 135 MW: entre las 14 suman 1890 MW.' },
   { n: 1, t: '① Toma de agua. El agua del lago entra por una reja que frena troncos y camalotes antes de que lleguen a la turbina.' },
@@ -38,14 +38,14 @@ export function buildCorte(w) {
   for (let i = 0; i < 7; i++) b.box(X - 0.8 + i * 0.22, Y + 3.4, O.z - 4.32, 0.04, 1.7, 0.04, 0x5a6068);
   // agua del lago y del río (de vidrio celeste)
   const wm = new THREE.MeshStandardMaterial({ color: 0x3f9ad8, transparent: true, opacity: 0.42, roughness: 0.2, depthWrite: false });
-  const water = (z0, z1, y1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, y1, z1 - z0), wm); m.position.set(X, Y + y1 / 2, O.z + (z0 + z1) / 2); m.renderOrder = 5; w.scene.add(m); };
+  const water = (z0, z1, y1) => { const m = new THREE.Mesh(new THREE.BoxGeometry(1.8, y1, z1 - z0), wm); m.position.set(X, Y + y1 / 2, O.z + (z0 + z1) / 2); m.renderOrder = 6; w.scene.add(m); };   // después del río (5): si no, el orden entre transparentes cambia con la cámara y el agua parpadea
   water(-6.1, -4.22, 4.6); water(3.36, 6.1, 1.5);
   // tubería forzada, caracol y tubo de aspiración: semitransparentes para ver el agua por dentro
   const steel = new THREE.MeshStandardMaterial({ color: 0x7f9bb3, transparent: true, opacity: 0.38, roughness: 0.35, metalness: 0.3, depthWrite: false, side: THREE.DoubleSide, emissive: 0x000000 });
   const curve = pts => new THREE.CatmullRomCurve3(pts.map(([z, y]) => P(z, y)));
-  const pen = new THREE.Mesh(new THREE.TubeGeometry(curve([[-4.6, 3.4], [-3.2, 3.2], [-2.0, 2.4], [-1.1, 1.6], [-0.4, 1.35]]), 30, 0.5, 12), steel); pen.renderOrder = 6; w.scene.add(pen);
-  const dtm = steel.clone(); const dra = new THREE.Mesh(new THREE.TubeGeometry(curve([[0, 1.05], [0.12, 0.5], [0.7, 0.3], [1.7, 0.32], [2.8, 0.48], [3.5, 0.66]]), 30, 0.5, 12), dtm); dra.renderOrder = 6; w.scene.add(dra);
-  const spm = steel.clone(); const spiral = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.3, 10, 28), spm); spiral.rotation.x = Math.PI / 2; spiral.position.copy(P(0, 1.35)); spiral.renderOrder = 6; w.scene.add(spiral);
+  const pen = new THREE.Mesh(new THREE.TubeGeometry(curve([[-4.6, 3.4], [-3.2, 3.2], [-2.0, 2.4], [-1.1, 1.6], [-0.4, 1.35]]), 30, 0.5, 12), steel); pen.renderOrder = 7; w.scene.add(pen);
+  const dtm = steel.clone(); const dra = new THREE.Mesh(new THREE.TubeGeometry(curve([[0, 1.05], [0.12, 0.5], [0.7, 0.3], [1.7, 0.32], [2.8, 0.48], [3.5, 0.66]]), 30, 0.5, 12), dtm); dra.renderOrder = 7; w.scene.add(dra);
+  const spm = steel.clone(); const spiral = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.3, 10, 28), spm); spiral.rotation.x = Math.PI / 2; spiral.position.copy(P(0, 1.35)); spiral.renderOrder = 7; w.scene.add(spiral);
   // turbina Kaplan: cubo con cinco palas orientables y la nariz abajo
   const bronze = new THREE.MeshStandardMaterial({ color: 0xc8913a, roughness: 0.45, metalness: 0.5, flatShading: true, emissive: 0x000000 });
   const runner = new THREE.Group(); runner.position.copy(P(0, 1.35));

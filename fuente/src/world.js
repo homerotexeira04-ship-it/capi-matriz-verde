@@ -31,6 +31,7 @@ function paint(g, color, jitter) {
 export class Batch {
   constructor(seeded = false) { this.list = []; this.seeded = seeded; }
   add(geo, color, x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0, jitter = 0.03) {
+    if (globalThis.__batchLog && geo === UNIT_BOX && !rx && !rz) globalThis.__batchLog.push([x, y, z, sx, sy, sz, ry, color]);   // solo para las pruebas de la maqueta
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
     g.applyMatrix4(_m);
@@ -376,6 +377,16 @@ export class World {
       if (d2 < rr * rr && d2 > 1e-8) { const d = Math.sqrt(d2); p.x = c.x + dx / d * rr; p.z = c.z + dz / d * rr; hit = true; }
     }
     return hit;
+  }
+
+  // Los marcadores que quedan debajo de un techo (la terminal, galerías) suben por encima, para que se vean desde la cámara
+  liftMarkers() {
+    for (const it of this.interList) {
+      if (it.x > 900) continue;
+      let top = -1e9;
+      for (const o of this.occ || []) if (it.x > o.x0 - 0.3 && it.x < o.x1 + 0.3 && it.z > o.z0 - 0.3 && it.z < o.z1 + 0.3 && o.y1 > it.y + 1.5 && o.y1 > it.baseY - 1.2) top = Math.max(top, o.y1);
+      if (top > -1e9) { it.baseY = top + 1.3; it.group.position.y = it.baseY; }
+    }
   }
 
   // Colisión de los cuerpos registrados (personas, caballos, vehículos) que están cerca de Capi y a la vista

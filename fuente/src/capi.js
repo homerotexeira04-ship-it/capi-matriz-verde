@@ -415,6 +415,9 @@ export class Capi {
     this.vestM.visible = !k.noVest; for (const b of this.bands) b.visible = !k.noVest && !k.noBands; this.emblem.visible = !k.noVest && !k.noEmblem;
     for (const a of [this.armL, this.armR]) a.scale.set(k.muscle ? 1.35 : 1, k.muscle ? 1.1 : 1, k.muscle ? 1.35 : 1);
   }
+  // gestos que elige el jugador (botón Gestos o tecla X): se cortan apenas Capi se mueve
+  gesture(k) { if (!this.grounded || this.swimming || this.cele > 0 || this.busy > 0) return false; this.gest = { k, t: 0, dur: { saludo: 2.8, baile: 4.6, festejo: 2.6, aplauso: 2.8 }[k] || 2.5 }; this.idleAct = null; this.idleT = 0;
+    if (k === 'festejo') this.audio.cheer && this.audio.cheer(0.6); return true; }
   celebrate(t = 2.4) { this.cele = t; this.celeProp = null; this.celeKind = ((this.celeKind || 0) + 1) % 4; this.celeT = 0; }
   work(t = 1.2) { this.busy = t; }
   // Navegación automática hacia un punto: usa la grilla A* si está disponible
@@ -519,7 +522,7 @@ export class Capi {
   animate(dt, sp, ground, wl, prev) {
     const j = this.j, t = this.t, st = this.state;
     let legL = 0, legR = 0, armL = 0, armR = 0, armLz = 0.12, armRz = -0.12, tilt = 0, roll = 0, headX = 0, lift = 0, sy = 1, spin = 0, flip = 0;
-    let headY = 0; if (st !== S.IDLE || this.talking || this.dancing || this.flinch > 0) { this.idleT = 0; this.idleAct = null; }
+    let headY = 0; if (st !== S.IDLE || this.talking || this.dancing || this.flinch > 0) { this.idleT = 0; this.idleAct = null; if (this.gest && st !== S.IDLE) this.gest = null; }
     this.wrench.visible = st === S.INTERACT; this.beltWrench.visible = !this.wrench.visible; this.tablet.visible = st === S.INTERACT;
     if (st === S.RUN) {
       const before = this.phase; this.phase += sp * dt * 1.25;
@@ -559,6 +562,16 @@ export class Capi {
       } else {                 // salto con el puño en alto
         lift = Math.abs(Math.sin(t * 7.5)) * 0.7; armR = -2.9; armRz = -0.25; armL = -0.4; legL = 0.3; legR = -0.3; headX = -0.25; sy = 1 + Math.sin(t * 15) * 0.04;
       }
+    } else if (this.gest) {   // gesto elegido por el jugador
+      const G = this.gest, a = G.t += dt;
+      if (G.k === 'saludo') { const hop = Math.max(0, Math.sin(Math.min(a, 0.45) / 0.45 * Math.PI)); lift = hop * 0.35; armR = -2.8 + Math.sin(a * 11) * 0.3; armRz = -0.6 + Math.sin(a * 11) * 0.25; armL = -0.3; headX = -0.12; roll = Math.sin(a * 5.5) * 0.06; }
+      else if (G.k === 'baile') { const s2 = Math.sin(a * 6.1), s3 = Math.sin(a * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.5; legR = -s3 * 0.5; headX = -0.15 + Math.sin(a * 12.2) * 0.06; spin = Math.sin(a * 1.5) * 0.6;
+        if (Math.random() < 3 * dt) this.fx.glow.emit(this.pos.x + (Math.random() - 0.5) * 1.8, this.pos.y + 1.5 + Math.random(), this.pos.z + (Math.random() - 0.5) * 1.8, 0, 0.8, 0, 1, 0.3, 0.05, [0xffd23f, 0x2ed3c6, 0xff8fab][Math.floor(Math.random() * 3)], 1, -0.2, 1); }
+      else if (G.k === 'festejo') { lift = Math.abs(Math.sin(a * 7.5)) * 0.7; armR = -2.9; armRz = -0.25; armL = -0.4; legL = 0.3; legR = -0.3; headX = -0.25; sy = 1 + Math.sin(a * 15) * 0.04;
+        if (Math.random() < 8 * dt) this.fx.sparks(this.pos.x + (Math.random() - 0.5), this.pos.y + 2.6, this.pos.z + (Math.random() - 0.5), 3, 0xffd23f); }
+      else if (G.k === 'aplauso') { const c = Math.sin(a * 13), shut = c > 0.85; armL = armR = -1.35; armLz = -0.35 + (1 - Math.abs(c)) * 0.55; armRz = -armLz; headX = -0.05 + Math.sin(a * 6.5) * 0.04; lift = Math.abs(Math.sin(a * 6.5)) * 0.05;
+        if (shut && !G.clap) { G.clap = true; this.audio.noise && this.audio.noise(0.05, 0.1, 'bandpass', 1900, 1.2); } if (c < 0.5) G.clap = false; }
+      if (a > G.dur) this.gest = null;
     } else if (this.dancing) {   // baile de candombe en la ceremonia final
       const s2 = Math.sin(t * 6.1), s3 = Math.sin(t * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.5; legR = -s3 * 0.5; headX = -0.15 + Math.sin(t * 12.2) * 0.06; spin = Math.sin(t * 1.5) * 0.5;
     } else if (this.talking) {   // discurso: gesticula con los brazos y asiente
@@ -567,13 +580,15 @@ export class Capi {
       sy = 1 + Math.sin(t * 2.2) * 0.018; headX = Math.sin(t * 0.7) * 0.04;
       // ratos de espera: un mate, un saludo, una estirada o mirar alrededor
       this.idleT = (this.idleT || 0) + dt;
-      if (!this.idleAct && this.idleT > 6.5) { this.idleAct = ['mate', 'saludo', 'estirar', 'mirar', 'mate'][Math.floor(Math.random() * 5)]; this.idleA = 0; }
+      if (!this.idleAct && this.idleT > 6.5) { this.idleAct = ['mate', 'saludo', 'estirar', 'mirar', 'mate', 'pie', 'bostezo'][Math.floor(Math.random() * 7)]; this.idleA = 0; }
       const A = this.idleAct, a = A ? (this.idleA += dt) : 0;
       if (A === 'mate') {          // dos sorbos de mate, con el termo bajo el brazo
         const c = a % 3.2, up = smooth(0.2, 0.9, c) * (1 - smooth(2.4, 3.0, c)); armR = lerp(-0.6, -2.35, up); armRz = lerp(-0.15, 0.42, up); headX = -0.12 * up; armL = -0.55; armLz = 0.5;
         if (a > 6.4) this.idleAct = null;
       } else if (A === 'saludo') { armR = -2.75 + Math.sin(a * 11) * 0.28; armRz = -0.55 + Math.sin(a * 11) * 0.2; headX = -0.08; roll = Math.sin(a * 5.5) * 0.05; if (a > 2.6) this.idleAct = null; }
       else if (A === 'estirar') { const u = smooth(0, 0.6, a) * (1 - smooth(1.9, 2.5, a)); armL = armR = -3.0 * u; armLz = 0.12 + 0.18 * u; armRz = -0.12 - 0.18 * u; sy = 1 + 0.07 * u; headX = -0.3 * u; if (a > 2.6) this.idleAct = null; }
+      else if (A === 'pie') { legR = -Math.max(0, Math.sin(a * 9)) * 0.35; armL = -0.2; armLz = 0.45; armR = -0.2; armRz = -0.45; headX = Math.sin(a * 4.5) * 0.05; if (a > 2.4) this.idleAct = null; }   // golpecitos con el pie, manos en la cintura
+      else if (A === 'bostezo') { const u = smooth(0, 0.7, a) * (1 - smooth(1.8, 2.4, a)); headX = -0.45 * u; armR = -2.2 * u; armRz = -0.3 * u; armL = -0.3 * u; sy = 1 + 0.05 * u; if (a > 2.5) this.idleAct = null; }   // bostezo con la mano en la boca
       else if (A === 'mirar') { headY = Math.sin(a * 1.8) * 0.75 * smooth(0, 0.5, a) * (1 - smooth(3.0, 3.6, a)); if (a > 3.6) this.idleAct = null; }
       else { this.sniff -= dt; if (this.sniff < 0.6) headX = -0.16 + Math.sin(t * 22) * 0.05; if (this.sniff < 0) this.sniff = 3 + Math.random() * 4; }
       if (!this.idleAct && A) this.idleT = Math.random() * 3;

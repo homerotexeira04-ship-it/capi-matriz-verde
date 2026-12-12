@@ -21,6 +21,7 @@ import './casa.js';
 import { buildTransicion, CLEAR6 } from './transicion.js';
 import { Medidor } from './medidor.js';
 import { buildPradera } from './pradera.js';
+import { buildBodega } from './bodega.js';
 import { Arqueo, buildArqueo, CAMP } from './arqueo.js';
 import { Secretos } from './secretos.js';
 import { U2050 } from './u2050.js';
@@ -108,7 +109,7 @@ class Game {
     await L.step('centrales', () => { buildWind(w); buildPiedra(w); buildSolar(w); buildReel(w); buildBiomass(w); buildTransicion(w); buildLines(w); });
     await L.step('barrios', () => { buildBarrios(w); buildStops(w); buildIntlSalto(w); });
     await L.step('museo', () => { buildMuseo(offsetWorld(w, MUSEO_OFF[0], MUSEO_OFF[1])); buildCorte(w); });
-    await L.step('flora', () => { buildFlora(w); buildSur(w); buildSalto(w); buildSocial(w); buildPradera(w); buildArqueo(w); buildAsahi(w); w.noTrees.push([PAD[0] - 9, PAD[0] + 10, PAD[1] - 6, PAD[1] + 7], [MIRADOR[0] - 8, MIRADOR[0] + 7, MIRADOR[1] - 15, MIRADOR[1] + 15], [-84, -77, -117, -109], ...RING_PTS.map(([x, z]) => [x - 4, x + 4, z - 4, z + 4])); });
+    await L.step('flora', () => { buildFlora(w); buildSur(w); buildBodega(w); buildSalto(w); buildSocial(w); buildPradera(w); buildArqueo(w); buildAsahi(w); w.noTrees.push([PAD[0] - 9, PAD[0] + 10, PAD[1] - 6, PAD[1] + 7], [MIRADOR[0] - 8, MIRADOR[0] + 7, MIRADOR[1] - 15, MIRADOR[1] + 15], [-84, -77, -117, -109], ...RING_PTS.map(([x, z]) => [x - 4, x + 4, z - 4, z + 4])); });
     await L.step('unir', () => { w.finalize(); paintStatic(this.scene); });   // texturas pintadas de 64 bits en todo lo fijo
     await L.step('luces', () => { w.nightLights(); w.groundShadows(); w.buildPuddles(); });
     await L.step('detalle', () => { this.detalle = new Detalle(w); });
@@ -452,6 +453,8 @@ class Game {
       if (this.panel || this.help) return;
       if (e.repeat) return;
       if (c === 'KeyT' && this.extras.rideTo && !this.viajes.cur) { this.extras.ride(); return; }
+      if (c === 'KeyX' && !this.dron.flying) { this.ui.gestMenu(); return; }
+      if (/^Digit[1-4]$/.test(c) && !document.getElementById('gestMenu').classList.contains('hidden')) { this.ui.gestPick(['saludo', 'baile', 'festejo', 'aplauso'][+c.slice(5) - 1]); return; }
       this.keys[c] = true; this.ui.learned(c);
       if (c === 'Space') this.jump = true;
       if (c === 'KeyE' || c === 'KeyF' || c === 'Enter') { if (this.cand) this.interact(this.cand.id); }   // E solo usa: la cámara gira con Q y R

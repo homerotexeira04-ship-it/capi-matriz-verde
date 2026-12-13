@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generador de voces · Capi</title>
+<style>
+:root{--bg:#0f2140;--pane:#16305a;--line:#2a4374;--ink:#fff7e6;--mut:#b9c6e0;--sun:#ffd166;--ok:#57e389;--bad:#ff6b6b;font-family:system-ui,"Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
+header{padding:16px 22px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+h1{font-size:21px;margin:0 12px 0 0}h2{font-size:17px;margin:0 0 8px}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:16px 22px}
+@media (max-width:900px){main{grid-template-columns:1fr}}
+.pane{background:var(--pane);border:2px solid var(--line);border-radius:12px;padding:12px}
+label{font-size:13px;color:var(--mut)}input,select,textarea{font:inherit;color:var(--ink);background:#0b1a33;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+textarea{width:100%;min-height:86px;resize:vertical;font-size:13.5px}
+button{font:inherit;font-weight:700;border:2px solid var(--line);background:#1d3766;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.main{background:var(--sun);color:#0f2140;border-color:var(--sun)}button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#cast{display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border:2px solid transparent;border-radius:10px;cursor:pointer;background:#10264a}
+.who.sel{border-color:var(--sun)}.who b{font-size:14px}.who small{color:var(--mut)}
+.bar{height:6px;border-radius:3px;background:#0b1a33;overflow:hidden;width:70px}.bar i{display:block;height:100%;background:var(--ok)}
+.line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.line p{margin:0;line-height:1.4}.line small{color:var(--mut)}.st{font-size:12px;font-weight:700}.st.ok{color:var(--ok)}.st.old{color:var(--sun)}.st.no{color:var(--mut)}.st.err{color:var(--bad)}
+#log{font-size:13px;color:var(--mut);white-space:pre-wrap;max-height:120px;overflow:auto;margin-top:8px}
+.note{font-size:13px;color:var(--mut);line-height:1.45}
+a{color:var(--sun)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Generador de voces · Capi</h1>
+  <div class="row"><label>Clave de Gemini <input id="key" type="password" size="34" autocomplete="off" placeholder="Pegá acá tu clave"></label>
+  <label><input id="rec" type="checkbox"> recordar en esta computadora</label></div>
+  <div class="row"><label>Modelo <select id="model"><option>gemini-3.8-flash-tts</option><option>gemini-3.8-flash-lite-tts</option><option>gemini-3.1-flash-tts-preview</option><option>gemini-2.5-flash-preview-tts</option></select></label>
+  <label>Espera entre frases <input id="gap" type="number" min="1" max="120" value="7" style="width:64px"> s</label></div>
+  <div class="row"><button id="all" class="main">Generar todo lo que falta</button><button id="stop" disabled>Pausar</button><button id="zip">Descargar audios (.zip)</button></div>
+</header>
+<main>
+  <section class="pane">
+    <h2>Reparto</h2>
+    <p class="note">Cada personaje tiene siempre la misma voz y la misma forma de hablar. Elegí uno para ver sus frases, probar la voz y corregir la descripción.</p>
+    <div id="cast"></div>
+  </section>
+  <section class="pane">
+    <div id="det"></div>
+    <div id="log"></div>
+  </section>
+</main>
+<script>
+const GUION = /*GUION*/[];
+const REPARTO = /*REPARTO*/{};
+const VOCES = { f: ['Achernar', 'Aoede', 'Autonoe', 'Callirrhoe', 'Despina', 'Erinome', 'Gacrux', 'Kore', 'Laomedeia', 'Leda', 'Pulcherrima', 'Sulafat', 'Vindemiatrix', 'Zephyr'], m: ['Achird', 'Algenib', 'Algieba', 'Alnilam', 'Charon', 'Enceladus', 'Fenrir', 'Iapetus', 'Orus', 'Puck', 'Rasalgethi', 'Sadachbia', 'Sadaltager', 'Schedar', 'Umbriel', 'Zubenelgenubi'] };
+const NOMBRE = /*NOMBRES*/{};
+const $ = id => document.getElementById(id);
+const log = t => { const L = $('log'); L.textContent = (new Date().toLocaleTimeString() + '  ' + t + '\n' + L.textContent).slice(0, 4000); };
+// ---- lo que se guarda: reparto editado en localStorage, audios en IndexedDB ----
+const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
+const cast = Object.assign({}, JSON.parse(JSON.stringify(REPARTO)), LS('capi-voz-reparto') || {});
+const como = w => (cast[w].como + ' ' + cast._base).trim();
+const firma = w => cast[w].voz + '|' + como(w);   // si cambia la voz o la descripción, las frases de ese personaje quedan «viejas»
+let db; const idb = new Promise((ok, no) => { const r = indexedDB.open('capi-voces', 1); r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'id' }); r.onsuccess = () => ok(db = r.result); r.onerror = () => no(r.error); });
+const tx = (m, f) => idb.then(d => new Promise((ok, no) => { const t = d.transaction('a', m), s = t.objectStore('a'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
+const have = new Map();   // id -> firma
+async function loadHave() { const all = await tx('readonly', s => s.getAll()); for (const a of all) have.set(a.id, a.f); }
+const estado = l => !have.has(l.id) ? 'no' : have.get(l.id) === firma(l.who) ? 'ok' : 'old';
+// ---- pedido a Gemini ----
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function wav(pcm, rate) { const h = new ArrayBuffer(44), v = new DataView(h), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, pcm.length, true);
+  return new Blob([h, pcm], { type: 'audio/wav' }); }
+const FORMAS = [   // la API cambió de forma con los modelos: se prueba y se recuerda la que anda
+  (t, s, v) => ({ contents: [{ role: 'user', parts: [{ text: t, speech_metadata: { style: s } }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: v } } } }),
+  (t, s, v) => ({ contents: [{ role: 'user', parts: [{ text: `Leé en voz alta el texto que sigue. Cómo tiene que sonar: ${s}\n\nTexto:\n${t}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: v } } } }),
+  (t, s, v) => ({ contents: [{ role: 'user', parts: [{ text: `Leé en voz alta el texto que sigue. Cómo tiene que sonar: ${s}\n\nTexto:\n${t}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v } } } } })
+];
+class Cuota extends Error {}
+async function pedir(l) {
+  const key = $('key').value.trim(); if (!key) throw new Error('Falta la clave de Gemini (arriba a la izquierda).');
+  const model = $('model').value, pref = LS('capi-voz-forma-' + model); const orden = pref != null ? [pref, ...FORMAS.keys()].filter((x, i, a) => a.indexOf(x) === i) : [...FORMAS.keys()];
+  let last = '';
+  for (const fi of orden) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(FORMAS[fi](l.text, como(l.who), cast[l.who].voz)) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) { const p = (((j.candidates || [])[0] || {}).content || {}).parts || []; const d = p.find(x => x.inlineData || x.inline_data); if (!d) { last = 'La respuesta vino sin audio.'; continue; }
+      const id = d.inlineData || d.inline_data, raw = b64(id.data), mt = id.mimeType || id.mime_type || ''; LS('capi-voz-forma-' + model, fi);
+      if (raw[0] === 82 && raw[1] === 73 && raw[2] === 70 && raw[3] === 70) return new Blob([raw], { type: 'audio/wav' });
+      const m = /rate=(\d+)/.exec(mt); return wav(raw, m ? +m[1] : 24000); }
+    const e = j.error || {}, msg = e.message || ('HTTP ' + r.status);
+    if (r.status === 429 || e.status === 'RESOURCE_EXHAUSTED') { const ri = (e.details || []).find(x => x.retryDelay); const s = ri ? parseFloat(ri.retryDelay) : 0; const dia = /day|diari|PerDay/i.test(msg); throw Object.assign(new Cuota(msg), { wait: s, dia }); }
+    if (r.status === 400) { last = msg; continue; }   // probar la otra forma del pedido
+    throw new Error(msg);
+  }
+  throw new Error(last || 'No se pudo generar.');
+}
+async function generar(l) { const blob = await pedir(l); const f = firma(l.who); await tx('readwrite', s => s.put({ id: l.id, who: l.who, f, blob, t: Date.now() })); have.set(l.id, f); return blob; }
+async function audio(id) { const a = await tx('readonly', s => s.get(id)); return a && a.blob; }
+let playing; async function play(id) { const b = await audio(id); if (!b) return; if (playing) playing.pause(); playing = new Audio(URL.createObjectURL(b)); playing.play(); }
+// ---- interfaz ----
+let sel = Object.keys(cast).filter(k => k[0] !== '_' && GUION.some(l => l.who === k))[0];
+const quien = () => Object.keys(cast).filter(k => k[0] !== '_' && GUION.some(l => l.who === k)).sort((a, b) => GUION.filter(l => l.who === b).length - GUION.filter(l => l.who === a).length);
+function drawCast() {
+  $('cast').innerHTML = quien().map(w => { const ls = GUION.filter(l => l.who === w), ok = ls.filter(l => estado(l) === 'ok').length;
+    return `<div class="who${w === sel ? ' sel' : ''}" data-w="${w}"><span><b>${NOMBRE[w] || w}</b><br><small>${cast[w].voz} · ${ls.length} frases</small></span><span class="bar" title="${ok} de ${ls.length} listas"><i style="width:${100 * ok / ls.length}%"></i></span></div>`; }).join('');
+}
+function drawDet() {
+  const w = sel, c = cast[w], ls = GUION.filter(l => l.who === w);
+  const opt = (g, t) => `<optgroup label="${t}">` + VOCES[g].map(v => `<option${v === c.voz ? ' selected' : ''}>${v}</option>`).join('') + '</optgroup>';
+  $('det').innerHTML = `<h2>${NOMBRE[w] || w}</h2>
+  <div class="row"><label>Voz <select id="dv">${opt('f', 'Mujer')}${opt('m', 'Hombre')}</select></label><button id="dp">Probar con la primera frase</button><button id="dr" title="Volver a la descripción original">Original</button></div>
+  <p class="note" style="margin:8px 0 4px">Cómo habla (se le manda a Gemini con cada frase):</p><textarea id="dc">${c.como.replace(/</g, '&lt;')}</textarea>
+  <div class="row" style="margin:6px 0"><button id="dg" class="main">Generar las de ${NOMBRE[w] ? NOMBRE[w].split(',')[0] : w}</button><small class="note">Si cambiás la voz o la descripción, las frases ya hechas quedan marcadas «voz vieja».</small></div>
+  <div id="dl">${ls.map(l => { const e = estado(l); return `<div class="line" data-id="${l.id}"><div><p>${l.text.replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p><small class="st ${e}">${e === 'ok' ? 'lista' : e === 'old' ? 'voz vieja' : 'sin audio'}</small> <small>${l.src}</small></div><div class="row"><button data-a="play"${e === 'no' ? ' disabled' : ''}>▶</button><button data-a="gen">${e === 'no' ? 'Generar' : 'Rehacer'}</button></div></div>`; }).join('')}</div>`;
+  $('dv').onchange = e => { cast[w].voz = e.target.value; saveCast(); };
+  $('dc').onchange = e => { cast[w].como = e.target.value.trim(); saveCast(); };
+  $('dr').onclick = () => { cast[w] = JSON.parse(JSON.stringify(REPARTO[w])); saveCast(); };
+  $('dp').onclick = () => uno(ls[0]);
+  $('dg').onclick = () => lote(ls);
+  $('dl').onclick = e => { const b = e.target.closest('button'); if (!b) return; const l = GUION.find(q => q.id === b.closest('.line').dataset.id); if (b.dataset.a === 'play') play(l.id); else uno(l); };
+}
+function saveCast() { const diff = {}; for (const k in cast) if (k[0] !== '_' && JSON.stringify(cast[k]) !== JSON.stringify(REPARTO[k])) diff[k] = cast[k]; LS('capi-voz-reparto', diff); drawCast(); drawDet(); }
+$('cast').onclick = e => { const d = e.target.closest('.who'); if (!d) return; sel = d.dataset.w; drawCast(); drawDet(); };
+async function uno(l) { try { log('Generando: ' + l.text.slice(0, 60) + '…'); await generar(l); drawCast(); drawDet(); play(l.id); } catch (e) { log((e instanceof Cuota ? 'Límite de Google: ' : 'Error: ') + e.message); } }
+let parar = false, corriendo = false;
+async function lote(ls) {
+  if (corriendo) return; corriendo = true; parar = false; $('stop').disabled = false; $('all').disabled = true;
+  const cola = ls.filter(l => estado(l) !== 'ok'); log(`Hay ${cola.length} frases para generar.`);
+  for (let i = 0; i < cola.length && !parar; i++) {
+    const l = cola[i];
+    try { await generar(l); log(`${i + 1}/${cola.length} lista: ${NOMBRE[l.who] || l.who}`); drawCast(); if (l.who === sel) drawDet(); }
+    catch (e) {
+      if (e instanceof Cuota) { if (e.dia) { log('Se terminó la cuota gratuita de hoy. Lo hecho queda guardado: volvé a abrir esta página mañana y seguí.'); break; }
+        const s = Math.max(20, e.wait || 40); log(`Google pide esperar ${Math.round(s)} s (límite por minuto)…`); await new Promise(r => setTimeout(r, s * 1000)); i--; continue; }
+      log('Error con «' + l.text.slice(0, 40) + '…»: ' + e.message); if (/API key|clave|PERMISSION|401|403/i.test(e.message)) break;
+    }
+    await new Promise(r => setTimeout(r, Math.max(1, +$('gap').value || 7) * 1000));
+  }
+  corriendo = false; $('stop').disabled = true; $('all').disabled = false; log(parar ? 'Pausado.' : 'Terminó la tanda.');
+}
+$('all').onclick = () => lote(quien().flatMap(w => GUION.filter(l => l.who === w)));
+$('stop').onclick = () => { parar = true; };
+// ---- zip sin comprimir (los WAV no ganan nada comprimidos) ----
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
+async function zip(files) { const parts = [], dir = []; let off = 0; const enc = new TextEncoder();
+  for (const [name, data] of files) { const n = enc.encode(name), crc = CRC(data), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, n.length, true);
+    parts.push(h.buffer, n, data); const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true); dir.push(c.buffer, n); off += 30 + n.length + data.length; }
+  const size = dir.reduce((s, x) => s + (x.byteLength || x.length), 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...dir, e.buffer], { type: 'application/zip' }); }
+$('zip').onclick = async () => { const all = await tx('readonly', s => s.getAll()); const ok = all.filter(a => { const l = GUION.find(q => q.id === a.id); return l && a.f === firma(l.who); });
+  if (!ok.length) return log('Todavía no hay audios listos.');
+  const files = []; for (const a of ok) files.push(['voces/' + a.id + '.wav', new Uint8Array(await a.blob.arrayBuffer())]);
+  const usado = { _base: cast._base }; for (const k of quien()) usado[k] = cast[k]; files.push(['voces/reparto-usado.json', new TextEncoder().encode(JSON.stringify(usado, null, 1))]);
+  const b = await zip(files), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'voces-capi.zip'; a.click(); log(`Zip con ${ok.length} audios listo (${(b.size / 1048576).toFixed(1)} MB). Mandámelo y lo meto en el juego.`); };
+// ---- arranque ----
+const k0 = LS('capi-voz-key'); if (k0) { $('key').value = k0; $('rec').checked = true; }
+$('key').onchange = $('rec').onchange = () => LS('capi-voz-key', $('rec').checked ? $('key').value.trim() : null);
+const m0 = LS('capi-voz-model'); if (m0) $('model').value = m0; $('model').onchange = () => LS('capi-voz-model', $('model').value);
+loadHave().then(() => { drawCast(); drawDet(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${[...have.keys()].length} audios guardados en esta computadora.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
+</script>
+</body>
+</html>

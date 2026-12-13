@@ -1,5 +1,9 @@
 import { build } from 'esbuild';
 import fs from 'fs';
+// Voces grabadas: cada frase con audio es voces/audio/<id>.mp3 (ver tools/guion.mjs y voces/generador-voces.html)
+const VDIR = fs.existsSync('voces/audio') ? 'voces/audio' : fs.existsSync('../voces') ? '../voces' : null;
+const VIDS = VDIR ? fs.readdirSync(VDIR).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort() : [];
+fs.writeFileSync('src/voces-lista.js', '// Generado por build.mjs: frases que tienen voz grabada\nexport const VOCES = new Set(' + JSON.stringify(VIDS) + ');\n');
 await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', outfile: 'dist/game.js', target: 'es2020', logLevel: 'warning', loader: { '.mp3': 'base64' } });
 const uri = (p, mime) => `data:${mime};base64,` + fs.readFileSync(p).toString('base64');
 let html = fs.readFileSync('index.html', 'utf8');
@@ -18,6 +22,7 @@ const web = html.replace(links, () => `<style>\n${faces}\n</style>`);
 fs.writeFileSync('dist/index.html', web);   // el artefacto también lleva las tipografías incluidas
 fs.mkdirSync('web', { recursive: true });
 fs.writeFileSync('web/index.html', web); fs.copyFileSync('dist/game.js', 'web/game.js');
+for (const d of ['web/voces', 'dist/voces']) { fs.rmSync(d, { recursive: true, force: true }); if (VIDS.length) { fs.mkdirSync(d, { recursive: true }); for (const v of VIDS) fs.copyFileSync(`${VDIR}/${v}.mp3`, `${d}/${v}.mp3`); } }
 if (!web.includes('<script id="cgBoot">')) throw new Error('falta el cargador en index.html');
 fs.writeFileSync('web/kiosco.html', web.replace('<script id="cgBoot">', () => '<script>window.CAPI_KIOSCO={idle:150,warn:30};</script>\n<script id="cgBoot">'));
-console.log('built', (fs.statSync('dist/game.js').size / 1024).toFixed(0) + ' KB js,', (html.length / 1024).toFixed(0) + ' KB html');
+console.log('built', (fs.statSync('dist/game.js').size / 1024).toFixed(0) + ' KB js,', (html.length / 1024).toFixed(0) + ' KB html,', VIDS.length + ' voces');

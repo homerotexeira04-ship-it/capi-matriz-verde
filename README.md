@@ -199,9 +199,21 @@ En el mirador de Energimundo, frente a la central uruguaya, hay una maqueta gran
 
 También funciona con pantalla táctil.
 
+## Voces de los personajes
+
+Cada personaje puede tener su propia voz grabada, la misma en cualquier computadora y sin internet. Las voces se generan una sola vez con la voz de Gemini (Google AI Studio, nivel gratuito) y viajan con el juego como MP3 en la carpeta `voces/`.
+
+- `fuente/voces/guion.json`: todas las frases fijas del juego con quién las dice. Lo arma `node tools/guion.mjs` leyendo el código; las frases que se arman en el momento (con tiempos, puntajes o la hora) quedan afuera y se muestran escritas.
+- `fuente/voces/reparto.json`: la voz de Gemini y la forma de hablar de cada personaje (un paisano de la cuchilla no habla como una ingeniera de Centro de Control, ni un payador como una arqueóloga).
+- `fuente/voces/generador-voces.html`: herramienta que se abre con doble clic para probar las voces, ajustar el reparto y generar las frases de a tandas, respetando los límites gratuitos. Instrucciones en `COMO-GENERAR-LAS-VOCES.txt`.
+- `tools/voces-importar.sh`: recorta silencios, empareja el volumen y pasa a MP3 los audios que salen del generador.
+
+Cuando una frase tiene voz grabada, suena sola al aparecer el diálogo (si el sonido del juego está prendido). Si se cambia el texto de una frase, pide audio nuevo.
+
 ## Archivos
 
 - `index.html` y `game.js`: el juego listo para publicar. No necesita servidor ni conexión a internet: las tipografías y los logos van incluidos.
+- `voces/`: las voces grabadas de los personajes (MP3), cuando las haya.
 - `kiosco.html`: el mismo juego en modo kiosco, para una PC del museo. Vuelve solo a la pantalla de inicio tras 2 minutos y medio sin actividad (con un aviso 30 segundos antes) y no guarda partidas entre visitantes.
 - `fuente/`: el código fuente.
 

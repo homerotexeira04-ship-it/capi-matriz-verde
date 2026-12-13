@@ -202,7 +202,8 @@ export class Extras {
   // Pregunta con opciones (teclas 1 a 9 o clic); no se puede cerrar sin elegir
   choose(title, text, options, cb) {
     this.open = 'choice'; $('chTitle').textContent = title; $('chText').textContent = text; const box = $('chList'); box.textContent = ''; box.classList.toggle('many', options.length > 6);
-    const pick = i => { if (this.open !== 'choice') return; $('choice').classList.add('hidden'); this.open = null; this.pick = null; this.g.audio.click(); cb(i); };
+    const pick = i => { if (this.open !== 'choice') return; $('choice').classList.add('hidden'); this.open = null; this.pick = null; this.g.audio.click(); if (this.g.ui.callar) this.g.ui.callar(); cb(i); };
+    if (this.g.ui.saludo) this.g.ui.saludo(title, text);   // el personaje dice el saludo con su voz grabada, si la tiene
     options.forEach(([label, sub], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.innerHTML = `<kbd>${i + 1}</kbd> ${label}<small>${sub}</small>`; b.onclick = () => pick(i); box.appendChild(b); });
     this.pick = { n: options.length, go: pick }; $('choice').classList.remove('hidden');
   }

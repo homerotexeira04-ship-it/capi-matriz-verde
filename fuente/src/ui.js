@@ -4,6 +4,10 @@ import { B, ZONES, terrainH, waterAt, coastD, westD, POS } from './terrain.js';
 import { CAP } from './grid.js';
 
 const $ = id => document.getElementById(id);
+import { vozId } from './vozid.js';
+import { VOCES } from './voces-lista.js';
+// Las voces grabadas de los personajes suenan solas (si el sonido del juego está prendido)
+const VOZ_AUTO = true;
 export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
 // Un dato corto por zona para el cartel de «lugar nuevo» (los mismos datos que ya cuenta el juego en el mapa y en los carteles)
 const ZDATO = {
@@ -349,12 +353,23 @@ export class UI {
     if (v || (S && S.getVoices().length)) this._voz = v;   // si las voces todavía no cargaron, se vuelve a mirar más tarde
     return v;
   }
-  vozBtn() { const b = $('dVoz'); if (b) b.classList.toggle('hidden', !this.voz()); }
+  vozBtn() { const b = $('dVoz'); if (b) b.classList.toggle('hidden', !this.voz() && !(VOCES.size && !VOZ_AUTO)); }
+  // Voz grabada del personaje (siempre la misma, en cualquier computadora). Si la frase no tiene audio grabado,
+  // solo se lee con la voz de la computadora cuando el visitante apretó «Leer».
+  grabada(who, text) { const id = vozId(who, text); return VOCES.has(id) ? id : null; }
+  sonar(id) {
+    this.callar(); if (this.g.audio.muted) return false;
+    try { const a = this._aud || (this._aud = new Audio()); a.src = 'voces/' + id + '.mp3'; a.volume = 1; a.onended = a.onerror = () => { if (this._audId === id) this.speaking = false; }; this._audId = id; this.speaking = true; const p = a.play(); if (p && p.catch) p.catch(() => { this.speaking = false; }); return true; } catch (e) { this.speaking = false; return false; }
+  }
+  saludo(title, text) { if (!VOZ_AUTO || !VOCES.size) return; const w = Object.keys(NAMES).find(k => NAMES[k] === title); const id = w && this.grabada(w, text); if (id) this.sonar(id); }
   leer(force) {
-    const d = this.dlg, v = this.voz(); if (!d || !v || (!this.readOn && !force)) return; const S = window.speechSynthesis;
+    const d = this.dlg; if (!d) return; const L0 = d.lines[d.i], rec = this.grabada(L0.who, L0.text);
+    if (!rec && globalThis.__vozFalta) globalThis.__vozFalta.add(L0.who + '|' + L0.text);   // solo para la auditoría del guion
+    if (rec && (VOZ_AUTO || this.readOn || force)) { this.sonar(rec); return; }
+    const v = this.voz(); if (!v || (!this.readOn && !force)) { this.callar(); return; } const S = window.speechSynthesis;
     try { S.cancel(); const L = d.lines[d.i], u = new SpeechSynthesisUtterance(L.text.replace(/[«»“”"]/g, '')); u.voice = v; u.lang = v.lang; u.rate = 0.98; u.pitch = L.who === 'capi' ? 1.25 : 1; u.onend = u.onerror = () => { if (this._utt === u) this.speaking = false; }; this._utt = u; this.speaking = true; S.speak(u); } catch (e) { this.speaking = false; }
   }
-  callar() { this.speaking = false; this._utt = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
+  callar() { this.speaking = false; this._utt = null; this._audId = null; if (this._aud) { try { this._aud.pause(); } catch (e) { /* nada */ } } try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   wipeSeen() { this.zoneSeen.clear(); this.readOn = false; const b = $('dVoz'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } for (const it of (this.g.world && this.g.world.interList) || []) { it.seen = false; it.seenLabel = null; } if (this.g.mapa && this.g.mapa.visited) this.g.mapa.visited.clear(); }
 
   update(dt, st) {

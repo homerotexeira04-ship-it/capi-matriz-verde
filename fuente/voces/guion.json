@@ -1,0 +1,2678 @@
+[
+ {
+  "id": "abuela-ac37o912kk",
+  "who": "abuela",
+  "text": "¿Vos sos el amigo de Agus? Yo soy Elsa. Nací en Belén, un pueblito a orillas del río Uruguay, al norte de acá.",
+  "src": "sgrande.js:27"
+ },
+ {
+  "id": "abuela-16sjvg1uhf6",
+  "who": "abuela",
+  "text": "Teníamos la plaza, la escuela, el almacén… y el río ahí nomás, donde los gurises aprendíamos a nadar.",
+  "src": "sgrande.js:27"
+ },
+ {
+  "id": "abuela-ugy9h914hq",
+  "who": "abuela",
+  "text": "En 1978 vinieron a tasar las casas. El Estado expropió las que iba a tapar el agua y construyó viviendas nuevas, más arriba. Lo mismo pasó en Constitución, acá cerca.",
+  "src": "sgrande.js:27"
+ },
+ {
+  "id": "abuela-kcyyjv1nsk",
+  "who": "abuela",
+  "text": "En abril de 1979 empezó a subir el agua. La casa nueva tenía baño adentro, era más moderna… Pero el patio con el limonero de mi madre, eso no se tasa.",
+  "src": "sgrande.js:27"
+ },
+ {
+  "id": "abuela-1rrmwfo1a39",
+  "who": "abuela",
+  "text": "Mirá, la luz hacía falta, eso nadie lo discute. Lo que yo pido es que a la gente la escuchen antes, no después.",
+  "src": "sgrande.js:28"
+ },
+ {
+  "id": "abuela-1cdnltsortr",
+  "who": "abuela",
+  "text": "Ver a los vecinos repartidos. Antes nos conocíamos todos; después cada uno quedó por su lado, y algunos se fueron lejos.",
+  "src": "sgrande.js:28"
+ },
+ {
+  "id": "abuela-ia3tzj1swa",
+  "who": "abuela",
+  "text": "Soy un personaje inventado para este juego. Pero lo que cuento se basa en lo que vivieron muchas familias de Belén, Constitución, Federación y Santa Ana.",
+  "src": "sgrande.js:28"
+ },
+ {
+  "id": "abuela-1s2jwl43cof",
+  "who": "abuela",
+  "text": "¡Eso! Que nadie se mude a una casa a medio hacer.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "abuela-13i603815m6",
+  "who": "abuela",
+  "text": "Fácil decirlo cuando no es tu casa la que se tapa.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "abuela-15eee4m1il1",
+  "who": "abuela",
+  "text": "Eso lo entiendo: en casa siempre apagamos lo que no se usa.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "abuela-t5jhi649cu",
+  "who": "abuela",
+  "text": "Hay cosas que son de uno. A veces es mejor no revolver.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "abuela-g481y110r0",
+  "who": "abuela",
+  "text": "Si ponen las fotos de los vecinos, yo presto las mías.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "agus-flq3ab1yu8",
+  "who": "agus",
+  "text": "¡Hola, Capi! Soy Agus, estoy en sexto de liceo y hago un trabajo sobre la represa de Salto Grande.",
+  "src": "missions.js:42"
+ },
+ {
+  "id": "agus-1rj4vvcojia",
+  "who": "agus",
+  "text": "Todos dicen que la represa es lo mejor que le pasó a Salto. Pero mi abuela Elsa dice que el lago le tapó el pueblo. ¿Me ayudás a escuchar a la gente que lo vivió?",
+  "src": "missions.js:42"
+ },
+ {
+  "id": "agus-t0skr3182t",
+  "who": "agus",
+  "text": "Después vamos a tener que decidir cosas difíciles. No hay respuestas correctas: hay que pensar.",
+  "src": "missions.js:42"
+ },
+ {
+  "id": "agus-13ypv4fbxr7",
+  "who": "agus",
+  "text": "Imaginate: la escuela, el almacén, las casas de los vecinos. Todo debajo del agua desde 1979.",
+  "src": "sgrande.js:136"
+ },
+ {
+  "id": "agus-1tri0gp18aj",
+  "who": "agus",
+  "text": "En las bajantes grandes los cimientos de verdad vuelven a aparecer, y la gente va a caminar por donde vivía.",
+  "src": "sgrande.js:136"
+ },
+ {
+  "id": "agus-5tcnvu14dx",
+  "who": "agus",
+  "text": "Falta mirar los cimientos del lago, acá abajo del mirador.",
+  "src": "sgrande.js:141"
+ },
+ {
+  "id": "agus-kboib9k3pt",
+  "who": "agus",
+  "text": "¡Gracias, Capi! Con todo lo que escuchamos me va a salir un trabajo bárbaro. Y no me olvido de lo que decidiste.",
+  "src": "sgrande.js:142"
+ },
+ {
+  "id": "agus-1av2icg13br",
+  "who": "agus",
+  "text": "Si querés conocer la historia de Salto Grande, elegí “Desafíos para grandes” en la pantalla de inicio.",
+  "src": "sgrande.js:142"
+ },
+ {
+  "id": "agus-1qmtsejx6fx",
+  "who": "agus",
+  "text": "Ya escuchamos a todos. Ahora viene lo difícil: tres decisiones. No hay respuestas correctas; cada una tiene algo que se gana y algo que se pierde.",
+  "src": "sgrande.js:157"
+ },
+ {
+  "id": "agus-12qb4rr1q4r",
+  "who": "agus",
+  "text": "Elegí lo que vos harías. Después vemos hacia dónde te inclinaste.",
+  "src": "sgrande.js:157"
+ },
+ {
+  "id": "agus-1tga06r1cqs",
+  "who": "agus",
+  "text": "Mi abuela todavía guarda fotos de todo. Eso también es rescatar.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "agus-4o9fk7ji6b",
+  "who": "agus",
+  "text": "¿Otra vez gente mudándose? Habría que preguntarles primero.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "agus-m58o4op8q4",
+  "who": "agus",
+  "text": "Mi tío trabaja en la cosecha… ¿y él qué hace?",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "agus-1prboc8rnay",
+  "who": "agus",
+  "text": "Y que lo cuenten los que vivieron ahí, no un folleto.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "agus-e4hchl1ahh",
+  "who": "agus",
+  "text": "¡Como este juego! Podríamos escanear los cimientos con un dron.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "anibal-bc7v551azb",
+  "who": "anibal",
+  "text": "¡Buenas! Aníbal, de Federación, del otro lado del río. Crucé por el puente de la represa a ver a unos amigos.",
+  "src": "sgrande.js:29"
+ },
+ {
+  "id": "anibal-n6qbmg1fjq",
+  "who": "anibal",
+  "text": "Lo nuestro fue grande: el lago tapó casi el 70 % de la vieja ciudad. Antes de irnos, el pueblo se despidió con un asado popular.",
+  "src": "sgrande.js:29"
+ },
+ {
+  "id": "anibal-1616vk4n3p",
+  "who": "anibal",
+  "text": "La Nueva Federación se inauguró el 25 de marzo de 1979, a unos 5 kilómetros. Al principio era una ciudad sin árboles, con calles de barro y casas sin terminar.",
+  "src": "sgrande.js:29"
+ },
+ {
+  "id": "anibal-1h3ekoizqto",
+  "who": "anibal",
+  "text": "Cuando hay sequía y el lago baja, aparecen los cimientos de la vieja Federación. Hay gente que va a caminar por donde estaba su casa.",
+  "src": "sgrande.js:29"
+ },
+ {
+  "id": "anibal-as3ybflcmx",
+  "who": "anibal",
+  "text": "Se rehízo: hoy tiene termas y mucho turismo, y árboles grandes. Pero el recuerdo queda; hay fotos de la vieja ciudad en todas las casas.",
+  "src": "sgrande.js:30"
+ },
+ {
+  "id": "anibal-18570k4ytvb",
+  "who": "anibal",
+  "text": "Esos de ahí son de la maqueta, para que te hagas una idea. Los de verdad están en el fondo del lago y sólo se ven en las bajantes grandes.",
+  "src": "sgrande.js:30"
+ },
+ {
+  "id": "anibal-1sklfo71rh5",
+  "who": "anibal",
+  "text": "Soy un personaje inventado, pero lo que cuento está en los diarios y en los estudios sobre el traslado de Federación.",
+  "src": "sgrande.js:30"
+ },
+ {
+  "id": "anibal-1fgd4je19sv",
+  "who": "anibal",
+  "text": "A nosotros nos dieron la ciudad hecha. Si hubiéramos opinado, otra sería la historia.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "anibal-1qmbekngf94",
+  "who": "anibal",
+  "text": "Si a los vecinos les dejan una parte de lo que se gana, capaz que lo aceptan.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "anibal-1mwaix1xoeh",
+  "who": "anibal",
+  "text": "En Federación la gente va sola a caminar por las ruinas. Con guías se entendería mejor.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "beto-9lcc3t1m0y",
+  "who": "beto",
+  "text": "Con tanto tambor no pica ni un bagre... ¡pero qué lindo que suena!",
+  "src": "fiestas.js:44"
+ },
+ {
+  "id": "beto-1xlffq71p6a",
+  "who": "beto",
+  "text": "¡Una postal de los gurises de Concordia! Me dibujaron un dorado. Del otro lado se pescan los mismos peces: el río no tiene frontera.",
+  "src": "social.js:23"
+ },
+ {
+  "id": "beto-1luvp2azv7w",
+  "who": "beto",
+  "text": "Acá ando, esperando el pique. El río enseña a tener paciencia.",
+  "src": "social.js:97"
+ },
+ {
+  "id": "beto-agwfdrhug2",
+  "who": "beto",
+  "text": "Bogas, bagres y, con suerte, algún dorado, que es el más peleador del río.",
+  "src": "social.js:97"
+ },
+ {
+  "id": "beto-ta6rqh10pq",
+  "who": "beto",
+  "text": "Sí: aguas arriba se arma un lago y el agua corre distinto. Por eso las represas tienen que cuidar el caudal y a los peces.",
+  "src": "social.js:97"
+ },
+ {
+  "id": "biologa-12yuuti12ml",
+  "who": "biologa",
+  "text": "¡Bien ahí, Capi! Las cámaras ya están en su lugar.",
+  "src": "campo.js:235"
+ },
+ {
+  "id": "biologa-lo9vdjdtit",
+  "who": "biologa",
+  "text": "¡Hola, Capi! Estoy estudiando la fauna de la pradera y del monte.",
+  "src": "campo.js:235"
+ },
+ {
+  "id": "biologa-sp3blt108p",
+  "who": "biologa",
+  "text": "Hago monitoreo de fauna: contamos qué animales viven acá y cómo les va. Muchos andan de noche y se esconden de la gente.",
+  "src": "campo.js:236"
+ },
+ {
+  "id": "biologa-16ufltg1ndv",
+  "who": "biologa",
+  "text": "Por eso usamos cámaras trampa: se disparan solas cuando pasa un animal, con una luz infrarroja que ellos casi no ven.",
+  "src": "campo.js:236"
+ },
+ {
+  "id": "biologa-o9o30n1xtm",
+  "who": "biologa",
+  "text": "Venados de campo, ñandúes, mulitas, zorros, horneros, lechucitas… La pradera natural de Uruguay es un tesoro.",
+  "src": "campo.js:237"
+ },
+ {
+  "id": "biologa-7c7wsurb7o",
+  "who": "biologa",
+  "text": "Y a veces aparece alguien muy especial: el aguará guazú, el zorro de patas largas. Se lo creía extinguido en Uruguay y en 2021 lo filmaron acá, en Salto.",
+  "src": "campo.js:237"
+ },
+ {
+  "id": "biologa-1ofcvemt04z",
+  "who": "biologa",
+  "text": "Del puma hay muy pocos avistamientos en todo el país. Si sale en una foto, ¡es una noticia!",
+  "src": "campo.js:237"
+ },
+ {
+  "id": "biologa-10vqjwq19fu",
+  "who": "biologa",
+  "text": "¡Me vendría bárbaro! Tengo tres cámaras: una para el monte de la quebrada, otra para la orilla del arroyo y otra para la pradera abierta.",
+  "src": "campo.js:242"
+ },
+ {
+  "id": "biologa-6tmzfz11vz",
+  "who": "biologa",
+  "text": "Colocalas en las marcas amarillas y volvé a avisarme. A la mañana revisamos juntos qué pasó por ahí.",
+  "src": "campo.js:242"
+ },
+ {
+  "id": "biologa-pp22ij1mxl",
+  "who": "biologa",
+  "text": "¡Claro! Te propongo un safari de fotos. Las fotos también sirven para estudiar la fauna, si están bien sacadas.",
+  "src": "safari.js:54"
+ },
+ {
+  "id": "biologa-sqr8bf1d6j",
+  "who": "biologa",
+  "text": "Entrá al modo foto con la tecla P y sacá con Espacio. Con Z y X acercás y alejás el zoom.",
+  "src": "safari.js:55"
+ },
+ {
+  "id": "biologa-1c5tqzvnhak",
+  "who": "biologa",
+  "text": "Le pongo puntos a cada foto: que el animal se vea grande y entero, que mire hacia la cámara, que esté centrado y que esté haciendo algo. Con la luz dorada del amanecer o del atardecer, mejor.",
+  "src": "safari.js:56"
+ },
+ {
+  "id": "biologa-9vqdxn16qy",
+  "who": "biologa",
+  "text": "Traeme cinco especies con fotos de tres estrellas o más. Y acercate despacio, que se asustan.",
+  "src": "safari.js:57"
+ },
+ {
+  "id": "biologa-2w3wnk18g9",
+  "who": "biologa",
+  "text": "¡Cinco especies con fotos de primera! Las voy a usar en el informe de monitoreo.",
+  "src": "safari.js:63"
+ },
+ {
+  "id": "biologa-xdufws1p0w",
+  "who": "biologa",
+  "text": "Te ganaste la credencial de fotógrafo de fauna. ¡Gracias, Capi!",
+  "src": "safari.js:63"
+ },
+ {
+  "id": "capi-1bvxurancon",
+  "who": "capi",
+  "text": "Apunto caminando y riego con Espacio (o con el botón Rociar). La manguera llega hasta todas las filas.",
+  "src": "limpieza.js:58"
+ },
+ {
+  "id": "capi-kk458kbdg5",
+  "who": "capi",
+  "text": "Entendido, ingeniera. ¿Por dónde empiezo?",
+  "src": "missions.js:60"
+ },
+ {
+  "id": "capi-2m531mhrd8",
+  "who": "capi",
+  "text": "Voy saliendo. ¡Que no me vuele el casco!",
+  "src": "missions.js:77"
+ },
+ {
+  "id": "capi-c8zlll9ze0",
+  "who": "capi",
+  "text": "Ahorrar también es generar. ¡Anotado!",
+  "src": "missions.js:98"
+ },
+ {
+  "id": "capi-1ujhu39lpu6",
+  "who": "capi",
+  "text": "Cuando sopla el viento guardamos agua, y cuando afloja la turbinamos.",
+  "src": "missions.js:100"
+ },
+ {
+  "id": "capi-zikld6115x",
+  "who": "capi",
+  "text": "Electricidad limpia en el enchufe, en la ruta y hasta en el tanque. ¡Esa es la segunda transición!",
+  "src": "missions.js:108"
+ },
+ {
+  "id": "capi-2vrbp41rlw",
+  "who": "capi",
+  "text": "¡Gracias! Lo logramos entre todos. Y ya que tengo el micrófono, les cuento por qué esto importa tanto en Uruguay.",
+  "src": "missions.js:113"
+ },
+ {
+  "id": "capi-cgohfc10dv",
+  "who": "capi",
+  "text": "Uruguay no produce petróleo, gas ni carbón: todo el combustible fósil hay que traerlo de afuera. El agua, el viento, el sol y la biomasa, en cambio, son de acá.",
+  "src": "missions.js:114"
+ },
+ {
+  "id": "capi-19s6fbstmmo",
+  "who": "capi",
+  "text": "Por eso las renovables nos dan independencia: no quedamos atados al precio del petróleo ni a que llegue el barco.",
+  "src": "missions.js:115"
+ },
+ {
+  "id": "capi-151ukjooyoj",
+  "who": "capi",
+  "text": "Además se complementan. Si un año llueve poco y los embalses bajan, el viento, el sol y la biomasa sostienen la red. Y si afloja el viento, cubre el agua.",
+  "src": "missions.js:116"
+ },
+ {
+  "id": "capi-19h3p5tue4b",
+  "who": "capi",
+  "text": "También cuidan el aire: generar así la electricidad casi no emite gases que calientan el planeta.",
+  "src": "missions.js:117"
+ },
+ {
+  "id": "capi-1h9bjf8cjg0",
+  "who": "capi",
+  "text": "Y no es un cuento de videojuego. En 2025, el 98 % de la electricidad generada en Uruguay fue renovable: 46 % hidráulica, 34 % eólica, 14 % biomasa y 4 % solar, según el Ministerio de Industria, Energía y Minería.",
+  "src": "missions.js:118"
+ },
+ {
+  "id": "capi-rbis513ci",
+  "who": "capi",
+  "text": "Cuando sobra, hasta se la vendemos a los países vecinos.",
+  "src": "missions.js:119"
+ },
+ {
+  "id": "capi-q0vt6wlm1q",
+  "who": "capi",
+  "text": "Lo que falta nos toca a todos: usar la energía con cabeza y llevar esta electricidad limpia al transporte y a las casas. ¡Gracias por jugar, y nos vemos en Energimundo!",
+  "src": "missions.js:120"
+ },
+ {
+  "id": "capi-8z2rjumudq",
+  "who": "capi",
+  "text": "De noche no hay sombra: el Cronomundo descansa hasta que salga el sol. Es un reloj de sol de verdad.",
+  "src": "museo.js:620"
+ },
+ {
+  "id": "capi-x3n8h6akld",
+  "who": "capi",
+  "text": "Para la hora del reloj hay que sumarle unos minutos según el día: el cartel trae una gráfica con la cuenta. ¡Y la sombra sobre la escala inclinada marca también la fecha!",
+  "src": "museo.js:624"
+ },
+ {
+  "id": "capi-1fufd9y1y0x",
+  "who": "capi",
+  "text": "Si el Cronomundo fuera la Tierra, esta esferita sería la Luna. En el Parque de Energimundo están a escala: el tamaño de las dos y también la distancia entre ellas.",
+  "src": "museo.js:630"
+ },
+ {
+  "id": "capi-17qu3v21xz5",
+  "who": "capi",
+  "text": "En la realidad, la Luna está en promedio a 384.000 km de la Tierra. Mirando por la mirilla del parque se la ve en su lugar. En el juego la acercamos un poco para que entre en la maqueta.",
+  "src": "museo.js:631"
+ },
+ {
+  "id": "capi-1cwst2zahmu",
+  "who": "capi",
+  "text": "De noche no hay sombra, así que el semáforo solar descansa. De día, la punta de la sombra avisa cuánto daña el sol a la piel.",
+  "src": "museo.js:637"
+ },
+ {
+  "id": "capi-18tz1i111r9",
+  "who": "capi",
+  "text": "Una regla práctica: cuando tu sombra es más corta que vos, el sol está alto y quema más. El semáforo solar es de la campaña \"Evitemos melanomas ahora\", de la Sociedad de Dermatología del Uruguay.",
+  "src": "museo.js:640"
+ },
+ {
+  "id": "capi-1tgrh9p7310",
+  "who": "capi",
+  "text": "Este es el edificio de Relaciones Públicas de Salto Grande, del lado uruguayo, con su tanque de agua redondo de ladrillo.",
+  "src": "museo.js:646"
+ },
+ {
+  "id": "capi-n6tefz1kx1",
+  "who": "capi",
+  "text": "Salto Grande es una obra binacional: la manejan juntos Argentina y Uruguay, a través de la Comisión Técnica Mixta. Organiza visitas guiadas gratuitas a la represa.",
+  "src": "museo.js:647"
+ },
+ {
+  "id": "capi-1uy7aft16jp",
+  "who": "capi",
+  "text": "Ahí abajo hay veredas, paredes y troncos… era una calle.",
+  "src": "sgrande.js:136"
+ },
+ {
+  "id": "capi-1o11c2wgquz",
+  "who": "capi",
+  "text": "Las tres flechas de la piedra: abajo, derecha, arriba. Ya me la sé: con la tecla G (o el botón Guitarra) toco la Melodía del viento.",
+  "src": "viento.js:52"
+ },
+ {
+  "id": "capi-4xmlak183c",
+  "who": "capi",
+  "text": "Una piedra con tres flechas talladas: abajo, derecha, arriba. Arriba tiene una línea, como un pentagrama… ¡es una melodía!",
+  "src": "viento.js:53"
+ },
+ {
+  "id": "capi-vvwykaf4b9",
+  "who": "capi",
+  "text": "Voy a probarla con la guitarra. Si es lo que creo, el viento me va a hacer caso.",
+  "src": "viento.js:54"
+ },
+ {
+  "id": "clara-126tezsjogr",
+  "who": "clara",
+  "text": "¡Hola, Capi! Soy la profe Clara. Bienvenido a la feria de ciencia: acá casi todo se puede tocar.",
+  "src": "social.js:133"
+ },
+ {
+  "id": "clara-1k0s14q4mq5",
+  "who": "clara",
+  "text": "Es el evento de divulgación científica más grande del país. Nació en 2006 alrededor del 23 de mayo, Día del Investigador, la Ciencia y la Tecnología, que es el día en que nació Clemente Estable.",
+  "src": "social.js:134"
+ },
+ {
+  "id": "clara-19utgw51ce5",
+  "who": "clara",
+  "text": "Se clavan dos metales distintos, cobre y zinc, en cada papa. El jugo de la papa deja pasar cargas entre ellos y aparece una corriente chiquita. Con varias papas en fila alcanza para prender un LED.",
+  "src": "social.js:135"
+ },
+ {
+  "id": "clara-1trivfh1n93",
+  "who": "clara",
+  "text": "La máquina va juntando carga eléctrica en la esfera de metal. Cuando hay mucha, salta una chispa por el aire hasta la bolita de al lado: ¡es como un rayo en miniatura!",
+  "src": "social.js:136"
+ },
+ {
+  "id": "elsa-1t137zp1b31",
+  "who": "elsa",
+  "text": "¡Hola, Capi! Bienvenido al Cabo. Acá no llega la red eléctrica: cada casa tiene sus paneles solares, algún molinito y una batería.",
+  "src": "viajes.js:43"
+ },
+ {
+  "id": "elsa-gotgv76i2c",
+  "who": "elsa",
+  "text": "Vivimos todo el año unas setenta personas. En verano viene muchísima gente, y hay que cuidar la energía.",
+  "src": "viajes.js:44"
+ },
+ {
+  "id": "elsa-u0pcuulqyz",
+  "who": "elsa",
+  "text": "Mi casa es la de la puerta celeste. ¿Me ayudás a que la batería aguante toda la noche?",
+  "src": "viajes.js:45"
+ },
+ {
+  "id": "elsa-1vay4umnfyt",
+  "who": "elsa",
+  "text": "¡Gracias, Capi! Sin red, cada casa aprende a usar la energía con cuidado: luces LED, nada de estufas ni termos eléctricos de noche.",
+  "src": "viajes.js:116"
+ },
+ {
+  "id": "elsa-19onvprzydr",
+  "who": "elsa",
+  "text": "El faro es de 1881, de ladrillo, y mide unos 26 metros. Se sube por 132 escalones y su luz da un destello blanco cada 12 segundos: así los barcos saben que es este y no otro.",
+  "src": "viajes.js:117"
+ },
+ {
+  "id": "elsa-j65xu11um8",
+  "who": "elsa",
+  "text": "Lo hicieron por los naufragios que había en esta costa. Desde arriba se ven las dunas, las islas y, entre el invierno y la primavera, alguna ballena franca austral.",
+  "src": "viajes.js:117"
+ },
+ {
+  "id": "elsa-3zeyaz1igq",
+  "who": "elsa",
+  "text": "En estas rocas está la única colonia de lobos finos del país en tierra firme. Y en las islas de Torres (Rasa, Encantada e Islote) vive casi la mitad de los lobos finos y leones marinos del Uruguay.",
+  "src": "viajes.js:118"
+ },
+ {
+  "id": "elsa-p8trtk2uoy",
+  "who": "elsa",
+  "text": "Durante muchos años los cazaron. Hoy es Parque Nacional y están protegidos: se miran de lejos, detrás de la cuerda, sin molestarlos.",
+  "src": "viajes.js:118"
+ },
+ {
+  "id": "estanciero-1rffkyqljcs",
+  "who": "estanciero",
+  "text": "¡Buenas, Capi! Pase nomás. ¿Gusta un mate?",
+  "src": "campo.js:249"
+ },
+ {
+  "id": "estanciero-1u2gmof18ek",
+  "who": "estanciero",
+  "text": "Criamos ganado en campo natural. Estas vacas coloradas de cara blanca son Hereford, una raza muy común en Uruguay.",
+  "src": "campo.js:250"
+ },
+ {
+  "id": "estanciero-9xu50c1429",
+  "who": "estanciero",
+  "text": "Cuidamos el pastizal: si no se sobrecarga el campo, conviven las vacas, los venados y los ñandúes.",
+  "src": "campo.js:250"
+ },
+ {
+  "id": "estanciero-10s6zr2fced",
+  "who": "estanciero",
+  "text": "Es un estanque que se hace con un terraplén de tierra para juntar el agua de lluvia. Así el ganado tiene para tomar en verano.",
+  "src": "campo.js:251"
+ },
+ {
+  "id": "estanciero-dqcxfo13s2",
+  "who": "estanciero",
+  "text": "El molino saca agua del pozo con la fuerza del viento, sin enchufe. Hace más de cien años que en el campo se usa la energía del viento.",
+  "src": "campo.js:252"
+ },
+ {
+  "id": "graciela-1772hi713yl",
+  "who": "graciela",
+  "text": "¡Hola, Capi! Bienvenido a Concordia. Soy maestra en una escuela de acá, a unas cuadras del río.",
+  "src": "social.js:117"
+ },
+ {
+  "id": "graciela-1v56avw3gbq",
+  "who": "graciela",
+  "text": "El Parque San Carlos, con el castillo donde estuvo el aviador y escritor Antoine de Saint-Exupéry en 1929. Lo cuenta en su libro «Tierra de hombres».",
+  "src": "social.js:118"
+ },
+ {
+  "id": "graciela-2ott981vq8",
+  "who": "graciela",
+  "text": "Muchísimas: Concordia es la Capital Nacional del Citrus y cada diciembre hace la Fiesta Nacional de la Citricultura. Por eso la rotonda de la avenida tiene naranjos.",
+  "src": "social.js:119"
+ },
+ {
+  "id": "graciela-2ien2811vm",
+  "who": "graciela",
+  "text": "En la lancha, que sale de este muelle, o en el ómnibus internacional, que pasa por arriba de la represa. La represa es de los dos países: la energía se reparte mitad y mitad.",
+  "src": "social.js:120"
+ },
+ {
+  "id": "guarda-1dxvz4u1n6l",
+  "who": "guarda",
+  "text": "¡Bienvenido al Valle del Lunarejo! Es Paisaje Protegido desde 2009, y desde 2014 forma parte de la Reserva de Biosfera Bioma Pampa–Quebradas del Norte, de la UNESCO.",
+  "src": "viajes.js:39"
+ },
+ {
+  "id": "guarda-1tje8fi1gn2",
+  "who": "guarda",
+  "text": "Mirá los cerros chatos: son de basalto. El agua fue cavando quebradas con paredones, cuevas y cascadas, y adentro crece un monte casi selvático.",
+  "src": "viajes.js:40"
+ },
+ {
+  "id": "guarda-928cgj1ewm",
+  "who": "guarda",
+  "text": "Por la Cuchilla de Haedo llegan plantas y animales del sur de Brasil: acá viven el coatí, el guazubirá y más de 150 especies de aves.",
+  "src": "viajes.js:41"
+ },
+ {
+  "id": "guarda-1u4fwvy1uwr",
+  "who": "guarda",
+  "text": "El arroyo Lunarejo va al río Tacuarembó, y de ahí al río Negro. Medimos cómo está el agua para cuidarla: ¿me traés tres muestras? Una es al pie de la cascada, en la quebrada del oeste.",
+  "src": "viajes.js:42"
+ },
+ {
+  "id": "guarda-kh9vgum51c",
+  "who": "guarda",
+  "text": "Desde acá se ve el valle entero: los cerros chatos, los paredones de basalto, el monte en las quebradas y el ganado pastando abajo. La ganadería de siempre también es parte de lo que se protege.",
+  "src": "viajes.js:115"
+ },
+ {
+  "id": "guarda-mgy9wq1r50",
+  "who": "guarda",
+  "text": "Estas tierras ayudan a recargar el Acuífero Guaraní, una de las mayores reservas de agua dulce del mundo. Y el agua del arroyo termina en el río Negro, el de Bonete, Baygorria y Palmar: cuidar el monte también es cuidar la energía.",
+  "src": "viajes.js:115"
+ },
+ {
+  "id": "guia-injmk91jyg",
+  "who": "guia",
+  "text": "¿Escuchás los tambores? El candombe nació de las comunidades afrodescendientes del Uruguay y hoy es Patrimonio Cultural Inmaterial de la Humanidad.",
+  "src": "fiestas.js:43"
+ },
+ {
+  "id": "guia-11adl2o17dz",
+  "who": "guia",
+  "text": "¡Hoy es el Día del Patrimonio! Cada año, un fin de semana de octubre, museos, edificios y lugares históricos de todo el país abren sus puertas.",
+  "src": "fiestas.js:48"
+ },
+ {
+  "id": "guia-1g01i9211rm",
+  "who": "guia",
+  "text": "¡Felices fiestas! El año que viene los esperamos en Energimundo.",
+  "src": "fiestas.js:56"
+ },
+ {
+  "id": "guia-w6zvhq10ox",
+  "who": "guia",
+  "text": "La Semana Criolla celebra las tradiciones del campo: el mate, el asado con cuero, la guitarra y los caballos.",
+  "src": "fiestas.js:64"
+ },
+ {
+  "id": "guia-1kauxgqizbt",
+  "who": "guia",
+  "text": "¡Hoy es Museos en la Noche! Museos de todo el país abren de noche, con entrada libre. Hay una bicicleta generadora en la plaza.",
+  "src": "fiestas.js:68"
+ },
+ {
+  "id": "guia-18715p39a07",
+  "who": "guia",
+  "text": "¡Esta noche es Noche de Reyes! Los chicos dejan los zapatos, con pasto y agua para los camellos, y el 6 de enero amanecen los regalos.",
+  "src": "fiestas.js:73"
+ },
+ {
+  "id": "guia-ex6nxzjl28",
+  "who": "guia",
+  "text": "En las fiestas patrias recordamos el 18 de julio de 1830, la Jura de la Constitución, y el 25 de agosto de 1825, la Declaratoria de la Independencia.",
+  "src": "fiestas.js:79"
+ },
+ {
+  "id": "guia-isyuas1ho8",
+  "who": "guia",
+  "text": "¡Es la Semana de la Ciencia y la Tecnología! En la plaza hay experimentos: la esfera de chispas, la pila de papas y la carrera de autitos solares.",
+  "src": "fiestas.js:85"
+ },
+ {
+  "id": "guia-hueiiu17ln",
+  "who": "guia",
+  "text": "¡Qué lindo! Mis alumnos de Salto les van a contestar con otra postal. Y en la próxima visita cruzamos todos juntos en el internacional.",
+  "src": "social.js:24"
+ },
+ {
+  "id": "guia-f9ybpv11e8",
+  "who": "guia",
+  "text": "¡Hola, Capi! Estoy con un grupo de la escuela recorriendo la ciudad. Chicos, saluden al ingeniero.",
+  "src": "social.js:100"
+ },
+ {
+  "id": "guia-1nu170z153n",
+  "who": "guia",
+  "text": "De dónde viene la energía, cómo llega hasta tu casa y cómo usarla mejor. Y se aprende jugando, como ahora.",
+  "src": "social.js:100"
+ },
+ {
+  "id": "guia-10h9k3e1nb3",
+  "who": "guia",
+  "text": "Apagar lo que no usás, preferir lámparas LED y contarle a tu familia lo que aprendiste hoy.",
+  "src": "social.js:100"
+ },
+ {
+  "id": "guia-1vasqgj98oa",
+  "who": "guia",
+  "text": "¡Una pieza nueva para el museo! Muchas gracias, Capi.",
+  "src": "vitrinas.js:54"
+ },
+ {
+  "id": "guia-1g2yl0n1er5",
+  "who": "guia",
+  "text": "Las demás ya están en sus vitrinas, con su cartel.",
+  "src": "vitrinas.js:56"
+ },
+ {
+  "id": "guiafb-1x8l30fwdzq",
+  "who": "guiafb",
+  "text": "¡Hola, Capi! Bienvenido al Paisaje Industrial Fray Bentos. Acá trabajó desde 1865 la Liebig, que hacía extracto de carne; en 1924 pasó a ser el frigorífico Anglo.",
+  "src": "viajes.js:35"
+ },
+ {
+  "id": "guiafb-1w0d6ok1gwp",
+  "who": "guiafb",
+  "text": "Le decían «la cocina del mundo»: sus latas de corned beef llegaban a los cinco continentes. Cerró en 1979, y en 2015 la UNESCO lo declaró Patrimonio Mundial.",
+  "src": "viajes.js:36"
+ },
+ {
+  "id": "guiafb-drz4c61tgl",
+  "who": "guiafb",
+  "text": "Ese edificio enorme junto al río es la cámara de frío: siete pisos para guardar hasta 18.000 toneladas de carne. Y la chimenea de ladrillo, de 1906, mide 43 metros.",
+  "src": "viajes.js:37"
+ },
+ {
+  "id": "guiafb-fwdvz61ee0",
+  "who": "guiafb",
+  "text": "Pero lo que más nos importa a nosotros pasó en la sala de máquinas. Vení, que te cuento.",
+  "src": "viajes.js:38"
+ },
+ {
+  "id": "guiafb-fpdft17hv2",
+  "who": "guiafb",
+  "text": "Esta es la sala de máquinas. En 1883 se encendieron acá las primeras lamparitas eléctricas del Uruguay: iluminaban la playa de faena, la fábrica, la escuela y el club.",
+  "src": "viajes.js:112"
+ },
+ {
+  "id": "guiafb-1m16ul61plq",
+  "who": "guiafb",
+  "text": "Las calderas quemaban leña y carbón. Hoy, a 5 km de la ciudad, la planta de celulosa de UPM hace electricidad con biomasa. Seguí el camino hacia el norte y lo vas a ver.",
+  "src": "viajes.js:112"
+ },
+ {
+  "id": "guiafb-1r9pl2h1oxc",
+  "who": "guiafb",
+  "text": "La planta quema el licor negro: lo que queda de la madera después de sacarle la celulosa. Con ese vapor genera toda la electricidad que usa.",
+  "src": "viajes.js:113"
+ },
+ {
+  "id": "guiafb-ciy6vj1au6",
+  "who": "guiafb",
+  "text": "Lo que le sobra va a la red de UTE. Es energía renovable que sale de los eucaliptos, de día y de noche, con o sin viento.",
+  "src": "viajes.js:113"
+ },
+ {
+  "id": "guiafb-lcufe738fo",
+  "who": "guiafb",
+  "text": "Esto es Kahirós, el primer proyecto de hidrógeno verde del país, a las afueras de Fray Bentos sobre la ruta 2. Un parque solar de 4,8 MW, con más de 8.000 paneles, da la electricidad para separar el hidrógeno del agua.",
+  "src": "viajes.js:114"
+ },
+ {
+  "id": "guiafb-ep3khg1vj0",
+  "who": "guiafb",
+  "text": "Con ese hidrógeno andan seis camiones que llevan madera. Adentro, una pila de combustible lo convierte en electricidad, ¡y por el caño de escape sale solo vapor de agua!",
+  "src": "viajes.js:114"
+ },
+ {
+  "id": "hector-10ymb7yrf4x",
+  "who": "hector",
+  "text": "Héctor, ingeniero, jubilado de Salto Grande. Entré a trabajar en la obra cuando era un gurí.",
+  "src": "sgrande.js:31"
+ },
+ {
+  "id": "hector-1jwck281798",
+  "who": "hector",
+  "text": "La obra empezó en abril de 1974. En marzo de 1979 se empezó a llenar el lago, que hoy ocupa unos 783 km².",
+  "src": "sgrande.js:31"
+ },
+ {
+  "id": "hector-1wiqdjt1hnx",
+  "who": "hector",
+  "text": "Son 14 turbinas y 1.890 MW entre las dos orillas: la mitad para Uruguay y la mitad para Argentina. Por arriba pasa el puente internacional, con ruta y vía de tren.",
+  "src": "sgrande.js:31"
+ },
+ {
+  "id": "hector-16aiwqr1bn1",
+  "who": "hector",
+  "text": "No te voy a mentir: para que hubiera luz en millones de casas, miles de personas tuvieron que dejar la suya. Las dos cosas son verdad.",
+  "src": "sgrande.js:31"
+ },
+ {
+  "id": "hector-fno2vx19ma",
+  "who": "hector",
+  "text": "No. Desde 1994 Uruguay tiene una ley de evaluación de impacto ambiental: antes de una obra así hay que estudiar el ambiente, consultar a la gente y planificar los traslados. Se aprendió mucho, en parte de obras como esta.",
+  "src": "sgrande.js:32"
+ },
+ {
+  "id": "hector-jpl5fs1fsi",
+  "who": "hector",
+  "text": "Sigue siendo una de las centrales más importantes del país. Y como el agua se puede guardar en el lago, ayuda a compensar cuando no hay viento ni sol.",
+  "src": "sgrande.js:32"
+ },
+ {
+  "id": "hector-gkvqd41nk1",
+  "who": "hector",
+  "text": "Soy un personaje inventado, pero las fechas y los números de la represa son los reales.",
+  "src": "sgrande.js:32"
+ },
+ {
+  "id": "hector-41p55q10yi",
+  "who": "hector",
+  "text": "Atrasaba la obra, pero era lo justo.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-utesb5xxzp",
+  "who": "hector",
+  "text": "Lleva más tiempo y discusión. Pero la gente lo siente propio.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-wapl1mv65w",
+  "who": "hector",
+  "text": "La urgencia era real: el petróleo se había disparado y el país necesitaba energía propia.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-1i04zgkwvr7",
+  "who": "hector",
+  "text": "Da energía todo el año, eso es cierto. Pero ya sabemos lo que cuesta.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-ygszl1hgfm",
+  "who": "hector",
+  "text": "El sol es limpio y barato. Hay que elegir bien dónde ponerlo.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-1eqbltp4p61",
+  "who": "hector",
+  "text": "Uruguay hizo mucho con el viento. Las distancias a las casas importan.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-4ajm4msrsj",
+  "who": "hector",
+  "text": "Es lo más barato, aunque solo no alcanza si la demanda sigue creciendo.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "hector-1j33fde1f4i",
+  "who": "hector",
+  "text": "Hay que coordinar con la represa: el nivel del lago no se maneja a gusto.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "ines-1rli4x91w5j",
+  "who": "ines",
+  "text": "¡Hola, Capi! Soy la maestra Inés. La escuela está por desfilar por el bulevar, ¿te sumás a la fiesta?",
+  "src": "social.js:129"
+ },
+ {
+  "id": "ines-16syua01d9o",
+  "who": "ines",
+  "text": "La Jura de la primera Constitución del país, el 18 de julio de 1830.",
+  "src": "social.js:130"
+ },
+ {
+  "id": "ines-1wsskfl3pvz",
+  "who": "ines",
+  "text": "La Declaratoria de la Independencia: el 25 de agosto de 1825, la Sala de Representantes reunida en la Florida aprobó las leyes fundamentales.",
+  "src": "social.js:131"
+ },
+ {
+  "id": "ines-wmb84d1cdb",
+  "who": "ines",
+  "text": "La bandera nacional, con nueve franjas y el sol; la de Artigas, azul y blanca con una franja roja en diagonal; y la de los Treinta y Tres, azul, blanca y roja.",
+  "src": "social.js:132"
+ },
+ {
+  "id": "jefa-xidscdayb9",
+  "who": "jefa",
+  "text": "¡Bienvenido a la estación de Salto, Capi! Hoy sale el tren de la Gira por el Uruguay.",
+  "src": "missions.js:47"
+ },
+ {
+  "id": "jefa-1vn3yuqrc1x",
+  "who": "jefa",
+  "text": "Vamos a recorrer cuatro lugares donde el país produce, cuida y ahorra energía: la represa de Rincón del Bonete, Fray Bentos, el Valle del Lunarejo y Cabo Polonio.",
+  "src": "missions.js:48"
+ },
+ {
+  "id": "jefa-idxmrgc0gj",
+  "who": "jefa",
+  "text": "En cada uno te espera alguien con una tarea. Al terminarla, te ponen un sello en el pasaporte. Subí al tren desde el andén: te marqué el lugar con la flecha amarilla.",
+  "src": "missions.js:49"
+ },
+ {
+  "id": "jefa-1xct5p6s0ei",
+  "who": "jefa",
+  "text": "¡Pasaporte completo, Capi! Conociste Rincón del Bonete, Fray Bentos, el Lunarejo y Cabo Polonio.",
+  "src": "missions.js:95"
+ },
+ {
+  "id": "jefa-1icz0aw19h2",
+  "who": "jefa",
+  "text": "La energía del Uruguay sale de muchos lugares distintos, y en todos hay gente que la cuida. ¡Gracias por viajar con nosotros!",
+  "src": "missions.js:96"
+ },
+ {
+  "id": "jefa-a49cex4ow",
+  "who": "jefa",
+  "text": "¡Capi, completaste la Gira por el Uruguay! El tren te espera para volver cuando quieras.",
+  "src": "viajes.js:128"
+ },
+ {
+  "id": "jefa-1qugfpi1k1e",
+  "who": "jefa",
+  "text": "¡Bienvenido a la estación! El tren de la Gira por el Uruguay sale desde este andén.",
+  "src": "viajes.js:128"
+ },
+ {
+  "id": "jefa-1q7avh1rvic",
+  "who": "jefa",
+  "text": "Hace cuatro viajes: a Rincón del Bonete, la primera gran represa del río Negro; a Fray Bentos, al Valle del Lunarejo y a Cabo Polonio.",
+  "src": "viajes.js:129"
+ },
+ {
+  "id": "jefa-1s96vrkzbbn",
+  "who": "jefa",
+  "text": "En cada lugar hay alguien que te espera con una tarea. Al terminarla, te ponen un sello en el pasaporte. ¡Juntá los cuatro!",
+  "src": "viajes.js:129"
+ },
+ {
+  "id": "laura-8qaadtovlu",
+  "who": "laura",
+  "text": "Esperá a que se haga de noche y mirá hacia el campo del sur: los paisanos cuentan de una luz que anda por ahí…",
+  "src": "arqueo.js:160"
+ },
+ {
+  "id": "laura-uyk6wdfnh0",
+  "who": "laura",
+  "text": "¡Hola, Capi! Soy Laura, arqueóloga. Estudiamos lo que dejaron las personas que vivieron acá hace cientos y miles de años.",
+  "src": "arqueo.js:161"
+ },
+ {
+  "id": "laura-zigq1qbo6b",
+  "who": "laura",
+  "text": "Cuando se construyó la represa, el agua iba a tapar muchos sitios. Entre 1976 y 1978 hubo una misión de rescate de la UNESCO para estudiarlos antes.",
+  "src": "arqueo.js:162"
+ },
+ {
+  "id": "laura-fi07e3lcel",
+  "who": "laura",
+  "text": "Si querés excavar conmigo, elegí la «Expedición arqueológica» en la pantalla de inicio.",
+  "src": "arqueo.js:163"
+ },
+ {
+  "id": "laura-ocpyh51tcw",
+  "who": "laura",
+  "text": "Placa grabada · unos 4.600 años. Lo encontramos en la orilla del lago de Salto Grande.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1nyv1s51wux",
+  "who": "laura",
+  "text": "Una piedra con líneas grabadas. En la zona de Salto Grande aparecieron más de cien piedras así: los arqueólogos las llamaron «placas grabadas». El sitio donde estaban se dató en unos 4.600 años.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1cd0ggb3qln",
+  "who": "laura",
+  "text": "Ese lugar hoy está bajo el agua del lago de la represa. Por eso, entre 1976 y 1978, antes de que se llenara, una misión de la UNESCO hizo un rescate arqueológico en la zona.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1w5faj3o8ah",
+  "who": "laura",
+  "text": "Punta «cola de pescado» · unos 11.000 años. Lo encontramos en la barranca del río Uruguay, al sur de la estación.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1jl2xamej3x",
+  "who": "laura",
+  "text": "Una punta de proyectil con la base en forma de cola de pescado. Son de los primeros cazadores de América, de hace unos 11.000 años.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-isjsrv1jjw",
+  "who": "laura",
+  "text": "En Uruguay aparecen sobre todo en el noroeste, sobre el río Uruguay medio y el río Cuareim. Los rastros humanos más antiguos del país, de unos 11.500 años, se encontraron en Salto en los años setenta.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1wv0fww11w9",
+  "who": "laura",
+  "text": "Hueso de perezoso gigante · fines de la edad de hielo. Lo encontramos en la orilla del arroyo, al norte de la ciudad.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-ptyjfcbav2",
+  "who": "laura",
+  "text": "Un hueso enorme: parte del fémur de un Lestodon, un perezoso gigante que vivía en estas tierras a fines de la última Edad de Hielo.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1l60jtw13xt",
+  "who": "laura",
+  "text": "En el departamento de Salto, a orillas del arroyo Itapebí Grande, apareció un fémur así junto a huesos y piedras trabajadas por los primeros cazadores.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-9i8zxa1u49",
+  "who": "laura",
+  "text": "Bola de boleadora · los últimos miles de años. Lo encontramos en los Potreros de Arerunguá.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-xzbuu91y0l",
+  "who": "laura",
+  "text": "Una piedra redonda y pulida, con una canaleta alrededor para atarla con tientos de cuero: una bola de boleadora. Se tiraba girando, para cazar.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1vlduzu1uw5",
+  "who": "laura",
+  "text": "Las usaban los cazadores-recolectores que vivieron sobre el río Uruguay en los últimos miles de años, junto con cerámica e instrumentos de hueso.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1vw6p631wvc",
+  "who": "laura",
+  "text": "Placas de caparazón de gliptodonte · más de 10.000 años. Lo encontramos en la orilla del arroyo de la pradera.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-r6ex741xk3",
+  "who": "laura",
+  "text": "Placas de hueso de la coraza de un gliptodonte, un pariente gigante del tatú: medía hasta tres metros de largo, pesaba más de una tonelada y su caparazón tenía cientos de placas.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-tbvmqubv4p",
+  "who": "laura",
+  "text": "Uruguay es uno de los lugares donde más fósiles de gliptodonte se encontraron. Muchas veces aparecen después de una lluvia, a orillas de un arroyo: lo correcto es dejarlos donde están y avisar a un museo.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-g36f0u1gbv",
+  "who": "laura",
+  "text": "Piedra con grabados · los últimos miles de años. Lo encontramos en el pie de un cerro chato.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-170glq3vp8c",
+  "who": "laura",
+  "text": "Una piedra con grabados: líneas en zigzag y surcos hechos picoteando la roca con otra piedra más dura.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-14du88i9r2w",
+  "who": "laura",
+  "text": "En el norte del Uruguay hay grabados así en rocas a cielo abierto, hechos por cazadores-recolectores. En el centro del departamento de Salto se encontraron muchos en los últimos años.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-txpncu5yuz",
+  "who": "laura",
+  "text": "Tiesto de cerámica guaraní · cientos de años. Lo encontramos en el campo del sur, donde se metió la luz mala.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1xqhohq176c",
+  "who": "laura",
+  "text": "Un pedazo de olla de barro con la superficie corrugada, marcada apretando el barro con los dedos: así decoraban muchas ollas los guaraníes. Sus restos aparecen en el bajo río Uruguay.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-1qqu3o81651",
+  "who": "laura",
+  "text": "Dice la leyenda que quienes se animaban a cavar donde había aparecido la luz mala encontraban alfarería indígena. La explicación de la ciencia: esas luces pueden ser gases del suelo, como el metano de los bañados, que brillan de noche.",
+  "src": "arqueo.js:183 (tabla)"
+ },
+ {
+  "id": "laura-12rx0yjo64z",
+  "who": "laura",
+  "text": "¡Se metió en la tierra, justo acá! Dice la leyenda que donde aparece la luz mala hay algo enterrado.",
+  "src": "arqueo.js:228"
+ },
+ {
+  "id": "laura-1srna1w1y4b",
+  "who": "laura",
+  "text": "Marqué una cuadrícula. Probá con el pincel, despacito.",
+  "src": "arqueo.js:228"
+ },
+ {
+  "id": "laura-1e8o80i1rd3",
+  "who": "laura",
+  "text": "¡Hola, Capi! Soy Laura, arqueóloga. Este campamento está en la orilla del lago de Salto Grande.",
+  "src": "missions.js:43"
+ },
+ {
+  "id": "laura-1vl0vue1cbg",
+  "who": "laura",
+  "text": "Cuando se construyó la represa, el agua iba a tapar muchos sitios arqueológicos. Entre 1976 y 1978 hubo una misión de rescate de la UNESCO para estudiarlos antes de que se llenara el lago.",
+  "src": "missions.js:44"
+ },
+ {
+  "id": "laura-otc3hz1jaw",
+  "who": "laura",
+  "text": "Hoy vamos a excavar en varios lugares del departamento. Con el pincel, despacio, capa por capa: cuanto más abajo, más antiguo.",
+  "src": "missions.js:45"
+ },
+ {
+  "id": "laura-1otk75517ug",
+  "who": "laura",
+  "text": "Empecemos acá, junto al lago. Los otros sitios están marcados en el mapa (tecla N). Y si ves algo raro… avisame.",
+  "src": "missions.js:46"
+ },
+ {
+  "id": "laura-3r1tiq1r3l",
+  "who": "laura",
+  "text": "¡Qué expedición, Capi! Puntas, huesos, piedras grabadas y cerámica: miles de años de historia debajo de nuestros pies.",
+  "src": "missions.js:91"
+ },
+ {
+  "id": "laura-17oe1lz51f2",
+  "who": "laura",
+  "text": "Y la luz mala nos llevó justo a la cerámica… ¿casualidad? Las leyendas también son parte del patrimonio.",
+  "src": "missions.js:92"
+ },
+ {
+  "id": "laura-133wj491ave",
+  "who": "laura",
+  "text": "Algo importante: si un día encontrás algo así, no lo saques ni te lo lleves. Sacá una foto, marcá el lugar y avisá a un museo. Fuera de su lugar, un objeto pierde casi toda la historia que cuenta.",
+  "src": "missions.js:93"
+ },
+ {
+  "id": "laura-1wwex4u1i8e",
+  "who": "laura",
+  "text": "Te ganaste el atuendo de Arqueólogo, y todo lo que encontraste quedó en la vitrina.",
+  "src": "missions.js:94"
+ },
+ {
+  "id": "laura-1mrfw2u1q5q",
+  "who": "laura",
+  "text": "¡Capi! Sí, Agus me contó de su trabajo. Esta orilla la conozco bien.",
+  "src": "sgrande.js:33"
+ },
+ {
+  "id": "laura-c69hihcm09",
+  "who": "laura",
+  "text": "Antes de llenar el lago, entre 1976 y 1978, hubo una misión de rescate arqueológico de la UNESCO: se excavaron todos los sitios que se pudo, a contrarreloj.",
+  "src": "sgrande.js:33"
+ },
+ {
+  "id": "laura-kr6gxkhawy",
+  "who": "laura",
+  "text": "Se salvó mucho, pero no todo. Hay lugares donde vivió gente hace miles de años que nunca vamos a poder volver a estudiar.",
+  "src": "sgrande.js:33"
+ },
+ {
+  "id": "laura-1rks1q1ufh5",
+  "who": "laura",
+  "text": "El patrimonio no es sólo lo antiguo: las casas, las plazas y los cementerios de Belén, Constitución o Federación también eran historia.",
+  "src": "sgrande.js:33"
+ },
+ {
+  "id": "laura-5byk2q1b1h",
+  "who": "laura",
+  "text": "Siempre se puede. Pero sin aquel rescate hoy no sabríamos casi nada de quienes vivieron en estas costas.",
+  "src": "sgrande.js:34"
+ },
+ {
+  "id": "laura-wamh8j1g66",
+  "who": "laura",
+  "text": "Un pueblo también es su historia. Sin eso, el traslado es a medias.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "laura-1xxhfmnda58",
+  "who": "laura",
+  "text": "Es una postura respetable. La memoria también se cuida en silencio.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "laura-vsgssxy7uf",
+  "who": "laura",
+  "text": "¡Sí! Una bajante es una oportunidad que capaz no se repite en años.",
+  "src": "sgrande.js:164 (tabla)"
+ },
+ {
+  "id": "lucia-1yj2xw611kq",
+  "who": "lucia",
+  "text": "¡Esta noche hay llamadas en el bulevar! La flota eléctrica lleva a la gente al desfile sin echar humo.",
+  "src": "fiestas.js:41"
+ },
+ {
+  "id": "lucia-j5tygqltlh",
+  "who": "lucia",
+  "text": "Hoy los ómnibus van llenos: todo el mundo sale a recorrer edificios históricos.",
+  "src": "fiestas.js:50"
+ },
+ {
+  "id": "lucia-lizodvg3gr",
+  "who": "lucia",
+  "text": "¡Felices fiestas, Capi! Hoy la flota hace horario especial para que todos lleguen a la cena.",
+  "src": "fiestas.js:55"
+ },
+ {
+  "id": "lucia-1hri274tr2q",
+  "who": "lucia",
+  "text": "Esta semana la flota lleva gente a la fiesta criolla de la cuchilla. ¡Bajate en la parada del parque eólico!",
+  "src": "fiestas.js:63"
+ },
+ {
+  "id": "lucia-1j6jhdj1aso",
+  "who": "lucia",
+  "text": "Hoy la flota trabaja hasta tarde: hay gente recorriendo museos toda la noche.",
+  "src": "fiestas.js:70"
+ },
+ {
+  "id": "lucia-1pmek7d1oim",
+  "who": "lucia",
+  "text": "Hoy hay gente que sale de noche a ver a los Reyes en la plaza. La flota hace horario especial.",
+  "src": "fiestas.js:76"
+ },
+ {
+  "id": "lucia-2ymbb7hs42",
+  "who": "lucia",
+  "text": "Con el desfile, la flota desvía por las calles de atrás del bulevar. ¡Atentos en las paradas!",
+  "src": "fiestas.js:82"
+ },
+ {
+  "id": "lucia-51yma71ir2",
+  "who": "lucia",
+  "text": "Los ómnibus eléctricos también son tecnología: al frenar recuperan un poco de energía para la batería.",
+  "src": "fiestas.js:88"
+ },
+ {
+  "id": "lucia-ivyfpr1u23",
+  "who": "lucia",
+  "text": "Capi, hasta ahora sumamos energía limpia. Pero hay otra forma de ayudar a la red: gastar menos sin perder comodidad.",
+  "src": "missions.js:54"
+ },
+ {
+  "id": "lucia-8o9xy2y50n",
+  "who": "lucia",
+  "text": "En el Barrio Sur, pasando el bulevar, tres vecinos te esperan para cambiar sus lamparitas viejas por LED.",
+  "src": "missions.js:55"
+ },
+ {
+  "id": "lucia-hpk47f3dr0",
+  "who": "lucia",
+  "text": "Y pasá por la terminal ahora, al mediodía: quiero cargar los ómnibus cuando sobra sol, y no de noche, cuando todos prenden todo.",
+  "src": "missions.js:56"
+ },
+ {
+  "id": "lucia-5osn47gxy1",
+  "who": "lucia",
+  "text": "¡Hola, Capi! Lucía, de la Terminal del Bulevar. Tengo la flota eléctrica lista para salir, pero los cargadores rápidos están sin potencia.",
+  "src": "missions.js:70"
+ },
+ {
+  "id": "lucia-1stuo471l8o",
+  "who": "lucia",
+  "text": "Y va rápido: en 2025, uno de cada cinco autos 0 km que se vendieron en Uruguay fue eléctrico. El tema es que casi todos enchufan al llegar a casa, justo en la hora pico.",
+  "src": "missions.js:83"
+ },
+ {
+  "id": "lucia-177y97s2p7a",
+  "who": "lucia",
+  "text": "Y cargar en casa de 0 a 7, en el horario valle de UTE, sale casi cinco veces más barato que en la hora pico. Ahorra la familia y descansa la red.",
+  "src": "missions.js:106"
+ },
+ {
+  "id": "lucia-4rg7281l5e",
+  "who": "lucia",
+  "text": "¡Llegó la potencia a los cargadores! Cada ómnibus eléctrico que sale es gasoil que no se quema en la ciudad.",
+  "src": "missions.js:395"
+ },
+ {
+  "id": "lucia-1ykxlgx1bz1",
+  "who": "lucia",
+  "text": "Carga rápida al atardecer y a recorrer la ciudad. ¡Mirá cómo salen!",
+  "src": "missions.js:396"
+ },
+ {
+  "id": "lucia-1xlmxtgcetw",
+  "who": "lucia",
+  "text": "Ya hay potencia. Ahora dale ritmo a los cargadores: es la consola del costado de la terminal, acá al lado.",
+  "src": "missions.js:397"
+ },
+ {
+  "id": "lucia-1klfy77i6f8",
+  "who": "lucia",
+  "text": "¡Exacto! Cargar de madrugada, en el horario valle, aprovecha la energía que sobra y sale más barato.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "lucia-1a7rzoi584m",
+  "who": "lucia",
+  "text": "Mmm, no. A la noche la ciudad ya pide mucho: cargar ahí suma demanda en el peor momento, y es lo más caro.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "lucia-17q309pykzh",
+  "who": "lucia",
+  "text": "Mmm, no. La demanda cambia con la hora: hay horas que sobra y horas pico que falta.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "lucia-1djna8y18tm",
+  "who": "lucia",
+  "text": "Mmm, no. En la hora pico es cuando más cuesta cubrir la demanda; de madrugada sobra viento.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "lucia-1emtx3pfpfd",
+  "who": "lucia",
+  "text": "La respuesta es: «De madrugada, de 0 a 7: sobra energía y es más barato». Cargar de madrugada, en el horario valle, aprovecha la energía que sobra y sale más barato.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "lucia-1f9v4wxu4t2",
+  "who": "lucia",
+  "text": "¡Me dibujaron arriba del ómnibus! Decile a Graciela que los esperamos en la terminal: el internacional los trae en un rato.",
+  "src": "social.js:25"
+ },
+ {
+  "id": "lucia-sszrzj1pbf",
+  "who": "lucia",
+  "text": "No echan humo en la calle, hacen mucho menos ruido y andan con electricidad hecha acá, no con combustible traído de afuera.",
+  "src": "social.js:90"
+ },
+ {
+  "id": "lucia-1xh5n6xrn7b",
+  "who": "lucia",
+  "text": "Cuando sobra energía: al mediodía con mucho sol o de madrugada, cuando la ciudad duerme y gasta poco.",
+  "src": "social.js:90"
+ },
+ {
+  "id": "lucia-pf3loo1vn5",
+  "who": "lucia",
+  "text": "Hay vecinos esperando en las paradas de la Represa de Salto Grande, el Parque Eólico y el Parque Solar. ¿Les avisás que el ómnibus eléctrico ya pasa por ahí?",
+  "src": "social.js:141"
+ },
+ {
+  "id": "lucia-jh32g61kpb",
+  "who": "lucia",
+  "text": "¡Los tres ya viajaron! Con vos de inspector, la línea anda sola. Te ganaste el uniforme.",
+  "src": "social.js:141"
+ },
+ {
+  "id": "mamavieja-1ydz8s87tc3",
+  "who": "mamavieja",
+  "text": "¡Buenas, Capi! ¿Bailamos? La cuerda de tambores ya viene por el bulevar.",
+  "src": "social.js:101"
+ },
+ {
+  "id": "mamavieja-keded01hk0",
+  "who": "mamavieja",
+  "text": "Soy la Mama Vieja, uno de los personajes típicos del candombe. Bailo con el Gramillero y el Escobero delante de los tambores.",
+  "src": "social.js:102"
+ },
+ {
+  "id": "mamavieja-ep3aawdqx4",
+  "who": "mamavieja",
+  "text": "Tres: el chico, que marca el ritmo más agudo; el repique, que se anima a improvisar; y el piano, el más grave, que es la base.",
+  "src": "social.js:103"
+ },
+ {
+  "id": "mamavieja-z6z66q1g3g",
+  "who": "mamavieja",
+  "text": "Las noches de Carnaval la ciudad trasnocha: luces, escenarios y sonido. La red tiene que cubrir esa demanda cuando ya no hay sol, con agua, viento, biomasa y baterías.",
+  "src": "social.js:104"
+ },
+ {
+  "id": "marta-1kyzenrg7a6",
+  "who": "marta",
+  "text": "¡Bienvenido a la visita del Día del Patrimonio! Sumate al grupo, Capi.",
+  "src": "social.js:105"
+ },
+ {
+  "id": "marta-14dg8di7m9",
+  "who": "marta",
+  "text": "Una fiesta de todo el país: un fin de semana al año, museos, edificios y lugares históricos abren sus puertas para que la gente conozca su historia.",
+  "src": "social.js:106"
+ },
+ {
+  "id": "marta-1vkq1l71afy",
+  "who": "marta",
+  "text": "¡Claro! Las represas, las usinas antiguas y hasta los molinos de agua de las estancias cuentan cómo el país fue consiguiendo su energía.",
+  "src": "social.js:107"
+ },
+ {
+  "id": "marta-9qr3d4sqks",
+  "who": "marta",
+  "text": "Muchísimo: el Teatro Larrañaga, que se inauguró en 1882, la Casa de Horacio Quiroga, el Museo del Hombre y la Tecnología y, por supuesto, Energimundo.",
+  "src": "social.js:108"
+ },
+ {
+  "id": "martin-1vlg4qjaj2y",
+  "who": "martin",
+  "text": "Antes de volar, vení que te explico las reglas. ¡Un dron no es un juguete!",
+  "src": "dron.js:291"
+ },
+ {
+  "id": "martin-1adqvqp1oat",
+  "who": "martin",
+  "text": "¡Hola, Capi! Soy Martín, piloto de drones. Inspeccionamos el parque eólico y el solar desde el aire: lo que antes llevaba horas colgado de una cuerda, con el dron se hace en minutos.",
+  "src": "dron.js:298"
+ },
+ {
+  "id": "martin-t7m60xxlpt",
+  "who": "martin",
+  "text": "Pero antes de volar, tres preguntas. Las reglas las pone la DINACIA, la Dirección Nacional de Aviación Civil.",
+  "src": "dron.js:298"
+ },
+ {
+  "id": "martin-1010cg4s4sz",
+  "who": "martin",
+  "text": "¡Perfecto! Ya sabés las reglas. Frené los molinos A, B y C para la inspección: nunca se vuela cerca de un molino que gira.",
+  "src": "dron.js:301"
+ },
+ {
+  "id": "martin-118a46q1mtf",
+  "who": "martin",
+  "text": "Las fallas que buscamos están marcadas en tu pantalla. Algunas sólo se ven con la cámara térmica (T). Para sacar la foto, acercate y apretá E.",
+  "src": "dron.js:301"
+ },
+ {
+  "id": "martin-168lrvk7eov",
+  "who": "martin",
+  "text": "El dron tiene 5 minutos de batería. Si se agota, vuelve solo. ¡Despegá desde la base!",
+  "src": "dron.js:301"
+ },
+ {
+  "id": "martin-19gw8tw1fc2",
+  "who": "martin",
+  "text": "¡Bien! La DINACIA (Resolución 291/2014) pone el techo en 120 metros sobre el suelo. Más arriba vuelan aviones y helicópteros.",
+  "src": "dron.js:306 (tabla)"
+ },
+ {
+  "id": "martin-1vprdq8beji",
+  "who": "martin",
+  "text": "Mmm, no. La DINACIA (Resolución 291/2014) pone el techo en 120 metros sobre el suelo. Más arriba vuelan aviones y helicópteros.",
+  "src": "dron.js:306 (tabla)"
+ },
+ {
+  "id": "martin-1p7a7e37utv",
+  "who": "martin",
+  "text": "¡Bien! Siempre a la vista: se vuela con línea visual directa, de día y con buena visibilidad.",
+  "src": "dron.js:306 (tabla)"
+ },
+ {
+  "id": "martin-1y3717z14z2",
+  "who": "martin",
+  "text": "Mmm, no. Siempre a la vista: se vuela con línea visual directa, de día y con buena visibilidad.",
+  "src": "dron.js:306 (tabla)"
+ },
+ {
+  "id": "martin-fd8i1u1b98",
+  "who": "martin",
+  "text": "¡Bien! Cerca de los aeródromos está prohibido sin autorización: un dron en el camino de un avión es muy peligroso.",
+  "src": "dron.js:306 (tabla)"
+ },
+ {
+  "id": "martin-fcun3a1eri",
+  "who": "martin",
+  "text": "Mmm, no. Cerca de los aeródromos está prohibido sin autorización: un dron en el camino de un avión es muy peligroso.",
+  "src": "dron.js:306 (tabla)"
+ },
+ {
+  "id": "martin-w27c41sqpl",
+  "who": "martin",
+  "text": "Impacto de rayo en la punta de una pala. Las puntas de las palas son lo más alto del parque y atraen los rayos. Por eso llevan un receptor metálico y un cable por dentro que lleva la descarga a tierra.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-zzb5mt2cim",
+  "who": "martin",
+  "text": "Si el rayo quema la punta, hay que repararla antes de que el agua entre en la fibra.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-1zwbbk10hl",
+  "who": "martin",
+  "text": "Erosión del borde de ataque. La punta de una pala gira a más de 250 km/h: la lluvia, el polvo y los bichos la van “lijando”.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-16vgnnmzhzl",
+  "who": "martin",
+  "text": "Con la erosión la pala pierde forma y el molino genera menos. Se repara con resinas y cintas protectoras.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-iy4fapz16n",
+  "who": "martin",
+  "text": "Góndola recalentada. En la góndola están la multiplicadora y el generador. Si un rodamiento se gasta, roza y calienta: la cámara térmica lo ve antes de que se rompa.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-18wfbcf1kvm",
+  "who": "martin",
+  "text": "Eso es mantenimiento predictivo: arreglar antes de que falle.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-18xlfca15kz",
+  "who": "martin",
+  "text": "Panel con punto caliente. Una celda rota o sombreada deja de generar y se calienta: en la foto térmica brilla como una brasa.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-13jr6uv17ok",
+  "who": "martin",
+  "text": "Con drones se revisan miles de paneles en horas, en vez de semanas.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-35xnmre9ta",
+  "who": "martin",
+  "text": "Panel con diodo quemado. Cada panel tiene diodos que dejan pasar la corriente cuando una parte queda a la sombra. Si uno se quema, esa franja del panel se calienta.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-2kt4ym1ofi",
+  "who": "martin",
+  "text": "Desde el suelo no se nota nada: por eso se vuela con cámara térmica.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-1bjm2li179d",
+  "who": "martin",
+  "text": "Conector flojo en la subestación. Un conector mal apretado tiene más resistencia: por ahí pasa mucha corriente y se calienta.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-o16l8u1bnw",
+  "who": "martin",
+  "text": "Si no se ajusta a tiempo puede cortar todo el parque. Desde el dron se ve sin acercarse a la alta tensión.",
+  "src": "dron.js:385 (tabla)"
+ },
+ {
+  "id": "martin-58ff6h1qli",
+  "who": "martin",
+  "text": "¡Bienvenido a la base de drones, Capi! Desde acá se ven el parque eólico y el parque solar.",
+  "src": "missions.js:41"
+ },
+ {
+  "id": "martin-54w376dy01",
+  "who": "martin",
+  "text": "Hoy hacemos una inspección de verdad: buscar fallas desde el aire, algunas con cámara térmica. Vení, que antes de volar hay que saber las reglas.",
+  "src": "missions.js:41"
+ },
+ {
+  "id": "martin-aemkqn1u5x",
+  "who": "martin",
+  "text": "¡Inspección completa, Capi! Seis fallas registradas sin subir a un solo molino.",
+  "src": "missions.js:89"
+ },
+ {
+  "id": "martin-a7ka5d80sb",
+  "who": "martin",
+  "text": "Eso es mantenimiento predictivo: encontrar el problema antes de que rompa algo. Con la cámara térmica se ve lo que el ojo no ve.",
+  "src": "missions.js:89"
+ },
+ {
+  "id": "martin-u2yubs1oaz",
+  "who": "martin",
+  "text": "Ahora, si te animás, hablame para la carrera de drones: doce aros por el parque, contra el reloj.",
+  "src": "missions.js:89"
+ },
+ {
+  "id": "mateo-1g52ye41yze",
+  "who": "mateo",
+  "text": "¡Se oyen los tambores desde la cuchilla, m'hijo! Chico, repique y piano: así suena el candombe.",
+  "src": "fiestas.js:40"
+ },
+ {
+  "id": "mateo-17egtvu1mjc",
+  "who": "mateo",
+  "text": "El rancho, el ombú y los molinos de agua de las estancias también son patrimonio, m'hijo. Cuentan cómo se vivía en el campo.",
+  "src": "fiestas.js:49"
+ },
+ {
+  "id": "mateo-1nmyirj2gty",
+  "who": "mateo",
+  "text": "Acá la Nochebuena cae en pleno verano, m'hijo: la cena se hace en el patio, al fresco.",
+  "src": "fiestas.js:54"
+ },
+ {
+  "id": "mateo-1i4e8gq12z0",
+  "who": "mateo",
+  "text": "¡Llegó la Semana Criolla, m'hijo! Hay desfile de tropillas en el ruedo, al lado de mi rancho, y el payador está junto al fogón.",
+  "src": "fiestas.js:61"
+ },
+ {
+  "id": "mateo-zf2dn11bwm",
+  "who": "mateo",
+  "text": "De noche y en un museo... ¡a mi edad! Igual me voy a dar una vuelta, m'hijo.",
+  "src": "fiestas.js:69"
+ },
+ {
+  "id": "mateo-1d5db7ucnhw",
+  "who": "mateo",
+  "text": "Pasto para los camellos no falta en la cuchilla, m'hijo. ¡Que vengan nomás!",
+  "src": "fiestas.js:75"
+ },
+ {
+  "id": "mateo-1jle6pbwq7h",
+  "who": "mateo",
+  "text": "¡Hoy desfilan las escuelas por el bulevar, m'hijo! Túnica blanca y moña azul, como cuando yo era gurí.",
+  "src": "fiestas.js:81"
+ },
+ {
+  "id": "mateo-d2dr9110qr",
+  "who": "mateo",
+  "text": "Una pila hecha con papas, me dijeron... ¡en mi época las papas eran para el puchero, m'hijo!",
+  "src": "fiestas.js:87"
+ },
+ {
+  "id": "mateo-1u5qwpwqws7",
+  "who": "mateo",
+  "text": "¡Capi, m'hijo! Mirá el cielo del sudeste: se viene una sudestada de las bravas. Viento fuerte, lluvia y río crecido.",
+  "src": "missions.js:74"
+ },
+ {
+  "id": "mateo-1ifdvba1753",
+  "who": "mateo",
+  "text": "Pasó lo peor. Viste cómo es: cuando una fuente se cae, las otras la sostienen. Por eso conviene tener de todo un poco.",
+  "src": "missions.js:103"
+ },
+ {
+  "id": "mateo-1b07pum11ij",
+  "who": "mateo",
+  "text": "¡Buen día, m'hijo! Lindo pampero se largó: viento del sudoeste, fresco y parejo. Justo lo que piden los molinos.",
+  "src": "missions.js:387"
+ },
+ {
+  "id": "mateo-1px457u1b9h",
+  "who": "mateo",
+  "text": "Las cuchillas son lomas largas y suaves: el viento las peina sin tropezar con nada. Por eso los plantamos acá arriba.",
+  "src": "missions.js:388"
+ },
+ {
+  "id": "mateo-1u4ysfo1i79",
+  "who": "mateo",
+  "text": "Después del mantenimiento quedó uno con el freno puesto. Andá a su consola, soltá el freno y sincronizalo con la red. Los teros te marcan dónde hay lío.",
+  "src": "missions.js:389"
+ },
+ {
+  "id": "mateo-11dxfzx1slx",
+  "who": "mateo",
+  "text": "Después del mantenimiento quedaron tres con el freno puesto. Andá a la consola de cada uno y soltá el freno: algunos piden manivela y otros sincronizar con la red. Los teros te marcan dónde hay lío.",
+  "src": "missions.js:389"
+ },
+ {
+  "id": "mateo-1xpsojvyxfv",
+  "who": "mateo",
+  "text": "Con sudestada los molinos se frenan solos si el viento se pasa de fuerte. No es falla: es que se cuidan. Hay que soltarlos cuando afloja la ráfaga.",
+  "src": "missions.js:390"
+ },
+ {
+  "id": "mateo-uasa1a1low",
+  "who": "mateo",
+  "text": "Porque acá arriba el viento corre más fuerte y parejo, sin árboles ni casas que lo frenen.",
+  "src": "social.js:89"
+ },
+ {
+  "id": "mateo-1a7cw221ixs",
+  "who": "mateo",
+  "text": "Los molinos descansan y cubren el agua, el sol o la biomasa. Por eso no conviene depender de una sola fuente.",
+  "src": "social.js:89"
+ },
+ {
+  "id": "mateo-61ztygndx5",
+  "who": "mateo",
+  "text": "Pampa. Si te sigue es porque le caíste bien. Cuando se cansa, vuelve solo al fogón.",
+  "src": "social.js:89"
+ },
+ {
+  "id": "mateo-jef13nb345",
+  "who": "mateo",
+  "text": "Se me escaparon tres ovejas del corral del bajo, al sur del rancho. Arrimate por atrás y van solas para adentro: la tranquera está del lado del rancho.",
+  "src": "social.js:140"
+ },
+ {
+  "id": "mateo-1giz3uw1n8f",
+  "who": "mateo",
+  "text": "¡Las tres adentro! Tenés mano para el campo, m'hijo. Tomá, para que no te falte abrigo en la cuchilla.",
+  "src": "social.js:140"
+ },
+ {
+  "id": "melchor-pwb2i11977",
+  "who": "melchor",
+  "text": "¡Bienvenido, Capi! Somos Melchor, Gaspar y Baltasar. Los camellos ya están descansando.",
+  "src": "social.js:125"
+ },
+ {
+  "id": "melchor-1ffs9ppfwor",
+  "who": "melchor",
+  "text": "Es la noche del 5 de enero. Los chicos dejan los zapatos, con pasto y agua para los camellos, y el 6 de enero a la mañana aparecen los regalos.",
+  "src": "social.js:126"
+ },
+ {
+  "id": "melchor-15xseglrhnk",
+  "who": "melchor",
+  "text": "Así lo cuenta la tradición: nos guió una estrella. Y un consejo de Rey: las estrellas se ven mucho mejor donde no quedan luces prendidas sin necesidad.",
+  "src": "social.js:127"
+ },
+ {
+  "id": "melchor-kh9szq11er",
+  "who": "melchor",
+  "text": "Si llevan pilas, que sean recargables. Y cuando se gastan, las pilas usadas no van a la basura común: los comercios que las venden tienen que recibirlas.",
+  "src": "social.js:128"
+ },
+ {
+  "id": "nico-3yl7711xgf",
+  "who": "nico",
+  "text": "¡Otra vez las seis prendidas! Tenés piernas de turbina, Capi.",
+  "src": "fiestas.js:127"
+ },
+ {
+  "id": "nico-jy0akd1e2i",
+  "who": "nico",
+  "text": "¡Bienvenido a Museos en la Noche, Capi! ¿Te animás con la bicicleta generadora?",
+  "src": "social.js:121"
+ },
+ {
+  "id": "nico-ufiaxg4wdl",
+  "who": "nico",
+  "text": "Una noche al año, en diciembre, museos de todo el país abren en un horario distinto y con entrada libre, con actividades para toda la familia.",
+  "src": "social.js:122"
+ },
+ {
+  "id": "nico-ggzf4b1qt4",
+  "who": "nico",
+  "text": "Al pedalear, un pequeño generador transforma el movimiento en electricidad. Es lo mismo que pasa en una turbina o en un molino, pero con tus piernas.",
+  "src": "social.js:123"
+ },
+ {
+  "id": "nico-1k1cwcp1jcn",
+  "who": "nico",
+  "text": "Pedaleando parejo, unos 100 vatios: alcanza para varias lamparitas LED, pero no para una estufa. ¡Por eso usamos el agua, el viento y el sol!",
+  "src": "social.js:124"
+ },
+ {
+  "id": "operadora-p750en1m87",
+  "who": "operadora",
+  "text": "¡Bienvenido a Rincón del Bonete, Capi! Esta central empezó a mandar energía el 21 de diciembre de 1945: fue la primera gran hidroeléctrica del país.",
+  "src": "viajes.js:31"
+ },
+ {
+  "id": "operadora-1fhw7oeytrd",
+  "who": "operadora",
+  "text": "La proyectó el ingeniero alemán Adolfo Ludin. La Segunda Guerra Mundial frenó la obra de las empresas alemanas, y los ingenieros uruguayos la terminaron con equipos de Estados Unidos.",
+  "src": "viajes.js:32"
+ },
+ {
+  "id": "operadora-oapordxa2o",
+  "who": "operadora",
+  "text": "Atrás del muro está el lago: 1.070 km², el cuerpo de agua dulce más grande de Uruguay. Funciona como una gran batería: guarda agua para generar cuando más falta hace.",
+  "src": "viajes.js:33"
+ },
+ {
+  "id": "operadora-gony931gvt",
+  "who": "operadora",
+  "text": "Hoy tiene cuatro generadores y 152 MW. Río abajo están Baygorria, de 1960, y Palmar, de 1982. ¿Me ayudás a coordinar las tres desde la sala de mando?",
+  "src": "viajes.js:34"
+ },
+ {
+  "id": "operadora-10ziw3v1vse",
+  "who": "operadora",
+  "text": "Y la placa de abajo, de 2009, recuerda a quienes volvieron a poner en marcha los generadores después de la gran crecida de 1959, cuando el agua inundó esta sala.",
+  "src": "viajes.js:110"
+ },
+ {
+  "id": "operadora-1i615ys15we",
+  "who": "operadora",
+  "text": "¡Así se trabaja en cadena! Bonete guarda agua y ayuda a regular las crecidas para las de abajo; Baygorria y Palmar vuelven a usar esa misma agua.",
+  "src": "viajes.js:111"
+ },
+ {
+  "id": "operadora-1fqukqixic8",
+  "who": "operadora",
+  "text": "Entre las tres suman casi 600 MW. Y todo empezó acá, en 1945.",
+  "src": "viajes.js:111"
+ },
+ {
+  "id": "papanoel-c2svqjdg91",
+  "who": "papanoel",
+  "text": "¡Jo, jo, jo! Hola, Capi. Con este calor, el traje rojo pesa más que la bolsa de regalos.",
+  "src": "social.js:109"
+ },
+ {
+  "id": "papanoel-1m4nuzsnq7g",
+  "who": "papanoel",
+  "text": "Este año me muevo en los ómnibus eléctricos de Lucía: me dejan en cada parada sin echar ni un poquito de humo.",
+  "src": "social.js:110"
+ },
+ {
+  "id": "papanoel-mgf5sclbr",
+  "who": "papanoel",
+  "text": "Si son LED, muy poco: alumbran lo mismo que las lamparitas viejas con mucha menos electricidad. Y conviene apagarlas al irse a dormir.",
+  "src": "social.js:111"
+ },
+ {
+  "id": "papanoel-pnsgaz1ipd",
+  "who": "papanoel",
+  "text": "¡Una red cien por ciento renovable todos los días! Y un ventilador para el trineo, que en diciembre acá hace un calor bárbaro.",
+  "src": "social.js:112"
+ },
+ {
+  "id": "pascual-fandmq10ru",
+  "who": "pascual",
+  "text": "¡Bienvenido a la bodega, Capi! Me llamo Pascual, como Don Pascual Harriague, el que hizo famosa esta uva en Salto. Acá todo empieza en la viña: sol, tierra y paciencia.",
+  "src": "social.js:92"
+ },
+ {
+  "id": "pascual-p7k4zwmsb2",
+  "who": "pascual",
+  "text": "Un vasco francés que llegó al Uruguay en 1838 y se quedó en Salto. En La Caballada plantó la uva que la gente llamó «Harriague», y que hoy conocemos como tannat.",
+  "src": "social.js:93"
+ },
+ {
+  "id": "pascual-a2qz4lnvzr",
+  "who": "pascual",
+  "text": "La viña es una fábrica de energía solar: con la luz del sol, las hojas hacen el azúcar de la uva. Y lo que sobra, el orujo y la poda, es biomasa: se puede hacer compost o biogás.",
+  "src": "social.js:94"
+ },
+ {
+  "id": "pascual-1m5nxufmytk",
+  "who": "pascual",
+  "text": "En el Uruguay la uva se cosecha a fines del verano y comienzos del otoño. Ahí hay que andar ligero, ¡la uva no espera!",
+  "src": "social.js:95"
+ },
+ {
+  "id": "payador-ki9c2o1gbu",
+  "who": "payador",
+  "text": "¡Buenas, Capi! Arrímese al fogón, que la guitarra está templada.",
+  "src": "social.js:113"
+ },
+ {
+  "id": "payador-10wc9md1bnw",
+  "who": "payador",
+  "text": "Es poesía improvisada con guitarra. En la payada de contrapunto, dos payadores se contestan en verso, por turnos y sin libreto.",
+  "src": "social.js:114"
+ },
+ {
+  "id": "payador-1ngrwwhy7z8",
+  "who": "payador",
+  "text": "Ahí va, compañero, una décima de mi cosecha:",
+  "src": "social.js:115"
+ },
+ {
+  "id": "payador-zi62ae1hzq",
+  "who": "payador",
+  "text": "la biomasa da su llama,\ny el Capi, que tiene fama,\n¡cuida la red, alma mía!",
+  "src": "social.js:115"
+ },
+ {
+  "id": "payador-1aj2qd412ux",
+  "who": "payador",
+  "text": "Una fiesta de las tradiciones del campo que se hace en Semana de Turismo: desfile de tropillas, fogones, payadores y artesanías. La del Prado, en Montevideo, se hace desde 1925.",
+  "src": "social.js:116"
+ },
+ {
+  "id": "placa-di07tngmvs",
+  "who": "placa",
+  "text": "Central hidroeléctrica y sistema de trasmisión de Rincón del Bonete, 1945. En 2012 el IEEE, la mayor asociación de ingenieros del mundo, la reconoció como un hito de la historia de la ingeniería eléctrica.",
+  "src": "viajes.js:110"
+ },
+ {
+  "id": "placa-161zcw8jw6n",
+  "who": "placa",
+  "text": "Desde aquí la energía viajó 230 km por la primera línea de alta tensión del país hasta Montevideo. Los ingenieros uruguayos la levantaron entre 1944 y 1945.",
+  "src": "viajes.js:110"
+ },
+ {
+  "id": "placa2-b1wotk1vag",
+  "who": "placa2",
+  "text": "¿Quién los hizo, y cuándo? En la Expedición arqueológica, Laura te lo cuenta.",
+  "src": "arqueo.js:168"
+ },
+ {
+  "id": "placa2-m9qv4u16hb",
+  "who": "placa2",
+  "text": "PLANTA SOLAR FOTOVOLTAICA ASAHI",
+  "src": "sgrande.js:132"
+ },
+ {
+  "id": "placa2-r7q6351511",
+  "who": "placa2",
+  "text": "La primera planta solar del Uruguay se inauguró el 15 de marzo de 2013, acá, en el predio de la represa de Salto Grande. Tiene 2.240 paneles y unos 480 kWp.",
+  "src": "sgrande.js:132"
+ },
+ {
+  "id": "placa2-itc7lwah9j",
+  "who": "placa2",
+  "text": "Se construyó con una donación del Gobierno de Japón. “Asahi” quiere decir “sol de la mañana” en japonés.",
+  "src": "sgrande.js:132"
+ },
+ {
+  "id": "placa2-18o95bj1u62",
+  "who": "placa2",
+  "text": "MIRADOR · LO QUE EL AGUA TAPÓ (en la maqueta)",
+  "src": "sgrande.js:133"
+ },
+ {
+  "id": "placa2-1it7tfj1754",
+  "who": "placa2",
+  "text": "Al llenarse el lago de Salto Grande, desde marzo de 1979, quedaron bajo el agua casi el 70 % de Federación y parte de Santa Ana, en Argentina, y partes de Constitución y Belén, en Uruguay.",
+  "src": "sgrande.js:133"
+ },
+ {
+  "id": "placa2-xj310zdbfo",
+  "who": "placa2",
+  "text": "Los cimientos de este lago son una recreación. Los de verdad sólo asoman en las bajantes grandes.",
+  "src": "sgrande.js:133"
+ },
+ {
+  "id": "quiroga-do2uhtb00q",
+  "who": "quiroga",
+  "text": "¡Encontraste los siete secretos de Salto, y a los animales de mis cuentos! Te ganaste el atuendo de Explorador de la selva: sombrero de paja, pañuelo y morral, para andar por el monte.",
+  "src": "secretos.js:124"
+ },
+ {
+  "id": "quiroga-8058ig1hfy",
+  "who": "quiroga",
+  "text": "¡Hola! Soy Horacio Quiroga. Nací acá, en Salto, el 31 de diciembre de 1878. Esta casa quinta era de mi familia; hoy es museo y centro cultural. Pasá, preguntame lo que quieras.",
+  "src": "social.js:98"
+ },
+ {
+  "id": "quiroga-1i2yuz21uxv",
+  "who": "quiroga",
+  "text": "La casa de la familia de Horacio Quiroga es museo y centro cultural, y Monumento Histórico Nacional.",
+  "src": "ui.js:29"
+ },
+ {
+  "id": "rosa-e67k0yhrzc",
+  "who": "rosa",
+  "text": "Para las fiestas no falta la ensalada de frutas, ¡y las naranjas de Salto le dan el toque!",
+  "src": "fiestas.js:57"
+ },
+ {
+  "id": "rosa-zeigv44taa",
+  "who": "rosa",
+  "text": "¡Bienvenido al naranjal! Salto es tierra de citrus, y esta cosecha viene dulce.",
+  "src": "social.js:96"
+ },
+ {
+  "id": "rosa-17d15hl1em0",
+  "who": "rosa",
+  "text": "Por el clima templado y la tierra del litoral: acá las naranjas y las mandarinas se dan muy bien.",
+  "src": "social.js:96"
+ },
+ {
+  "id": "rosa-8b1vdw16lv",
+  "who": "rosa",
+  "text": "¡Claro! El riego y el empaque usan electricidad. Y el árbol hace lo suyo con la energía más vieja de todas: la del sol.",
+  "src": "social.js:96"
+ },
+ {
+  "id": "secreto-2ss72d1451",
+  "who": "secreto",
+  "text": "La luz se apagó y se metió en la tierra. Dicen los paisanos que donde aparece la luz mala hay algo enterrado…",
+  "src": "arqueo.js:229"
+ },
+ {
+  "id": "secreto-sgklnu1nmk",
+  "who": "secreto",
+  "text": "La ciencia dice que esas luces pueden ser gases del suelo que brillan de noche. ¿Querés saber qué hay abajo? Probá la Expedición arqueológica.",
+  "src": "arqueo.js:229"
+ },
+ {
+  "id": "secreto-i6aj07c4wk",
+  "who": "secreto",
+  "text": "Tres flamencos bailan en la arena… ¡con medias de colores!",
+  "src": "secretos.js:13"
+ },
+ {
+  "id": "secreto-myqpwabpco",
+  "who": "secreto",
+  "text": "Es un guiño a «Las medias de los flamencos», de los Cuentos de la selva (1918) de Horacio Quiroga: el cuento que explica por qué los flamencos tienen las patas coloradas.",
+  "src": "secretos.js:14"
+ },
+ {
+  "id": "secreto-r3u9vz1tfg",
+  "who": "secreto",
+  "text": "Una tortuga gigante camina despacito por la banquina de la ruta 3, con un hombre dormido sobre el caparazón.",
+  "src": "secretos.js:16"
+ },
+ {
+  "id": "secreto-e47ij42p4t",
+  "who": "secreto",
+  "text": "«La tortuga gigante», de los Cuentos de la selva: una tortuga carga, muy despacio y sin descansar, hasta Buenos Aires al hombre enfermo que antes la había salvado.",
+  "src": "secretos.js:17"
+ },
+ {
+  "id": "secreto-auxx8r1nux",
+  "who": "secreto",
+  "text": "Un loro sin plumas, ¡pelado!, cuida un cajón de naranjas.",
+  "src": "secretos.js:19"
+ },
+ {
+  "id": "secreto-7teubtm83x",
+  "who": "secreto",
+  "text": "«El loro pelado», de los Cuentos de la selva: un loro que se quedó sin plumas después de escaparse de un tigre.",
+  "src": "secretos.js:20"
+ },
+ {
+  "id": "secreto-1cs82i91clh",
+  "who": "secreto",
+  "text": "Una abeja duerme la siesta en una flor del jardín de Quiroga…",
+  "src": "secretos.js:22"
+ },
+ {
+  "id": "secreto-6b74tj1f5m",
+  "who": "secreto",
+  "text": "«La abeja haragana», de los Cuentos de la selva: una abeja que no quería trabajar aprende, en una noche muy difícil, por qué importa el trabajo de todas.",
+  "src": "secretos.js:23"
+ },
+ {
+  "id": "secreto-1kjxzhi44bz",
+  "who": "secreto",
+  "text": "¡Un carpincho de oro en lo alto del cerro chato! Nadie sabe quién lo dejó acá…",
+  "src": "secretos.js:26"
+ },
+ {
+  "id": "secreto-yfdck31so8",
+  "who": "secreto",
+  "text": "Dicen que lo pusieron los primeros guardianes de la matriz verde, para quien se animara a subir hasta el mirador. ¿Será cierto?",
+  "src": "secretos.js:27"
+ },
+ {
+  "id": "secreto-1kxyb5u1p11",
+  "who": "secreto",
+  "text": "Una botella con un mensaje adentro. Dice así:",
+  "src": "secretos.js:29"
+ },
+ {
+  "id": "secreto-1wfhyyt1t8q",
+  "who": "secreto",
+  "text": "«En esta maqueta hay siete secretos: unos flamencos que bailan de noche, una tortuga que va despacio a Buenos Aires, un loro sin plumas entre las naranjas, una abeja dormida en un jardín famoso, una luz que anda por el campo, un carpincho que brilla en lo alto… y esta botella.»",
+  "src": "secretos.js:30"
+ },
+ {
+  "id": "sofi-65j04f1ve5",
+  "who": "sofi",
+  "text": "En las fiestas las termas se llenan de turistas: el agua calentita gusta hasta en verano.",
+  "src": "fiestas.js:58"
+ },
+ {
+  "id": "sofi-1czlg931kif",
+  "who": "sofi",
+  "text": "¡Pasá! El agua de las termas sale calentita todo el año.",
+  "src": "social.js:99"
+ },
+ {
+  "id": "sofi-1wvngtaa554",
+  "who": "sofi",
+  "text": "Viene de muy hondo, del Acuífero Guaraní: ahí abajo las rocas la calientan antes de que suba.",
+  "src": "social.js:99"
+ },
+ {
+  "id": "sofi-15159cu1yrg",
+  "who": "sofi",
+  "text": "Es calor de la Tierra y se llama geotermia. Acá lo usamos para bañarnos, no para generar electricidad.",
+  "src": "social.js:99"
+ },
+ {
+  "id": "valeria-exyvd79ia1",
+  "who": "valeria",
+  "text": "En Carnaval la ciudad trasnocha y la demanda de la noche sube. Hay que tener la red bien afinada.",
+  "src": "fiestas.js:42"
+ },
+ {
+  "id": "valeria-1op3etu1n0u",
+  "who": "valeria",
+  "text": "Hoy es el Día del Patrimonio. Las represas y las centrales también son parte de nuestra historia.",
+  "src": "fiestas.js:47"
+ },
+ {
+  "id": "valeria-16bamuvdqhb",
+  "who": "valeria",
+  "text": "Las luces del arbolito son LED: alumbran lo mismo gastando mucha menos energía.",
+  "src": "fiestas.js:53"
+ },
+ {
+  "id": "valeria-1x4kxs8rmo0",
+  "who": "valeria",
+  "text": "En Semana de Turismo media ciudad sale de paseo. Igual la red no descansa: alguien tiene que cuidar los 50 Hz.",
+  "src": "fiestas.js:62"
+ },
+ {
+  "id": "valeria-z3znsg1ihh",
+  "who": "valeria",
+  "text": "Esta noche los museos abren hasta tarde y gratis. La red les da luz con energía renovable.",
+  "src": "fiestas.js:67"
+ },
+ {
+  "id": "valeria-8zomab1dkp",
+  "who": "valeria",
+  "text": "Si los Reyes traen juguetes a pilas, mejor que sean recargables. Y las pilas usadas no van a la basura común.",
+  "src": "fiestas.js:74"
+ },
+ {
+  "id": "valeria-kukq1n1tom",
+  "who": "valeria",
+  "text": "La mayor parte de la electricidad del país sale de recursos propios: el agua, el viento, el sol y la biomasa.",
+  "src": "fiestas.js:80"
+ },
+ {
+  "id": "valeria-rdpy9j193i",
+  "who": "valeria",
+  "text": "En el despacho usamos ciencia todos los días: pronósticos de viento, de sol y de lluvia para saber cuánta energía va a haber.",
+  "src": "fiestas.js:86"
+ },
+ {
+  "id": "valeria-1cmvue7irhd",
+  "who": "valeria",
+  "text": "¡Hola, Capi! Soy Valeria, del Centro de Control. Está cayendo la tarde y la ciudad gasta mucho respaldo fósil.",
+  "src": "missions.js:51"
+ },
+ {
+  "id": "valeria-17u34otr4gt",
+  "who": "valeria",
+  "text": "Estás al lado de un molino que quedó frenado, justo con este viento. Acercate a la consola con la luz roja, soltá el freno y después conectá el transformador del parque.",
+  "src": "missions.js:52"
+ },
+ {
+  "id": "valeria-yf8ufyer0v",
+  "who": "valeria",
+  "text": "¡Capi! Acá Valeria, desde el Centro de Control. La ciudad está funcionando casi toda con respaldo térmico fósil: menos de un 20 % de la energía es renovable.",
+  "src": "missions.js:58"
+ },
+ {
+  "id": "valeria-1tg92cy4r19",
+  "who": "valeria",
+  "text": "Mirá la barra de arriba: Generación contra Demanda, en megavatios. Cuando lo renovable no alcanza, entra el respaldo fósil y la frecuencia se aparta de los 50,0 Hz.",
+  "src": "missions.js:59"
+ },
+ {
+  "id": "valeria-c3vd4918xn",
+  "who": "valeria",
+  "text": "Entró un frente de pampero y tenemos molinos frenados. Buscá a Don Mateo en la entrada de las cuchillas, al este. La flecha amarilla del minimapa te guía.",
+  "src": "missions.js:61"
+ },
+ {
+  "id": "valeria-bzghgbryya",
+  "who": "valeria",
+  "text": "Llovió fuerte en la cuenca alta y el caudal del río viene creciendo. Y al mediodía las fábricas piden más energía.",
+  "src": "missions.js:63"
+ },
+ {
+  "id": "valeria-1m8dk4u1y9r",
+  "who": "valeria",
+  "text": "Andá a la represa de Salto Grande, al norte, sobre el río Uruguay. La compartimos con Argentina: cada país tiene su central en su orilla y la nuestra es la del lado este.",
+  "src": "missions.js:64"
+ },
+ {
+  "id": "valeria-abt4v8k1xi",
+  "who": "valeria",
+  "text": "Hay compuertas abiertas de más: tiramos agua sin turbinarla. Regulá el vertedero y después sincronizá la Turbina 3.",
+  "src": "missions.js:65"
+ },
+ {
+  "id": "valeria-1qk86ja10io",
+  "who": "valeria",
+  "text": "Una nube de polvo cubrió el Parque Solar, al norte, y descalibró los seguidores. Podés llegar por la calle del Barrio Jardín o por el puente del arroyo.",
+  "src": "missions.js:67"
+ },
+ {
+  "id": "valeria-dmy391zea7",
+  "who": "valeria",
+  "text": "Limpiá y reorientá las matrices, habilitá el Banco de Baterías y cargalo antes de las 18:30, cuando se nos va el sol.",
+  "src": "missions.js:68"
+ },
+ {
+  "id": "valeria-1iq1n01oow",
+  "who": "valeria",
+  "text": "Y justo afloja el viento al atardecer. Necesitamos respaldo firme: la Planta de Biomasa, al este de la ciudad.",
+  "src": "missions.js:71"
+ },
+ {
+  "id": "valeria-xviy4fgp5v",
+  "who": "valeria",
+  "text": "Cargá chips del acopio forestal, encendé la caldera con su secuencia de arranque y enrutá la potencia hasta la terminal.",
+  "src": "missions.js:72"
+ },
+ {
+  "id": "valeria-o6y4ba1p6u",
+  "who": "valeria",
+  "text": "Ya la tenemos encima. Con ráfagas tan fuertes un molino se frenó solo para protegerse, y un rayo hizo saltar el transformador del parque.",
+  "src": "missions.js:75"
+ },
+ {
+  "id": "valeria-13folxp1q8u",
+  "who": "valeria",
+  "text": "Además las nubes taparon el sol y el embalse sube rápido: hay que volver a regular la compuerta 3. Las baterías aguantan mientras tanto, pero no para siempre.",
+  "src": "missions.js:76"
+ },
+ {
+  "id": "valeria-1kjiykk1lpd",
+  "who": "valeria",
+  "text": "Capi, casi toda la electricidad de Uruguay ya sale del agua, el viento, el sol y la biomasa. Pero los autos, los camiones y muchas fábricas todavía queman combustible traído de afuera.",
+  "src": "missions.js:81"
+ },
+ {
+  "id": "valeria-kya14fe7by",
+  "who": "valeria",
+  "text": "Cambiar eso es lo que en Uruguay llaman la segunda transición energética. Se apoya en dos patas: la movilidad eléctrica y el hidrógeno verde.",
+  "src": "missions.js:82"
+ },
+ {
+  "id": "valeria-2xl5ept7e9",
+  "who": "valeria",
+  "text": "Andá al Barrio Sur y programá tres cargadores para que carguen de madrugada. Después, a la planta de hidrógeno verde, al sur de la biomasa: hay que aprovechar el viento que sobra de noche.",
+  "src": "missions.js:84"
+ },
+ {
+  "id": "valeria-18r2ddmivs",
+  "who": "valeria",
+  "text": "Queda la prueba grande: la hora pico nocturna, sin sol. Cuando estés listo, vení a verme al Centro de Control, en la subestación de la ciudad.",
+  "src": "missions.js:86"
+ },
+ {
+  "id": "valeria-st7vry1vrk",
+  "who": "valeria",
+  "text": "¡Eso es! La energía del viento ya llega a la ciudad. En Uruguay, el viento da un tercio de la electricidad: en 2025 fue el 34 %.",
+  "src": "missions.js:97"
+ },
+ {
+  "id": "valeria-5t07771udi",
+  "who": "valeria",
+  "text": "La demanda de la ciudad bajó un 6 % y los ómnibus cargaron con sol del mediodía. La energía más limpia es la que no hace falta generar.",
+  "src": "missions.js:98"
+ },
+ {
+  "id": "valeria-v9vexucwyk",
+  "who": "valeria",
+  "text": "¡Bien ahí! El parque eólico ya inyecta energía. El viento rinde muchísimo, pero es variable: cuando afloja, alguien tiene que cubrir.",
+  "src": "missions.js:99"
+ },
+ {
+  "id": "valeria-bsucic12z2",
+  "who": "valeria",
+  "text": "Embalse estable y tres turbinas en línea. El agua es nuestra energía de base: constante y regulable.",
+  "src": "missions.js:100"
+ },
+ {
+  "id": "valeria-1noelgsi6ah",
+  "who": "valeria",
+  "text": "Exacto: viento y agua se complementan. Ahora nos falta el sol.",
+  "src": "missions.js:100"
+ },
+ {
+  "id": "valeria-1knt73uyuj6",
+  "who": "valeria",
+  "text": "Baterías cargadas. El sol del mediodía queda guardado para la noche: eso es mover energía en el tiempo.",
+  "src": "missions.js:101"
+ },
+ {
+  "id": "valeria-fksbalajot",
+  "who": "valeria",
+  "text": "Biomasa firme y transporte eléctrico en marcha. Desde ahora podés tomar el ómnibus en cualquier parada para viajar rápido entre sectores.",
+  "src": "missions.js:102"
+ },
+ {
+  "id": "valeria-14hppod1rz7",
+  "who": "valeria",
+  "text": "Red estable en plena sudestada. Eso se llama una matriz diversificada, Capi.",
+  "src": "missions.js:103"
+ },
+ {
+  "id": "valeria-f8t8pt3oja",
+  "who": "valeria",
+  "text": "Mirá la noche que pasó: los autos cargaron de madrugada con el viento que sobraba, y la hora pico quedó libre para la ciudad.",
+  "src": "missions.js:105"
+ },
+ {
+  "id": "valeria-potcf31a1z",
+  "who": "valeria",
+  "text": "El hidrógeno guarda ese viento para mover camiones pesados en viajes largos, donde las baterías se quedan cortas. En Fray Bentos, el proyecto Kahirós es el primero del país: hidrógeno hecho con el sol para seis camiones que llevan madera.",
+  "src": "missions.js:107"
+ },
+ {
+  "id": "valeria-1xwo7kw1ve5",
+  "who": "valeria",
+  "text": "Capi, en nombre de toda la ciudad: gracias. Esta noche la matriz fue verde de punta a punta. El micrófono es tuyo.",
+  "src": "missions.js:112"
+ },
+ {
+  "id": "valeria-varv1x1aes",
+  "who": "valeria",
+  "text": "Es la noche del festival en el bulevar: demanda máxima histórica y cero megavatios solares.",
+  "src": "missions.js:401"
+ },
+ {
+  "id": "valeria-17ytwfx1sw3",
+  "who": "valeria",
+  "text": "Terminó el mantenimiento de la Turbina 4, así que la represa va a pleno. Tenés agua, biomasa, baterías y las ráfagas de la noche.",
+  "src": "missions.js:402"
+ },
+ {
+  "id": "valeria-1wba4jf9qdl",
+  "who": "valeria",
+  "text": "Abrí el panel de red con Tab y pasá las baterías a Automático. Después aguantá un minuto y medio al 100 % renovable: si algo falla, las baterías te dan margen mientras lo arreglás.",
+  "src": "missions.js:403"
+ },
+ {
+  "id": "valeria-1vpjb301cv1",
+  "who": "valeria",
+  "text": "Abrí el panel de red con Tab y pasá las baterías a Automático. Después aguantá dos minutos al 100 % renovable: si algo falla, las baterías te dan margen mientras lo arreglás.",
+  "src": "missions.js:403"
+ },
+ {
+  "id": "valeria-106gr8y1hhx",
+  "who": "valeria",
+  "text": "¿Listo? ¡Arranca la hora pico!",
+  "src": "missions.js:404"
+ },
+ {
+  "id": "valeria-6j7u00beli",
+  "who": "valeria",
+  "text": "Buena: el agua guardada es como una batería gigante. Eso sí, si no llueve, esa reserva no se repone sola.",
+  "src": "missions.js:417"
+ },
+ {
+  "id": "valeria-f4cw1tb2bf",
+  "who": "valeria",
+  "text": "Buena: las baterías responden al instante. Eso sí, alcanzan para un par de horas, así que hay que usarlas justo en el pico.",
+  "src": "missions.js:417"
+ },
+ {
+  "id": "valeria-o6snz21egq",
+  "who": "valeria",
+  "text": "Buena: la biomasa no depende del clima. Eso sí, hay que tener los chips acopiados de antemano.",
+  "src": "missions.js:417"
+ },
+ {
+  "id": "valeria-8j8j9bh0ew",
+  "who": "valeria",
+  "text": "En un año seco no hay una sola respuesta: por eso conviene tener varias fuentes y combinarlas.",
+  "src": "missions.js:417"
+ },
+ {
+  "id": "valeria-1hyh1bcwakm",
+  "who": "valeria",
+  "text": "Todo listo. Ahora mirá qué pasa esta madrugada: adelanto el reloj hasta la medianoche y lo pongo en cámara rápida. Seguí la barra de arriba y las luces de los cargadores.",
+  "src": "missions.js:438"
+ },
+ {
+  "id": "valeria-7fqz3o1lof",
+  "who": "valeria",
+  "text": "Entró el respaldo fósil demasiado tiempo y perdimos el 100 % renovable. Tranquilo: reparé las fallas y recargué las baterías.",
+  "src": "missions.js:474"
+ },
+ {
+  "id": "valeria-xjrln71awa",
+  "who": "valeria",
+  "text": "Un consejo: las baterías son tu margen. Arreglá cada falla antes de que se vacíen. Vení a verme cuando quieras intentarlo de nuevo.",
+  "src": "missions.js:474"
+ },
+ {
+  "id": "valeria-1dxi9p719eq",
+  "who": "valeria",
+  "text": "Se nos fue el sol antes de completar la carga. No pasa nada: mañana sale de nuevo. Adelanto el reloj y seguimos donde quedamos.",
+  "src": "missions.js:524"
+ },
+ {
+  "id": "valeria-bswg0d1k7z",
+  "who": "valeria",
+  "text": "¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Así se maneja una red 100 % renovable.",
+  "src": "missions.js:546"
+ },
+ {
+  "id": "valeria-9hhzpz1a6h",
+  "who": "valeria",
+  "text": "¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Vení a la Plaza Artigas: te armamos un escenario y te estamos esperando todos.",
+  "src": "missions.js:548"
+ },
+ {
+  "id": "valeria-1qgebu31ame",
+  "who": "valeria",
+  "text": "Cuidaste el agua primero, y el viento tardó un poco más en volver. Y la ciudad no necesitó respaldo fósil.",
+  "src": "missions.js:557"
+ },
+ {
+  "id": "valeria-wjxc2s7ru6",
+  "who": "valeria",
+  "text": "Recuperaste potencia rápido, aunque el embalse siguió perdiendo agua un rato. Y la ciudad no necesitó respaldo fósil.",
+  "src": "missions.js:557"
+ },
+ {
+  "id": "valeria-64qamc18zb",
+  "who": "valeria",
+  "text": "¡Exacto! El viento es variable: cuando afloja, producen menos y otras fuentes cubren la diferencia.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-s6d4ug1oz5",
+  "who": "valeria",
+  "text": "¡Exacto! El viento y el agua se complementan: cuando sopla, se guarda agua; cuando afloja, se turbina.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-bw619j187i",
+  "who": "valeria",
+  "text": "¡Exacto! Las baterías mueven energía en el tiempo: guardan lo que sobra al mediodía para la noche.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-s4eyzpco24",
+  "who": "valeria",
+  "text": "¡Exacto! La biomasa da energía firme: la caldera hace vapor con restos de madera, haya o no viento y sol.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-ikla5iycem",
+  "who": "valeria",
+  "text": "¡Exacto! La energía más limpia es la que no hace falta generar: el LED da la misma luz con mucho menos.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-ihs5lp1i8m",
+  "who": "valeria",
+  "text": "¡Exacto! Con varias fuentes distintas, si una se cae, las otras la sostienen: eso es una matriz diversificada.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-11f72a51n9q",
+  "who": "valeria",
+  "text": "¡Exacto! En la hora pico la ciudad pide más y no hay sol: hay que combinar agua, viento, biomasa y baterías.",
+  "src": "preguntas.js:81 (tabla)"
+ },
+ {
+  "id": "valeria-facu6816ls",
+  "who": "valeria",
+  "text": "Mmm, no. Los molinos no guardan energía: lo que generan va a la red en ese mismo momento.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-3alwzqmjvp",
+  "who": "valeria",
+  "text": "Mmm, no. Es al revés: con menos viento las palas giran menos y el molino produce menos.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-18et86qbpm4",
+  "who": "valeria",
+  "text": "Mmm, no. El transformador solo sube la tensión para mandar la energía lejos; no la produce.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-jbvin5ugiw",
+  "who": "valeria",
+  "text": "La respuesta es: «Baja, y otras fuentes, como el agua, tienen que cubrir». El viento es variable: cuando afloja, producen menos y otras fuentes cubren la diferencia.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-10yhcou1vv3",
+  "who": "valeria",
+  "text": "Mmm, no. El agua que sale por el vertedero no pasa por las turbinas: se pierde sin generar.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-ycnfguji0w",
+  "who": "valeria",
+  "text": "Mmm, no. La represa sí se regula: se puede turbinar más o menos agua según lo que haga falta.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-pzz0yely7e",
+  "who": "valeria",
+  "text": "Mmm, no. El agua del embalse no se pierde: es energía guardada para usar después.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-cbkv5ke65k",
+  "who": "valeria",
+  "text": "La respuesta es: «Turbinar menos y guardar agua para cuando afloje el viento». El viento y el agua se complementan: cuando sopla, se guarda agua; cuando afloja, se turbina.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1rcocuh1lfg",
+  "who": "valeria",
+  "text": "Mmm, no. Las baterías no generan: guardan energía que hicieron otros.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1yokhcpqzvh",
+  "who": "valeria",
+  "text": "Mmm, no. De noche los paneles casi no producen: la luz de la luna es muy débil.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-2huaxo1t2p",
+  "who": "valeria",
+  "text": "Mmm, no. Eso lo hace el transformador. La batería guarda energía para usarla más tarde.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-3npbohbyvb",
+  "who": "valeria",
+  "text": "La respuesta es: «Para guardar el sol del mediodía y usarlo de noche». Las baterías mueven energía en el tiempo: guardan lo que sobra al mediodía para la noche.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1ohr0v51rzj",
+  "who": "valeria",
+  "text": "Mmm, no. La madera no guarda el viento: la planta quema restos de madera para hacer vapor.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1n9o65hfajc",
+  "who": "valeria",
+  "text": "Mmm, no. Los ómnibus eléctricos usan energía de la red; no la producen.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-3szvl7wi6p",
+  "who": "valeria",
+  "text": "Mmm, no. La biomasa usa restos de madera, no petróleo: por eso es renovable.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-2f0ly4mn92",
+  "who": "valeria",
+  "text": "La respuesta es: «Porque quema restos de madera y genera cuando se la necesita». La biomasa da energía firme: la caldera hace vapor con restos de madera, haya o no viento y sol.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1rtibmiycxj",
+  "who": "valeria",
+  "text": "Mmm, no. Todo lo que se consume hay que generarlo en ese momento: si se gasta menos, se genera menos.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-11934hw1g9z",
+  "who": "valeria",
+  "text": "Mmm, no. El LED sí usa electricidad, pero mucho menos que una lamparita vieja.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1qsgrgz1atv",
+  "who": "valeria",
+  "text": "Mmm, no. Además de durar más, el LED gasta mucha menos energía para dar la misma luz.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1ukb4e6dqu0",
+  "who": "valeria",
+  "text": "La respuesta es: «La misma luz, gastando mucha menos energía». La energía más limpia es la que no hace falta generar: el LED da la misma luz con mucho menos.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1e862o5nqc7",
+  "who": "valeria",
+  "text": "Mmm, no. Con ráfagas muy fuertes, el molino se frena solo para protegerse.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-spxjldfj5q",
+  "who": "valeria",
+  "text": "Mmm, no. La ciudad siguió pidiendo energía: las luces, las heladeras y el hospital no se apagan.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-2jqkym1can",
+  "who": "valeria",
+  "text": "Mmm, no. Sin agua no hay hidráulica: siempre hace falta algo que mueva la turbina.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-13wpm9t8s4x",
+  "who": "valeria",
+  "text": "La respuesta es: «Porque otras fuentes y las baterías la sostuvieron». Con varias fuentes distintas, si una se cae, las otras la sostienen: eso es una matriz diversificada.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1oeaydlh9on",
+  "who": "valeria",
+  "text": "Mmm, no. Los molinos andan a cualquier hora si hay viento.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-172rfm01rjh",
+  "who": "valeria",
+  "text": "Mmm, no. Las baterías sirven justamente de noche: devuelven lo que guardaron con sol.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-1cx334bdnux",
+  "who": "valeria",
+  "text": "Mmm, no. Es al revés: en la hora pico la ciudad pide más que en todo el día.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-ukwaamusp3",
+  "who": "valeria",
+  "text": "La respuesta es: «Porque de noche se pide mucho y no hay sol». En la hora pico la ciudad pide más y no hay sol: hay que combinar agua, viento, biomasa y baterías.",
+  "src": "preguntas.js:87 (tabla)"
+ },
+ {
+  "id": "valeria-glivrzum3l",
+  "who": "valeria",
+  "text": "Antes de la fiesta, un repaso de dos preguntas de lo que hiciste hoy. ¿Te acordás?",
+  "src": "preguntas.js:96"
+ },
+ {
+  "id": "valeria-185hurq1myt",
+  "who": "valeria",
+  "text": "Es el pulso de la red. Si se genera menos de lo que se consume, baja; si sobra, sube. Mi trabajo es mantenerlo clavado en 50.",
+  "src": "social.js:91"
+ },
+ {
+  "id": "valeria-15ouhr1mh2d",
+  "who": "valeria",
+  "text": "Para los ratos en que lo renovable no alcanza. Cuanto mejor combinamos agua, viento, sol y biomasa, menos hay que prenderlo.",
+  "src": "social.js:91"
+ },
+ {
+  "id": "valeria-bdsj7f1ey1",
+  "who": "valeria",
+  "text": "Necesito tres lecturas para el informe: los medidores de la Plaza Artigas, de la costanera y del bulevar. Son los postes blancos con reloj.",
+  "src": "social.js:142"
+ },
+ {
+  "id": "valeria-19viwbr1m8l",
+  "who": "valeria",
+  "text": "Lecturas recibidas. ¿Ves? La ciudad no gasta igual en todos lados ni a toda hora: por eso miramos la demanda todo el tiempo. Tomá, ya sos del equipo de control.",
+  "src": "social.js:142"
+ }
+]

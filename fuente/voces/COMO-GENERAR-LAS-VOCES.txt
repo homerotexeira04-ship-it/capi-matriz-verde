@@ -1,0 +1,51 @@
+CÓMO GENERAR LAS VOCES DE LOS PERSONAJES (gratis, con Gemini de Google)
+==========================================================================
+
+Lo que hace: cada frase de cada personaje se graba una sola vez como audio.
+Esos audios viajan con el juego, así que suenan igual en cualquier
+computadora y sin internet.
+
+1. SACAR LA CLAVE GRATUITA (una sola vez)
+   - Entrá a https://aistudio.google.com con tu cuenta de Google.
+   - Botón "Get API key" (Obtener clave de API) > "Create API key".
+   - Copiala. No se la pases a nadie: es como una contraseña.
+   - No hace falta poner tarjeta: usá el nivel gratuito.
+
+2. ABRIR EL GENERADOR
+   - Doble clic en generador-voces.html (se abre en Chrome).
+   - Pegá la clave arriba. Si querés, marcá "recordar en esta computadora".
+   - La clave solo se manda a Google; no sale de tu computadora a otro lado.
+
+3. PROBAR LAS VOCES ANTES DE GENERAR TODO
+   - A la izquierda está el reparto. Elegí un personaje y apretá
+     "Probar con la primera frase".
+   - Si no te convence, cambiá la voz (lista de 30) o corregí el texto de
+     "Cómo habla". Ese texto se le manda a Gemini con cada frase.
+   - Sugerencia: probá primero Don Mateo, el payador, Valeria, Capi y Doña
+     Elsa, que son los más distintos entre sí.
+
+4. GENERAR
+   - "Generar todo lo que falta" va frase por frase.
+   - Google tiene un límite gratuito por minuto y por día. Si se alcanza el
+     de la hora, el generador espera solo. Si se termina el del día, se
+     detiene: lo hecho queda guardado en Chrome. Al otro día abrís el mismo
+     archivo y seguís.
+   - Cada frase se puede escuchar (▶) y rehacer si salió mal.
+   - Si cambiás la voz o la descripción de un personaje, sus frases ya
+     hechas quedan marcadas "voz vieja" y se rehacen en la próxima tanda,
+     para que no queden dos voces distintas en el mismo personaje.
+
+5. MANDARME LOS AUDIOS
+   - "Descargar audios (.zip)" junta las frases listas en voces-capi.zip.
+   - Mandame ese zip: yo recorto los silencios, emparejo el volumen, los
+     paso a MP3 liviano y los meto en el juego, el kiosco y la página.
+   - Se puede mandar de a partes: lo que ya está en el juego no se pierde.
+
+Notas
+- Las frases que el juego arma en el momento (con números o nombres que
+  cambian) no se pueden grabar de antemano: esas se muestran escritas, sin
+  voz, salvo que el visitante apriete "Leer".
+- Si cambio un texto del juego, esa frase pide audio nuevo: te paso un
+  generador actualizado y genera solo lo que falta.
+- Revisá los términos de uso de Gemini antes de exhibir el juego en el
+  museo (aistudio.google.com).

@@ -9,9 +9,12 @@ mkdir -p voces/audio
 n=0; for w in "$tmp"/voces/*.wav; do
   id=$(basename "$w" .wav)
   [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || { echo "nombre raro, lo salteo: $id"; continue; }
+  # dos pasos: recortar silencios y después emparejar volumen (juntos en un solo filtro ffmpeg se traba)
   ffmpeg -nostdin -hide_banner -loglevel error -y -i "$w" \
-    -af "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse,loudnorm=I=-16:TP=-1.5:LRA=11,aresample=24000" \
-    -ac 1 -c:a libmp3lame -b:a 48k "voces/audio/$id.mp3.tmp.mp3" && mv "voces/audio/$id.mp3.tmp.mp3" "voces/audio/$id.mp3"
+    -af "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.15,areverse" \
+    -ac 1 "$tmp/recorte.wav"
+  ffmpeg -nostdin -hide_banner -loglevel error -y -i "$tmp/recorte.wav" -af "loudnorm=I=-16:TP=-1.5:LRA=11,aresample=24000" \
+    -ac 1 -c:a libmp3lame -b:a 48k "voces/audio/$id.tmp.mp3" && mv "voces/audio/$id.tmp.mp3" "voces/audio/$id.mp3"
   n=$((n+1))
 done
 [ -f "$tmp/voces/reparto-usado.json" ] && cp "$tmp/voces/reparto-usado.json" voces/reparto-usado.json

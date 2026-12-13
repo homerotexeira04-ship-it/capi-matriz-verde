@@ -130,7 +130,7 @@ export class Missions {
   get title() { return DEF[this.key].title; }
   lines(arr) { return arr.filter(l => !l.x || (!this.short && !(l.x === 3 && this.swap))); }
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap }; } catch (e) { return null; } }
-  forget() { try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe();
+  forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
   giraStamp(k) { this.save(); }

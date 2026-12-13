@@ -47,10 +47,12 @@ const PLACES = [
 
 export class Mapa {
   constructor(game) {
-    this.g = game; this.cv = $('bmCv'); this.ctx = this.cv.getContext('2d'); this.sel = null; this.view = { z: 1, cx: -50, cz: 30 }; this.ptr = new Map(); this.t = 0;
+    this.g = game; this.cv = $('bmCv'); this.ctx = this.cv.getContext('2d'); this.sel = null; this.visited = new Set(); this.show = { mision: true, chispas: true, nuevos: true }; this.view = { z: 1, cx: -50, cz: 30 }; this.ptr = new Map(); this.t = 0;
     $('mini').addEventListener('click', () => this.open()); $('mini').style.cursor = 'pointer'; $('bMap').onclick = () => this.open();
     $('bmClose').onclick = () => this.close(); $('bmIn').onclick = () => this.zoomBy(1.4); $('bmOut').onclick = () => this.zoomBy(1 / 1.4);
     const list = $('bmList'); PLACES.forEach(p => { const b = document.createElement('button'); b.type = 'button'; b.className = 'bmChip'; b.textContent = p.short || p.name; b.style.setProperty('--c', p.col); b.onclick = () => this.select(p, true); list.appendChild(b); p.chip = b; });
+    // filtros: qué se muestra arriba del mapa
+    const fil = $('bmFil'); if (fil) fil.addEventListener('click', e => { const b = e.target.closest('button[data-f]'); if (!b) return; const k = b.dataset.f; this.show[k] = !this.show[k]; b.setAttribute('aria-pressed', String(this.show[k])); this.g.audio.click(); });
     const cv = this.cv;
     cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); this.ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (this.ptr.size === 2) this.pinch = this.pdist(); this.moved = 0; });
     cv.addEventListener('pointermove', e => {
@@ -63,6 +65,13 @@ export class Mapa {
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, true, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     window.addEventListener('resize', () => { if (this.isOpen) this.fit(); });
     setTimeout(() => this.build(), 2500);   // el mapa se dibuja de a poco, sin trabar el juego
+  }
+  // lugares por los que Capi ya pasó (para el filtro «Lugares nuevos»)
+  track(c) { for (const p of PLACES) if (!this.visited.has(p.id) && !p.water && Math.hypot(c.x - p.x, c.z - p.z) < (p.pri > 1 ? 16 : 30)) this.visited.add(p.id); }
+  filCounts() {
+    const ex = this.g.extras, n = ex.sparks.length, got = ex.got.size, nv = PLACES.filter(p => !p.water && !this.visited.has(p.id)).length;
+    const set = (k, txt) => { const b = document.querySelector(`#bmFil button[data-f="${k}"] small`); if (b) b.textContent = txt; };
+    set('chispas', `${got}/${n}`); set('nuevos', String(nv));
   }
   pdist() { const [a, b] = [...this.ptr.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; }
   get isOpen() { return this.g.extras.open === 'bigmap'; }
@@ -140,7 +149,7 @@ export class Mapa {
     if (!this.base) { this.build(true); }
     g.extras.open = 'bigmap'; $('bigmap').classList.remove('hidden'); g.audio.click(); g.capi.goto = null;
     this.fit(); const c = g.capi.pos; this.view.z = Math.max(this.view.z, Math.min(this.W, this.H) < 480 ? 1.6 : 1); this.view.cx = c.x; this.view.cz = c.z; this.clampView();
-    if (!this.sel) this.info(); this.loop();
+    if (!this.sel) this.info(); this.filCounts(); this.loop();
   }
   close() { if (this.isOpen) { $('bigmap').classList.add('hidden'); this.g.extras.open = null; } }
   toggle() { if (this.isOpen) this.close(); else this.open(); }
@@ -161,8 +170,11 @@ export class Mapa {
     for (const k of ['salto', 'concordia']) { const p = INTL_STOPS[k], [a, b] = P(p.x, p.z); this.badge(x, a, b, '#0b3d91', 'I', '#75aadb'); }
     for (const [px, pz] of [[POS.muelle.x1 + 1, POS.muelle.z], [POS.orilla.x0 - 1, POS.orilla.z]]) { const [a, b] = P(px, pz); this.badge(x, a, b, '#1d6fb8', '⚓'); }
     // favor en curso y objetivos de la misión
-    for (const f of g.social.favorTargets()) { const [a, b] = P(f.x, f.z); this.heart(x, a, b, 1 + 0.12 * Math.sin(t * 5)); }
-    for (const it of w.interList) if (it.target) { const [a, b] = P(it.x, it.z), k = (t * 1.2) % 1; x.strokeStyle = 'rgba(255,210,63,' + (1 - k) + ')'; x.lineWidth = 3; x.beginPath(); x.arc(a, b, 8 + k * 16, 0, 7); x.stroke(); x.fillStyle = '#ffd23f'; x.strokeStyle = '#0f2140'; x.lineWidth = 2.5; x.beginPath(); x.arc(a, b, 7, 0, 7); x.fill(); x.stroke(); }
+    // chispas de saber: las que faltan (rombo amarillo) y las ya juntadas (rombo hueco)
+    if (this.show.chispas) for (const sp of g.extras.sparks) { const [a, b] = P(sp.x, sp.z), got = g.extras.got.has(sp.i); if (a < -10 || b < -10 || a > this.W + 10 || b > this.H + 10) continue; x.save(); x.translate(a, b); x.rotate(Math.PI / 4); x.lineWidth = 2; x.strokeStyle = got ? 'rgba(255,224,102,.75)' : '#0f2140'; x.fillStyle = '#ffe066'; const r = got ? 4 : 5 + 0.6 * Math.sin(t * 4 + sp.i); if (got) x.strokeRect(-r, -r, 2 * r, 2 * r); else { x.fillRect(-r, -r, 2 * r, 2 * r); x.strokeRect(-r, -r, 2 * r, 2 * r); } x.restore(); }
+    if (this.show.mision) for (const f of g.social.favorTargets()) { const [a, b] = P(f.x, f.z); this.heart(x, a, b, 1 + 0.12 * Math.sin(t * 5)); }
+    if (this.show.mision) for (const it of w.interList) if (it.state === 'need' && !it.target && it.group.visible) { const [a, b] = P(it.x, it.z); x.fillStyle = '#ff4d4d'; x.strokeStyle = '#0f2140'; x.lineWidth = 2; x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); x.stroke(); }
+    if (this.show.mision) for (const it of w.interList) if (it.target) { const [a, b] = P(it.x, it.z), k = (t * 1.2) % 1; x.strokeStyle = 'rgba(255,210,63,' + (1 - k) + ')'; x.lineWidth = 3; x.beginPath(); x.arc(a, b, 8 + k * 16, 0, 7); x.stroke(); x.fillStyle = '#ffd23f'; x.strokeStyle = '#0f2140'; x.lineWidth = 2.5; x.beginPath(); x.arc(a, b, 7, 0, 7); x.fill(); x.stroke(); }
     // lugares
     // (los carteles que se pisarían con otro ya dibujado no se muestran: primero el elegido, después por importancia)
     x.textAlign = 'center'; x.textBaseline = 'middle'; for (const p of PLACES) p.shown = false; const used = [], order = PLACES.slice().sort((a, b) => (b === this.sel) - (a === this.sel) || a.pri - b.pri);
@@ -177,6 +189,7 @@ export class Mapa {
       const tw = x.measureText(txt).width + 18, th = sel ? 26 : 22;
       x.fillStyle = sel ? 'rgba(255,210,63,.96)' : 'rgba(11,26,51,.88)'; x.strokeStyle = sel ? '#0f2140' : p.col; x.lineWidth = 2; this.rr(x, a - tw / 2, b - th / 2, tw, th, th / 2); x.fill(); x.stroke();
       x.fillStyle = sel ? '#0f2140' : '#fff7e6'; x.fillText(txt, a, b + 1);
+      if (this.show.nuevos && !this.visited.has(p.id)) { const ra = 5 + Math.sin(t * 5) * 1.2; x.fillStyle = '#e6007e'; x.strokeStyle = '#ffffff'; x.lineWidth = 2; x.beginPath(); x.arc(a + tw / 2 - 2, b - th / 2 + 1, ra, 0, 7); x.fill(); x.stroke(); }
     }
     // punto elegido fuera de los lugares
     if (this.pin) { const [a, b] = P(this.pin.x, this.pin.z); x.fillStyle = '#e6007e'; x.strokeStyle = '#ffffff'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(a, b); x.arc(a, b - 16, 8, Math.PI * 0.75, Math.PI * 0.25); x.closePath(); x.fill(); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); x.arc(a, b - 16, 3, 0, 7); x.fill(); }

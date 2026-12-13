@@ -614,8 +614,15 @@ export class World {
     const g = new THREE.Group(); g.position.set(x, y + (o.h || 3.2), z);
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
     const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.1, 4), new THREE.MeshBasicMaterial({ color: 0xffd23f, fog: false })); arrow.rotation.x = Math.PI; arrow.position.y = 1.3;
-    g.add(gem, arrow); this.scene.add(g);
-    const it = { id, x, y, z, r: o.r || 3.4, group: g, gem, arrow, state: 'locked', target: false, label: '', baseY: y + (o.h || 3.2), phase: this.rand() * 6 };
+    if (!this.tagMat) {   // globito «¡!» para lo que todavía no se miró (se dibuja una sola vez y lo comparten todos)
+      const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
+      x.fillStyle = '#57e389'; x.strokeStyle = '#0f2140'; x.lineWidth = 5; x.beginPath(); x.moveTo(14, 6); x.lineTo(50, 6); x.quadraticCurveTo(58, 6, 58, 14); x.lineTo(58, 36); x.quadraticCurveTo(58, 44, 50, 44); x.lineTo(30, 44); x.lineTo(20, 56); x.lineTo(21, 44); x.lineTo(14, 44); x.quadraticCurveTo(6, 44, 6, 36); x.lineTo(6, 14); x.quadraticCurveTo(6, 6, 14, 6); x.closePath(); x.fill(); x.stroke();
+      x.fillStyle = '#0f2140'; x.font = '900 32px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 32, 26);
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; this.tagMat = new THREE.SpriteMaterial({ map: tx, fog: false, transparent: true, depthWrite: false });
+    }
+    const tag = new THREE.Sprite(this.tagMat); tag.scale.setScalar(0.95); tag.position.y = 0.95; tag.visible = false;
+    g.add(gem, arrow, tag); this.scene.add(g);
+    const it = { id, x, y, z, r: o.r || 3.4, group: g, gem, arrow, tag, state: 'locked', target: false, label: '', seen: false, seenLabel: null, baseY: y + (o.h || 3.2), phase: this.rand() * 6 };
     this.inter[id] = it; this.interList.push(it);
     return it;
   }
@@ -776,9 +783,12 @@ export class World {
     for (const it of this.interList) {
       const g = it.group; g.visible = it.state !== 'locked' && it.state !== 'hidden' && !st.cine;
       if (!g.visible) continue;
-      const need = it.state === 'need';
-      it.gem.material.color.set(need ? 0xff4d4d : it.state === 'off' ? 0x9aa7bd : 0x57e389);
-      it.gem.rotation.y += dt * (need ? 4 : 1.2); const sc = need ? 1.25 + 0.25 * Math.sin(this.time * 8) : 0.6; it.gem.scale.setScalar(sc);
+      // estado del marcador: objetivo de la misión (dorado, con flecha), pendiente (rojo), nuevo para ver (verde con globito),
+      // ya visto (chiquito y azulado) o todavía sin poder usarse (gris)
+      const need = it.state === 'need', tgt = it.target, off = it.state === 'off', seen = !tgt && !need && !off && it.seen && it.seenLabel === it.label;
+      it.gem.material.color.set(tgt ? 0xffd23f : need ? 0xff4d4d : off ? 0x9aa7bd : seen ? 0x7fa6d6 : 0x57e389);
+      it.gem.rotation.y += dt * (tgt || need ? 4 : seen ? 0.6 : 1.2); const sc = tgt ? 1.35 + 0.25 * Math.sin(this.time * 8) : need ? 1.25 + 0.25 * Math.sin(this.time * 8) : seen ? 0.42 : off ? 0.55 : 0.7; it.gem.scale.setScalar(sc);
+      it.tag.visible = !tgt && !need && !off && !seen; if (it.tag.visible) it.tag.position.y = 0.95 + Math.sin(this.time * 3 + it.phase) * 0.08;
       g.position.y = it.baseY + Math.sin(this.time * 2.5 + it.phase) * 0.18;
       it.arrow.visible = it.target; if (it.target) { it.arrow.position.y = 1.5 + Math.abs(Math.sin(this.time * 4)) * 0.6; it.arrow.rotation.y += dt * 3; }
     }

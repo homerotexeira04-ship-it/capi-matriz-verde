@@ -414,7 +414,7 @@ class Game {
     if (this.panel) this.togglePanel(false);
     this.cam.inspect = new THREE.Vector3(z.x, this.world.groundAt(z.x, z.z) + 2, z.z); this.cam.inspectT = 6.5;
   }
-  interact(id) { const it = this.world.inter[id]; if (!it || it.state === 'locked') return; this.ui.learned('use'); this.capi.goto = null; this.face = Math.atan2(it.x - this.capi.pos.x, it.z - this.capi.pos.z); this.missions.interact(id); }
+  interact(id) { const it = this.world.inter[id]; if (!it || it.state === 'locked') return; if (it.state !== 'off') { it.seen = true; it.seenLabel = it.label; } this.ui.learned('use'); this.capi.goto = null; this.face = Math.atan2(it.x - this.capi.pos.x, it.z - this.capi.pos.z); this.missions.interact(id); }
 
   bind() {
     const cv = $('gl');

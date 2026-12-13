@@ -5,6 +5,28 @@ import { CAP } from './grid.js';
 
 const $ = id => document.getElementById(id);
 export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
+// Un dato corto por zona para el cartel de «lugar nuevo» (los mismos datos que ya cuenta el juego en el mapa y en los carteles)
+const ZDATO = {
+  ciudad: 'De la Terminal del Bulevar salen los ómnibus eléctricos: andan con electricidad, sin quemar gasoil.',
+  hidro: 'La represa es binacional: Uruguay y Argentina la comparten y se reparten su energía.',
+  eolica: 'Lleva el nombre de Campo Palomas, el parque eólico real de Salto: 35 molinos de 2 MW, funcionando desde 2017.',
+  solar: 'Junto a la represa está Asahi, la primera planta solar del país, inaugurada en 2013.',
+  biomasa: 'Con los restos de los montes de eucalipto da energía firme, aunque no haya viento ni sol.',
+  hidrogeno: 'En la maqueta, un electrolizador separa el agua en hidrógeno y oxígeno con el viento que sobra de noche.',
+  norte: 'La bicisenda de la costanera: en bici, la energía la ponés vos.',
+  puerto: 'El río Uruguay que pasa frente al puerto es el mismo que mueve las turbinas de Salto Grande, río arriba.',
+  sur: 'Acá cambian las lamparitas viejas por LED, que dan la misma luz gastando mucho menos.',
+  jardin: 'Con paneles solares en el techo, cada casa genera parte de la electricidad que usa.',
+  orilla: 'Concordia, en la otra orilla: la represa de Salto Grande da energía a los dos lados del río.',
+  museo: 'El museo de las energías renovables: el sendero de las seis energías empieza acá.',
+  estacion: 'En la fachada quedó la marca de la creciente de 1959, la más grande que se recuerda en Salto.',
+  bodega: 'Al lado de la bodega, el orujo que sobra de la uva se usa como biomasa.',
+  termas: 'El agua sube sola desde unos 2.000 m del Acuífero Guaraní y sale a unos 46 °C: es calor de la Tierra.',
+  quiroga: 'La casa de la familia de Horacio Quiroga es museo y centro cultural, y Monumento Histórico Nacional.',
+  campamento: 'Entre 1976 y 1978, una misión de la UNESCO rescató sitios arqueológicos antes de que el lago los tapara.',
+  drones: 'Con cámara térmica, un dron encuentra desde el aire qué panel o molino tiene una falla.',
+  mirador: 'El lago que formó la represa tiene unos 783 km²: la energía también cambia el paisaje.',
+};
 
 // Retratos pixelados (grilla 24×24) con parpadeo y boca animada
 export function drawFace(g, who, t, talking, col) {
@@ -133,6 +155,7 @@ export class UI {
     this.g = game; this.t = 0; this.acc = 0; this.dlg = null; this.toastT = 0; this.noteT = 0; this.zoneId = ''; this.zoneT = 0;
     this.gc = $('gauge').getContext('2d'); this.pc = $('phase').getContext('2d'); this.mc = $('mini').getContext('2d'); this.fc = $('capiFace').getContext('2d'); this.dc = $('dFace').getContext('2d'); this.sc = $('pCv').getContext('2d');
     this.buildMap(); this.keysT = 0; this.cardT = 0;
+    this.zoneSeen = new Set(); this.initObj(); this.initBanner(); this.initVoz();
     const card = $('card');
     card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { this.cardHover = true; this.cardWake(); } });
     card.addEventListener('pointerleave', () => { this.cardHover = false; });
@@ -225,7 +248,8 @@ export class UI {
     const base = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'dialog'], placed = [];
     // orden de prioridad: el dato, después el cartel grande (si no entran, se achican un poco) y por último la nota,
     // que espera escondida mientras no haya lugar libre
-    for (const id of ['fact', 'toast', 'note']) { const el = $(id); if (el) this.placeFloat(el, base, placed, id === 'note' ? [1] : [1, 0.9, 0.8, 0.72], id === 'note'); }
+    // el cartel de lugar nuevo va último: si no hay lugar libre, espera escondido como la nota
+    for (const id of ['fact', 'toast', 'note', 'zBan']) { const el = $(id); if (el) this.placeFloat(el, id === 'zBan' ? base.concat('prompt', 'keys', 'gestMenu', 'mochila', 'objArr') : base, placed, id === 'note' ? [1] : id === 'zBan' ? [1, 0.9, 0.8] : [1, 0.9, 0.8, 0.72], id === 'note' || id === 'zBan'); }
   }
   placeFloat(el, ids, placed, scales, hideIfFull) {
     if (!el.classList.contains('on')) return;   // mientras se apaga queda donde estaba
@@ -256,17 +280,82 @@ export class UI {
     for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = it.text; ul.appendChild(li); }
   }
 
+  // ---- Flecha al objetivo: cuando la misión queda fuera de la pantalla, una flecha en el borde apunta hacia ella ----
+  initObj() {
+    const el = document.createElement('div'); el.id = 'objArr'; el.className = 'hidden'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<i><svg viewBox="0 0 40 40" width="40" height="40"><path d="M20 3 36 34 20 26 4 34Z"/></svg></i><span></span>';
+    $('hud').appendChild(el); this.oa = el; this.oaI = el.firstChild; this.oaS = el.lastChild; this.oaR = []; this.oaT = 0;
+  }
+  objArrow(dt, st) {
+    const g = this.g, el = this.oa; if (!el) return;
+    const busy = this.dlg || g.cine || g.panel || g.help || g.extras.open || g.extras.fading || (g.mg && g.mg.active) || g.riding || g.photo || g.paused || (g.tut && g.tut.on) || !g.capi.root.visible;
+    let best = null, bd = Infinity; const c = st.capi;
+    if (!busy) for (const it of st.inter) if (it.target && it.group.visible) { const d = Math.hypot(it.x - c.x, it.z - c.z); if (d < bd) { bd = d; best = it; } }
+    const hide = () => { if (!el.classList.contains('hidden')) el.classList.add('hidden'); };
+    if (!best || bd < 9) return hide();
+    // proyección del objetivo con la cámara del juego
+    const cam = g.camera, e = cam.matrixWorldInverse.elements, P = cam.projectionMatrix.elements, x = best.x, y = best.group.position.y, z = best.z;
+    const vx = e[0] * x + e[4] * y + e[8] * z + e[12], vy = e[1] * x + e[5] * y + e[9] * z + e[13], vz = e[2] * x + e[6] * y + e[10] * z + e[14];
+    const cx = P[0] * vx + P[4] * vy + P[8] * vz + P[12], cy = P[1] * vx + P[5] * vy + P[9] * vz + P[13], cw = P[3] * vx + P[7] * vy + P[11] * vz + P[15];
+    let nx = cx / cw, ny = cy / cw; if (cw > 0 && Math.abs(nx) < 0.86 && Math.abs(ny) < 0.8) return hide();   // se ve en pantalla: alcanza con la flecha amarilla de arriba
+    if (cw <= 0) { nx = -nx; ny = -ny; if (Math.abs(nx) < 1e-3 && Math.abs(ny) < 1e-3) ny = -1; }   // detrás de la cámara: apunta para el otro lado
+    const W = innerWidth, H = innerHeight, m = 50; let dx = nx, dy = -ny; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const t = Math.min((W / 2 - m) / Math.max(1e-4, Math.abs(dx)), (H / 2 - m) / Math.max(1e-4, Math.abs(dy)));
+    let px = W / 2 + dx * t, py = H / 2 + dy * t;
+    // que no pise la tarjeta, el tablero, los botones ni el minimapa: se corre hacia el centro hasta quedar libre
+    if ((this.oaT -= dt) <= 0) { this.oaT = 0.15; const vis = q => q && !q.classList.contains('hidden') && getComputedStyle(q).display !== 'none' && getComputedStyle(q).visibility !== 'hidden'; this.oaR = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'prompt', 'keys', 'zBan', 'fact', 'note', 'toast', 'mochila', 'gestMenu'].map(id => $(id)).filter(q => vis(q) && (!['zBan', 'fact', 'note', 'toast'].includes(q.id) || q.classList.contains('on'))).map(q => q.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); }
+    const hw = 34, hh = 40, hit = (a, b) => this.oaR.some(r => a - hw < r.right + 4 && a + hw > r.left - 4 && b - hh < r.bottom + 4 && b + hh > r.top - 4);
+    for (let k = 0; k < 40 && hit(px, py); k++) { px -= dx * 12; py -= dy * 12; }
+    if (hit(px, py)) return hide();
+    if (el.classList.contains('hidden')) el.classList.remove('hidden');
+    el.style.left = px.toFixed(1) + 'px'; el.style.top = py.toFixed(1) + 'px';
+    this.oaI.style.transform = `rotate(${(Math.atan2(dy, dx) * 180 / Math.PI + 90).toFixed(1)}deg)`;
+    const txt = Math.round(bd) + ' m'; if (this.oaS.textContent !== txt) this.oaS.textContent = txt;
+  }
+  // ---- Cartel de lugar nuevo: la primera vez que Capi entra a cada zona, abajo, con un dato de energía (sin pausar) ----
+  initBanner() {
+    const el = document.createElement('div'); el.id = 'zBan'; el.className = 'pane'; el.setAttribute('role', 'status'); el.innerHTML = '<small>Lugar nuevo</small><b></b><span></span>';
+    $('hud').appendChild(el); this.zb = el; this.zbT = 0; this.zbQ = null;
+  }
+  banner(dt, z) {
+    const g = this.g, el = this.zb; if (!el) return;
+    if (z && !this.zoneSeen.has(z.id) && !g.cine) { this.zoneSeen.add(z.id); if (ZDATO[z.id]) { this.zbQ = z; this.zbT = 0; } }   // si ya había otro cartel, lo reemplaza el del lugar donde está ahora
+    const busy = this.dlg || g.cine || g.panel || g.extras.open || (g.mg && g.mg.active) || g.riding || (g.tut && g.tut.on);
+    if (this.zbQ && !busy && this.zbT <= 0) { const q = this.zbQ; this.zbQ = null; el.children[1].textContent = q.name; el.children[2].textContent = ZDATO[q.id]; el.style.setProperty('--c', q.color || '#ffd166'); el.classList.add('on'); this.zbT = 7.5; this.placeFloats(); }
+    if (this.zbT > 0) { this.zbT -= dt; if (this.zbT <= 0 || busy) { this.zbT = 0; el.classList.remove('on'); } }
+  }
   // ---- Diálogos ----
-  dialog(lines, done) { if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; $('dText').textContent = ''; this.g.audio.click(); }
+  dialog(lines, done) { if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; $('dText').textContent = ''; this.g.audio.click(); this.vozBtn(); this.pop(); this.leer(); }
+  // el retrato entra con un saltito cada vez que cambia quién habla
+  pop() { const f = $('dFace'); if (!f) return; const who = this.dlg && this.dlg.lines[this.dlg.i].who; if (who === this._popWho && this.dlg.i) return; this._popWho = who; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
   get talking() { return this.dlg ? this.dlg.lines[this.dlg.i].who : null; }
   advance() {
     const d = this.dlg; if (!d) return;
     const full = d.lines[d.i].text;
     if (d.n < full.length) { d.n = full.length; $('dText').textContent = full; return; }
     d.i++; d.n = 0; this.g.audio.click();
-    if (d.i >= d.lines.length) { this.dlg = null; $('dialog').classList.add('hidden'); if (d.done) d.done(); return; }
-    $('dName').textContent = NAMES[d.lines[d.i].who]; $('dText').textContent = '';
+    if (d.i >= d.lines.length) { this.dlg = null; this._popWho = null; this.callar(); $('dialog').classList.add('hidden'); if (d.done) d.done(); return; }
+    $('dName').textContent = NAMES[d.lines[d.i].who]; $('dText').textContent = ''; this.pop(); this.leer();
   }
+  // ---- Leer en voz alta: solo con las voces en español que ya trae el equipo (sin internet) ----
+  initVoz() {
+    const b = $('dVoz'); this.readOn = false; if (!b) return;
+    b.addEventListener('click', e => { e.stopPropagation(); this.readOn = !this.readOn; b.setAttribute('aria-pressed', String(this.readOn)); b.classList.toggle('on', this.readOn); if (this.readOn) this.leer(true); else this.callar(); this.g.audio.click(); });
+    const S = window.speechSynthesis; if (S && S.addEventListener) S.addEventListener('voiceschanged', () => { this._voz = undefined; if (this.dlg) this.vozBtn(); });
+  }
+  voz() {
+    if (this._voz !== undefined) return this._voz; const S = window.speechSynthesis; let v = null;
+    try { if (S && window.SpeechSynthesisUtterance) { const all = S.getVoices().filter(q => /^es([-_]|$)/i.test(q.lang) && q.localService !== false); const rank = q => { const i = ['es-UY', 'es-AR', 'es-419', 'es-US', 'es-MX', 'es-CL', 'es-ES'].indexOf(q.lang.replace('_', '-')); return i < 0 ? 9 : i; }; all.sort((a, b) => rank(a) - rank(b)); v = all[0] || null; } } catch (e) { v = null; }
+    if (v || (S && S.getVoices().length)) this._voz = v;   // si las voces todavía no cargaron, se vuelve a mirar más tarde
+    return v;
+  }
+  vozBtn() { const b = $('dVoz'); if (b) b.classList.toggle('hidden', !this.voz()); }
+  leer(force) {
+    const d = this.dlg, v = this.voz(); if (!d || !v || (!this.readOn && !force)) return; const S = window.speechSynthesis;
+    try { S.cancel(); const L = d.lines[d.i], u = new SpeechSynthesisUtterance(L.text.replace(/[«»“”"]/g, '')); u.voice = v; u.lang = v.lang; u.rate = 0.98; u.pitch = L.who === 'capi' ? 1.25 : 1; u.onend = u.onerror = () => { if (this._utt === u) this.speaking = false; }; this._utt = u; this.speaking = true; S.speak(u); } catch (e) { this.speaking = false; }
+  }
+  callar() { this.speaking = false; this._utt = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
+  wipeSeen() { this.zoneSeen.clear(); this.readOn = false; const b = $('dVoz'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } for (const it of (this.g.world && this.g.world.interList) || []) { it.seen = false; it.seenLabel = null; } if (this.g.mapa && this.g.mapa.visited) this.g.mapa.visited.clear(); }
 
   update(dt, st) {
     this.t += dt; const G = this.g.grid, o = G.out; this.hudLite(dt);
@@ -277,10 +366,11 @@ export class UI {
     const d = this.dlg;
     if (d) {
       const full = d.lines[d.i].text; d.acc += dt * 48;
-      if (d.n < full.length && d.acc >= 1) { const add = Math.floor(d.acc); d.acc -= add; const before = d.n; d.n = Math.min(full.length, d.n + add); $('dText').textContent = full.slice(0, d.n); if (Math.floor(before / 3) !== Math.floor(d.n / 3)) this.g.audio.blip({ capi: 3, valeria: 6, mateo: 0, lucia: 8 }[d.lines[d.i].who]); }
+      if (d.n < full.length && d.acc >= 1) { const add = Math.floor(d.acc); d.acc -= add; const before = d.n; d.n = Math.min(full.length, d.n + add); $('dText').textContent = full.slice(0, d.n); if (!this.speaking && Math.floor(before / 3) !== Math.floor(d.n / 3)) this.g.audio.blip({ capi: 3, valeria: 6, mateo: 0, lucia: 8 }[d.lines[d.i].who]); }
       drawFace(this.dc, d.lines[d.i].who, this.t, d.n < full.length, this.g.extras ? this.g.extras.colors() : null);
     }
-    this.acc += dt; if (this.acc < 0.09) { this.drawMini(st); return; } this.acc = 0;
+    this.objArrow(dt, st);
+    this.acc += dt; if (this.acc < 0.09) { this.drawMini(st); return; } this._bAcc = this.acc; this.acc = 0;
     // Telemetría
     const max = 270, ren = Math.max(0, o.gen - o.fossil);
     $('bGen').style.width = (ren / max * 100) + '%'; $('bFos').style.width = (o.fossil / max * 100) + '%'; $('bDem').style.width = (o.demand / max * 100) + '%';
@@ -296,6 +386,7 @@ export class UI {
     // Cartel de sector
     let z = null; for (const q of ZONES) if (q.rect ? (st.capi.x > q.rect[0] && st.capi.x < q.rect[1] && st.capi.z > q.rect[2] && st.capi.z < q.rect[3]) : Math.hypot(st.capi.x - q.x, st.capi.z - q.z) < (q.id === 'ciudad' ? 46 : 34)) z = q;
     if (z && z.id !== this.zoneId) { this.zoneId = z.id; $('zone').textContent = z.name; this.zoneT = 5; } else if (!z) { this.zoneId = ''; this.zoneT = Math.min(this.zoneT, 0.6); }
+    this.banner(this._bAcc || 0.09, z); if (this.g.mapa) this.g.mapa.track(st.capi);
     if (this.zoneT > 0) { this.zoneT -= dt * 1.6; $('zone').style.opacity = clamp(this.zoneT, 0, 1); }
     if (st.panel) { this.drawPanel(); if ((this._pd = (this._pd || 0) + 1) % 4 === 0) this.panelDom(); }
   }

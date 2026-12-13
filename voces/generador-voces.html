@@ -76,25 +76,56 @@ const FORMAS = [   // la API cambió de forma con los modelos: se prueba y se re
   (t, s, v) => ({ contents: [{ role: 'user', parts: [{ text: `Leé en voz alta el texto que sigue. Cómo tiene que sonar: ${s}\n\nTexto:\n${t}` }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: v } } } } })
 ];
 class Cuota extends Error {}
-async function pedir(l) {
+const pedir = l => pedirTexto(l.text, como(l.who), cast[l.who].voz);
+async function pedirTexto(texto, estilo, voz) {
   const key = $('key').value.trim(); if (!key) throw new Error('Falta la clave de Gemini (arriba a la izquierda).');
   const model = $('model').value, pref = LS('capi-voz-forma-' + model); const orden = pref != null ? [pref, ...FORMAS.keys()].filter((x, i, a) => a.indexOf(x) === i) : [...FORMAS.keys()];
   let last = '';
   for (const fi of orden) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(FORMAS[fi](l.text, como(l.who), cast[l.who].voz)) });
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(FORMAS[fi](texto, estilo, voz)) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) { const p = (((j.candidates || [])[0] || {}).content || {}).parts || []; const d = p.find(x => x.inlineData || x.inline_data); if (!d) { last = 'La respuesta vino sin audio.'; continue; }
       const id = d.inlineData || d.inline_data, raw = b64(id.data), mt = id.mimeType || id.mime_type || ''; LS('capi-voz-forma-' + model, fi);
       if (raw[0] === 82 && raw[1] === 73 && raw[2] === 70 && raw[3] === 70) return new Blob([raw], { type: 'audio/wav' });
       const m = /rate=(\d+)/.exec(mt); return wav(raw, m ? +m[1] : 24000); }
     const e = j.error || {}, msg = e.message || ('HTTP ' + r.status);
-    if (r.status === 429 || e.status === 'RESOURCE_EXHAUSTED') { const ri = (e.details || []).find(x => x.retryDelay); const s = ri ? parseFloat(ri.retryDelay) : 0; const dia = /day|diari|PerDay/i.test(msg); throw Object.assign(new Cuota(msg), { wait: s, dia }); }
+    if (r.status === 429 || e.status === 'RESOURCE_EXHAUSTED') { const ri = (e.details || []).find(x => x.retryDelay); const s = ri ? parseFloat(ri.retryDelay) : 0; const dia = /per day|PerDay|requests per day/i.test(msg) || /(\d+)h\d+m/.test(msg); throw Object.assign(new Cuota(msg), { wait: s, dia }); }
     if (r.status === 400) { last = msg; continue; }   // probar la otra forma del pedido
     throw new Error(msg);
   }
   throw new Error(last || 'No se pudo generar.');
 }
 async function generar(l) { const blob = await pedir(l); const f = firma(l.who); await tx('readwrite', s => s.put({ id: l.id, who: l.who, f, blob, t: Date.now() })); have.set(l.id, f); return blob; }
+// ---- Tandas: varias frases del mismo personaje en un solo pedido (el nivel gratuito permite pocos pedidos por día) ----
+// Gemini lee las frases seguidas con un silencio largo entre una y otra; después se corta el audio en esos silencios.
+const PAUSA = ' Son varias frases sueltas, una por renglón: leelas en orden, con la misma voz y el mismo tono, y entre una frase y la siguiente hacé un silencio largo, de unos dos segundos. No digas números ni nada que no esté escrito.';
+async function cortar(blob, n) {
+  const ab = await new OfflineAudioContext(1, 24000, 24000).decodeAudioData((await blob.arrayBuffer()).slice(0)), sr = ab.sampleRate, d = ab.getChannelData(0), F = Math.round(sr * 0.01), nf = Math.floor(d.length / F), e = new Float32Array(nf);
+  let pk = 0; for (let i = 0; i < nf; i++) { let a = 0; for (let k = 0; k < F; k++) { const v = d[i * F + k]; a += v * v; } e[i] = Math.sqrt(a / F); pk = Math.max(pk, e[i]); }
+  const thr = Math.max(0.012, pk * 0.04), runs = []; let s0 = -1;
+  for (let i = 0; i <= nf; i++) { const q = i < nf && e[i] < thr; if (q && s0 < 0) s0 = i; if (!q && s0 >= 0) { runs.push([s0, i]); s0 = -1; } }
+  const first = e.findIndex(v => v >= thr), last = nf - 1 - [...e].reverse().findIndex(v => v >= thr);
+  const inner = runs.filter(r => r[0] > first && r[1] <= last).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
+  if (inner.length < n - 1) return { ok: false, why: `encontré ${inner.length + 1} partes y eran ${n}` };
+  const cut = inner.slice(0, n - 1), minC = n > 1 ? Math.min(...cut.map(r => r[1] - r[0])) : 99, next = inner[n - 1] ? inner[n - 1][1] - inner[n - 1][0] : 0;
+  if (n > 1 && (minC < 55 || minC < next * 1.25)) return { ok: false, why: `las pausas entre frases no se distinguen bien (${minC * 10} ms contra ${next * 10} ms)` };
+  const bounds = [first, ...cut.map(r => Math.round((r[0] + r[1]) / 2)).sort((a, b) => a - b), last + 1], segs = [];
+  for (let i = 0; i < n; i++) { let a = bounds[i], b = bounds[i + 1]; while (a < b && e[a] < thr) a++; while (b > a && e[b - 1] < thr) b--; a = Math.max(0, a - 12); b = Math.min(nf, b + 18);
+    const pcm = new Int16Array((b - a) * F); for (let k = 0; k < pcm.length; k++) pcm[k] = Math.max(-1, Math.min(1, d[a * F + k])) * 32767; segs.push({ blob: wav(new Uint8Array(pcm.buffer), sr), dur: pcm.length / sr }); }
+  return { ok: true, segs };
+}
+async function generarTanda(ls) {
+  const w = ls[0].who, blob = await pedirTexto(ls.map(l => l.text.replace(/\s*\n\s*/g, ' ')).join('\n\n'), como(w) + PAUSA, cast[w].voz), r = await cortar(blob, ls.length);
+  if (!r.ok) return r;
+  const raro = r.segs.map((s, i) => ls[i].text.length / s.dur).filter(v => v < 5 || v > 26);   // largo de cada parte contra su texto
+  if (raro.length) return { ok: false, why: 'alguna parte no coincide en largo con su frase' };
+  const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); }
+  return { ok: true };
+}
+const TANDA_MAX = 3000, TANDA_N = 30;   // hasta unos cuatro minutos de audio por pedido
+function tandas(cola) { const by = {}, out = []; for (const l of cola) (by[l.who] = by[l.who] || []).push(l);
+  for (const w in by) { let cur = [], c = 0; for (const l of by[w]) { if (cur.length && (c + l.text.length > TANDA_MAX || cur.length >= TANDA_N)) { out.push(cur); cur = []; c = 0; } cur.push(l); c += l.text.length; } if (cur.length) out.push(cur); }
+  return out; }
 async function audio(id) { const a = await tx('readonly', s => s.get(id)); return a && a.blob; }
 let playing; async function play(id) { const b = await audio(id); if (!b) return; if (playing) playing.pause(); playing = new Audio(URL.createObjectURL(b)); playing.play(); }
 // ---- interfaz ----
@@ -125,14 +156,18 @@ async function uno(l) { try { log('Generando: ' + l.text.slice(0, 60) + '…'); 
 let parar = false, corriendo = false;
 async function lote(ls) {
   if (corriendo) return; corriendo = true; parar = false; $('stop').disabled = false; $('all').disabled = true;
-  const cola = ls.filter(l => estado(l) !== 'ok'); log(`Hay ${cola.length} frases para generar.`);
-  for (let i = 0; i < cola.length && !parar; i++) {
-    const l = cola[i];
-    try { await generar(l); log(`${i + 1}/${cola.length} lista: ${NOMBRE[l.who] || l.who}`); drawCast(); if (l.who === sel) drawDet(); }
-    catch (e) {
-      if (e instanceof Cuota) { if (e.dia) { log('Se terminó la cuota gratuita de hoy. Lo hecho queda guardado: volvé a abrir esta página mañana y seguí.'); break; }
-        const s = Math.max(20, e.wait || 40); log(`Google pide esperar ${Math.round(s)} s (límite por minuto)…`); await new Promise(r => setTimeout(r, s * 1000)); i--; continue; }
-      log('Error con «' + l.text.slice(0, 40) + '…»: ' + e.message); if (/API key|clave|PERMISSION|401|403/i.test(e.message)) break;
+  const cola = tandas(ls.filter(l => estado(l) !== 'ok')); let hechas = 0, pedidos = 0; const total = cola.reduce((s, t) => s + t.length, 0);
+  log(`Hay ${total} frases para generar, en ${cola.length} pedidos.`);
+  while (cola.length && !parar) {
+    const t = cola.shift(), w = NOMBRE[t[0].who] || t[0].who;
+    try { pedidos++;
+      if (t.length === 1) { await generar(t[0]); hechas++; log(`Lista: ${w} (1 frase). Van ${hechas} de ${total}.`); }
+      else { const r = await generarTanda(t); if (r.ok) { hechas += t.length; log(`Listas: ${w} (${t.length} frases de una vez). Van ${hechas} de ${total}.`); } else { log(`No pude separar las frases de ${w}: ${r.why}. Lo divido en dos y lo vuelvo a pedir.`); const h = Math.ceil(t.length / 2); cola.unshift(t.slice(0, h), t.slice(h)); } }
+      drawCast(); if (t[0].who === sel) drawDet();
+    } catch (e) {
+      if (e instanceof Cuota) { cola.unshift(t); pedidos--; if (e.dia) { const m = /retry in ((\d+)h)?(\d+)m/.exec(e.message); log('Se terminó la cuota gratuita de hoy' + (m ? ` (vuelve en ${m[2] || 0} h ${m[3]} min)` : '') + `. Lo hecho queda guardado: faltan ${total - hechas} frases.`); break; }
+        const s = Math.max(20, e.wait || 40); log(`Google pide esperar ${Math.round(s)} s (límite por minuto)…`); await new Promise(r => setTimeout(r, s * 1000)); continue; }
+      log('Error con ' + w + ': ' + e.message); if (/API key|clave|PERMISSION|401|403/i.test(e.message)) break;
     }
     await new Promise(r => setTimeout(r, Math.max(1, +$('gap').value || 7) * 1000));
   }

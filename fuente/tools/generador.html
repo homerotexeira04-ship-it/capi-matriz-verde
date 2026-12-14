@@ -99,30 +99,39 @@ async function generar(l) { const blob = await pedir(l); const f = firma(l.who);
 // ---- Tandas: varias frases del mismo personaje en un solo pedido (el nivel gratuito permite pocos pedidos por día) ----
 // Gemini lee las frases seguidas con un silencio largo entre una y otra; después se corta el audio en esos silencios.
 const PAUSA = ' Son varias frases sueltas, una por renglón: leelas en orden, con la misma voz y el mismo tono, y entre una frase y la siguiente hacé un silencio largo, de unos dos segundos. No digas números ni nada que no esté escrito.';
-async function cortar(blob, n) {
-  const ab = await new OfflineAudioContext(1, 24000, 24000).decodeAudioData((await blob.arrayBuffer()).slice(0)), sr = ab.sampleRate, d = ab.getChannelData(0), F = Math.round(sr * 0.01), nf = Math.floor(d.length / F), e = new Float32Array(nf);
+async function cortar(blob, ls) {
+  // Corta el audio de una tanda en sus frases. Busca los silencios y elige, en orden, el que mejor cae donde debería
+  // terminar cada frase según su largo (contando una pausa de ~1 s entre frases), dándole más peso a los silencios largos.
+  const n = ls.length, ab = await new OfflineAudioContext(1, 24000, 24000).decodeAudioData((await blob.arrayBuffer()).slice(0)), sr = ab.sampleRate, d = ab.getChannelData(0), F = Math.round(sr * 0.01), nf = Math.floor(d.length / F), e = new Float32Array(nf);
   let pk = 0; for (let i = 0; i < nf; i++) { let a = 0; for (let k = 0; k < F; k++) { const v = d[i * F + k]; a += v * v; } e[i] = Math.sqrt(a / F); pk = Math.max(pk, e[i]); }
-  const thr = Math.max(0.012, pk * 0.04), runs = []; let s0 = -1;
-  for (let i = 0; i <= nf; i++) { const q = i < nf && e[i] < thr; if (q && s0 < 0) s0 = i; if (!q && s0 >= 0) { runs.push([s0, i]); s0 = -1; } }
-  const first = e.findIndex(v => v >= thr), last = nf - 1 - [...e].reverse().findIndex(v => v >= thr);
-  const inner = runs.filter(r => r[0] > first && r[1] <= last).sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]));
-  if (inner.length < n - 1) return { ok: false, why: `encontré ${inner.length + 1} partes y eran ${n}` };
-  const cut = inner.slice(0, n - 1), minC = n > 1 ? Math.min(...cut.map(r => r[1] - r[0])) : 99, next = inner[n - 1] ? inner[n - 1][1] - inner[n - 1][0] : 0;
-  if (n > 1 && (minC < 55 || minC < next * 1.25)) return { ok: false, why: `las pausas entre frases no se distinguen bien (${minC * 10} ms contra ${next * 10} ms)` };
-  const bounds = [first, ...cut.map(r => Math.round((r[0] + r[1]) / 2)).sort((a, b) => a - b), last + 1], segs = [];
+  const thr = Math.max(0.012, pk * 0.04), first = e.findIndex(v => v >= thr), last = nf - 1 - [...e].reverse().findIndex(v => v >= thr);
+  const runs = []; let s0 = -1; for (let i = first; i <= last + 1; i++) { const q = i <= last && e[i] < thr; if (q && s0 < 0) s0 = i; if (!q && s0 >= 0) { if (i - s0 >= 15) runs.push({ a: s0, b: i, c: (s0 + i) / 2, len: i - s0 }); s0 = -1; } }
+  if (n === 1) runs.length = 0;
+  if (runs.length < n - 1) return { ok: false, why: `encontré ${runs.length + 1} partes y eran ${n}` };
+  const tot = ls.reduce((s, l) => s + l.text.length, 0), P = 100, span = last - first, speech = Math.max(span * 0.5, span - (n - 1) * P);
+  let acc = 0; const exp = ls.slice(0, -1).map((l, k) => { acc += l.text.length; return first + acc / tot * speech + (k + 0.5) * P; });
+  const sc = (r, k) => Math.min(r.len, 150) * 2 - Math.abs(r.c - exp[k]) * 0.9;   // largo del silencio (en 10 ms) contra distancia al lugar esperado
+  const C = runs.length, K = n - 1, best = Array.from({ length: K }, () => new Float64Array(C).fill(-1e18)), from = Array.from({ length: K }, () => new Int32Array(C).fill(-1));
+  for (let j = 0; j < C; j++) best[0][j] = sc(runs[j], 0);
+  for (let k = 1; k < K; k++) { let m = -1e18, mi = -1; for (let j = 0; j < C; j++) { if (j > 0 && best[k - 1][j - 1] > m) { m = best[k - 1][j - 1]; mi = j - 1; } if (mi >= 0) { best[k][j] = m + sc(runs[j], k); from[k][j] = mi; } } }
+  let j = -1, m = -1e18; for (let q = 0; q < C; q++) if (best[K - 1][q] > m) { m = best[K - 1][q]; j = q; }
+  const pick = []; for (let k = K - 1; k >= 0; k--) { pick.unshift(runs[j]); j = from[k][j]; }
+  if (pick.some(r => r.len < 30)) return { ok: false, why: 'alguna pausa entre frases es demasiado corta' };
+  const bounds = [first, ...pick.map(r => Math.round(r.c)), last + 1], segs = [];
   for (let i = 0; i < n; i++) { let a = bounds[i], b = bounds[i + 1]; while (a < b && e[a] < thr) a++; while (b > a && e[b - 1] < thr) b--; a = Math.max(0, a - 12); b = Math.min(nf, b + 18);
     const pcm = new Int16Array((b - a) * F); for (let k = 0; k < pcm.length; k++) pcm[k] = Math.max(-1, Math.min(1, d[a * F + k])) * 32767; segs.push({ blob: wav(new Uint8Array(pcm.buffer), sr), dur: pcm.length / sr }); }
-  return { ok: true, segs };
+  const rates = segs.map((s, i) => ls[i].text.length / s.dur), med = [...rates].sort((a, b) => a - b)[Math.floor(n / 2)];
+  const bad = rates.map((r, i) => [r / med, i]).filter(([x]) => x < 0.62 || x > 1.6);
+  if (bad.length) return { ok: false, why: `la frase ${bad[0][1] + 1} no coincide en largo con su texto (${bad[0][0].toFixed(2)})` };
+  return { ok: true, segs, pausas: pick.map(r => r.len * 10), rates: rates.map(x => +x.toFixed(1)) };
 }
 async function generarTanda(ls) {
-  const w = ls[0].who, blob = await pedirTexto(ls.map(l => l.text.replace(/\s*\n\s*/g, ' ')).join('\n\n'), como(w) + PAUSA, cast[w].voz), r = await cortar(blob, ls.length);
+  const w = ls[0].who, blob = await pedirTexto(ls.map(l => l.text.replace(/\s*\n\s*/g, ' ')).join('\n\n'), como(w) + PAUSA, cast[w].voz), r = await cortar(blob, ls);
   if (!r.ok) return r;
-  const raro = r.segs.map((s, i) => ls[i].text.length / s.dur).filter(v => v < 5 || v > 26);   // largo de cada parte contra su texto
-  if (raro.length) return { ok: false, why: 'alguna parte no coincide en largo con su frase' };
   const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); }
   return { ok: true };
 }
-const TANDA_MAX = 3000, TANDA_N = 30;   // hasta unos cuatro minutos de audio por pedido
+const TANDA_MAX = 1600, TANDA_N = 12;   // un minuto y medio de audio por pedido: en tandas más largas Gemini acorta las pausas
 function tandas(cola) { const by = {}, out = []; for (const l of cola) (by[l.who] = by[l.who] || []).push(l);
   for (const w in by) { let cur = [], c = 0; for (const l of by[w]) { if (cur.length && (c + l.text.length > TANDA_MAX || cur.length >= TANDA_N)) { out.push(cur); cur = []; c = 0; } cur.push(l); c += l.text.length; } if (cur.length) out.push(cur); }
   return out; }

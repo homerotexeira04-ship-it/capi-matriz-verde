@@ -64,7 +64,8 @@ let db; const idb = new Promise((ok, no) => { const r = indexedDB.open('capi-voc
 const tx = (m, f) => idb.then(d => new Promise((ok, no) => { const t = d.transaction('a', m), s = t.objectStore('a'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
 const have = new Map();   // id -> firma
 async function loadHave() { const all = await tx('readonly', s => s.getAll()); for (const a of all) have.set(a.id, a.f); }
-const estado = l => !have.has(l.id) ? 'no' : have.get(l.id) === firma(l.who) ? 'ok' : 'old';
+let enJuego = new Set();   // frases que ya tienen audio dentro del juego (voces/hechas.json): no se vuelven a pedir
+const estado = l => have.has(l.id) ? (have.get(l.id) === firma(l.who) ? 'ok' : 'old') : enJuego.has(l.id) ? 'ok' : 'no';
 // ---- pedido a Gemini ----
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 function wav(pcm, rate) { const h = new ArrayBuffer(44), v = new DataView(h), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
@@ -201,7 +202,7 @@ $('zip').onclick = async () => { const all = await tx('readonly', s => s.getAll(
 const k0 = LS('capi-voz-key'); if (k0) { $('key').value = k0; $('rec').checked = true; }
 $('key').onchange = $('rec').onchange = () => LS('capi-voz-key', $('rec').checked ? $('key').value.trim() : null);
 const m0 = LS('capi-voz-model'); if (m0) $('model').value = m0; $('model').onchange = () => LS('capi-voz-model', $('model').value);
-loadHave().then(() => { drawCast(); drawDet(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${[...have.keys()].length} audios guardados en esta computadora.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
+fetch('hechas.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { enJuego = new Set(a); }).then(loadHave).then(() => { drawCast(); drawDet(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${[...have.keys()].length} audios guardados en esta computadora y ${enJuego.size} dentro del juego.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
 </script>
 </body>
 </html>

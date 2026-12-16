@@ -185,6 +185,28 @@ async function lote(ls) {
 }
 $('all').onclick = () => lote(quien().flatMap(w => GUION.filter(l => l.who === w)));
 $('stop').onclick = () => { parar = true; };
+// ---- Exportar sin ventana de descarga: Opus en texto (base64) para que Claude lo lea desde la página ----
+// Cada audio sale como paquetes Opus de 20 ms (2 bytes de largo + paquete), a 48 kHz; tools/oggopus.py los arma en .opus.
+async function opusDe(blob) {
+  const ab0 = await new OfflineAudioContext(1, 48000, 48000).decodeAudioData((await blob.arrayBuffer()).slice(0)), d = ab0.getChannelData(0);
+  const out = []; let err = null;
+  const enc = new AudioEncoder({ output: c => { const b = new Uint8Array(c.byteLength); c.copyTo(b); out.push(b); }, error: e => { err = e; } });
+  enc.configure({ codec: 'opus', sampleRate: 48000, numberOfChannels: 1, bitrate: 32000 });
+  for (let o = 0; o < d.length; o += 48000) { const n = Math.min(48000, d.length - o); enc.encode(new AudioData({ format: 'f32', sampleRate: 48000, numberOfFrames: n, numberOfChannels: 1, timestamp: Math.round(o / 48 * 1000), data: d.slice(o, o + n) })); }
+  await enc.flush(); enc.close(); if (err) throw err;
+  let len = 0; for (const b of out) len += 2 + b.length; const raw = new Uint8Array(len); let p = 0;
+  for (const b of out) { raw[p++] = b.length >> 8; raw[p++] = b.length & 255; raw.set(b, p); p += b.length; }
+  let bin = ''; for (let i = 0; i < raw.length; i += 32768) bin += String.fromCharCode.apply(null, raw.subarray(i, i + 32768));
+  return { b64: btoa(bin), muestras: d.length };
+}
+const exportados = new Set();
+async function exportarOpus(limite = 90000) {
+  const all = await tx('readonly', s => s.getAll()), res = []; let tam = 0;
+  for (const a of all) { const l = GUION.find(q => q.id === a.id); if (!l || a.f !== firma(l.who) || enJuego.has(a.id) || exportados.has(a.id)) continue;
+    const o = await opusDe(a.blob); if (res.length && tam + o.b64.length > limite) break; res.push({ id: a.id, muestras: o.muestras, b64: o.b64 }); tam += o.b64.length; exportados.add(a.id); }
+  const quedan = all.filter(a => { const l = GUION.find(q => q.id === a.id); return l && a.f === firma(l.who) && !enJuego.has(a.id) && !exportados.has(a.id); }).length;
+  return { quedan, audios: res };
+}
 // ---- zip sin comprimir (los WAV no ganan nada comprimidos) ----
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
 async function zip(files) { const parts = [], dir = []; let off = 0; const enc = new TextEncoder();

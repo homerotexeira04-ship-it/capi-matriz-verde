@@ -132,7 +132,7 @@ async function generarTanda(ls) {
   const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); }
   return { ok: true };
 }
-const TANDA_MAX = 1600, TANDA_N = 12;   // un minuto y medio de audio por pedido: en tandas más largas Gemini acorta las pausas
+const TANDA_MAX = 1100, TANDA_N = 8;   // alrededor de un minuto de audio por pedido: en tandas más largas Gemini acorta las pausas y el corte falla
 function tandas(cola) { const by = {}, out = []; for (const l of cola) (by[l.who] = by[l.who] || []).push(l);
   for (const w in by) { let cur = [], c = 0; for (const l of by[w]) { if (cur.length && (c + l.text.length > TANDA_MAX || cur.length >= TANDA_N)) { out.push(cur); cur = []; c = 0; } cur.push(l); c += l.text.length; } if (cur.length) out.push(cur); }
   return out; }

@@ -307,7 +307,13 @@ export class World {
     for (let i = 0; i < n; i++) { groundColor(_c, pos.getX(i), pos.getZ(i), this.hgrid[i], nor.getY(i)); col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const m = new THREE.Mesh(g, this.mats.terrain); m.receiveShadow = true;
-    this.scene.add(m); this.terrain = m;
+    this.terrain = m; const T = 10, ix = g.index.array, parts = Array.from({ length: T * T }, () => []);   // en 10 × 10 sectores que comparten los vértices
+    for (let i = 0; i < ix.length; i += 3) { const v = ix[i], cx = Math.min(T - 1, Math.floor((v % (N + 1)) / (N + 1) * T)), cz = Math.min(T - 1, Math.floor(Math.floor(v / (N + 1)) / (N + 1) * T)); parts[cz * T + cx].push(ix[i], ix[i + 1], ix[i + 2]); }
+    for (const p of parts) if (p.length) {
+      const pg = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) pg.setAttribute(k, g.attributes[k]); pg.setIndex(p);
+      const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const i of p) bb.expandByPoint(v.fromBufferAttribute(g.attributes.position, i)); pg.boundingBox = bb; pg.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
+      const pm = new THREE.Mesh(pg, this.mats.terrain); pm.receiveShadow = true; this.scene.add(pm);
+    }
 
     // Bordes cortados del diorama (sección de suelo) y zócalo de maqueta
     const sk = [], skc = [], ws = [];
@@ -655,6 +661,17 @@ export class World {
     return it;
   }
 
+  // Fusiona un lote por sectores de 60 m; las piezas muy largas (rutas, cables) van juntas en una malla aparte
+  sectors(batch, mat, shadow = true, S = 60) {
+    const cells = new Map();
+    for (const g of batch.list) {
+      if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, big = b.max.x - b.min.x > S || b.max.z - b.min.z > S;
+      const k = big ? 'largas' : Math.floor((b.min.x + b.max.x) / 2 / S) + ',' + Math.floor((b.min.z + b.max.z) / 2 / S);
+      if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g);
+    }
+    batch.list = [];
+    for (const c of cells.values()) { const m = c.mesh(mat); if (shadow) m.castShadow = m.receiveShadow = true; this.scene.add(m); }
+  }
   // ---------- Cierre: fusiona lotes y crea instancias ----------
   finalize() {
     const s = this.scene, M = this.mats;
@@ -666,15 +683,15 @@ export class World {
       return true;
     });
     M.glass.clippingPlanes = this.clip; M.glass.clipIntersection = true;
-    const main = this.batch.mesh(M.solid); main.castShadow = true; main.receiveShadow = true; s.add(main);
+    this.sectors(this.batch, M.solid);   // en sectores: lo que queda fuera de cuadro (o de la sombra) no se dibuja
     if (this.pBatch) {   // la ampliación, en trozos de 90 m: lo que queda fuera de cuadro (o de la sombra) no se dibuja
       const cells = new Map();
       for (const g of this.pBatch.list) { if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(_p), k = Math.floor(c.x / 90) + ',' + Math.floor(c.z / 90); if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g); }
       for (const cb of cells.values()) { const pm = cb.mesh(M.solid); pm.castShadow = true; pm.receiveShadow = true; s.add(pm); }
       this.pBatch.list = [];
     }
-    const city = this.cityBatch.mesh(M.city); if (city) { city.castShadow = true; city.receiveShadow = true; s.add(city); }
-    this.winBatch.forEach((b, i) => { const m = b.mesh(M.win[i]); if (m) s.add(m); });
+    this.sectors(this.cityBatch, M.city);
+    this.winBatch.forEach((b, i) => this.sectors(b, M.win[i], false));
     const gl = this.glassBatch.mesh(M.glass); if (gl) { gl.renderOrder = 6; s.add(gl); }
     const sc = this.screenBatch.mesh(M.screen); if (sc) s.add(sc);
 
@@ -689,8 +706,7 @@ export class World {
     // choque de los árboles, con la lista definitiva (también los que se agregan sin pasar por tree()): tronco o copa baja
     this.circles = this.circles.filter(c => !c.tree);
     for (const t of this.trees.concat(this.treesNew || [])) { const r = treeR(t.type, t.s || 1); if (r > 0) this.circles.push(t.type === 'bush' ? { x: t.x, z: t.z, r, tree: true, y: t.y || 0, h: 1.15 * (t.s || 1) } : { x: t.x, z: t.z, r, tree: true }); }
-    this.plantTrees(this.trees);
-    if (this.treesNew) { const cells = new Map(); for (const t of this.treesNew) { const k = Math.floor(t.x / 90) + ',' + Math.floor(t.z / 90); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
+    { const cells = new Map(); for (const t of this.trees.concat(this.treesNew || [])) { const k = Math.floor(t.x / 90) + ',' + Math.floor(t.z / 90); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
       for (const list of cells.values()) for (const m of this.plantTrees(list)) { m.frustumCulled = true; m.computeBoundingSphere(); } }
     const fl = this.treeMats.fl;
 

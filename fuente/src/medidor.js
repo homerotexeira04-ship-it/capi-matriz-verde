@@ -33,7 +33,8 @@ export class Medidor {
       `peor de 5 s: ${Math.round(worst)} ms`,
       `tirones: ${this.n50} (>50 ms) · ${this.n100} fuertes en ${mmss((now - this.since) / 1000)}`,
       this.last ? `último: ${Math.round(this.last.ms)} ms · ${this.last.at}\n  ${this.last.where}` : 'último: ninguno',
-      `dibujos: ${r.info.render.calls} · ${cv.width}×${cv.height}`];
+      `dibujos: ${r.info.render.calls} · ${cv.width}×${cv.height}`,
+      `gráficos: ${['base', 'intermedia', 'completa'][this.g.calidad ? this.g.calidad.level : 2]}`];
     this.el.textContent = L.join('\n');
   }
 }

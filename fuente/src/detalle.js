@@ -19,8 +19,8 @@ export class Detalle {
     // geometrías: mata de pasto (tres hojas cruzadas, oscura abajo y clara arriba), flor y piedrita
     const blades = [], cols = [];
     for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5 + 0.3, c = Math.cos(a), s = Math.sin(a), lean = 0.32 + (k % 2) * 0.18, ht = k % 2 ? 0.7 : 1;
-      blades.push(-s * 0.09, -1, c * 0.09, s * 0.09, -1, -c * 0.09, c * lean, -1 + 2 * ht, s * lean); cols.push(0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 1.12, 1.15, 1.05); }
-    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); tg.computeVertexNormals();
+      blades.push(-s * 0.09, -1, c * 0.09, s * 0.09, -1, -c * 0.09, c * lean, -1 + 2 * ht, s * lean); cols.push(0.95, 0.95, 0.95, 0.95, 0.95, 0.95, 1.6, 1.55, 1.35); }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); tg.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); { const nn = new Float32Array(blades.length); for (let i = 0; i < nn.length; i += 3) { nn[i] = blades[i] * 0.4; nn[i + 1] = 1; nn[i + 2] = blades[i + 2] * 0.4; } tg.setAttribute('normal', new THREE.BufferAttribute(nn, 3)); }   // iluminadas como el suelo: si no, se ven como espinas oscuras
     const fg = new THREE.OctahedronGeometry(0.14, 0); fg.scale(1, 0.55, 1);
     const pg = new THREE.DodecahedronGeometry(0.2, 0);
     const tm = windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), w.windU, 0.32, false);

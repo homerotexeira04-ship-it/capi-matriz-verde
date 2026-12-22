@@ -4,6 +4,7 @@
 // pasto, tierra, revoque, vereda, asfalto, ladrillo, teja, madera, chapa, roca y hojas. El dibujo multiplica el color
 // que ya tenía la pieza, así que la paleta del juego no cambia: solo gana textura.
 import * as THREE from 'three';
+import { lampU, LAMP_PARS, LAMP_FRAG } from './luz.js';
 
 const N = 128;
 
@@ -171,14 +172,14 @@ function fragBody(mode) {
 
 // Agrega la pintura a un material de MeshStandard que ya pasó por su propio onBeforeCompile (sh ya modificado)
 export function paintShader(sh, mode) {
-  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; sh.uniforms.uPK = u.uPK;
+  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; sh.uniforms.uPK = u.uPK; Object.assign(sh.uniforms, lampU);
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying float vLY;').replace('#include <begin_vertex>', `#include <begin_vertex>
     vLY = transformed.y; { vec4 pw = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         pw = instanceMatrix * pw;
       #endif
       vPW = (modelMatrix * pw).xyz; }`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD).replace('#include <color_fragment>', '#include <color_fragment>\n' + fragBody(mode));
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD + LAMP_PARS).replace('#include <color_fragment>', '#include <color_fragment>\n' + fragBody(mode)).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + LAMP_FRAG);
 }
 
 // Pinta de una vez todo lo fijo de la maqueta que usa un material común (sin agregados propios, sin imagen y opaco).

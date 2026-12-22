@@ -5,6 +5,8 @@ import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly, BODIES } 
 import { B, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
 import { RX, RZ0, railNear } from './rail.js';
 import { paintShader } from './pintura.js';
+import { lampU, bakeLamps, lampShader } from './luz.js';
+import { Follaje, palmaGeo, troncoGeo, racimosGeo } from './follaje.js';
 const _rnC = {};
 
 export const C = {
@@ -35,7 +37,7 @@ export class Batch {
     const g = geo.index ? geo.toNonIndexed() : geo.clone();
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
     g.applyMatrix4(_m);
-    if (this.seeded) { const n = g.attributes.position.count, v = Math.random(); g.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(n).fill(v), 1)); }
+    if (this.seeded) { const n = g.attributes.position.count, v = Math.random(); const gp = geo.parameters || {}, W = gp.width ? gp.width * sx : 0, H = gp.height ? gp.height * sy : 0, u = g.attributes.uv, a4 = new Float32Array(n * 4); for (let i = 0; i < n; i++) { a4[i * 4] = u ? u.getX(i) : 0.5; a4[i * 4 + 1] = u ? u.getY(i) : 0.5; a4[i * 4 + 2] = W; a4[i * 4 + 3] = H; } g.setAttribute('aWin', new THREE.BufferAttribute(a4, 4)); g.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array(n).fill(v), 1)); }
     this.list.push(paint(g, color, jitter));
     return this;
   }
@@ -75,16 +77,16 @@ export function textTex(text, o = {}) {
 
 // Claves del ciclo horario: hora, cielo, horizonte/niebla, color del sol, intensidad solar, intensidad ambiente
 const SKY = [
-  [0, 0x070d26, 0x0c1638, 0x8fa6ff, 0.55, 0.6],
-  [5.2, 0x0b1430, 0x111d44, 0x8fa6ff, 0.55, 0.62],
+  [0, 0x0a1436, 0x16244f, 0x86a4ff, 0.85, 0.85],
+  [5.2, 0x0e1a40, 0x1b2b5a, 0x86a4ff, 0.85, 0.85],
   [6.4, 0xf2a7b5, 0xf7c1b0, 0xffa98a, 1.5, 1.1],
-  [7.6, 0xa5d6f2, 0xcfe6f2, 0xffe6c4, 2.5, 1.45],
-  [12, 0x62bbf0, 0xbfe3f5, 0xffffff, 3.1, 1.7],
-  [16.8, 0x7cc4ee, 0xcfe3ee, 0xfff0cf, 2.8, 1.55],
+  [7.6, 0xa5d6f2, 0xcfe6f2, 0xffe0b6, 3.0, 1.4],
+  [12, 0x62bbf0, 0xbfe3f5, 0xfff8ee, 3.45, 1.65],
+  [16.8, 0x7cc4ee, 0xcfe3ee, 0xffeac4, 3.25, 1.5],
   [18.5, 0xf4a25a, 0xf8c27a, 0xff9648, 1.9, 1.15],
   [19.5, 0x4a3a78, 0x6a4a7a, 0xb07aa0, 0.85, 0.85],
-  [20.4, 0x0a1232, 0x0e1a3e, 0x8fa6ff, 0.6, 0.66],
-  [24, 0x070d26, 0x0c1638, 0x8fa6ff, 0.55, 0.6]
+  [20.4, 0x0d1840, 0x192957, 0x86a4ff, 0.85, 0.85],
+  [24, 0x0a1436, 0x16244f, 0x86a4ff, 0.85, 0.85]
 ];
 
 // [ascensión recta (h), declinación (°), magnitud]: Acrux, Mimosa, Gacrux, Delta y Épsilon Crucis; Alfa y Beta Centauri
@@ -109,9 +111,27 @@ void main(){
 }`;
 const WATER_FS = `
 uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uSky; uniform float uOpacity; uniform float uLight; uniform float uTime;
+uniform sampler2D uHist; uniform mat4 uHVP; uniform vec2 uHSize; uniform float uRef; uniform vec3 uTop;
 varying vec3 vWorld; varying float vDepth;
 #include <fog_pars_fragment>
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); float a=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453), b=fract(sin(dot(i+vec2(1.0,0.0),vec2(12.9898,78.233)))*43758.5453), c=fract(sin(dot(i+vec2(0.0,1.0),vec2(12.9898,78.233)))*43758.5453), d=fract(sin(dot(i+vec2(1.0,1.0),vec2(12.9898,78.233)))*43758.5453); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+// Reflejo de lo que está en pantalla: desde el agua se sigue el rayo rebotado y se busca dónde choca con lo dibujado en el
+// cuadro anterior (costa, edificios, árboles, luces). xyz: color; w: cuánto se le puede creer (0: no hay nada, queda el cielo)
+vec4 espejo(vec3 p0,vec3 r,float jit){
+  float t=0.4*(1.0+jit*0.04), tp=0.0; int n=int(uRef);
+  for(int i=0;i<40;i++){ if(i>=n) break;
+    vec3 p=p0+r*t; vec4 q=uHVP*vec4(p,1.0); if(q.w<1.0) break; vec2 u=q.xy/q.w*0.5+0.5;
+    if(u.x<0.0||u.x>1.0||u.y<0.0||u.y>1.0) break;
+    float zs=texelFetch(uHist,ivec2(u*uHSize),0).a, dz=q.w-zs;
+    if(dz>0.0&&dz<(t-tp)*1.4+0.8){
+      float a=tp,b=t; for(int k=0;k<5;k++){ float m=(a+b)*0.5; vec4 qm=uHVP*vec4(p0+r*m,1.0); u=qm.xy/qm.w*0.5+0.5; if(qm.w>texelFetch(uHist,ivec2(u*uHSize),0).a) b=m; else a=m; }
+      vec4 qb=uHVP*vec4(p0+r*b,1.0); u=qb.xy/qb.w*0.5+0.5; float db=qb.w-texelFetch(uHist,ivec2(u*uHSize),0).a, lb=0.7+b*0.03;
+      if(db<lb){ vec2 e=min(u,1.0-u); return vec4(texture2D(uHist,u).rgb,(1.0-smoothstep(0.35,1.0,db/lb))*smoothstep(0.0,0.08,min(e.x,e.y))*(1.0-smoothstep(38.0,62.0,t))); }
+    }
+    tp=t; t*=1.0+0.15*36.0/uRef;
+  }
+  return vec4(0.0);
+}
 void main(){
   vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld))); if(n.y<0.0) n=-n;
   vec3 v=normalize(cameraPosition-vWorld);
@@ -119,9 +139,17 @@ void main(){
   vec3 col=mix(uDeep,uShallow,0.25+0.75*fres);
   // lo bajo de la orilla es más claro (turquesa) y lo hondo, más azul
   float shal=1.0-smoothstep(0.15,2.6,vDepth); col=mix(col,uShallow*1.05,shal*0.5);
-  col=mix(col,uSky,fres*0.45);
+  col=mix(col,col*uSky/max(max(uSky.r,max(uSky.g,uSky.b)),0.02),0.16);   // el agua toma apenas el tono de la hora
+  // espejo del río: cielo de esa hora y, encima, la costa que se ve en pantalla. El agua lo quiebra con ondas chicas
+  vec2 wq=vWorld.xz; float wv=uTime*0.6, near0=1.0-smoothstep(60.0,240.0,length(cameraPosition-vWorld));
+  vec3 rip=vec3(vn(wq*vec2(0.5,1.2)+wv)-vn(wq*vec2(0.5,1.2)+wv+vec2(0.3,0.0)),0.0,vn(wq*vec2(0.7,0.9)-wv)-vn(wq*vec2(0.7,0.9)-wv+vec2(0.0,0.3)))*mix(0.03,0.07,near0);
+  vec3 nr=normalize(vec3(n.x*0.22,1.0,n.z*0.22)+rip), rr=reflect(-v,nr); rr.y=max(rr.y,0.03); rr=normalize(rr);
+  vec3 skyR=mix(uSky,uTop,smoothstep(0.0,0.7,rr.y))*1.08; float eR=0.0;
+  if(uRef>0.5){ vec4 es=espejo(vWorld,rr,fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)); skyR=mix(skyR,es.rgb,es.w); eR=es.w; }
+  float ndv=max(dot(nr,v),0.0), fR=0.16+0.76*pow(1.0-ndv,2.2);
   float diff=max(dot(n,uSunDir),0.0);
   col*=uLight*(0.62+0.5*diff);
+  col=mix(col,skyR,min(1.0,fR+0.22*eR)*smoothstep(0.0,0.5,vDepth));
   float spec=pow(max(dot(n,normalize(uSunDir+v)),0.0),90.0);
   // reflejo del sol: un camino suave y destellos que titilan, en vez de una mancha blanca dura
   // destellos: puntitos redondos y suaves que se prenden y apagan, y se desvanecen a lo lejos para no titilar en píxeles
@@ -418,7 +446,7 @@ export class World {
     const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
       uTime: { value: 0 }, uWave: { value: 1 }, uDeep: { value: new THREE.Color(0x15589a) }, uShallow: { value: new THREE.Color(0x6fd0f2) },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color(0xffffff) }, uSky: { value: new THREE.Color(0xbfe3f5) },
-      uOpacity: { value: 0.86 }, uLight: { value: 1 }
+      uOpacity: { value: 0.86 }, uLight: { value: 1 }, uHist: { value: null }, uHVP: { value: new THREE.Matrix4() }, uHSize: { value: new THREE.Vector2(1, 1) }, uRef: { value: 0 }, uTop: { value: new THREE.Color(0x62bbf0) }
     }]);
     this.waterMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false });
     const W = B.maxX - B.minX, D = B.maxZ - B.minZ;
@@ -542,9 +570,9 @@ export class World {
     const stm = this.storm || 0; s.background.lerp(_c2.set(0x566270), stm * 0.85); s.fog.color.lerp(_c2.set(0x66727f), stm * 0.85);
     const smg = this.smogOn ? (this.smog || 0) : 0; s.fog.color.lerp(_c2.set(0x9a8f7c), smg * 0.6); s.background.lerp(_c2.set(0x9a9488), smg * 0.5); s.fog.near = lerp(180, 85, smg); s.fog.far = lerp(720, 500, smg);
     const mst = this.mist || 0; s.fog.color.lerp(_c2.set(0xdfe7ec), mst * 0.45); s.background.lerp(_c2.set(0xcfdbe4), mst * 0.25); s.fog.near = Math.min(s.fog.near, lerp(180, 100, mst)); s.fog.far = Math.min(s.fog.far, lerp(720, 540, mst));
-    const sInt = lerp(a[4], b[4], k) * (1 - 0.82 * stm) * (1 - 0.22 * smg), hInt = lerp(a[5], b[5], k) * (1 - 0.42 * stm) + (this.flash || 0) * 4;
+    const sInt = lerp(a[4], b[4], k) * (1 - 0.82 * stm) * (1 - 0.22 * smg), hInt = lerp(a[5], b[5], k) * (1 - 0.3 * stm) + (this.flash || 0) * 4;
     this.hemi.intensity = hInt; this.hemi.color.copy(s.fog.color).lerp(_c2.set(0xffffff), 0.35 - 0.17 * this.night);
-    this.hemi.groundColor.set(0x6a8a55).lerp(_c2.set(0x1a2440), this.night);
+    this.hemi.groundColor.set(0xa8977a).lerp(_c2.set(0x7f8a90), stm * 0.8).lerp(_c2.set(0x2a3560), this.night);   // el rebote del suelo iluminado: tibio de día, azulado de noche
     const ang = Math.PI * (hour - 6) / 12, el = Math.sin(ang);
     const sd = _p.set(Math.cos(ang), el, -0.45).normalize();
     this.sunDisc.position.copy(focus).addScaledVector(sd, 760); this.sunDisc.visible = el > -0.12;
@@ -571,7 +599,7 @@ export class World {
     const u = this.waterMat.uniforms;
     // de noche el brillo del agua sigue a la luna visible
     u.uSunDir.value.copy(day || md.y < 0.08 ? this.sunDir : md); u.uSunColor.value.copy(this.sun.color).multiplyScalar(day ? 1 : 0.85);
-    u.uSky.value.copy(s.fog.color); u.uLight.value = lerp(1, 0.34, this.night);
+    u.uSky.value.copy(s.fog.color); u.uTop.value.copy(s.background); u.uLight.value = lerp(1, 0.34, this.night) * (1 - 0.42 * stm);
     this.cloudMat.color.set(0xffffff).lerp(_c2.set(0x39456e), this.night * 0.85);
     if (hour > 17.4 && hour < 19.4) this.cloudMat.color.lerp(_c2.set(0xffb27a), 0.5 * (1 - Math.abs(hour - 18.4)));
     this.cloudMat.color.lerp(_c2.set(0x55606c), stm * 0.8);
@@ -679,6 +707,7 @@ export class World {
     this.instanced(new THREE.CylinderGeometry(1, 1, 1, 6), fl, poles);
     this.instanced(new THREE.BoxGeometry(1, 1, 1), fl, heads);
     this.instanced(new THREE.BoxGeometry(1, 1, 1), M.bulb, bulbs, 0, false);
+    bakeLamps(this.lamps, B);
     const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
     const pm = this.instanced(pg, M.pool, pools, 0, false); if (pm) pm.renderOrder = 7;
 
@@ -696,31 +725,38 @@ export class World {
     if (!this.treeMats) this.treeMats = {
       fl: painted(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), 'fl'),
       flC: windSway(new THREE.MeshStandardMaterial({ roughness: 1 }), this.windU, 0.4, false, 'leaf'),
-      flF: windSway(new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 }), this.windU, 0.38, true) };
-    const out = [], trunk = [], crown = [], frond = [];
+      flT: trunkMat(),
+      flN: windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), this.windU, 0.4, false, 'leaf'),   // copas detalladas, de cerca
+      flP: windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), this.windU, 0.4, false),              // flores y naranjas
+      flF: windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }), this.windU, 0.38, true) };
+    if (!this.follaje) { this.follaje = new Follaje(this); this.follaje.build(this.treeMats.flN); this.trunkGeo = troncoGeo(); this.palmGeo = [palmaGeo(5), palmaGeo(9)]; this.florGeo = racimosGeo(3, 46, 0.135); this.frutaGeo = racimosGeo(8, 15, 0.085, 1, -0.6); }
+    const out = [], trunk = [], crown = [], frond = [[], []], flor = [], fruta = [];
     for (const t of trees) {
       const d = TREE[t.type], sc2 = t.s;
       if (d.th) trunk.push({ x: t.x, y: t.y + d.th * sc2 / 2, z: t.z, sx: d.tr * sc2, sy: d.th * sc2, sz: d.tr * sc2, c: d.tc, ry: 0 });
-      if (d.crowns) for (const cr of d.crowns) crown.push({ x: t.x + (this.rand() - 0.5) * 0.3, y: t.y + d.th * sc2 * cr[0] + (d.th ? 0 : 0.4), z: t.z + (this.rand() - 0.5) * 0.3, sx: cr[1] * sc2, sy: cr[2] * sc2, sz: cr[1] * sc2, c: cr[3], ry: this.rand() * 6 });
-      if (d.frond) frond.push({ x: t.x, y: t.y + d.th * sc2, z: t.z, sx: d.frond * sc2, sy: d.frond * sc2, sz: d.frond * sc2, c: d.fc, ry: this.rand() * 6 });
+      if (d.crowns) for (const cr of d.crowns) {
+        const o = { x: t.x + (this.rand() - 0.5) * 0.3, y: t.y + d.th * sc2 * cr[0] + (d.th ? 0 : 0.4), z: t.z + (this.rand() - 0.5) * 0.3, sx: cr[1] * sc2, sy: cr[2] * sc2, sz: cr[1] * sc2, c: cr[3], ry: this.rand() * 6 };
+        if (cr[3] === 0xe2383f) { const m = crown[crown.length - 1]; flor.push({ ...m, sx: m.sx * 1.02, sy: m.sy * 1.02, sz: m.sz * 1.02, c: cr[3] }); }   // el ceibo florece por toda la copa
+        else { crown.push(o); if (t.type === 'naranjo') fruta.push({ ...o, c: 0xff8a1f }); }
+      }
+      if (d.frond) frond[frond[0].length > frond[1].length ? 1 : 0].push({ x: t.x, y: t.y + d.th * sc2, z: t.z, sx: d.frond * sc2, sy: d.frond * sc2, sz: d.frond * sc2, c: d.fc, ry: this.rand() * 6 });
     }
     const { fl, flC, flF } = this.treeMats;
-    out.push(this.instanced(new THREE.CylinderGeometry(0.75, 1, 1, 5), fl, trunk));
+    out.push(this.instanced(this.trunkGeo, this.treeMats.flT, trunk));
     if (!this.crownGeo) { const cg = new THREE.IcosahedronGeometry(1, 1), p = cg.attributes.position, h = (a, b, c) => { const v = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return v - Math.floor(v); };
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + (h(Math.round(x * 50), Math.round(y * 50), Math.round(z * 50)) - 0.5) * 0.34; p.setXYZ(i, x * k, y * k * (y < -0.5 ? 0.8 : 1), z * k); }
       cg.deleteAttribute('normal'); cg.deleteAttribute('uv'); const cs = mergeVertices(cg, 1e-4); cs.computeVertexNormals(); this.crownGeo = cs; }   // copa redonda y suave, sin facetas
-    const cm = this.instanced(this.crownGeo, flC, crown, 0.08); out.push(cm);
-    if (cm) { this.bloom = this.bloom || []; crown.forEach((o, i) => { if (o.c === 0xe2383f || o.c === 0x8f7fd6) { const c0 = new THREE.Color(); cm.getColorAt(i, c0); this.bloom.push({ m: cm, i, c0, jaca: o.c === 0x8f7fd6 }); } }); }
-    const fg = [];
-    for (let k = 0; k < 8; k++) { const g = new THREE.BoxGeometry(0.26, 0.05, 1); g.translate(0, 0, 0.5); g.rotateX(0.42 + (k % 2) * 0.3); g.rotateY(k * Math.PI / 4); fg.push(g); }
-    out.push(this.instanced(mergeGeometries(fg), flF, frond, 0.05));
+    const cm = this.instanced(this.crownGeo, flC, crown, 0.08); out.push(cm); if (cm) this.follaje.add(cm);
+    const fm = this.instanced(this.florGeo, this.treeMats.flP, flor, 0.05, false); if (fm) { out.push(fm); fm.receiveShadow = true; } const fr = this.instanced(this.frutaGeo, this.treeMats.flP, fruta, 0.04, false); if (fr) { out.push(fr); fr.receiveShadow = true; }
+    this.bloom = this.bloom || []; for (const [mm, list, col] of [[cm, crown, 0x8f7fd6], [fm, flor, 0xe2383f]]) if (mm) list.forEach((o, i) => { if (o.c === col) { const c0 = new THREE.Color(); mm.getColorAt(i, c0); this.bloom.push({ m: mm, i, c0, jaca: col === 0x8f7fd6 }); } });
+    frond.forEach((l, i) => out.push(this.instanced(this.palmGeo[i], flF, l, 0.05)));
     return out.filter(Boolean);
   }
   // Estaciones del año: los ceibos florecen de octubre a febrero y los jacarandás de octubre a diciembre; fuera de esa época, hojas verdes
   setBloom(ceibo, jaca) {
     const key = ceibo + '' + jaca; if (key === this._bloom || !this.bloom) return; this._bloom = key; const g = new THREE.Color(0x4c9442), set = new Set();
     for (const b of this.bloom) { const on = b.jaca ? jaca : ceibo; b.m.setColorAt(b.i, on ? b.c0 : g); set.add(b.m); }
-    set.forEach(m => { m.instanceColor.needsUpdate = true; });
+    set.forEach(m => { m.instanceColor.needsUpdate = true; }); if (this.follaje) this.follaje.dirty = true;
   }
   instanced(geo, mat, list, jitter = 0, shadow = true) {
     if (!list.length) return null;
@@ -763,11 +799,11 @@ export class World {
     for (let i = 0; i < 3; i++) {
       this.power[i] = lerp(this.power[i], st.barrios[i] ? 1 : 0, Math.min(1, dt * 2));
       // las ventanas se encienden por barrios a medida que cae la noche
-      M.win[i].emissiveIntensity = this.power[i] * (0.18 + 1.5 * clamp(n * 1.8 - i * 0.4, 0, 1)) * flick;
+      M.win[i].emissiveIntensity = this.power[i] * (0.18 + 2.2 * clamp(n * 1.8 - i * 0.4, 0, 1)) * flick;
     }
     this.winU.uLit.value = this.litAt(st.hour); this.winU.uTime.value = this.time;
     { const W = this.windU, G = st.grid; W.uTime.value = this.time; W.uWind.value = damp(W.uWind.value, clamp(G.wind, 0, 1.2) * (1 + 0.6 * this.storm), 1.5, dt); W.uWindDir.value.set(Math.cos(G.windDir), Math.sin(G.windDir)); this.waterMat.uniforms.uWave.value = 0.55 + W.uWind.value * 1.1; }
-    M.bulb.emissiveIntensity = n * 2.4 * flick; M.pool.opacity = n * 0.34 * flick; M.wash.opacity = smooth(0.25, 0.8, n) * 0.6;
+    M.bulb.emissiveIntensity = n * 5 * flick; M.pool.opacity = n * 0.12 * flick; lampU.uLampK.value = n * 1.25 * flick; M.wash.opacity = smooth(0.25, 0.8, n) * 0.6;
     M.beacon.emissiveIntensity = n > 0.2 ? (Math.sin(this.time * 3.2) > 0 ? 3 : 0.1) : 0.2;
     M.screen.emissiveIntensity = 0.9 + 0.3 * Math.sin(this.time * 5);
     { const sd = this.sunDir, el = this.sunDisc.visible ? sd.y : 0, k = 0.3 * smooth(0.12, 0.4, el) * (1 - 0.85 * this.storm), U = this.cloudU;
@@ -824,10 +860,20 @@ export function offsetWorld(w, dx, dz) {
 // Color del suelo por zona, altura y pendiente.
 const cA = new THREE.Color(), cB = new THREE.Color();
 // Viento visible: las copas y las hojas de palmera se mecen; arriba más que abajo, cada árbol a su ritmo y con ráfagas
+// Lo que queda pegado a la cámara (hojas y troncos) se desvanece en trama, para que no tape a Capi. Usa vCd: distancia a la cámara
+function fadeNear(sh) {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCd;').replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if (vCd < 6.0) { float ign = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (ign > smoothstep(2.5, 6.0, vCd)) discard; }`);
+}
+function trunkMat() {
+  const m = new THREE.MeshStandardMaterial({ flatShading: true, roughness: 1 });
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCd;').replace('#include <project_vertex>', '#include <project_vertex>\nvCd = -mvPosition.z;'); fadeNear(sh); paintShader(sh, 'city'); };
+  m.customProgramCacheKey = () => 'tronco'; return m;
+}
 export function windSway(m, U, amp, radial, paint) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uWind = U.uWind; sh.uniforms.uWindDir = U.uWindDir; sh.uniforms.uTime = U.uTime;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind; uniform vec2 uWindDir; uniform float uTime;').replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vCd; uniform float uWind; uniform vec2 uWindDir; uniform float uTime;').replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING
         mvPosition = instanceMatrix * mvPosition;
         vec3 ip = instanceMatrix[3].xyz; float ph = dot(ip.xz, vec2(0.21, 0.17));
@@ -837,8 +883,9 @@ export function windSway(m, U, amp, radial, paint) {
         mvPosition.xz += uWindDir * (sw + uWind * 0.3 * gust) * hg * ${amp.toFixed(2)};
         mvPosition.y -= abs(sw) * 0.07 * hg;
       #endif
-      mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition;`);
-    if (paint) paintShader(sh, paint);
+      mvPosition = modelViewMatrix * mvPosition; gl_Position = projectionMatrix * mvPosition; vCd = -mvPosition.z;`);
+    fadeNear(sh);
+    if (paint) paintShader(sh, paint); else if (radial) lampShader(sh);
   };
   m.customProgramCacheKey = () => 'windSway-' + amp + radial + (paint || ''); return m;
 }
@@ -866,13 +913,35 @@ function cloudShade(m, U, key) {
 function winLife(m, U) {
   m.onBeforeCompile = sh => {
     sh.uniforms.uLit = U.uLit; sh.uniforms.uTime = U.uTime;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSeed; varying float vSeed;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeed = aSeed;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLit; uniform float uTime; varying float vSeed;').replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aSeed; attribute vec4 aWin; varying float vSeed; varying vec4 vWin;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSeed = aSeed; vWin = aWin;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLit; uniform float uTime; varying float vSeed; varying vec4 vWin;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      // marco, hoja del medio y travesaño, a medida de cada ventana; el vidrio, más oscuro arriba, con cortinas en algunas
+      float wFr = 0.0, wCu = 0.0;
+      if (vWin.z > 0.01) {
+        vec2 wp = vWin.xy * vWin.zw, e2 = min(wp, vWin.zw - wp); float aa = fwidth(wp.x) + fwidth(wp.y), fade = 1.0 - smoothstep(0.05, 0.22, aa);
+        float bd = min(e2.x, e2.y), nh = max(1.0, floor(vWin.z / 0.75 + 0.5)), cx = abs(fract(vWin.x * nh) - 0.5), mx = nh > 1.5 ? (0.5 - cx) * vWin.z / nh : 9.0, my = vWin.w > 0.8 ? abs(wp.y - vWin.w * 0.68) : 9.0;
+        if (nh < 1.5 && vWin.z > 0.6) mx = abs(vWin.x - 0.5) * vWin.z;
+        wFr = max(1.0 - smoothstep(0.065, 0.065 + aa, bd), max(1.0 - smoothstep(0.024, 0.024 + aa, mx), 1.0 - smoothstep(0.024, 0.024 + aa, my)));
+        wFr = mix(0.2, wFr, fade);
+        float cs = fract(vSeed * 5.13); wCu = step(0.45, cs) * (1.0 - wFr) * smoothstep(0.12 + 0.2 * cs, 0.1 + 0.2 * cs, min(vWin.x, 1.0 - vWin.x)) * fade;
+        float fs = fract(vSeed * 3.71); vec3 fc = fs < 0.5 ? vec3(0.78, 0.76, 0.70) : fs < 0.75 ? vec3(0.23, 0.13, 0.07) : fs < 0.9 ? vec3(0.07, 0.17, 0.11) : vec3(0.05, 0.055, 0.06);
+        float shd = 1.0 - 0.45 * smoothstep(0.22, 0.0, vWin.w - wp.y);   // sombra del dintel
+        diffuseColor.rgb = mix(mix(diffuseColor.rgb * 0.75, vec3(0.62, 0.58, 0.5) * 0.55, wCu), fc, wFr) * shd;
+      }`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(0.1, 0.85, max(wFr, wCu * 0.5));')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       float sdw = vSeed, on = step(sdw, uLit), tv = step(0.94, fract(sdw * 13.7));
       vec3 tint = mix(vec3(1.0), vec3(0.82, 1.0, 1.3), step(0.8, fract(sdw * 7.31)));
       float fl = 0.6 + 0.4 * sin(uTime * (6.0 + sdw * 9.0) + sdw * 40.0) * sin(uTime * 2.3 + sdw * 11.0);
       tint = mix(tint, vec3(0.5, 0.72, 1.55) * fl, tv * on);
-      totalEmissiveRadiance *= tint * mix(0.06, 1.0, on) * (0.7 + 0.55 * fract(sdw * 3.7));`);
+      totalEmissiveRadiance *= tint * mix(0.06, 1.0, on) * (0.7 + 0.55 * fract(sdw * 3.7)) * (1.0 - wFr * 0.93) * (1.0 - wCu * 0.35);
+      #if NUM_HEMI_LIGHTS > 0
+      { vec3 gn = normalize(normal + (vec3(fract(sdw * 17.3), fract(sdw * 29.7), 0.5) - 0.5) * 0.09), gv = normalize(vViewPosition), gr = reflect(-gv, gn), wr = inverseTransformDirection(gr, viewMatrix);
+        float az = atan(wr.z, wr.x) * 9.0, sil = 0.05 + 0.22 * fract(sin(floor(az) * 91.7) * 437.5), gf = 0.13 + 0.87 * pow(1.0 - clamp(dot(gn, gv), 0.0, 1.0), 4.0);
+        vec3 rs = mix(capiSky(gr, 0.05), hemisphereLights[0].groundColor * 0.16, 1.0 - smoothstep(sil, sil + 0.02, wr.y));   // el vidrio refleja el cielo y, abajo, la cuadra de enfrente
+        totalEmissiveRadiance += rs * gf * 1.5 * (1.0 - wFr); }
+      #endif`);
   };
   m.customProgramCacheKey = () => 'winLife'; return m;
 }

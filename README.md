@@ -167,7 +167,11 @@ Temas: el viento que afloja, la represa como reserva, las baterías del parque s
 - **Transiciones con Capi:** los viajes se cortan con un círculo que se abre desde el centro con la cara de Capi.
 - **Modo foto con postal (tecla P):** un marco de postal con "Saludos desde Salto", un sello con Capi y la fecha del día. La tecla C lo saca o lo vuelve a poner.
 - **Imagen quieta:** las sombras quedan firmes aunque la cámara se mueva o pase la hora, sin el temblor que a veces hacen los árboles y el piso en los juegos 3D.
-- **Siempre en calidad alta:** resolución completa, sombras finas y todos los efectos de imagen; el juego no baja la calidad por su cuenta.
+- **Luz de rango alto:** lo muy iluminado se redondea en vez de quemarse, y todas las superficies reciben el color del cielo de esa hora. De noche hay luz de luna, y los faroles iluminan el piso, las paredes y los árboles.
+- **Vegetación con volumen:** palmeras de hojas arqueadas, copas con hojas que asoman, ceibos florecidos por toda la copa y naranjos con fruta. De lejos se usa una versión más simple.
+- **Río con reflejos:** el agua refleja la costa, los barcos, el faro y las ventanas prendidas que se ven en pantalla.
+- **Ventanas con marco, cortinas y reflejo en el vidrio.**
+- **Calidad:** la resolución y los efectos de imagen no bajan nunca. Si la PC no llega a 30 cuadros por segundo de forma sostenida, se simplifican solos los reflejos del río, las sombras más finas y el detalle de los árboles, hasta el día siguiente. Agregando `?calidad=2`, `1` o `0` a la dirección se fija a mano, y el medidor de cuadros muestra en qué nivel está.
 
 ## Sala de turbinas en corte
 

@@ -6,7 +6,7 @@ import { B, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL,
 import { RX, RZ0, railNear } from './rail.js';
 import { paintShader } from './pintura.js';
 import { lampU, bakeLamps, lampShader } from './luz.js';
-import { Follaje, palmaGeo, troncoGeo, racimosGeo } from './follaje.js';
+import { Follaje, nubeGeo, palmaGeo, troncoGeo, racimosGeo } from './follaje.js';
 const _rnC = {};
 
 export const C = {
@@ -118,14 +118,14 @@ float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); float a=fract(
 // Reflejo de lo que está en pantalla: desde el agua se sigue el rayo rebotado y se busca dónde choca con lo dibujado en el
 // cuadro anterior (costa, edificios, árboles, luces). xyz: color; w: cuánto se le puede creer (0: no hay nada, queda el cielo)
 vec4 espejo(vec3 p0,vec3 r,float jit){
-  float t=0.4*(1.0+jit*0.04), tp=0.0; int n=int(uRef);
+  float t=0.4, tp=0.0; int n=int(uRef);
   for(int i=0;i<40;i++){ if(i>=n) break;
     vec3 p=p0+r*t; vec4 q=uHVP*vec4(p,1.0); if(q.w<1.0) break; vec2 u=q.xy/q.w*0.5+0.5;
     if(u.x<0.0||u.x>1.0||u.y<0.0||u.y>1.0) break;
-    float zs=texelFetch(uHist,ivec2(u*uHSize),0).a, dz=q.w-zs;
+    float zs=texture2D(uHist,u).a, dz=q.w-zs;
     if(dz>0.0&&dz<(t-tp)*1.4+0.8){
-      float a=tp,b=t; for(int k=0;k<5;k++){ float m=(a+b)*0.5; vec4 qm=uHVP*vec4(p0+r*m,1.0); u=qm.xy/qm.w*0.5+0.5; if(qm.w>texelFetch(uHist,ivec2(u*uHSize),0).a) b=m; else a=m; }
-      vec4 qb=uHVP*vec4(p0+r*b,1.0); u=qb.xy/qb.w*0.5+0.5; float db=qb.w-texelFetch(uHist,ivec2(u*uHSize),0).a, lb=0.7+b*0.03;
+      float a=tp,b=t; for(int k=0;k<5;k++){ float m=(a+b)*0.5; vec4 qm=uHVP*vec4(p0+r*m,1.0); u=qm.xy/qm.w*0.5+0.5; if(qm.w>texture2D(uHist,u).a) b=m; else a=m; }
+      vec4 qb=uHVP*vec4(p0+r*b,1.0); u=qb.xy/qb.w*0.5+0.5; float db=qb.w-texture2D(uHist,u).a, lb=0.7+b*0.03;
       if(db<lb){ vec2 e=min(u,1.0-u); return vec4(texture2D(uHist,u).rgb,(1.0-smoothstep(0.35,1.0,db/lb))*smoothstep(0.0,0.08,min(e.x,e.y))*(1.0-smoothstep(38.0,62.0,t))); }
     }
     tp=t; t*=1.0+0.15*36.0/uRef;
@@ -133,9 +133,9 @@ vec4 espejo(vec3 p0,vec3 r,float jit){
   return vec4(0.0);
 }
 void main(){
-  vec3 n=normalize(cross(dFdx(vWorld),dFdy(vWorld))); if(n.y<0.0) n=-n;
+  vec3 n=cross(dFdx(vWorld),dFdy(vWorld)); n=dot(n,n)>1e-20?normalize(n):vec3(0.0,1.0,0.0); if(n.y<0.0) n=-n;
   vec3 v=normalize(cameraPosition-vWorld);
-  float fres=pow(1.0-max(dot(n,v),0.0),2.0);
+  float fres=pow(1.0-clamp(dot(n,v),0.0,1.0),2.0);
   vec3 col=mix(uDeep,uShallow,0.25+0.75*fres);
   // lo bajo de la orilla es más claro (turquesa) y lo hondo, más azul
   float shal=1.0-smoothstep(0.15,2.6,vDepth); col=mix(col,uShallow*1.05,shal*0.5);
@@ -146,7 +146,7 @@ void main(){
   vec3 nr=normalize(vec3(n.x*0.22,1.0,n.z*0.22)+rip), rr=reflect(-v,nr); rr.y=max(rr.y,0.03); rr=normalize(rr);
   vec3 skyR=mix(uSky,uTop,smoothstep(0.0,0.7,rr.y))*1.08; float eR=0.0;
   if(uRef>0.5){ vec4 es=espejo(vWorld,rr,fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)); skyR=mix(skyR,es.rgb,es.w); eR=es.w; }
-  float ndv=max(dot(nr,v),0.0), fR=0.16+0.76*pow(1.0-ndv,2.2);
+  float ndv=clamp(dot(nr,v),0.0,1.0), fR=0.16+0.76*pow(1.0-ndv,2.2);
   float diff=max(dot(n,uSunDir),0.0);
   col*=uLight*(0.62+0.5*diff);
   col=mix(col,skyR,min(1.0,fR+0.22*eR)*smoothstep(0.0,0.5,vDepth));
@@ -467,6 +467,9 @@ export class World {
       const nmh = new THREE.Mesh(ng, this.waterMat); nmh.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); nmh.renderOrder = 5; this.scene.add(nmh);
       depth(ng, nmh.position.x, nmh.position.z, 0);
     }
+    // el arroyo sigue al este del puente: sin este tramo el agua terminaba en una línea recta. Misma grilla que el río, para que las olas empalmen
+    { const dz = (B.maxZ - rz0) / 250, z0 = rz0 + Math.floor((-54 - rz0) / dz) * dz, nz = Math.ceil((-14 - z0) / dz), ag = new THREE.PlaneGeometry(52, nz * dz, 28, nz); ag.rotateX(-Math.PI / 2);
+      const am = new THREE.Mesh(ag, this.waterMat); am.position.set(rx1 + 26, 0, z0 + nz * dz / 2); am.renderOrder = 5; this.scene.add(am); depth(ag, am.position.x, am.position.z, 0); }
     // Lago de Salto Grande: espejo elevado aguas arriba de la represa
     const lx0 = B.minX, lx1 = eastBank(DAM_Z - 3) + 8, lz0 = B.minZ, lz1 = DAM_Z - 3;
     const rg = new THREE.PlaneGeometry(lx1 - lx0, lz1 - lz0, 110, 36); rg.rotateX(-Math.PI / 2);
@@ -513,13 +516,13 @@ export class World {
     // La Cruz del Sur y los Punteros (Alfa y Beta del Centauro), con sus coordenadas reales: giran alrededor del polo sur celeste
     const st = canvasTex(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(225,235,255,0.75)'); gr.addColorStop(1, 'rgba(200,215,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
     this.crux = CRUX.map(([ra, dec, mag]) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: st, transparent: true, opacity: 0, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })); sp.scale.setScalar(26 * Math.pow(10, -0.13 * mag)); sp.userData = { ra, dec }; s.add(sp); return sp; });
-    // Nubes low-poly
+    // Nubes de algodón
     this.clouds = [];
-    const cm = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, roughness: 1, transparent: true, opacity: 0.94 }); this.cloudMat = cm;
+    const cm = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, transparent: true, opacity: 0.94 }); this.cloudMat = cm;
     for (let i = 0; i < 9; i++) {
-      const b = new Batch(), n = 3 + Math.floor(r() * 3);
-      for (let k = 0; k < n; k++) b.add(new THREE.IcosahedronGeometry(3 + r() * 2.5, 1), 0xffffff, (k - n / 2) * 4.2, r() * 1.2, (r() - 0.5) * 3, 1.3, 0.62, 1, 0, 0, 0, 0);
-      const m = b.mesh(cm.clone()); m.castShadow = true; m.position.set(lerp(B.minX, B.maxX, r()), 46 + r() * 10, lerp(B.minZ, B.maxZ, r()));
+      const pf = [], n = 3 + Math.floor(r() * 3);
+      for (let k = 0; k < n; k++) { const R = 3 + r() * 2.5; pf.push([(k - n / 2) * 4.2, r() * 1.2, (r() - 0.5) * 3, R]); }
+      const m = new THREE.Mesh(nubeGeo(pf), cm.clone()); m.castShadow = true; m.position.set(lerp(B.minX, B.maxX, r()), 46 + r() * 10, lerp(B.minZ, B.maxZ, r()));
       m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox; m.userData.r = [(bb.max.x - bb.min.x) * 0.5 + 2, (bb.max.z - bb.min.z) * 0.5 + 2];
       s.add(m); this.clouds.push(m);
     }

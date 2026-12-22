@@ -170,9 +170,11 @@ export class Urbano {
     // ---------- Haz giratorio del faro ----------
     const Fa = w.dyn.faro;
     if (Fa) {
-      this.beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1b0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false });
+      this.beamMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uO: { value: 0 } },   // luz en el aire: fuerte junto a la linterna, se pierde a lo lejos y no tiene borde
+        vertexShader: 'varying vec3 vN, vV; varying float vL; void main(){ vec4 m = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -m.xyz; vL = 1.0 - uv.y; gl_Position = projectionMatrix * m; }',
+        fragmentShader: 'uniform float uO; varying vec3 vN, vV; varying float vL; void main(){ float e = clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0); gl_FragColor = vec4(vec3(1.0, 0.86, 0.5) * uO * e * e * pow(clamp(1.0 - vL, 0.0, 1.0), 1.7) * smoothstep(0.0, 0.03, vL), 1.0); }' });
       this.beam = new THREE.Group(); this.beam.position.set(Fa.x, Fa.y, Fa.z);
-      for (const s of [1, -1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(2.2, 34, 12, 1, true), this.beamMat); c.rotation.z = s * Math.PI / 2; c.position.x = s * 17; this.beam.add(c); }
+      for (const s of [1, -1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(2.6, 34, 28, 1, true), this.beamMat); c.rotation.z = s * Math.PI / 2; c.position.x = s * 17; this.beam.add(c); }
       sc.add(this.beam);
       this.lampMat = new THREE.MeshBasicMaterial({ color: 0xfff1b0 }); const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), this.lampMat); lamp.position.set(Fa.x, Fa.y, Fa.z); sc.add(lamp);
     }
@@ -367,7 +369,7 @@ export class Urbano {
       k.g.position.set(x, Math.sin(t * 1.6 + k.i) * 0.05, z); k.g.rotation.y = h; k.pad.rotation.z = Math.sin(t * 3 + k.i) * 0.6; k.pad.rotation.y = Math.sin(t * 3 + k.i) * 0.25;
     }
     // ---------- Faro ----------
-    if (this.beam) { const on = smooth(0.1, 0.5, night); this.beam.rotation.y += dt * 0.9; this.beamMat.opacity = 0.16 * on; this.beam.visible = on > 0.01; this.lampMat.color.setScalar(0.6 + 0.4 * on).multiply(new THREE.Color(0xfff1b0)); if (on > 0.05) st.fx.glow.sprite(w.dyn.faro.x, w.dyn.faro.y, w.dyn.faro.z, 5, 0xfff1b0, 0.8 * on); }
+    if (this.beam) { const on = smooth(0.1, 0.5, night); this.beam.rotation.y += dt * 0.9; this.beamMat.uniforms.uO.value = 1.1 * on; this.beam.visible = on > 0.01; this.lampMat.color.setScalar(0.6 + 0.4 * on).multiply(new THREE.Color(0xfff1b0)); if (on > 0.05) st.fx.glow.sprite(w.dyn.faro.x, w.dyn.faro.y, w.dyn.faro.z, 5, 0xfff1b0, 0.8 * on); }
     // ---------- Distancia: los vecinos lejanos no se dibujan y los de media distancia van en una sola pieza ----------
     const far = clamp((st.zoom || 46) * 1.1 + 15, 45, 95), lodR = 15 + (st.cine ? 25 : 0);
     for (const pp of this.others) { const r = pp.root; if (!r.visible) continue; r.getWorldPosition(this._wp || (this._wp = new THREE.Vector3())); setLod(pp, (this._wp.x - f.x) ** 2 + (this._wp.z - f.z) ** 2 < lodR * lodR); }

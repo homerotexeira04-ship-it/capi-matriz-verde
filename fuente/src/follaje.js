@@ -122,3 +122,20 @@ export class Follaje {
     changed.forEach(m => { m.instanceMatrix.needsUpdate = true; });
   }
 }
+
+// Nube de algodón: bollos grandes con otros chicos encima, panza chata y en sombra. puffs: [x, y, z, radio]
+export function nubeGeo(puffs) {
+  const P = [], N = [], C = [], ico = new THREE.IcosahedronGeometry(1, 3).attributes.position, all = [];
+  puffs.forEach(([x, y, z, r], k) => {
+    all.push([x, y, z, r]);
+    for (let i = 0; i < 6; i++) { const a = i * 1.05 + k * 1.7, h = Math.abs(Math.sin(k * 12.9 + i * 78.2)), e = 0.25 + h * 0.75, c = Math.sqrt(1 - e * e * 0.8); all.push([x + Math.cos(a) * r * 1.05 * c, y + e * r * 0.5, z + Math.sin(a) * r * 0.8 * c, r * (0.36 + h * 0.2)]); }
+  });
+  all.forEach((p, k) => {
+    for (let i = 0; i < ico.count; i += 3) {
+      const T = [_a, _b, _c].map((v, j) => { v.fromBufferAttribute(ico, i + j); return v.set(p[0] + v.x * p[3] * 1.3, p[1] + v.y * p[3] * (v.y < 0 ? 0.32 : 0.72), p[2] + v.z * p[3]); });
+      if (T.every(v => all.some((q, m) => m !== k && Math.hypot((v.x - q[0]) / 1.3, (v.y - q[1]) / (v.y < q[1] ? 0.32 : 0.72), v.z - q[2]) < q[3] * 0.94))) continue;
+      for (const v of T) { _n.set((v.x - p[0]) / 1.3, (v.y - p[1]) * 1.3, v.z - p[2]).normalize(); P.push(v.x, v.y, v.z); N.push(_n.x, _n.y, _n.z); const c = 0.74 + 0.26 * THREE.MathUtils.smoothstep(v.y, -1.2, 2.2); C.push(c, c * 1.005, c * 1.02); }
+    }
+  });
+  return geom(P, N, C);
+}

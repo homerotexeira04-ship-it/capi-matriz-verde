@@ -131,7 +131,7 @@ function fragBody(mode) {
   const leaf = mode === 'leaf', terr = mode === 'terrain';
   return `
   if (uPK > 0.001) {
-    vec3 pn = normalize(cross(dFdx(vPW), dFdy(vPW)));
+    vec3 pn = cross(dFdx(vPW), dFdy(vPW)); pn = dot(pn, pn) > 1e-20 ? normalize(pn) : vec3(0.0, 1.0, 0.0);
     float ny = abs(pn.y), dist = length(vPW - cameraPosition), fade = 1.0 - smoothstep(${terr ? '160.0, 420.0' : '120.0, 340.0'}, dist);
     vec2 uv;
     if (ny > 0.92) uv = vPW.xz;

@@ -16,9 +16,13 @@ vec3 tono(vec3 c) {
   return mix(c, vec3(np), (1.0 - 1.0 / (0.12 * (pk - np) + 1.0)));
 }
 `;
+// Un cálculo inválido (una división por cero en el borde de una pieza) quedaría en un solo punto, pero el resplandor lo
+// desparramaría en un bloque negro: acá se descarta antes de que se mezcle con nada
+const SANO = `vec3 sano(vec3 c) { return (any(isnan(c)) || any(isinf(c))) ? vec3(0.0) : clamp(c, 0.0, 64.0); }
+`;
 // lo que ve el agua para reflejar en el cuadro siguiente: color de la escena y, en el cuarto canal, la distancia a la cámara
-const HIST = `uniform sampler2D t; uniform sampler2D tD; uniform float uNear; uniform float uFar; varying vec2 vUv;
-void main(){ float z = texture2D(tD, vUv).x * 2.0 - 1.0; gl_FragColor = vec4(min(texture2D(t, vUv).rgb, vec3(8.0)), 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear))); }`;
+const HIST = `${SANO}uniform sampler2D t; uniform sampler2D tD; uniform float uNear; uniform float uFar; varying vec2 vUv;
+void main(){ float z = texture2D(tD, vUv).x * 2.0 - 1.0; gl_FragColor = vec4(min(sano(texture2D(t, vUv).rgb), vec3(8.0)), 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear))); }`;
 // ---- Reconstrucción: el mundo se puede dibujar con menos puntos y llevar al tamaño de la pantalla sin que se note.
 // Primer paso: cada punto nuevo mira 12 vecinos, detecta hacia dónde corre el borde y mezcla a lo largo de él, no de través
 // (la idea de AMD FSR 1, licencia MIT). Segundo paso: afina el detalle, sin pasarse de los tonos que ya había alrededor.
@@ -57,8 +61,9 @@ void main(){
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0); }`;
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
-const DOWN = `uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
-void main(){ gl_FragColor = 0.25 * (texture2D(t, vUv + px * vec2(-0.5, -0.5)) + texture2D(t, vUv + px * vec2(0.5, -0.5)) + texture2D(t, vUv + px * vec2(-0.5, 0.5)) + texture2D(t, vUv + px * vec2(0.5, 0.5))); }`;
+const DOWN = `${SANO}uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
+vec3 m(vec2 o){ return sano(texture2D(t, vUv + px * o).rgb); }
+void main(){ gl_FragColor = vec4(0.25 * (m(vec2(-0.5, -0.5)) + m(vec2(0.5, -0.5)) + m(vec2(-0.5, 0.5)) + m(vec2(0.5, 0.5))), 1.0); }`;
 const BRIGHT = `uniform sampler2D t; uniform vec2 px; uniform float thr; uniform float knee; varying vec2 vUv;
 void main(){
   vec3 c = 0.25 * (texture2D(t, vUv + px * vec2(-0.5, -0.5)).rgb + texture2D(t, vUv + px * vec2(0.5, -0.5)).rgb + texture2D(t, vUv + px * vec2(-0.5, 0.5)).rgb + texture2D(t, vUv + px * vec2(0.5, 0.5)).rgb);
@@ -91,10 +96,10 @@ const COMP = `uniform sampler2D tScene; uniform sampler2D tBlur; uniform sampler
 uniform sampler2D tAO; uniform float uAO; uniform sampler2D tD; uniform float uDof; uniform float uFz; uniform float uNear; uniform float uFar;
 uniform float uEnc; uniform float uTilt; uniform float uFocusY; uniform float uBand; uniform float uBloom; uniform float uVig; uniform float uSat; uniform float uCon; uniform vec3 uTint; uniform vec2 uAspect;
 varying vec2 vUv;
-${TONO}
+${TONO}${SANO}
 float lzc(vec2 uv){ float z = texture2D(tD, uv).x * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
 void main(){
-  vec3 c = texture2D(tScene, vUv).rgb;
+  vec3 c = sano(texture2D(tScene, vUv).rgb);
   float tw = smoothstep(uBand, uBand + 0.34, abs(vUv.y - uFocusY)) * uTilt;
   if (uDof > 0.001) { float z = lzc(vUv), zf = uFz > 0.0 ? uFz : lzc(vec2(0.5)); tw = max(tw, uDof * smoothstep(0.2, 0.75, abs(z - zf) / (zf * 0.7 + 2.0))); }   // foto: foco en Capi (o en el centro, con sus ojos)
   c *= mix(1.0, texture2D(tAO, vUv).r, uAO);

@@ -171,6 +171,7 @@ Temas: el viento que afloja, la represa como reserva, las baterías del parque s
 - **Vegetación con volumen:** palmeras de hojas arqueadas, copas con hojas que asoman, ceibos florecidos por toda la copa y naranjos con fruta. De lejos se usa una versión más simple.
 - **Río con reflejos:** el agua refleja la costa, los barcos, el faro y las ventanas prendidas que se ven en pantalla.
 - **Ventanas con marco, cortinas y reflejo en el vidrio.**
+- **Ahorro que no se nota:** las piezas que en pantalla medirían menos de 4 píxeles no se dibujan, y las muy chicas no proyectan sombra. Si la PC viene justa, las sombras se rehacen cada 2 o 3 cuadros.
 - **Calidad:** la resolución y los efectos de imagen no bajan nunca. Si la PC no llega a 30 cuadros por segundo de forma sostenida, se simplifican solos los reflejos del río, las sombras más finas y el detalle de los árboles, hasta el día siguiente. Agregando `?calidad=2`, `1` o `0` a la dirección se fija a mano, y el medidor de cuadros muestra en qué nivel está.
 
 ## Sala de turbinas en corte

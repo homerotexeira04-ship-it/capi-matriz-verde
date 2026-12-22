@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import './luz.js';
 import { Calidad } from './calidad.js';
+import { Ahorro } from './ahorro.js';
 import { clamp, lerp, damp, angDiff, smooth } from './util.js';
 import { B, BND, POS, ZONES, CITY_Y, coastD, westD, channelD, MUSEO_OFF, ESTACION } from './terrain.js';
 import { EnergyGrid } from './grid.js';
@@ -157,7 +158,7 @@ class Game {
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
     this.ptr = new Map(); this.drag = null; this.autoQuality = false; this.quality = 0;
-    this.bind(); this.resize(); this.calidad = new Calidad(this);
+    this.bind(); this.resize(); this.calidad = new Calidad(this); this.ahorro = new Ahorro(this);
     if (this.kioskCfg) this.audio.start();   // el lanzador del kiosco permite sonido sin tocar nada
     this.missions.preset(0); this.grid.step(0); this.grid.fossil = this.grid.out.demand - this.grid.out.ren; this.grid.step(0);
     const level = mode => this.extras.choose('¿Cómo querés jugar?', 'Podés cambiar de idea la próxima vez.', [['Explorador', 'Más tranquilo: los minijuegos van más despacio y hay más margen'], ['Ingeniero', 'El desafío completo']], i => this.play(mode, 0, null, i ? 'ingeniero' : 'explorador'));
@@ -622,6 +623,7 @@ class Game {
     const r = this.renderer;
     r.autoClear = true; r.shadowMap.autoUpdate = true; this.camera.layers.set(0); r.info.autoReset = false; r.info.reset();   // contadores de todo el cuadro (escena + postproceso)
     w.follaje.update(cdt, this.camera);
+    this.ahorro.update(real, this.camera);
     { const P = this.post, W = w.waterMat.uniforms; W.uRef.value = P.ssr && P.histOk ? this.refN ?? 36 : 0; W.uHist.value = P.hist.texture; W.uHVP.value.copy(P.vp); W.uHSize.value.set(P.hist.width, P.hist.height); }   // el río refleja el cuadro anterior
     this.post.begin();
     r.render(this.scene, this.camera);

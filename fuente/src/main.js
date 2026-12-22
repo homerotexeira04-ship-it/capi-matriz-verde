@@ -207,6 +207,7 @@ class Game {
       const bg = sc.background; sc.background = null; r.render(sc, cam); sc.background = bg; sc.overrideMaterial = null;
       cam.layers.set(0); r.autoClear = true;
       this.warmShadowVariants();
+      if (P.on) { const k = P.scale; P.scale = 0.5; P.begin(); r.clear(); P.end({ hour: 12, night: 0, storm: 0, dist: 60, focus: this.cam.target, camera: cam }); P.scale = k; P.histOk = false; }   // también la reconstrucción de imagen, por si hace falta
       // esperar a que la placa termine de verdad (si no, ese trabajo caería en el primer cuadro visible)
       const gl = r.getContext(); r.setRenderTarget(null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
       this.warmInfo = { programs: r.info.programs.length, geometries: r.info.memory.geometries, textures: r.info.memory.textures, calls: r.info.render.calls };
@@ -488,7 +489,7 @@ class Game {
   resize() {
     const w = window.innerWidth, h = window.innerHeight; this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
-    this.fx.setScale(h * this.renderer.getPixelRatio() / (2 * Math.tan(FOV * Math.PI / 360)));
+    this.fx.setScale(h * this.renderer.getPixelRatio() * (this.post.scale || 1) / (2 * Math.tan(FOV * Math.PI / 360)));
   }
 
   // Clic izquierdo: consola/NPC resaltado o navegación automática hacia el punto del terreno
@@ -535,7 +536,7 @@ class Game {
     const real = (now - this.last) / 1000, cdt = Math.min(0.05, Math.max(0.001, real)), dt = this.paused ? 1e-6 : cdt; this.last = now; this.time += dt;
     this.medidor.frame(real, now);
     if (this.mode === 'play' && !this.paused && real < 1) this.stats.play(real);
-    this.calidad.frame(real, this.mode === 'play' && !this.paused && !document.hidden);   // la calidad de base no baja nunca; solo se adaptan los agregados (calidad.js)
+    this.calidad.frame(real, this.mode === 'play' && !this.paused && !document.hidden);   // se adapta a la PC sin perder detalle (calidad.js)
     const k = this.keys, cam = this.cam, c = this.capi, G = this.grid, w = this.world, play = this.mode === 'play';
     // --- Entrada ---
     const mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), mz = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);

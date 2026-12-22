@@ -172,7 +172,7 @@ Temas: el viento que afloja, la represa como reserva, las baterías del parque s
 - **Río con reflejos:** el agua refleja la costa, los barcos, el faro y las ventanas prendidas que se ven en pantalla.
 - **Ventanas con marco, cortinas y reflejo en el vidrio.**
 - **Ahorro que no se nota:** las piezas que en pantalla medirían menos de 4 píxeles no se dibujan, y las muy chicas no proyectan sombra. Si la PC viene justa, las sombras se rehacen cada 2 o 3 cuadros.
-- **Calidad:** la resolución y los efectos de imagen no bajan nunca. Si la PC no llega a 30 cuadros por segundo de forma sostenida, se simplifican solos los reflejos del río, las sombras más finas y el detalle de los árboles, hasta el día siguiente. Agregando `?calidad=2`, `1` o `0` a la dirección se fija a mano, y el medidor de cuadros muestra en qué nivel está.
+- **Fluidez sin perder detalle:** si la PC no llega a 30 cuadros por segundo de forma sostenida, el mundo 3D se dibuja con menos puntos y se reconstruye al tamaño de la pantalla siguiendo los bordes (con la idea de AMD FSR 1, licencia MIT). Los textos, los botones, el mapa y las fotos siguen siempre a resolución completa. Baja de a un escalón (87, 77 y 67 %), comprueba que haya servido y, si no, devuelve la definición; cuando sobra tiempo, vuelve a subir. Para probar: `?nitidez=100` (o 87, 77, 67) y `?calidad=2` (o 1, 0). El medidor de cuadros muestra los dos valores.
 
 ## Sala de turbinas en corte
 

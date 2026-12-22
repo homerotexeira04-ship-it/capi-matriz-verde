@@ -19,6 +19,43 @@ vec3 tono(vec3 c) {
 // lo que ve el agua para reflejar en el cuadro siguiente: color de la escena y, en el cuarto canal, la distancia a la cámara
 const HIST = `uniform sampler2D t; uniform sampler2D tD; uniform float uNear; uniform float uFar; varying vec2 vUv;
 void main(){ float z = texture2D(tD, vUv).x * 2.0 - 1.0; gl_FragColor = vec4(min(texture2D(t, vUv).rgb, vec3(8.0)), 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear))); }`;
+// ---- Reconstrucción: el mundo se puede dibujar con menos puntos y llevar al tamaño de la pantalla sin que se note.
+// Primer paso: cada punto nuevo mira 12 vecinos, detecta hacia dónde corre el borde y mezcla a lo largo de él, no de través
+// (la idea de AMD FSR 1, licencia MIT). Segundo paso: afina el detalle, sin pasarse de los tonos que ya había alrededor.
+const SUBIR = `uniform sampler2D t; uniform vec2 uSrc; varying vec2 vUv;
+vec3 T(vec2 p){ return texture2D(t, p / uSrc).rgb; }
+float L(vec3 c){ return c.g + 0.5 * (c.r + c.b); }
+void borde(inout vec2 dir, inout float len, float w, float a, float b, float c, float d, float e){
+  float dc = d - c, cb = c - b, lx = max(abs(dc), abs(cb)), dx = d - b; dir.x += dx * w; lx = clamp(abs(dx) / max(lx, 1e-4), 0.0, 1.0); len += lx * lx * w;
+  float ec = e - c, ca = c - a, ly = max(abs(ec), abs(ca)), dy = e - a; dir.y += dy * w; ly = clamp(abs(dy) / max(ly, 1e-4), 0.0, 1.0); len += ly * ly * w; }
+void toma(inout vec3 ac, inout float aw, vec2 o, vec2 dir, vec2 l2, float lob, float clp, vec3 c){
+  vec2 v = vec2(o.x * dir.x + o.y * dir.y, -o.x * dir.y + o.y * dir.x) * l2; float d2 = min(dot(v, v), clp);
+  float wB = 0.4 * d2 - 1.0, wA = lob * d2 - 1.0; wB *= wB; wA *= wA; wB = 1.5625 * wB - 0.5625; float w = wB * wA; ac += c * w; aw += w; }
+void main(){
+  vec2 pp = vUv * uSrc - 0.5, fp = floor(pp); pp -= fp; fp += 0.5;
+  vec3 b = T(fp + vec2(0,-1)), c = T(fp + vec2(1,-1)), e = T(fp + vec2(-1,0)), f = T(fp), g = T(fp + vec2(1,0)), h = T(fp + vec2(2,0)),
+       i = T(fp + vec2(-1,1)), j = T(fp + vec2(0,1)), k = T(fp + vec2(1,1)), l = T(fp + vec2(2,1)), n = T(fp + vec2(0,2)), o = T(fp + vec2(1,2));
+  float bL = L(b), cL = L(c), eL = L(e), fL = L(f), gL = L(g), hL = L(h), iL = L(i), jL = L(j), kL = L(k), lL = L(l), nL = L(n), oL = L(o);
+  vec2 dir = vec2(0.0); float len = 0.0;
+  borde(dir, len, (1.0 - pp.x) * (1.0 - pp.y), bL, eL, fL, gL, jL); borde(dir, len, pp.x * (1.0 - pp.y), cL, fL, gL, hL, kL);
+  borde(dir, len, (1.0 - pp.x) * pp.y, fL, iL, jL, kL, nL); borde(dir, len, pp.x * pp.y, gL, jL, kL, lL, oL);
+  float dr = dot(dir, dir); if (dr < 1.0 / 32768.0) dir = vec2(1.0, 0.0); else dir *= inversesqrt(dr);
+  len *= 0.5; len *= len; float st = 1.0 / max(abs(dir.x), abs(dir.y)); vec2 l2 = vec2(1.0 + (st - 1.0) * len, 1.0 - 0.5 * len); float lob = 0.5 - 0.29 * len, clp = 1.0 / lob;
+  vec3 ac = vec3(0.0); float aw = 0.0;
+  toma(ac, aw, vec2(0,-1) - pp, dir, l2, lob, clp, b); toma(ac, aw, vec2(1,-1) - pp, dir, l2, lob, clp, c); toma(ac, aw, vec2(-1,1) - pp, dir, l2, lob, clp, i); toma(ac, aw, vec2(0,1) - pp, dir, l2, lob, clp, j);
+  toma(ac, aw, -pp, dir, l2, lob, clp, f); toma(ac, aw, vec2(-1,0) - pp, dir, l2, lob, clp, e); toma(ac, aw, vec2(1,1) - pp, dir, l2, lob, clp, k); toma(ac, aw, vec2(2,1) - pp, dir, l2, lob, clp, l);
+  toma(ac, aw, vec2(2,0) - pp, dir, l2, lob, clp, h); toma(ac, aw, vec2(1,0) - pp, dir, l2, lob, clp, g); toma(ac, aw, vec2(1,2) - pp, dir, l2, lob, clp, o); toma(ac, aw, vec2(0,2) - pp, dir, l2, lob, clp, n);
+  gl_FragColor = vec4(clamp(ac / aw, min(min(f, g), min(j, k)), max(max(f, g), max(j, k))), 1.0); }`;
+const AFINAR = `uniform sampler2D t; uniform float uFil;
+void main(){
+  ivec2 p = ivec2(gl_FragCoord.xy), m = textureSize(t, 0) - 1;
+  vec3 b = texelFetch(t, max(p + ivec2(0,-1), ivec2(0)), 0).rgb, d = texelFetch(t, max(p + ivec2(-1,0), ivec2(0)), 0).rgb, e = texelFetch(t, p, 0).rgb, f = texelFetch(t, min(p + ivec2(1,0), m), 0).rgb, h = texelFetch(t, min(p + ivec2(0,1), m), 0).rgb;
+  vec3 mn = min(min(b, d), min(f, h)), mx = max(max(b, d), max(f, h));
+  vec3 hMin = min(mn, e) / (4.0 * mx + 1e-4), hMax = (1.0 - max(mx, e)) / (4.0 * mn - 4.0 - 1e-4), lb = max(-hMin, hMax);
+  float lob = max(-0.1875, min(max(lb.r, max(lb.g, lb.b)), 0.0)) * uFil;
+  vec3 c = (lob * (b + d + f + h) + e) / (4.0 * lob + 1.0);
+  c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  gl_FragColor = vec4(c, 1.0); }`;
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DOWN = `uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
 void main(){ gl_FragColor = 0.25 * (texture2D(t, vUv + px * vec2(-0.5, -0.5)) + texture2D(t, vUv + px * vec2(0.5, -0.5)) + texture2D(t, vUv + px * vec2(-0.5, 0.5)) + texture2D(t, vUv + px * vec2(0.5, 0.5))); }`;
@@ -52,7 +89,7 @@ void main(){
   gl_FragColor = vec4(vec3(ao), 1.0); }`;
 const COMP = `uniform sampler2D tScene; uniform sampler2D tBlur; uniform sampler2D tB1; uniform sampler2D tB2; uniform sampler2D tB3;
 uniform sampler2D tAO; uniform float uAO; uniform sampler2D tD; uniform float uDof; uniform float uFz; uniform float uNear; uniform float uFar;
-uniform float uTilt; uniform float uFocusY; uniform float uBand; uniform float uBloom; uniform float uVig; uniform float uSat; uniform float uCon; uniform vec3 uTint; uniform vec2 uAspect;
+uniform float uEnc; uniform float uTilt; uniform float uFocusY; uniform float uBand; uniform float uBloom; uniform float uVig; uniform float uSat; uniform float uCon; uniform vec3 uTint; uniform vec2 uAspect;
 varying vec2 vUv;
 ${TONO}
 float lzc(vec2 uv){ float z = texture2D(tD, uv).x * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
@@ -69,7 +106,8 @@ void main(){
   vec2 q = (vUv - 0.5) * uAspect; c *= mix(1.0 - uVig, 1.0, smoothstep(0.9, 0.22, length(q)));
   gl_FragColor = vec4(tono(c), 1.0);
   #include <colorspace_fragment>
-  gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  if (uEnc > 0.5) { vec3 k = clamp(gl_FragColor.rgb, 0.0, 1.0); gl_FragColor.rgb = mix(pow(k, vec3(0.41666)) * 1.055 - 0.055, k * 12.92, vec3(lessThanEqual(k, vec3(0.0031308)))); }
+  else gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
 }`;
 
 // Color por hora: [hora, tinte, saturación, contraste, viñeta]
@@ -95,9 +133,11 @@ export class Post {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false;
     this.scene = new THREE.Scene(); this.scene.add(this.quad);
     const half = { type: this.gl2 ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false };
+    // 11 bits por color en vez de 16: la mitad de memoria y de tránsito en la placa, sin diferencia visible (?hdr=16 vuelve al otro)
+    const qh = new URLSearchParams(location.search).get('hdr');
     // rango alto: guarda luces más fuertes que el blanco, para que la curva de tono las redondee en vez de cortarlas
     this.hdr = this.gl2 && r.extensions.has('EXT_color_buffer_float');
-    this.rtOpts = this.hdr ? { samples: 4, type: THREE.HalfFloatType, depthBuffer: true, stencilBuffer: true } : { samples: this.gl2 ? 4 : 0, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, stencilBuffer: true };
+    this.rtOpts = this.hdr ? { samples: 4, ...(qh !== '16' ? { internalFormat: 'R11F_G11F_B10F', format: 'RGB', type: 'UNSIGNED_INT_10F_11F_11F_REV' } : { type: THREE.HalfFloatType }), depthBuffer: true, stencilBuffer: true } : { samples: this.gl2 ? 4 : 0, colorSpace: THREE.SRGBColorSpace, depthBuffer: true, stencilBuffer: true };
     this.rt = new THREE.WebGLRenderTarget(1, 1, this.rtOpts);
     this.hist = new THREE.WebGLRenderTarget(1, 1, half); this.vp = new THREE.Matrix4(); this.ssr = this.hdr && this.level >= 2; this.histOk = false;
     if (this.gl2) { const dt = new THREE.DepthTexture(1, 1, THREE.UnsignedInt248Type); dt.format = THREE.DepthStencilFormat; this.rt.depthTexture = dt; }   // profundidad para la oclusión y el foco
@@ -112,10 +152,14 @@ export class Post {
     this.mAO = sm(AO, { tD: { value: null }, uNear: { value: 1 }, uFar: { value: 2200 }, uP: { value: 2.7 }, uAsp: { value: 1 }, uR: { value: 0.7 } });
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
     this.mComp = sm(COMP, { tScene: { value: null }, tBlur: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null },
-      uTilt: { value: 0 }, uFocusY: { value: 0.5 }, uBand: { value: 0.16 }, uBloom: { value: 0.2 }, uVig: { value: 0.2 }, uSat: { value: 1 }, uCon: { value: 1 },
+      uEnc: { value: 0 }, uTilt: { value: 0 }, uFocusY: { value: 0.5 }, uBand: { value: 0.16 }, uBloom: { value: 0.2 }, uVig: { value: 0.2 }, uSat: { value: 1 }, uCon: { value: 1 },
       uTint: { value: new THREE.Color(1, 1, 1) }, uAspect: { value: new THREE.Vector2(1, 1) }, tAO: { value: null }, uAO: { value: 0 }, tD: { value: null }, uDof: { value: 0 }, uFz: { value: 0 }, uNear: { value: 1 }, uFar: { value: 2200 } });
     this.mHist = sm(HIST, { t: { value: null }, tD: { value: null }, uNear: { value: 1 }, uFar: { value: 2200 } });
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
+    // salida con menos puntos (scale < 1): se compone chico, se reconstruye al tamaño de la pantalla y se afina
+    this.scale = 1; this.sharp = 0.5; const o8 = { depthBuffer: false, stencilBuffer: false };
+    this.low = new THREE.WebGLRenderTarget(1, 1, o8); this.up = new THREE.WebGLRenderTarget(1, 1, o8);
+    this.mUp = sm(SUBIR, { t: { value: null }, uSrc: { value: new THREE.Vector2() } }); this.mSharp = sm(AFINAR, { t: { value: null }, uFil: { value: 1 } });
     this.w = 1; this.hgt = 1;
   }
   get on() { return this.level > 0; }
@@ -126,7 +170,11 @@ export class Post {
     this.mComp.uniforms.uAspect.value.set(w / h, 1);
   }
   // antes de dibujar la escena: todo va a la textura con antialias
-  begin() { if (!this.on) return; if (this.rt.width !== this.r.domElement.width || this.rt.height !== this.r.domElement.height) this.setSize(this.r.domElement.width, this.r.domElement.height); this.r.setRenderTarget(this.rt); }
+begin() {
+    if (!this.on) return; const D = this.r.domElement, k = this.gl2 ? this.scale : 1, w = Math.round(D.width * k), h = Math.round(D.height * k);
+    if (this.rt.width !== w || this.rt.height !== h) this.setSize(w, h);
+    this.r.setRenderTarget(this.rt);
+  }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.scene, this.cam); }
   blur(src, tmp, s) { const m = this.mBlur, u = m.uniforms; u.t.value = src.texture; u.dir.value.set(s / src.width, 0); this.pass(m, tmp); u.t.value = tmp.texture; u.dir.value.set(0, s / src.height); this.pass(m, src); }
   // o = { hour, night, storm, dist, focus, camera, title }
@@ -167,7 +215,15 @@ export class Post {
       this.blur(this.h, this.hb, 1.2); this.blur(this.h, this.hb, 2.4); U.tBlur.value = this.h.texture;
     } else U.tBlur.value = this.rt.texture;
     if (this.ssr && dtex) { const H = this.mHist.uniforms; H.t.value = this.rt.texture; H.tD.value = dtex; H.uNear.value = cam.near; H.uFar.value = cam.far; this.pass(this.mHist, this.hist); this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.histOk = true; }
-    U.tScene.value = this.rt.texture; this.pass(this.mComp, null);
+    U.tScene.value = this.rt.texture; const D = r.domElement;
+    if (this.rt.width === D.width && this.rt.height === D.height) { U.uEnc.value = 0; this.pass(this.mComp, null); }
+    else {
+      if (this.low.width !== this.w || this.low.height !== this.hgt) this.low.setSize(this.w, this.hgt);
+      if (this.up.width !== D.width || this.up.height !== D.height) this.up.setSize(D.width, D.height);
+      U.uEnc.value = 1; this.pass(this.mComp, this.low);
+      this.mUp.uniforms.t.value = this.low.texture; this.mUp.uniforms.uSrc.value.set(this.w, this.hgt); this.pass(this.mUp, this.up);
+      this.mSharp.uniforms.t.value = this.up.texture; this.mSharp.uniforms.uFil.value = this.sharp; this.pass(this.mSharp, null);
+    }
     r.autoClear = ac;
   }
 }

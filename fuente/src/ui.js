@@ -2,13 +2,14 @@
 import { clamp, lerp, fmtHour } from './util.js';
 import { B, ZONES, terrainH, waterAt, coastD, westD, POS } from './terrain.js';
 import { CAP } from './grid.js';
+import { retrato } from './retratos.js';
 
 const $ = id => document.getElementById(id);
 import { vozId } from './vozid.js';
 import { VOCES } from './voces-lista.js';
 // Las voces grabadas de los personajes suenan solas (si el sonido del juego está prendido)
 const VOZ_AUTO = true;
-export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
+export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', pascual: 'Don Pascual, viñatero', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
 // Un dato corto por zona para el cartel de «lugar nuevo» (los mismos datos que ya cuenta el juego en el mapa y en los carteles)
 const ZDATO = {
   ciudad: 'De la Terminal del Bulevar salen los ómnibus eléctricos: andan con electricidad, sin quemar gasoil.',
@@ -32,8 +33,11 @@ const ZDATO = {
   mirador: 'El lago que formó la represa tiene unos 783 km²: la energía también cambia el paisaje.',
 };
 
-// Retratos pixelados (grilla 24×24) con parpadeo y boca animada
-export function drawFace(g, who, t, talking, col) {
+// Retrato del personaje: sale del modelo 3D del juego (retratos.js). Si el estudio todavía no está listo (o la placa de video
+// no lo permite) queda el dibujo sencillo, en una grilla de 24×24, con parpadeo y boca animada.
+export function drawFace(g, who, t, talking, col, frente) {
+  if (retrato(g, who, t, talking, col, frente)) return;
+  g.setTransform(g.canvas.width / 24, 0, 0, g.canvas.height / 24, 0, 0);
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const blink = (t % 3.1) < 0.14, open = talking && Math.sin(t * 18) > 0;
   g.clearRect(0, 0, 24, 24);
@@ -154,6 +158,9 @@ export function mapColor(x, z) {
   return [r, gg, b];
 }
 
+// qué datos del tablero usa cada misión: gd = generación y demanda, hz = frecuencia, bat = baterías
+const USO = { rio: ['gd', 'hz'], sol: ['gd', 'bat'], urbano: ['gd', 'bat'], ahorro: ['gd'], tormenta: ['gd', 'bat', 'hz'], transicion: ['gd', 'bat'], pico: ['gd', 'bat', 'hz'], libre: ['gd', 'bat', 'hz'] };
+const TXE = { gd: 'la energía que se genera y la que pide la ciudad', hz: 'el pulso de la red (tiene que andar en 50 Hz)', bat: 'la carga de las baterías' };
 export class UI {
   constructor(game) {
     this.g = game; this.t = 0; this.acc = 0; this.dlg = null; this.toastT = 0; this.noteT = 0; this.zoneId = ''; this.zoneT = 0;
@@ -185,7 +192,7 @@ export class UI {
     sl('sHour', v => { game.grid.hour = v / 4; }); sl('sDem', v => { game.grid.demandMul = v / 100; });
     sl('sRate', v => { game.grid.clockRate = [0, 1 / 20, 1 / 8, 1 / 3, 1][v]; });
     $('sFault').onclick = () => { game.missions.randomFault(true); game.audio.click(); };
-    $('pCv').addEventListener('click', e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 760, y = (e.clientY - r.top) / r.height * 440; for (const n of this.nodes || []) if (Math.hypot(x - n.x, y - n.y) < 46 && n.zone) { game.inspect(n.zone); } });
+    $('pCv').addEventListener('click', e => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 760, y = (e.clientY - r.top) / r.height * 510; for (const n of this.nodes || []) if (Math.hypot(x - n.x, y - n.y) < 58 && n.zone) { game.inspect(n.zone); } });
   }
 
   // Mapa pre-renderizado para el minimapa
@@ -235,12 +242,15 @@ export class UI {
     if (!this._ro && window.ResizeObserver) { this._ro = new ResizeObserver(() => this.layoutTop()); this._ro.observe(card); this._ro.observe(tr); window.addEventListener('resize', () => this.layoutTop()); }
     tele.style.left = tele.style.top = tele.style.transform = tele.style.transformOrigin = ''; card.style.top = ''; tr.style.top = '';
     if (getComputedStyle(tele).display === 'none' || document.body.classList.contains('dron')) return;
-    const W = innerWidth, wide = W >= 640 && innerHeight >= 330; if (!wide) return;
+    const W = innerWidth, wide = W >= 640 && innerHeight >= 330; tele.classList.toggle('lleno', !$('teBars').classList.contains('off')); if (!wide) { tele.classList.add('chico'); if (W < 640 && innerHeight > W) card.style.top = tele.offsetTop + tele.offsetHeight + 9 + 'px'; return; }
     card.style.top = '10px'; tr.style.top = '10px';
+    tele.classList.remove('chico');
     const c = card.getBoundingClientRect(), t = tr.getBoundingClientRect(), L = c.width ? c.right + 10 : 10, R = t.width ? t.left - 10 : W - 10;
-    const nat = tele.offsetWidth, s = Math.min(W > 1250 ? 0.8 : 0.78, (R - L) / nat);
-    if (s < 0.6) {   // no entran los tres: la tarjeta baja (como antes) y el tablero queda arriba, sin pisar los botones
-      card.style.top = ''; const s2 = Math.min(0.82, (R - 20) / nat); if (s2 < 0.5) return;
+    // si no entra completo, primero deja las cifras sin las barritas y recién después se achica un poco
+    let nat = tele.offsetWidth; if (nat > R - L) { tele.classList.add('chico'); nat = tele.offsetWidth; } const s = Math.min(1, (R - L) / nat);
+    if (s < 0.9) {   // no entran los tres: la tarjeta baja (como antes) y el tablero queda arriba, sin pisar los botones
+      tele.classList.remove('chico'); nat = tele.offsetWidth; if (nat > R - 20) { tele.classList.add('chico'); nat = tele.offsetWidth; }
+      card.style.top = 14 + tele.offsetHeight + 'px'; const s2 = Math.min(1, (R - 20) / nat); if (s2 < 0.5) return;
       const half = nat * s2 / 2, cx = W / 2 + half <= R ? W / 2 : 10 + half; tele.style.left = cx + 'px'; tele.style.top = '6px'; tele.style.transformOrigin = 'top center'; tele.style.transform = `translateX(-50%) scale(${s2.toFixed(3)})`; return;
     }
     const half = nat * s / 2, cx = W / 2 - half >= L && W / 2 + half <= R ? W / 2 : (L + R) / 2; tele.style.left = cx + 'px'; tele.style.top = '10px'; tele.style.transformOrigin = 'top center'; tele.style.transform = `translateX(-50%) scale(${s.toFixed(3)})`;
@@ -249,7 +259,7 @@ export class UI {
   // el minimapa ni entre ellos: si en su lugar de siempre pisan algo, se busca el lugar libre más cercano.
   placeToast() { this.placeFloats(); }
   placeFloats() {
-    const base = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'dialog'], placed = [];
+    const base = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'dialog', 'prompt'], placed = [];
     // orden de prioridad: el dato, después el cartel grande (si no entran, se achican un poco) y por último la nota,
     // que espera escondida mientras no haya lugar libre
     // el cartel de lugar nuevo va último: si no hay lugar libre, espera escondido como la nota
@@ -323,23 +333,27 @@ export class UI {
   }
   banner(dt, z) {
     const g = this.g, el = this.zb; if (!el) return;
-    if (z && !this.zoneSeen.has(z.id) && !g.cine) { this.zoneSeen.add(z.id); if (ZDATO[z.id]) { this.zbQ = z; this.zbT = 0; } }   // si ya había otro cartel, lo reemplaza el del lugar donde está ahora
+    if (z && !this.zoneSeen.has(z.id) && !g.cine) { this.zoneSeen.add(z.id); if (ZDATO[z.id]) { this.zbQ = z; this.zbT = 0; el.classList.remove('on'); } }   // si ya había otro cartel, lo reemplaza el del lugar donde está ahora
     const busy = this.dlg || g.cine || g.panel || g.extras.open || (g.mg && g.mg.active) || g.riding || (g.tut && g.tut.on);
     if (this.zbQ && !busy && this.zbT <= 0) { const q = this.zbQ; this.zbQ = null; el.children[1].textContent = q.name; el.children[2].textContent = ZDATO[q.id]; el.style.setProperty('--c', q.color || '#ffd166'); el.classList.add('on'); this.zbT = 7.5; this.placeFloats(); }
     if (this.zbT > 0) { this.zbT -= dt; if (this.zbT <= 0 || busy) { this.zbT = 0; el.classList.remove('on'); } }
   }
   // ---- Diálogos ----
-  dialog(lines, done) { if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; $('dText').textContent = ''; this.g.audio.click(); this.vozBtn(); this.pop(); this.leer(); }
+  dialog(lines, done) { if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; this.frase(lines[0].text, 0); this.g.audio.click(); this.vozBtn(); this.pop(); this.leer(); }
+  // lo que falta escribir ya ocupa su lugar (transparente): el cuadro toma la medida justa de la frase y no salta al escribirse
+  frase(t, n) { const p = $('dText'); if (!this._fr) { p.textContent = ''; p.append(this._fr = document.createElement('span'), this._fs = document.createElement('i')); this._fs.setAttribute('aria-hidden', 'true'); } this._fr.textContent = t.slice(0, n); this._fs.textContent = t.slice(n); }
   // el retrato entra con un saltito cada vez que cambia quién habla
   pop() { const f = $('dFace'); if (!f) return; const who = this.dlg && this.dlg.lines[this.dlg.i].who; if (who === this._popWho && this.dlg.i) return; this._popWho = who; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
   get talking() { return this.dlg ? this.dlg.lines[this.dlg.i].who : null; }
+  // mientras se escribe la frase o suena la voz grabada: ahí se mueven las bocas
+  get hablando() { const d = this.dlg; return !!d && (this.speaking || d.n < d.lines[d.i].text.length); }
   advance() {
     const d = this.dlg; if (!d) return;
     const full = d.lines[d.i].text;
-    if (d.n < full.length) { d.n = full.length; $('dText').textContent = full; return; }
+    if (d.n < full.length) { d.n = full.length; this.frase(full, d.n); return; }
     d.i++; d.n = 0; this.g.audio.click();
     if (d.i >= d.lines.length) { this.dlg = null; this._popWho = null; this.callar(); $('dialog').classList.add('hidden'); if (d.done) d.done(); return; }
-    $('dName').textContent = NAMES[d.lines[d.i].who]; $('dText').textContent = ''; this.pop(); this.leer();
+    $('dName').textContent = NAMES[d.lines[d.i].who]; this.frase(d.lines[d.i].text, 0); this.pop(); this.leer();
   }
   // ---- Leer en voz alta: solo con las voces en español que ya trae el equipo (sin internet) ----
   initVoz() {
@@ -375,14 +389,16 @@ export class UI {
   update(dt, st) {
     this.t += dt; const G = this.g.grid, o = G.out; this.hudLite(dt);
     if ((this.topT = (this.topT || 0) - dt) <= 0) { this.topT = 0.5; this.layoutTop(); }
-    if (this.toastT > 0) { this.toastT -= dt; if (this.toastT <= 0) $('toast').classList.remove('on'); }
+    // mientras hablan, los avisos esperan escondidos (no tapan las caras) y siguen después
+    const calla = !!this.dlg && !this.g.cine; if (calla !== this._calla) { this._calla = calla; document.body.classList.toggle('hablan', calla); }
+    if (this.toastT > 0 && !calla) { this.toastT -= dt; if (this.toastT <= 0) $('toast').classList.remove('on'); }
     if ((this.toastP = (this.toastP || 0) - dt) <= 0) { this.toastP = 0.25; this.placeFloats(); }
-    if (this.noteT > 0) { this.noteT -= dt; if (this.noteT <= 0) $('note').classList.remove('on'); }
+    if (this.noteT > 0 && !calla) { this.noteT -= dt; if (this.noteT <= 0) $('note').classList.remove('on'); }
     const d = this.dlg;
     if (d) {
       const full = d.lines[d.i].text; d.acc += dt * 48;
-      if (d.n < full.length && d.acc >= 1) { const add = Math.floor(d.acc); d.acc -= add; const before = d.n; d.n = Math.min(full.length, d.n + add); $('dText').textContent = full.slice(0, d.n); if (!this.speaking && Math.floor(before / 3) !== Math.floor(d.n / 3)) this.g.audio.blip({ capi: 3, valeria: 6, mateo: 0, lucia: 8 }[d.lines[d.i].who]); }
-      drawFace(this.dc, d.lines[d.i].who, this.t, d.n < full.length, this.g.extras ? this.g.extras.colors() : null);
+      if (d.n < full.length && d.acc >= 1) { const add = Math.floor(d.acc); d.acc -= add; const before = d.n; d.n = Math.min(full.length, d.n + add); this.frase(full, d.n); if (!this.speaking && Math.floor(before / 3) !== Math.floor(d.n / 3)) this.g.audio.blip({ capi: 3, valeria: 6, mateo: 0, lucia: 8 }[d.lines[d.i].who]); }
+      drawFace(this.dc, d.lines[d.i].who, this.t, this.hablando, this.g.extras ? this.g.extras.colors() : null);
     }
     this.objArrow(dt, st);
     this.acc += dt; if (this.acc < 0.09) { this.drawMini(st); return; } this._bAcc = this.acc; this.acc = 0;
@@ -391,10 +407,10 @@ export class UI {
     $('bGen').style.width = (ren / max * 100) + '%'; $('bFos').style.width = (o.fossil / max * 100) + '%'; $('bDem').style.width = (o.demand / max * 100) + '%';
     $('vGen').textContent = Math.round(o.gen) + ' MW'; $('vDem').textContent = Math.round(o.demand) + ' MW';
     $('bBat').style.width = (G.bat.connected ? G.bat.soc * 100 : 0) + '%';
-    $('vBat').textContent = G.bat.connected ? Math.round(G.bat.soc * 100) + '%' + (o.bat > 0.5 ? ' ▼' : o.bat < -0.5 ? ' ▲' : '') : 'sin conectar';
+    $('vBat').textContent = G.bat.connected ? Math.round(G.bat.soc * 100) + '%' + (o.bat > 0.5 ? ' ▼' : o.bat < -0.5 ? ' ▲' : '') : 'sin red';
     $('vClock').textContent = fmtHour(G.hour);
     const hz = $('vHz'); hz.textContent = G.freq.toFixed(1).replace('.', ',') + ' Hz'; hz.classList.toggle('low', G.freq < 49.85);
-    this.drawGauge(o.pct); this.drawPhase(G.hour); drawFace(this.fc, 'capi', this.t, st.capiTalk, st.colors);
+    this.etapas(); this.drawGauge(o.pct); this.drawPhase(G.hour); drawFace(this.fc, 'capi', this.t, st.capiTalk, st.colors);
     if (!this.ffc) { const fc = document.getElementById('fadeFace'); this.ffc = fc ? fc.getContext('2d') : null; this.fadeEl = document.getElementById('fade'); }
     if (this.ffc && this.fadeEl.classList.contains('on')) drawFace(this.ffc, 'capi', this.t, false, st.colors);   // la cara de Capi en el iris de las transiciones
     this.drawMini(st);
@@ -406,15 +422,25 @@ export class UI {
     if (st.panel) { this.drawPanel(); if ((this._pd = (this._pd || 0) + 1) % 4 === 0) this.panelDom(); }
   }
 
+  // Tablero por etapas: al empezar se ve solo el porcentaje renovable; la generación, la demanda, los hertz y las baterías
+  // aparecen cuando la misión los usa (o cuando Valeria los nombra), con un aviso corto. En modo libre está todo.
+  etapas() {
+    const g = this.g, M = g.missions; let nuevo = false; if (this._etRun !== g.runId) { this._etRun = g.runId; this.et = new Set(); this._etN = null; nuevo = true; }
+    const need = new Set(), usa = k => (USO[k] || []).forEach(q => need.add(q));
+    if (M.free || M.ceremony || g.cine) usa('libre'); else if (M.school) usa(M.key); else for (let i = 0; i <= Math.min(M.phase, M.seq.length - 1); i++) usa(M.seq[i]);
+    if (this.dlg && /Generación contra Demanda/.test(this.dlg.lines[this.dlg.i].text)) { need.add('gd'); need.add('hz'); }
+    const add = [...need].filter(k => !this.et.has(k)); if (!add.length && !nuevo) { if (this._etN && !this.dlg && !g.cine && !g.locked && this.noteT <= 0) { this.note(this._etN, 7); this._etN = null; } return; }
+    add.forEach(k => this.et.add(k)); const el = $('tele');
+    el.querySelectorAll('[data-e]').forEach(q => { const on = this.et.has(q.dataset.e), era = !q.classList.contains('off'); q.classList.toggle('off', !on); q.classList.remove('nuevo'); if (on && !era && !nuevo) { void q.offsetWidth; q.classList.add('nuevo'); } });
+    $('teBars').classList.toggle('off', !this.et.has('gd') && !this.et.has('bat')); if (add.length && !nuevo) this._etN = 'Nuevo en el tablero de arriba: ' + add.map(k => TXE[k]).join(', ').replace(/, ([^,]*)$/, ', y $1') + '.'; this.layoutTop();
+  }
   drawGauge(pct) {
     const g = this.gc, S = 184, c = S / 2, r = 70;
     g.clearRect(0, 0, S, S);
     g.lineWidth = 18; g.lineCap = 'round'; g.strokeStyle = '#07142b'; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke();
     const t = clamp(pct / 100, 0, 1), col = pct >= 100 ? '#2fe38a' : `rgb(${Math.round(lerp(255, 120, t * t))},${Math.round(lerp(150, 215, t))},${Math.round(lerp(40, 90, t))})`;
     g.strokeStyle = col; g.beginPath(); g.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + Math.max(0.02, t) * Math.PI * 2); g.stroke();
-    g.fillStyle = '#fff7e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (pct >= 99.5 ? 46 : 56) + 'px "Lilita One","Arial Black",sans-serif'; g.fillText(Math.round(pct) + '%', c, c - 6);
-    g.font = '800 21px Nunito,sans-serif'; const lw = g.measureText('RENOVABLE').width; if (lw > 104) g.font = `800 ${Math.floor(21 * 104 / lw)}px Nunito,sans-serif`;   // que entre dentro del anillo
-    g.fillStyle = col; g.fillText('RENOVABLE', c, c + 31);
+    g.fillStyle = '#fff7e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (pct >= 99.5 ? 50 : 58) + 'px "Lilita One","Arial Black",sans-serif'; g.fillText(Math.round(pct) + '%', c, c + 3);
   }
   drawPhase(h) {
     const g = this.pc; g.clearRect(0, 0, 68, 68); const day = h > 6 && h < 19;
@@ -445,8 +471,8 @@ export class UI {
     const fm = this.g.fiestas && this.g.fiestas.mark(); if (fm) mark(fm.x, fm.z, '#e6007e', 8, true);   // las llamadas, en el minimapa
     // Capi y norte
     g.save(); g.translate(c, c); g.rotate(Math.PI - st.heading + yaw); g.fillStyle = '#fff7e6'; g.strokeStyle = '#0f2140'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, -17); g.lineTo(11, 12); g.lineTo(0, 5); g.lineTo(-11, 12); g.closePath(); g.stroke(); g.fill(); g.restore();
-    const nx = c + Math.sin(yaw) * -(c - 20) * -1, ny = c - Math.cos(yaw) * (c - 20);
-    g.fillStyle = '#0f2140'; g.beginPath(); g.arc(nx, ny, 15, 0, 7); g.fill(); g.fillStyle = '#ffc93c'; g.font = '22px "Lilita One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + 1);
+    const nx = c + Math.sin(yaw) * -(c - 23) * -1, ny = c - Math.cos(yaw) * (c - 23);
+    g.fillStyle = '#0f2140'; g.beginPath(); g.arc(nx, ny, 20, 0, 7); g.fill(); g.fillStyle = '#ffc93c'; g.font = '33px "Lilita One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', nx, ny + 1);
   }
 
   // ---- Panel de red (Tab) ----
@@ -474,20 +500,20 @@ export class UI {
     }
   }
   drawPanel() {
-    const g = this.sc, W = 760, H = 440, G = this.g.grid, o = G.out, t = this.t;
-    g.clearRect(0, 0, W, H);
+    const g = this.sc, W = 760, H = 510, G = this.g.grid, o = G.out, t = this.t;
+    g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, W, H);
     g.strokeStyle = '#102a52'; g.lineWidth = 1; for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    const city = { x: 380, y: 232 };
+    const city = { x: 380, y: 268 };
     const N = this.nodes = [
       // ubicados como en la maqueta: la represa al noroeste, el sol y las baterías al norte, el viento y la biomasa al este
-      { zone: 'hidro', x: 140, y: 92, name: 'HIDRO', mw: o.hydro, cap: 144, col: '#4cc9f0' },
-      { zone: 'eolica', x: 652, y: 182, name: 'EÓLICA', mw: o.wind, cap: 40, col: '#e8f1f2' },
-      { zone: 'biomasa', x: 630, y: 352, name: 'BIOMASA', mw: o.bio, cap: 40, col: '#90be6d' },
-      { zone: 'solar', x: 380, y: 66, name: 'SOLAR', mw: o.solar, cap: 48, col: '#ffb703' },
-      { zone: 'solar', x: 545, y: 72, name: 'BATERÍAS', mw: o.bat, cap: 50, col: '#5ad1ff', bat: true },
-      { zone: null, x: 210, y: 386, name: 'RESPALDO FÓSIL', mw: o.fossil, cap: 140, col: '#b08a7a' }
+      { zone: 'hidro', x: 128, y: 96, name: 'HIDRO', mw: o.hydro, cap: 144, col: '#4cc9f0' },
+      { zone: 'eolica', x: 666, y: 212, name: 'EÓLICA', mw: o.wind, cap: 40, col: '#e8f1f2' },
+      { zone: 'biomasa', x: 640, y: 376, name: 'BIOMASA', mw: o.bio, cap: 40, col: '#90be6d' },
+      { zone: 'solar', x: 372, y: 88, name: 'SOLAR', mw: o.solar, cap: 48, col: '#ffb703' },
+      { zone: 'solar', x: 556, y: 88, name: 'BATERÍAS', mw: o.bat, cap: 50, col: '#5ad1ff', bat: true },
+      { zone: null, x: 178, y: 402, name: 'RESPALDO FÓSIL', mw: o.fossil, cap: 140, col: '#b08a7a' }
     ];
-    if (G.h2.on) N.push({ zone: 'hidrogeno', x: 120, y: 236, name: 'HIDRÓGENO', mw: -o.h2, cap: 14, col: '#57e389', h2: true });
+    if (G.h2.on) N.push({ zone: 'hidrogeno', x: 96, y: 250, name: 'HIDRÓGENO', mw: -o.h2, cap: 14, col: '#57e389', h2: true });
     for (const n of N) {
       const act = Math.abs(n.mw) > 0.5, lv = clamp(Math.abs(n.mw) / n.cap, 0, 1);
       g.strokeStyle = act ? n.col : '#27406b'; g.lineWidth = act ? 3 + lv * 5 : 3; g.setLineDash(act ? [10, 9] : []); g.lineDashOffset = (n.mw < 0 ? 1 : -1) * t * (20 + lv * 90);
@@ -495,16 +521,16 @@ export class UI {
     }
     const node = (x, y, r, col, name, val, sub) => {
       g.fillStyle = '#0f2140'; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.stroke();
-      g.fillStyle = col; g.font = '15px "Lilita One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, x, r > 50 ? y + r + 15 : y - r - 12);
-      g.fillStyle = '#fff7e6'; g.font = '900 19px Nunito,sans-serif'; g.fillText(val, x, y - (sub ? 6 : 0));
-      if (sub) { g.font = '800 12px Nunito,sans-serif'; g.fillStyle = '#a9bbd6'; g.fillText(sub, x, y + 13); }
+      g.fillStyle = col; g.font = '19px "Lilita One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(name, x, r > 60 ? y + r + 17 : y - r - 14);
+      g.fillStyle = '#fff7e6'; g.font = `900 ${r > 60 ? 27 : 21}px Nunito,sans-serif`; g.fillText(val, x, y - (sub ? 10 : 0));
+      if (sub) { g.font = '800 17px Nunito,sans-serif'; g.fillStyle = '#c0cfe4'; g.fillText(sub, x, y + 14); }
     };
-    for (const n of N) node(n.x, n.y, 42, n.col, n.name, (n.bat && !G.bat.connected) ? '—' : Math.round(n.h2 ? -n.mw : n.mw) + ' MW', n.bat ? (G.bat.connected ? Math.round(G.bat.soc * 100) + '% carga' : 'sin conectar') : n.h2 ? Math.round(G.h2.kg) + ' kg' : Math.round(clamp(Math.abs(n.mw) / n.cap, 0, 1) * 100) + '%');
+    for (const n of N) node(n.x, n.y, 53, n.col, n.name, (n.bat && !G.bat.connected) ? '—' : Math.round(n.h2 ? -n.mw : n.mw) + ' MW', n.bat ? (G.bat.connected ? Math.round(G.bat.soc * 100) + '% carga' : 'sin red') : n.h2 ? Math.round(G.h2.kg) + ' kg' : Math.round(clamp(Math.abs(n.mw) / n.cap, 0, 1) * 100) + '%');
     const ok = o.pct >= 100;
-    node(city.x, city.y, 62, ok ? '#57e389' : '#ffc93c', 'CIUDAD · DEMANDA', Math.round(o.demand) + ' MW', G.freq.toFixed(1).replace('.', ',') + ' Hz · ' + Math.round(o.pct) + ' %');
-    if (G.ev.on) { g.textAlign = 'center'; g.font = '800 12px Nunito,sans-serif'; g.fillStyle = '#a9bbd6'; g.fillText(`incluye autos eléctricos: ${Math.round(o.ev)} MW`, city.x, city.y + 92); }
-    g.textAlign = 'left'; g.font = '800 13px Nunito,sans-serif'; g.fillStyle = '#a9bbd6';
-    g.fillText('G total = hidro + eólica + solar + biomasa + baterías = ' + Math.round(o.ren + Math.max(0, o.bat)) + ' MW', 16, H - 16);
-    g.textAlign = 'right'; g.fillStyle = ok ? '#57e389' : '#ff6b4a'; g.fillText(ok ? 'EQUILIBRIO ÓPTIMO' : 'DÉFICIT RENOVABLE: ' + Math.round(o.fossil + o.unmet) + ' MW', W - 16, H - 16);
+    node(city.x, city.y, 74, ok ? '#57e389' : '#ffc93c', 'CIUDAD · DEMANDA', Math.round(o.demand) + ' MW', G.freq.toFixed(1).replace('.', ',') + ' Hz · ' + Math.round(o.pct) + ' %');
+    if (G.ev.on) { g.textAlign = 'center'; g.font = '800 17px Nunito,sans-serif'; g.fillStyle = '#c0cfe4'; g.fillText(`incluye autos eléctricos: ${Math.round(o.ev)} MW`, city.x, city.y + 112); }
+    g.textAlign = 'left'; g.font = '800 17px Nunito,sans-serif'; g.fillStyle = '#c0cfe4';
+    g.fillText('G total = hidro + eólica + solar + biomasa + baterías = ' + Math.round(o.ren + Math.max(0, o.bat)) + ' MW', 14, H - 15);
+    g.textAlign = 'right'; g.fillStyle = ok ? '#57e389' : '#ff6b4a'; g.fillText(ok ? 'EQUILIBRIO ÓPTIMO' : 'DÉFICIT RENOVABLE: ' + Math.round(o.fossil + o.unmet) + ' MW', W - 14, H - 38);
   }
 }

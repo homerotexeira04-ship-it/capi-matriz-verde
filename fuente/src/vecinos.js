@@ -50,8 +50,9 @@ export class Vecinos {
       dr.position.set(0.32, 0.9, 0.32); dr.rotation.set(0.5, 0, -0.35); p.group.add(dr); p.group.visible = false; return Object.assign(p, { x: -52 + i * 3 }); });
     // Lucía al volante: cartelito sobre el ómnibus
     const lc = document.createElement('canvas'); lc.width = 256; lc.height = 72; const lx = lc.getContext('2d'); lx.fillStyle = 'rgba(15,33,64,.95)'; lx.beginPath(); lx.roundRect(2, 2, 252, 68, 16); lx.fill(); lx.strokeStyle = '#ffc93c'; lx.lineWidth = 4; lx.stroke();
-    const fc = document.createElement('canvas'); fc.width = fc.height = 24; drawFace(fc.getContext('2d'), 'lucia', 0, false); lx.imageSmoothingEnabled = false; lx.drawImage(fc, 10, 8, 56, 56); lx.fillStyle = '#fff7e6'; lx.font = '900 25px Nunito, sans-serif'; lx.textBaseline = 'middle'; lx.fillText('Lucía maneja', 76, 36);
-    const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; this.luTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: lt, depthTest: false, transparent: true, fog: false })); this.luTag.scale.set(4.6, 1.3, 1); this.luTag.renderOrder = 36; this.luTag.visible = false; sc.add(this.luTag);
+    const cara = () => { const fc = document.createElement('canvas'); fc.width = fc.height = 24; fc.dataset.n = 112; drawFace(fc.getContext('2d'), 'lucia', 0, false); lx.imageSmoothingEnabled = fc.width > 24; lx.drawImage(fc, 10, 8, 56, 56); }; cara();
+    lx.fillStyle = '#fff7e6'; lx.font = '900 25px Nunito, sans-serif'; lx.textBaseline = 'middle'; lx.fillText('Lucía maneja', 76, 36);
+    const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace; this.cartel = () => { cara(); lt.needsUpdate = true; }; this.luTag = new THREE.Sprite(new THREE.SpriteMaterial({ map: lt, depthTest: false, transparent: true, fog: false })); this.luTag.scale.set(4.6, 1.3, 1); this.luTag.renderOrder = 36; this.luTag.visible = false; sc.add(this.luTag);
     this.lu = { away: false, rest: 25, lastS: null, laps: 0, honked: false };
     // recorridos de Valeria y Don Mateo
     this.walk = {}; for (const k in ROUTES) { const n = A.npc[k]; this.walk[k] = { i: 0, wait: ROUTES[k].pts[0][2], x: n.home.x, z: n.home.z, moving: false }; }

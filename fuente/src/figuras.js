@@ -186,6 +186,11 @@ function cabeza(m, o, R) {
   const lab = fem ? 0xb8433f : tono(o.skin, 0.62).lerp(new THREE.Color(0xa03a34), 0.35);
   for (const a of !D || o.bigote || o.beard ? [1] : [0, 1]) m.add(loft(arco(a ? -0.010 : 0.007, a ? 0.0125 : 0.0085, a ? 0.004 : 0), { seg: D ? 5 : 3 }), lab, 0, 0, 0, 1, 1, 1, 0, 0, 0, a ? [3, by] : null);
   if (D) for (const s of [-1, 1]) m.add(bola(1, 5, 4), tono(o.skin, 0.72), s * (an + 0.008), by + 0.034, SZ(an + 0.008, by + 0.034) - 0.004, 0.008, 0.012, 0.008);
+  if (o.anteojos) {   // armazón redondo con patillas; el vidrio es oscuro sólo en los de sol
+    const C = o.anteojos === 'sol' ? 0x20242c : o.anteojos === true ? 0x3a3a3a : o.anteojos; for (const s of [-1, 1]) { m.add(new THREE.TorusGeometry(0.072, 0.010, 5, D ? 18 : 10), C, s * 0.115, 0.024, 0.312, 1.08, 0.95, 1, 0, s * 0.24, 0); if (o.anteojos === 'sol') m.add(new THREE.CircleGeometry(0.070, 16), 0x2a2f3a, s * 0.115, 0.024, 0.311, 1.08, 0.95, 1, 0, s * 0.24, 0); m.add(loft([[s * 0.185, 0.035, 0.29, 0.007, 0.010], [s * 0.30, 0.04, 0.12, 0.006, 0.009], [s * 0.325, 0.03, -0.03, 0.006, 0.009]], { seg: 4, sub: 2 }), C); }
+    m.add(loft([[-0.042, 0.032, 0.325, 0.008, 0.008], [0, 0.044, 0.342, 0.008, 0.008], [0.042, 0.032, 0.325, 0.008, 0.008]], { seg: 5, sub: 2 }), C);
+  }
+  if (o.aros) for (const s of [-1, 1]) m.add(new THREE.TorusGeometry(0.036, 0.008, 5, 12), 0xffd23f, s * (W + 0.012), -0.115, -0.01, 1, 1.2, 1, 0, 0.5 * s, 0);
   if (o.arrugas && D) for (const s of [-1, 1]) { m.add(new THREE.TorusGeometry(0.09, 0.0045, 3, 8, 1.2), som, s * 0.05, -0.12, 0.297, 1, 1, 1, 0, s * 0.3, s > 0 ? -0.75 : 2.65); m.add(bola(1, 6, 4), som, s * 0.12, -0.03, 0.292, 0.045, 0.006, 0.012, 0, s * 0.3, -s * 0.15); }
 }
 function pelo(m, o, R) {
@@ -206,6 +211,7 @@ function pelo(m, o, R) {
   }
   g.computeVertexNormals(); m.add(g, (x, y, z) => { const k = Math.sin(Math.atan2(x, z) * 22 + y * 9 + ph); return c.copy(base).lerp(k > 0 ? cla : osc, Math.abs(k) * 0.35).lerp(osc, ss(0.0, -0.3, y) * 0.5); });
   if (est === 'cola') { m.add(new THREE.TorusGeometry(0.055, 0.02, 5, 10), o.gomita || 0xd8434a, 0, 0.10, -0.355, 1, 1, 1, 0.5); m.add(loft([[0, 0.11, -0.34, 0.045, 0.045], [0, 0.09, -0.42, 0.07, 0.065], [0, -0.06, -0.48, 0.082, 0.07], [0, -0.26, -0.46, 0.065, 0.055], [0.01, -0.42, -0.42, 0.015, 0.015]], { seg: 9, sub: 2, fix: (x, y, z, t, th) => { const k = 1 + 0.09 * Math.sin(th * 4) * t; return [x * k, y, z]; } }), (x, y, z, t, th) => c.copy(base).lerp(osc, 0.5 + 0.5 * Math.sin(th * 4))); }
+  if (o.trenza) { m.add(loft([[0.235, -0.12, -0.14, 0.06, 0.06], [0.285, -0.24, -0.03, 0.062, 0.062], [0.275, -0.325, 0.13, 0.062, 0.056], [0.25, -0.44, 0.255, 0.058, 0.05], [0.235, -0.60, 0.292, 0.05, 0.042], [0.23, -0.70, 0.292, 0.034, 0.03]], { seg: 10, sub: 5, fix: (x, y, z, t, th) => { const k = 0.012 * Math.sin(t * 34 + (th > 0 ? 0 : Math.PI)); return [x + k, y + 0.5 * k, z + 0.004 * Math.cos(t * 68)]; } }), (x, y, z, t, th) => c.copy(base).lerp(osc, 0.5 + 0.5 * Math.sin(t * 34 + th))).add(new THREE.TorusGeometry(0.034, 0.014, 5, 10), o.gomita || 0xd8434a, 0.23, -0.70, 0.292, 1, 1, 1, Math.PI / 2).add(loft([[0.23, -0.70, 0.292, 0.03, 0.026], [0.23, -0.75, 0.292, 0.036, 0.03], [0.232, -0.81, 0.288, 0.008, 0.008]], { seg: 7, sub: 2 }), osc); }   // trenza sobre el hombro
   if (est === 'rodete') { m.add(new THREE.TorusGeometry(0.075, 0.05, 7, 12), base, 0, 0.17, -0.36, 1, 1, 1, 0.45).add(bola(0.06, 8, 6), osc, 0, 0.17, -0.36); }
   if (est === 'rulos' && !hat && o.det) for (let i = 0; i < 26; i++) { const a = R() * 6.28, e = 0.15 + R() * 1.25, rr = 0.375, x = Math.cos(e) * Math.sin(a) * rr, y = Math.sin(e) * rr + 0.02, z = Math.cos(e) * Math.cos(a) * rr - 0.02; if (z > 0.18 && y < 0.24) continue; m.add(bola(1, 6, 5), i % 2 ? base : cla, x, y, z, 0.075, 0.07, 0.075, R(), R(), 0); }
 }
@@ -232,7 +238,7 @@ function sombrero(m, o) {
   }
 }
 function barba(m, o) {
-  const c = new THREE.Color(), g = o.bigote && !o.beard ? 0xd8d8d8 : o.beard, osc = tono(g, 0.8), b = new THREE.Color(g);
+  const c = new THREE.Color(), g = o.bigote && !o.beard ? (o.hair ?? 0xd8d8d8) : o.beard, osc = tono(g, 0.8), b = new THREE.Color(g);
   if (o.beard) { m.add(loft([[0, -0.10, 0.12, 0.292, 0.17], [0, -0.21, 0.17, 0.262, 0.17], [0, -0.36, 0.21, 0.205, 0.135], [0, -0.54, 0.245, 0.135, 0.095], [0, -0.74, 0.255, 0.03, 0.03]], { seg: 14, sub: 3, cap: [null, 0.5], fix: (x, y, z, t, th) => { const k = 1 + 0.07 * Math.sin(th * 7 + t * 4); return [x * k, y, y > -0.13 && z > 0.2 ? 0.2 : z + 0.02 * Math.sin(th * 7) * t]; } }), (x, y, z, t, th) => c.copy(b).lerp(osc, 0.5 + 0.5 * Math.sin(th * 7 + t * 4))); }
   for (const s of [-1, 1]) m.add(loft([[0, 0.006, 0.02, 0.02, 0.024], [0.05, 0, 0.012, 0.022, 0.026], [0.105, -0.022, -0.018, 0.016, 0.018], [0.15, -0.012, -0.06, 0.004, 0.005]].map(q => [q[0], q[1], q[2], q[4], q[3]]), { seg: 7, sub: 2 }), g, 0, -0.108, 0.318, s, 1, 1);
 }
@@ -324,13 +330,15 @@ export function acompananteGeo(quien) {
   g.scale(0.78, 0.78, 0.78); return broncear(g);
 }
 // ================= QUIÉN HABLA =================
+// personajes con nombre: clave del diálogo → persona del mundo (para el retrato, la cámara y la boca)
+export const QUIEN = {};
 const LISTA = []; export const anotar = g => { LISTA.push(g); return g; };
 let quien = null, clave = null; const _w = new THREE.Vector3();
 // Cada cuadro: reloj del parpadeo y, si habla un personaje, su boca. El que habla es el que está más cerca de Capi.
 export function vidaGente(dt, talk, capi) {
   uGente.uT.value = (uGente.uT.value + dt) % 9000; const H = uGente.uHabla.value;
   if (!talk || talk === 'capi') { quien = clave = null; H.w = 0; H.y = -999; H.x = H.z = 1e6; return; }
-  if (talk !== clave) { clave = talk; quien = null; let best = 14; for (let i = LISTA.length - 1; i >= 0; i--) { const g = LISTA[i]; if (!g.parent) { if (g.userData.vio) LISTA.splice(i, 1); continue; } g.userData.vio = 1; g.getWorldPosition(_w); const d = Math.hypot(_w.x - capi.x, _w.z - capi.z); let v = true; for (let q = g; q; q = q.parent) if (!q.visible) v = false; if (v && d < best) { best = d; quien = g; } } }
+  if (talk !== clave) { clave = talk; quien = QUIEN[talk] ? QUIEN[talk].group : null; let best = quien ? -1 : 14; for (let i = LISTA.length - 1; i >= 0; i--) { const g = LISTA[i]; if (!g.parent) { if (g.userData.vio) LISTA.splice(i, 1); continue; } g.userData.vio = 1; g.getWorldPosition(_w); const d = Math.hypot(_w.x - capi.x, _w.z - capi.z); let v = true; for (let q = g; q; q = q.parent) if (!q.visible) v = false; if (v && d < best) { best = d; quien = g; } } }
   if (!quien) { H.w = 0; return; }
   quien.getWorldPosition(_w); H.x = _w.x; H.z = _w.z; H.y = _w.y; const t = uGente.uT.value; H.w = 3.2 * Math.max(0, Math.sin(t * 17) * 0.6 + Math.sin(t * 11.3 + 1) * 0.5 + 0.25);
 }

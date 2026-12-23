@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { POS, RES } from './terrain.js';
 import { smooth } from './util.js';
-import { drawFace } from './ui.js';
+import { drawFace, NAMES } from './ui.js';
+import { vestuario, caraVestuario } from './retratos.js';
 import qrcode from 'qrcode-generator';
 import { drawSeal } from './escuela.js';
 
@@ -128,13 +129,13 @@ export class Extras {
   }
   drawWardrobe() {
     const box = $('wList'), h = c => '#' + c.toString(16).padStart(6, '0'); box.textContent = '';
-    const esp = this.unlocked({ special: true });
+    const esp = this.unlocked({ special: true }), caras = this.caras || (this.caras = vestuario(OUTFITS));   // una foto de Capi con cada atuendo
     OUTFITS.forEach((o, i) => {
       if (o.special && !esp) return;
       if (o.special && i === SPECIAL[0]) { const hd = document.createElement('div'); hd.className = 'wHead'; hd.textContent = 'Trajes especiales (modo SuperCapi)'; box.appendChild(hd); }
       const ok = this.unlocked(o), b = document.createElement('button'); b.type = 'button'; b.className = 'wItem' + (i === this.outfit ? ' on' : ''); b.disabled = !ok;
       b.innerHTML = `<canvas class="wFace" width="24" height="24" aria-hidden="true"></canvas><b>${o.name}</b><small>${o.desc}</small><em>${ok ? (i === this.outfit ? 'puesto' : 'disponible') : o.liniero ? 'respondiendo bien 3 preguntas' : o.arq ? 'en la Expedición arqueológica' : o.sec ? 'con los 7 secretos de Salto' : o.favor ? 'por un favor' : `con ${o.need} chispas` + (o.school ? ' o su medalla' : '')}</em>`;
-      drawFace(b.querySelector('canvas').getContext('2d'), 'capi', 1, false, this.colors(i));
+      { const x = b.querySelector('canvas').getContext('2d'); if (caras) caraVestuario(x, caras[i]); else drawFace(x, 'capi', 1, false, this.colors(i)); }
       b.onclick = () => { this.setOutfit(i); this.g.audio.ok(); this.g.missions.save(); this.drawWardrobe(); if (o.fact) this.fact(o.name, o.fact, 12); };
       box.appendChild(b);
       if (o.special && i === SPECIAL[SPECIAL.length - 1]) {   // efecto especial que se suma a cualquier atuendo
@@ -205,6 +206,7 @@ export class Extras {
     const pick = i => { if (this.open !== 'choice') return; $('choice').classList.add('hidden'); this.open = null; this.pick = null; this.g.audio.click(); if (this.g.ui.callar) this.g.ui.callar(); cb(i); };
     if (this.g.ui.saludo) this.g.ui.saludo(title, text);   // el personaje dice el saludo con su voz grabada, si la tiene
     options.forEach(([label, sub], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.innerHTML = `<kbd>${i + 1}</kbd> ${label}<small>${sub}</small>`; b.onclick = () => pick(i); box.appendChild(b); });
+    { const w = Object.keys(NAMES).find(k => NAMES[k] === title || NAMES[k].startsWith(title + ',')) || /^Valeria/.test(text) && 'valeria', f = $('chFace'); f.classList.toggle('hidden', !w); this.chWho = w || null; if (w) drawFace(f.getContext('2d'), w, this.chT || 0, false, this.colors()); }   // si pregunta un vecino, se ve su cara
     this.pick = { n: options.length, go: pick }; $('choice').classList.remove('hidden');
   }
   key(code) {
@@ -241,7 +243,8 @@ export class Extras {
   update(dt, st) {
     this.rideUpdate(dt, st.play);
     this.t += dt; const c = this.g.capi.pos;
-    if (this.factT > 0) { this.factT -= dt; if (this.factT <= 0) $('fact').classList.remove('on'); }
+    if (this.open === 'choice' && this.chWho) { this.chT = (this.chT || 0) + dt; drawFace($('chFace').getContext('2d'), this.chWho, this.chT, !!this.g.ui.speaking, this.colors()); }
+    if (this.factT > 0 && !this.g.ui._calla) { this.factT -= dt; if (this.factT <= 0) $('fact').classList.remove('on'); }
     for (const s of this.sparks) {
       if (this.got.has(s.i)) continue;
       s.group.rotation.y += dt * 2.4; s.group.position.y = s.y + Math.sin(this.t * 2.6 + s.i) * 0.22;

@@ -836,7 +836,7 @@ export class World {
       c.material.color.copy(this.cloudMat.color); c.material.opacity = lerp(c.material.opacity, op, Math.min(1, dt * 4)); c.material.depthWrite = c.material.opacity > 0.9; c.visible = c.material.opacity > 0.02;
       c.position.x += (1.2 + st.grid.wind * 4) * dt * Math.cos(st.grid.windDir); c.position.z += (1.2 + st.grid.wind * 4) * dt * Math.sin(st.grid.windDir) * 0.4; if (c.position.x > B.maxX + 30) c.position.x = B.minX - 30; if (c.position.z > B.maxZ + 20) c.position.z = B.minZ - 20; }
     for (const it of this.interList) {
-      const g = it.group; g.visible = it.state !== 'locked' && it.state !== 'hidden' && !st.cine;
+      const g = it.group; g.visible = it.state !== 'locked' && it.state !== 'hidden' && !st.cine && !st.charla;   // de cerca, los carteles taparían las caras
       if (!g.visible) continue;
       // estado del marcador: objetivo de la misión (dorado, con flecha), pendiente (rojo), nuevo para ver (verde con globito),
       // ya visto (chiquito y azulado) o todavía sin poder usarse (gris)

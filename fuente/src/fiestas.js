@@ -184,7 +184,7 @@ export class Fiestas {
       for (let i = 0; i < 8; i++) { const p = makePerson({ skin: SKINS[i % SKINS.length], shirt: PAL.carnaval[i % 6], pants: 0xffffff, hair: HAIRS[i % HAIRS.length] }); p.group.add(tamboril(i)); P.members.push({ p, back: 2.9 + Math.floor(i / 2) * 1.25, lat: i % 2 ? 0.48 : -0.48, drum: true, i }); }
       for (const mb of P.members) S.root.add(mb.p.group);
       // Personajes típicos del candombe bailando en la plaza: Mama Vieja (se puede hablar con ella), Gramillero y Escobero
-      const mama = makePerson({ skin: 0x6b4a33, shirt: 0xffffff, pants: 0xffffff, hair: 0x1a1412 }); mama.group.add(skirt(0xffffff, 0xe6007e));
+      const mama = makePerson({ quien: 'mamavieja', fem: true, peinado: 'rodete', aros: true, skin: 0x6b4a33, shirt: 0xffffff, pants: 0xffffff, hair: 0x1a1412 }); mama.group.add(skirt(0xffffff, 0xe6007e));
       const scarf = new THREE.Mesh(new THREE.SphereGeometry(0.37, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xf4f1ea)); scarf.position.y = 0.08; mama.head.add(scarf);
       mama.armR.add(held(parasol(), 0)); mama.armL.add(held(fan(), 0, -0.05));
       const gram = makePerson({ skin: 0x5a3c2a, shirt: 0x26262b, pants: 0x26262b, hair: 0xe2e2e2, beard: 0xf2f2f2, arrugas: true }); gram.head.add(topHat());
@@ -204,7 +204,7 @@ export class Fiestas {
       for (const ry of [0, Math.PI]) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.15), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3 })); bn.position.set(0, 3.85, ry ? -0.02 : 0.02); bn.rotation.y = ry; arch.add(bn); }
       arch.position.set(-44, 2.2, 52.1); S.root.add(arch);
       // Visita guiada por la plaza
-      const guide = makePerson({ skin: SKINS[1], shirt: 0x2f7fc1, pants: 0x2b3a55, hair: HAIRS[1], hat: 'gorra', hatColor: 0xffffff });
+      const guide = makePerson({ quien: 'marta', fem: true, peinado: 'melena', skin: SKINS[1], shirt: 0x2f7fc1, pants: 0x2b3a55, hair: HAIRS[1], hat: 'gorra', hatColor: 0xffffff });
       const fl = new THREE.Group(), stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.6, 5), mat(0x3a3a3a)); stick.position.y = 0.8; fl.add(stick);
       const fm = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.36), new THREE.MeshStandardMaterial({ map: flagTex(), side: THREE.DoubleSide })); fm.position.set(0.28, 1.42, 0); fl.add(fm); fl.position.set(0, -0.8, 0.1); fl.rotation.x = Math.PI; guide.armR.add(fl); guide.armR.rotation.x = -2.5;
       const T = S.tour = { guide, x: TOUR[0][0], z: TOUR[0][1], h: 0, i: 0, wait: 3, vis: [] };
@@ -215,7 +215,7 @@ export class Fiestas {
     if (k === 'fiestas') {
       this.garlands(S, an.ring.concat(an.cross, an.rambla), 'bulbs', PAL.fiestas);
       // Papá Noel junto al arbolito, con su bolsa de regalos y dos chicos haciendo cola
-      const noel = makePerson({ skin: 0xf1c9a5, shirt: 0xd42a2a, pants: 0xd42a2a, hair: 0xf4f4f4 }); santa(noel);
+      const noel = makePerson({ quien: 'papanoel', beard: 0xf7f7f7, bigote: true, skin: 0xf1c9a5, shirt: 0xd42a2a, pants: 0xd42a2a, hair: 0xf4f4f4 }); santa(noel);
       const kids = [0, 1].map(i => makePerson({ skin: SKINS[i * 3 % SKINS.length], shirt: [0x5ad1ff, 0xffd23f][i], pants: 0x23395d, hair: HAIRS[i], scale: 0.62 }));
       S.cast = { kind: 'fiestas', list: [{ p: noel, key: 'papanoel', x: -34, z: 42.6, ry: -0.5, dance: 'noel' }, { p: kids[0], x: -33.0, z: 44.1, ry: Math.PI + 0.6, dance: 'kid' }, { p: kids[1], x: -32.3, z: 45.0, ry: Math.PI + 0.6, dance: 'kid' }] };
       const tree = arbolito(); tree.group.position.set(-36.8, 2.2, 41); S.root.add(tree.group); S.anim.push(tree.lights); S.solids.push({ x: -36.8, z: 41, r: 1.5 });
@@ -262,7 +262,7 @@ export class Fiestas {
     // asientos de tronco
     for (const [x, z] of [[PAY[0], PAY[1]], [60.2, 19.2], [60.9, 17.6]]) { const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.45, 8), mat(0x6b4a2a)); s2.position.set(x, gy(x, z) + 0.22, z); S.root.add(s2); }
     // payador con guitarra (se puede conversar con él) y dos paisanos escuchando
-    const pay = makePerson({ skin: 0xc58b62, shirt: 0xf2efe8, pants: 0x26262b, hair: 0x1a1412, hat: 'boina', hatColor: 0x1c1c1e, bigote: true });
+    const pay = makePerson({ quien: 'payador', skin: 0xc58b62, shirt: 0xf2efe8, pants: 0x26262b, hair: 0x1a1412, hat: 'boina', hatColor: 0x1c1c1e, bigote: true });
     const gt = guitarra(); gt.position.set(0.05, 1.15, 0.36); gt.rotation.set(0, 0, 0.95); pay.group.add(gt); pay.group.add(neckerchief(0x5aa9e6));
     const oy = [makePerson({ skin: 0x9a6b4b, shirt: 0xd4483b, pants: 0x3a3a44, hair: 0x555555, hat: 'boina', hatColor: 0x23395d }), makePerson({ skin: 0xe0ac86, shirt: 0x2f7fc1, pants: 0x4a3b2a, hair: 0x3b2a1e, hat: 'gorra', hatColor: 0xf2efe8, extra: 'mate' })];
     S.cast = { kind: 'criolla', list: [
@@ -309,7 +309,7 @@ export class Fiestas {
     const board = new THREE.Group(); board.position.set(-37.2, 2.2, 42.5); S.root.add(board);
     const bp = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.7, 0.08), mat(0x23395d)); bp.position.y = 2.1; board.add(bp); for (const sx of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.1, 0.08), mat(0x2b2b33)); l.position.set(sx * 1.0, 1.05, -0.02); board.add(l); }
     S.leds = []; for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), new THREE.MeshBasicMaterial({ color: 0x33415c })); b.position.set(-0.85 + i * 0.34, 2.1, 0.08); board.add(b); S.leds.push(b); }
-    const nico = makePerson({ skin: 0xe0ac86, shirt: 0xffc420, pants: 0x23395d, hair: 0x3b2a1e });
+    const nico = makePerson({ quien: 'nico', anteojos: 'sol', skin: 0xe0ac86, shirt: 0xffc420, pants: 0x23395d, hair: 0x3b2a1e });
     const vis = [0, 1, 2].map(i => makePerson({ skin: SKINS[(i + 3) % SKINS.length], shirt: [0x9b6bd8, 0x5ad1ff, 0xff8fab][i], pants: 0x2b3a55, hair: HAIRS[i], scale: i === 1 ? 0.64 : 1 }));
     S.cast = { kind: 'museos', list: [{ p: nico, key: 'nico', x: -35.2, z: 43.8, ry: -0.9, dance: 'nico' }, { p: vis[0], x: -38.7, z: 45.0, ry: 2.6, dance: 'kid' }, { p: vis[1], x: -36.9, z: 45.4, ry: 3.1, dance: 'kid' }, { p: vis[2], x: -35.6, z: 45.9, ry: -2.7, dance: 'kid' }] };
     this.litHold = 0; this.spinT = 0;
@@ -333,7 +333,7 @@ export class Fiestas {
       { key: 'melchor', skin: 0xf1c9a5, shirt: 0xb0302a, cape: 0xffd23f, hair: 0xf4f4f4, beard: 0xf4f4f4, gift: 0xffd23f, x: -36.4, z: 41.2, ry: -0.7 },
       { skin: 0xe0ac86, shirt: 0x2f6b3a, cape: 0xb0302a, hair: 0x6b4a2a, beard: 0x6b4a2a, gift: 0xc0c6cf, x: -37.9, z: 40.2, ry: -0.4 },
       { skin: 0x6b4a33, shirt: 0x6a2c91, cape: 0x2ed3c6, hair: 0x1a1412, beard: 0x1a1412, gift: 0x8a5a2b, x: -35.0, z: 42.5, ry: -1.0 }];
-    const list = R.map((r, i) => { const p = makePerson({ skin: r.skin, shirt: r.shirt, pants: r.shirt, hair: r.hair, beard: r.beard }); corona(p.head); manto(p, r.cape); p.armL.add(held(regalo(r.gift, i), 0, 0.08)); return { p, key: r.key, x: r.x, z: r.z, ry: r.ry, dance: 'rey', i }; });
+    const list = R.map((r, i) => { const p = makePerson({ quien: r.key, skin: r.skin, shirt: r.shirt, pants: r.shirt, hair: r.hair, beard: r.beard }); corona(p.head); manto(p, r.cape); p.armL.add(held(regalo(r.gift, i), 0, 0.08)); return { p, key: r.key, x: r.x, z: r.z, ry: r.ry, dance: 'rey', i }; });
     S.camels = [[-33.2, 39.6, -0.9, 0xc9a06b], [-32.4, 42.2, -1.3, 0xb88a55], [-33.4, 44.8, -1.8, 0xd2b07a]].map(([x, z, ry, c], i) => { const cm = camello(c, PAL.carnaval[i]); cm.group.position.set(x, 2.2, z); cm.group.rotation.y = ry; S.root.add(cm.group); S.solids.push({ x, z, r: 0.9 }); return cm; });
     const zap = zapatitos(); zap.position.set(-39.6, 2.2, 44.6); zap.rotation.y = 0.3; S.root.add(zap); S.solids.push({ x: -39.6, z: 44.6, r: 0.7 });
     const kids = [0, 1].map(i => makePerson({ skin: SKINS[(i * 2 + 1) % SKINS.length], shirt: [0xff8fab, 0x57e389][i], pants: 0x23395d, hair: HAIRS[i + 1], scale: 0.62 }));
@@ -356,7 +356,7 @@ export class Fiestas {
     for (let i = 0; i < 4; i++) { const m = makePerson({ skin: SKINS[(i + 1) % SKINS.length], shirt: 0x1f3a6b, pants: 0x1f3a6b, hair: HAIRS[i % HAIRS.length], hat: 'gorra', hatColor: 0xffffff }); if (i < 2) m.group.add(bombo()); else m.armR.add(trompeta()); P.members.push({ p: m, back: 1.5 + Math.floor(i / 2) * 1.2, lat: i % 2 ? 0.5 : -0.5, band: i < 2 ? 'bombo' : 'trompeta', i }); }
     for (let i = 0; i < 10; i++) { const k = makePerson({ skin: SKINS[(i + 2) % SKINS.length], shirt: 0xffffff, pants: 0xffffff, hair: HAIRS[(i + 1) % HAIRS.length], scale: 0.62 }); moña(k); P.members.push({ p: k, back: 4.2 + Math.floor(i / 2) * 1.0, lat: i % 2 ? 0.45 : -0.45, kid: true, i }); }
     for (const mb of P.members) S.root.add(mb.p.group);
-    const ines = makePerson({ skin: 0xe0ac86, shirt: 0xffffff, pants: 0x23395d, hair: 0x3b2a1e }); ines.armL.add(held(banderin(0.6), 0, 0.06));
+    const ines = makePerson({ quien: 'ines', fem: true, peinado: 'melena', skin: 0xe0ac86, shirt: 0xffffff, pants: 0x23395d, hair: 0x3b2a1e }); ines.armL.add(held(banderin(0.6), 0, 0.06));
     const kids = [0, 1, 2].map(i => { const k = makePerson({ skin: SKINS[(i + 4) % SKINS.length], shirt: 0xffffff, pants: 0xffffff, hair: HAIRS[i], scale: 0.62 }); moña(k); k.armR.add(held(banderin(0.45), 0, 0.06)); return k; });
     S.cast = { kind: 'patrias', list: [{ p: ines, key: 'ines', x: -37.0, z: 41.6, ry: -0.6, dance: 'nico' }, { p: kids[0], x: -35.6, z: 42.8, ry: 2.4, dance: 'flag' }, { p: kids[1], x: -38.4, z: 43.2, ry: 2.9, dance: 'flag' }, { p: kids[2], x: -36.4, z: 43.9, ry: -2.8, dance: 'flag' }] };
     this.desfileT = 0;
@@ -393,7 +393,7 @@ export class Fiestas {
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.025, 0.5, 6), mat(0xf4f4f4)); tower.position.set(0.35, 1.13, 0); wt.add(tower);
     const rotor = new THREE.Group(); rotor.position.set(0.33, 1.38, 0); wt.add(rotor); for (let i = 0; i < 3; i++) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.2, 0.035), mat(0xf4f4f4)); bl.position.y = 0.1; const h = new THREE.Group(); h.rotation.x = i * Math.PI * 2 / 3; h.add(bl); rotor.add(h); }
     S.wind = { fan: fan2, rotor };
-    const clara = makePerson({ skin: 0xd9a17a, shirt: 0xf4f4f4, pants: 0x2b3a55, hair: 0x5a3a22, jacket: 0xf4f4f4 }); labGoggles(clara.head);
+    const clara = makePerson({ quien: 'clara', fem: true, peinado: 'rodete', skin: 0xd9a17a, shirt: 0xf4f4f4, pants: 0x2b3a55, hair: 0x5a3a22, jacket: 0xf4f4f4 }); labGoggles(clara.head);
     const vis = [0, 1, 2].map(i => makePerson({ skin: SKINS[(i + 2) % SKINS.length], shirt: [0x57e389, 0xffc420, 0x9b6bd8][i], pants: 0x2b3a55, hair: HAIRS[(i + 2) % HAIRS.length], scale: i === 2 ? 1 : 0.64 }));
     S.cast = { kind: 'ciencia', list: [{ p: clara, key: 'clara', x: -36.9, z: 41.9, ry: 0.2, dance: 'nico' }, { p: vis[0], x: -36.0, z: 46.2, ry: Math.PI, dance: 'kid' }, { p: vis[1], x: -38.2, z: 46.2, ry: Math.PI, dance: 'kid' }, { p: vis[2], x: -33.6, z: 41.4, ry: -2.2, dance: 'listen' }] };
     this.carreraT = 0;
@@ -661,7 +661,6 @@ function santa(p) {   // traje rojo con ribetes blancos, barba, gorro y bolsa de
   const belt = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.12, 0.62), mat(0x1c1c1e)); belt.position.set(0, 1.0, 0.06); p.group.add(belt);
   const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 0.04), mat(0xffd23f)); buckle.position.set(0, 1.0, 0.39); p.group.add(buckle);
   const trim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.05), W); trim.position.set(0, 1.25, 0.49); p.group.add(trim);
-  const beard = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), W); beard.scale.set(1.05, 1.1, 0.6); beard.position.set(0, -0.22, 0.24); p.head.add(beard);
   const hat = new THREE.Mesh(new THREE.ConeGeometry(0.33, 0.62, 10), Rd); hat.position.set(0.04, 0.5, -0.02); hat.rotation.z = -0.25; p.head.add(hat);
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.37, 0.37, 0.12, 12), W); brim.position.y = 0.22; p.head.add(brim);
   const pom = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), W); pom.position.set(0.2, 0.8, -0.02); p.head.add(pom);
@@ -760,8 +759,8 @@ function mesa(w, d, label) {   // mesa de la feria de ciencia con su cartel
   const tx = textTex(label, { w: 768, h: 96, bg: '#0e6f6c', fg: '#fff7e6', size: label.length > 18 ? 40 : 54 }), sg = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.95, w * 0.95 / 8), new THREE.MeshStandardMaterial({ map: tx, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: 0.25 }));
   sg.position.set(0, 0.62, d / 2 + 0.001); g.add(sg); return g;
 }
-function labGoggles(head) { const g = new THREE.Group(); head.add(g); const band = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 5, 18), mat(0x2ed3c6)); band.rotation.x = Math.PI / 2; band.position.y = 0.05; g.add(band);
-  const gl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.08), new THREE.MeshStandardMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.6, roughness: 0.1 })); gl.position.set(0, 0.05, 0.31); g.add(gl); }
+function labGoggles(head) { const g = new THREE.Group(); head.add(g); const band = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.025, 5, 18), mat(0x2ed3c6)); band.rotation.x = Math.PI / 2 - 0.18; band.scale.setScalar(1.06); band.position.y = 0.19; g.add(band);
+  const gl = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.08), new THREE.MeshStandardMaterial({ color: 0xbfe9ff, transparent: true, opacity: 0.6, roughness: 0.1 })); gl.position.set(0, 0.245, 0.31); gl.rotation.x = -0.4; g.add(gl); }
 function carpa() {   // carpa del puesto de la bicicleta generadora
   const g = new THREE.Group();
   for (const [x, z] of [[-1.25, -1.25], [1.25, -1.25], [-1.25, 1.25], [1.25, 1.25]]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), mat(0xe8e8e8)); p.position.set(x, 1.2, z); g.add(p); }

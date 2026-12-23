@@ -75,7 +75,7 @@ export class Dron {
     this.ledG = box(0.07, 0.07, 0.07, std(0x2ed36a, { emissive: 0x2ed36a, emissiveIntensity: 1.5 }), 0.72, 0.17, -0.85); this.ledR = box(0.07, 0.07, 0.07, std(0xe5484d, { emissive: 0xe5484d, emissiveIntensity: 1.5 }), -0.72, 0.17, -0.85);
     d.scale.setScalar(0.9); sc.add(d); this.home();
     // ---- Martín, piloto de drones ----
-    this.martin = makePerson({ skin: 0xc58b62, shirt: 0xff8f1f, pants: 0x2e3a4a, hair: 0x2a2018, hat: 'gorra', hatColor: 0x1d6fb8, extra: 'tablet' });
+    this.martin = makePerson({ quien: 'martin', skin: 0xc58b62, shirt: 0xff8f1f, pants: 0x2e3a4a, hair: 0x2a2018, hat: 'gorra', hatColor: 0x1d6fb8, extra: 'tablet' });
     this.martin.group.position.set(px - 3.6, py, pz + 1.2); this.martin.group.rotation.y = 0.9; sc.add(this.martin.group);
     w.addCircle(px - 3.6, pz + 1.2, 0.5);
     w.addInter('npc:martin', px - 3.6, pz + 2.6, { console: false, h: 3.6 });

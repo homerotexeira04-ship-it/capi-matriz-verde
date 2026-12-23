@@ -13,7 +13,7 @@ const STEPS = [
     help: 'Mirá el círculo amarillo: está un poco más arriba en la pantalla.' },
   { id: 'look', title: 'Mirá alrededor',
     txt: { keys: 'Girá la cámara con Q y R. Con la rueda del mouse acercás y alejás la vista.', touch: 'Girá la cámara con los botones ⟲ y ⟳ de abajo a la izquierda. Con ＋ y − acercás y alejás.', pad: 'Girá la cámara con los botones LB y RB.' },
-    caps: { keys: K('Q E') + ' <kbd>Rueda</kbd>', touch: K('⟲ ⟳ ＋ −'), pad: K('LB RB') },
+    caps: { keys: K('Q R') + ' <kbd>Rueda</kbd>', touch: K('⟲ ⟳ ＋ −'), pad: K('LB RB') },
     help: 'También sirven los botones redondos de abajo a la izquierda.' },
   { id: 'jump', title: 'Saltá',
     txt: { keys: 'Apretá Espacio para saltar. Así se pasan cercos, escalones y charcos.', touch: 'Tocá el botón Saltar, abajo a la izquierda.', pad: 'Apretá el botón B para saltar.' },
@@ -43,7 +43,7 @@ export class Tutorial {
   get step() { return STEPS[this.i]; }
   start() {
     const g = this.g; this.on = true; this.i = 0; this.t = 0; this.okT = 0; this.tips = null; g.stats.inc(g.stats.d.tut, 'start');
-    g.cam.distT = 34; this.enter(); $('tut').classList.remove('hidden'); document.body.classList.add('tut');
+    g.cam.distT = g.cerca(30); this.enter(); $('tut').classList.remove('hidden'); document.body.classList.add('tut');
   }
   enter() {
     const g = this.g, s = this.step; this.t = 0; this.okT = 0; this.helped = false;

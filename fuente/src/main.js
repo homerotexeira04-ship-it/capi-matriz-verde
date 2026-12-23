@@ -1,7 +1,7 @@
 import { barrancas, verBarrancas } from './barranca.js';
 import { capas } from './pelaje.js';
 // Arranque del juego: render, cámara isométrica orbital, entrada (teclado, ratón y táctil) y bucle principal.
-import { vidaGente } from './figuras.js';
+import { vidaGente, QUIEN } from './figuras.js';
 import * as THREE from 'three';
 import './luz.js';
 import { Calidad } from './calidad.js';
@@ -16,6 +16,8 @@ import { Capi } from './capi.js';
 import { Actors } from './actors.js';
 import { AudioSynth } from './audio.js';
 import { UI, drawFace } from './ui.js';
+import { Retratos, usarRetratos } from './retratos.js';
+import { Charla } from './charla.js';
 import { Minigames } from './minigames.js';
 import { Missions, SEQ } from './missions.js';
 import { NavGrid } from './nav.js';
@@ -43,7 +45,7 @@ import { Campo } from './campo.js';
 import { buildDestinos } from './destinos.js';
 import { Viajes } from './viajes.js';
 import { Detalle } from './detalle.js';
-import { Stats, Guide, Settings } from './guia.js';
+import { Stats, Guide, Settings, drawSuperFace } from './guia.js';
 import { Tutorial } from './tutorial.js';
 import { Vecinos } from './vecinos.js';
 import { Fiestas, FIESTAS } from './fiestas.js';
@@ -126,6 +128,7 @@ class Game {
     await L.step('sistemas', () => this.systems());
     await L.step('fiestas', async sub => { const ks = Object.keys(FIESTAS); for (const [i, k] of ks.entries()) { this.fiestas.prebuild(k); await sub((i + 1) / ks.length); } });
     this.scene.updateMatrixWorld(true); paintStatic(this.scene, { big: true });   // lo fijo que se armó después: destinos, fiestas, ruinas
+    await L.step('retratos', () => { usarRetratos(this.retratos = new Retratos(this)); this.retratos.calentar(); this.vecinos.cartel(); drawFace($('fadeFace').getContext('2d'), 'capi', 0, false, this.extras.colors()); });
     await L.step('mapa', () => { w.liftMarkers(); this.mapa.build(true); });
     await L.step('sonidos', sub => { this.muestras.onProgress = u => { sub(u); }; return this.muestras.predecode().then(() => { this.muestras.onProgress = null; }); });
     await L.step('sombreadores', () => this.warmCompile());
@@ -157,6 +160,7 @@ class Game {
     this.extras = new Extras(this); this.vida = new Vida(this); this.social = new Social(this); this.tut = new Tutorial(this); this.vecinos = new Vecinos(this); this.fiestas = new Fiestas(this); this.urbano = new Urbano(this); this.intl = new Internacional(this); this.mapa = new Mapa(this); this.muestras = new Muestras(this.audio); this.corte = new Corte(this); this.museo = new Museo(this); this.escuela = new Escuela(this); Settings.onFest = k => this.fiestas.set(k); this.fiestas.set(Settings.fest);
     this.viento = new Viento(this); this.limpieza = new Limpieza(this); this.mods = [this.viento, this.limpieza];
     this.campo = new Campo(this); this.safari = new Safari(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this); this.u2050 = new U2050(this); this.dron = new Dron(this); this.sgrande = new SGrande(this);
+    this.charla = new Charla(this);   // cámara cerca de las caras al hablar
     this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
@@ -249,7 +253,7 @@ class Game {
     const sv = this.saved = this.missions.load(), c = $('bCont');
     $('bShort').disabled = false; $('bLong').disabled = false; $('bSchool').disabled = false; $('bQuick').disabled = false; $('bGira').disabled = false; $('bArq').disabled = false; $('bDes').disabled = false;
     c.classList.toggle('hidden', !sv || (sv.phase === 0));
-    if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : `historia ${sv.mode} · misión ${sv.phase + 1} de ${n}`) + '</small>'; }
+    if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : `misión ${sv.phase + 1} de ${n}`) + '</small>'; }
     $('load').textContent = 'Teclado y mouse · también funciona con pantalla táctil';
   }
   play(mode, phase, saved, level, opt = {}) {
@@ -260,7 +264,7 @@ class Game {
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
     this.viajes.leave();
     this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.learnt = null; this.ui.learnedAll = false; this.ui.keysFor(45); this.ui.cardWake(12);
-    this.cam.distT = 56; this.cam.yawT = 0.35;
+    this.cam.distT = this.cerca(32); this.cam.yawT = 0.35; Object.assign(this.charla, { on: null, mal: null, k: 0, radio: 0 });
     this.capi.teleport(POS.startCapi[0], POS.startCapi[1]); this.capi.heading = Math.PI;
     this.missions.school = opt.school || null; this.escuela.cur = opt.school || null; ['escuela', 'eWin'].forEach(id => $(id).classList.add('hidden')); this.escuela.winOpen = false; if (this.extras.open === 'escuela' || this.extras.open === 'eWin') this.extras.open = null;
     const tut = !opt.school && !['rapida', 'gira', 'arqueo', 'dron', 'sgrande'].includes(mode) && (!!opt.tutorial || (!saved && phase === 0 && !opt.guide));
@@ -269,23 +273,23 @@ class Game {
     if (tut) this.tut.start();
     if (mode === 'gira') {   // la Gira arranca en el andén de la estación, frente a la jefa
       const [sx, sz] = ESTACION, x = sx + 0.4, z = sz + 3; this.capi.teleport(x, z); this.capi.heading = Math.PI;   // mirando a lo largo del andén, con el tren a la izquierda
-      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.6; this.cam.distT = this.cam.dist = 34;
+      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.6; this.cam.distT = this.cam.dist = this.cerca(29);
     }
     if (mode === 'arqueo') {   // la expedición arranca en el campamento de Laura, en la orilla del lago
       const x = CAMP[0], z = CAMP[1] + 4.2; this.capi.teleport(x, z); this.capi.heading = Math.PI;
-      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.3; this.cam.distT = this.cam.dist = 26;
+      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.3; this.cam.distT = this.cam.dist = this.cerca(25);
     }
     if (mode === 'sgrande') {   // Salto Grande arranca en el mirador del lago, al lado de Agus
       const x = MIRADOR[0] + 4.5, z = MIRADOR[1] + 5.2; this.capi.teleport(x, z); this.capi.heading = -2.4;
-      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.9; this.cam.distT = this.cam.dist = 26;
+      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.9; this.cam.distT = this.cam.dist = this.cerca(25);
     }
     if (mode === 'dron') {   // el desafío del dron arranca en la base, frente a Martín
       const x = PAD[0] - 1.6, z = PAD[1] + 5.2; this.capi.teleport(x, z); this.capi.heading = Math.PI;
-      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.2; this.cam.distT = this.cam.dist = 24;
+      this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.2; this.cam.distT = this.cam.dist = this.cerca(23);
     }
     if (mode === 'rapida') {   // la visita rápida arranca al lado del molino frenado, mirándolo
       const it = this.world.inter['wind:1'], x = it.x - 5, z = it.z + 6; this.capi.teleport(x, z); this.capi.heading = Math.atan2(it.x - x, it.z - z);
-      this.cam.target.set(x, it.y + 1.5, z); this.cam.yawT = this.cam.yaw = Math.atan2(x - it.x, z - it.z); this.cam.distT = this.cam.dist = 30;
+      this.cam.target.set(x, it.y + 1.5, z); this.cam.yawT = this.cam.yaw = Math.atan2(x - it.x, z - it.z); this.cam.distT = this.cam.dist = this.cerca(29);
     }
   }
   // Desafíos para grandes (adolescentes y adultos): estrategia, dron y la misión de Salto Grande
@@ -337,7 +341,9 @@ class Game {
     this.cineYaw = Math.round(this.cam.yaw / (Math.PI * 2)) * Math.PI * 2; this.cam.yawT = this.cam.yaw = this.cineYaw + 0.2; this.cam.dist = 9.5; this.cam.cineK = 1; this.cam.cut = 0;
     this.cam.target.set(c.pos.x, c.pos.y + 1.95, c.pos.z);
   }
-  endCine() { this.cine = false; document.body.classList.remove('cine'); if (this.mode === 'play') this.ui.show(); this.cam.distT = 46; }
+  endCine() { this.cine = false; document.body.classList.remove('cine'); if (this.mode === 'play') this.ui.show(); this.cam.distT = this.cerca(32); }
+  // distancia de juego: en pantallas verticales entra menos a los costados, así que se aleja un poco
+  cerca(d) { return d * clamp(1.2 / (this.camera.aspect || 1.6), 1, 1.45); }
   showCredits(done) {
     $('credits').classList.remove('hidden'); $('crClose').textContent = done ? 'Seguir en modo libre' : 'Volver';
     $('crClose').onclick = () => { $('credits').classList.add('hidden'); this.audio.click(); if (done) done(); };
@@ -479,15 +485,15 @@ class Game {
       if (!this.ptr.has(e.pointerId) || !this.drag) return; const d = this.drag, p = this.ptr.get(e.pointerId), dx = e.clientX - p.x;
       p.x = e.clientX; p.y = e.clientY; d.moved = Math.max(d.moved, Math.hypot(e.clientX - d.sx, e.clientY - d.sy));
       if (this.mode !== 'play') return;
-      if (this.ptr.size > 1) { const pd = this.pinchDist(); if (d.pinch > 0) this.cam.distT = clamp(this.cam.distT * d.pinch / pd, 20, 195); d.pinch = pd; d.moved = 99; }
+      if (this.ptr.size > 1) { const pd = this.pinchDist(); if (d.pinch > 0) this.cam.distT = clamp(this.cam.distT * d.pinch / pd, 12, 195); d.pinch = pd; d.moved = 99; }
       else if (d.right || (d.touch && d.moved > 12)) this.cam.yawT -= dx * 0.007;
     });
     const up = e => { const d = this.drag; this.ptr.delete(e.pointerId); if (!d) return; if (this.ptr.size === 0) { if (!d.right && d.moved < 7 && e.type === 'pointerup') this.click(e.clientX, e.clientY); this.drag = null; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', e => { e.preventDefault(); if (this.mode === 'play' && !this.panel) this.cam.distT = clamp(this.cam.distT * Math.exp(e.deltaY * 0.0011), 20, 195); }, { passive: false });
+    cv.addEventListener('wheel', e => { e.preventDefault(); if (this.mode === 'play' && !this.panel) this.cam.distT = clamp(this.cam.distT * Math.exp(e.deltaY * 0.0011), 12, 195); }, { passive: false });
     const hold = (id, fn) => { const b = $(id); let t = null; const stop = () => { clearInterval(t); t = null; }; b.addEventListener('pointerdown', () => { fn(); t = setInterval(fn, 60); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop)); };
     hold('cL', () => { this.cam.yawT += 0.09; }); hold('cR', () => { this.cam.yawT -= 0.09; });
-    hold('cIn', () => { this.cam.distT = clamp(this.cam.distT * 0.94, 20, 195); }); hold('cOut', () => { this.cam.distT = clamp(this.cam.distT * 1.06, 20, 195); });
+    hold('cIn', () => { this.cam.distT = clamp(this.cam.distT * 0.94, 12, 195); }); hold('cOut', () => { this.cam.distT = clamp(this.cam.distT * 1.06, 12, 195); });
   }
   pinchDist() { const p = [...this.ptr.values()]; return p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0; }
   resize() {
@@ -547,7 +553,7 @@ class Game {
     if (play && !this.locked) { if (k.KeyQ && !k.ShiftLeft && !k.ShiftRight) cam.yawT += 1.9 * cdt; if (k.KeyR && !k.ShiftLeft && !k.ShiftRight) cam.yawT -= 1.9 * cdt; }
     if ((mx || mz) && !this.riding) { cam.inspect = null; this.face = null; cam.lowT = 0; }
     if (cam.lowT > 0) cam.lowT -= cdt;   // plano bajo por un rato (por ejemplo, para mirar una fiesta)
-    const inp = { mx: this.locked ? 0 : mx, mz: this.locked ? 0 : mz, yaw: cam.yaw, jump: this.jump && !this.locked, locked: this.locked, working: !!this.mg.active, talking: this.cine && this.ui.talking === 'capi', face: this.cine ? 0 : (this.mg.active || this.ui.dlg || c.busy > 0) ? this.face : null };
+    const inp = { mx: this.locked ? 0 : mx, mz: this.locked ? 0 : mz, yaw: cam.yaw, jump: this.jump && !this.locked, locked: this.locked, working: !!this.mg.active, talking: this.ui.talking === 'capi' && (this.cine || this.ui.hablando), face: this.cine ? 0 : (this.mg.active || this.ui.dlg || c.busy > 0) ? this.face : null };
     this.jump = false;
     this.attractStep(dt, Math.min(real, 1)); this.pad(dt);
     if (this.mode === 'title' && !this.attract) { const fc = this.tFaceCtx || (this.tFaceCtx = $('tFace') && $('tFace').getContext('2d')); if (fc) drawFace(fc, 'capi', now / 1000, (now / 1000) % 7 > 6.4, this.extras.colors()); }
@@ -574,20 +580,21 @@ class Game {
         cam.yawT += angDiff(cam.yawT, behind) * clamp(sp / 11.5, 0, 1) * lat * 0.5 * cdt; }
     }
     if (!play) { cam.yawT += cdt * 0.06; }
+    const ch = this.charla.update(cdt), chk = this.charla.k;
     cam.inspectT -= cdt; if (cam.inspectT <= 0) cam.inspect = null;
     if (this.cine) cam.yawT = this.cineYaw + Math.sin(this.time * 0.22) * 0.24;
     cam.cineK = damp(cam.cineK || 0, this.cine ? 1 : 0, 2.2, cdt);
     cam.yawA = cam.yawT;
-    cam.yaw = damp(cam.yaw, cam.yawT, this.cine ? 2 : 9, cdt); cam.dist = damp(cam.dist, this.cine ? (this.cineWide ? 20 : 7.4) : cam.follow ? cam.followD : cam.inspect ? 95 : cam.distT, this.cine ? 2.2 : 4, cdt);
-    const goal = this.cine ? new THREE.Vector3(c.pos.x, c.pos.y + (this.cineWide ? 0.6 : 1.95), c.pos.z + (this.cineWide ? 4.2 : 0)) : cam.follow ? cam.follow : cam.inspect ? cam.inspect : !play ? cam.target : new THREE.Vector3(c.pos.x + c.vel.x * 0.4, c.pos.y + 1.5, c.pos.z + c.vel.z * 0.4);
+    cam.yaw = damp(cam.yaw, cam.yawT, this.cine ? 2 : chk > 0.03 ? 3.4 : 9, cdt); cam.dist = damp(cam.dist, this.cine ? (this.cineWide ? 20 : 7.4) : cam.follow ? cam.followD : ch ? ch.D : cam.inspect ? 95 : this.charla.radio > 0 ? Math.min(cam.distT, Math.max(15, cam.distT * 0.72)) : cam.distT, this.cine ? 2.2 : chk > 0.03 ? 3 : 4, cdt);
+    const goal = this.cine ? new THREE.Vector3(c.pos.x, c.pos.y + (this.cineWide ? 0.6 : 1.95), c.pos.z + (this.cineWide ? 4.2 : 0)) : cam.follow ? cam.follow : ch ? this.charla.goal : cam.inspect ? cam.inspect : !play ? cam.target : new THREE.Vector3(c.pos.x + c.vel.x * 0.4, c.pos.y + 1.5, c.pos.z + c.vel.z * 0.4);
     cam.target.x = damp(cam.target.x, goal.x, cam.inspect ? 2.5 : 6, cdt); cam.target.y = damp(cam.target.y, goal.y, 4, cdt); cam.target.z = damp(cam.target.z, goal.z, cam.inspect ? 2.5 : 6, cdt);
-    const zt = clamp((cam.dist - 20) / 175, 0, 1), base = lerp(33, 45, smooth(0, 0.6, zt)) * Math.PI / 180;   // de cerca, cámara más baja (más de plataforma 3D); de lejos, la maqueta
+    const zt = clamp((cam.dist - 20) / 175, 0, 1), base = (lerp(33, 45, smooth(0, 0.6, zt)) - 9 * clamp((20 - cam.dist) / 8, 0, 1)) * Math.PI / 180;   // de cerca, cámara más baja (más de plataforma 3D); de lejos, la maqueta
     // Si un edificio tapa a Capi, se abre un corte en los edificios entre la cámara y él
-    const occ = play && !cam.inspect && !cam.follow && !this.cine && w.occluded(c.pos.x + Math.sin(cam.yaw) * Math.cos(base) * cam.dist, c.pos.y + 1.5 + Math.sin(base) * cam.dist, c.pos.z + Math.cos(cam.yaw) * Math.cos(base) * cam.dist, c.pos.x, c.pos.y + 1.6, c.pos.z);
+    const occ = play && !cam.inspect && !cam.follow && !this.cine && !ch && w.occluded(c.pos.x + Math.sin(cam.yaw) * Math.cos(base) * cam.dist, c.pos.y + 1.5 + Math.sin(base) * cam.dist, c.pos.z + Math.cos(cam.yaw) * Math.cos(base) * cam.dist, c.pos.x, c.pos.y + 1.6, c.pos.z);
     cam.cut = damp(cam.cut || 0, occ ? 1 : 0, occ ? 7 : 3, cdt); w.setCutaway(cam.cut, c.pos, cam.yaw);
     cam.lowK = damp(cam.lowK || 0, this.attract ? (cam.low || 0) : this.photo ? (cam.lowP || 0) : cam.lowT > 0 ? (cam.lowF || 0) : 0, cam.lowT > 0 ? 1.5 : 3, cdt);
     cam.wideK = damp(cam.wideK || 0, this.cineWide ? 1 : 0, 2, cdt);
-    const pitch = lerp(lerp(base, 0.16, cam.lowK), lerp(-0.09, 0.58, cam.wideK), cam.cineK);   // en la presentación la cámara baja y mira a Capi de frente
+    if (ch) cam.chP = ch.pt; const pitch = lerp(lerp(lerp(base, 0.16, cam.lowK), cam.chP || 0.17, chk), lerp(-0.09, 0.58, cam.wideK), cam.cineK);   // en la presentación la cámara baja y mira a Capi de frente
     this.camera.position.set(cam.target.x + Math.sin(cam.yaw) * Math.cos(pitch) * cam.dist, cam.target.y + Math.sin(pitch) * cam.dist, cam.target.z + Math.cos(cam.yaw) * Math.cos(pitch) * cam.dist);
     this.camera.lookAt(cam.target); this.camera.updateMatrixWorld();
     // modo foto con la «cámara de Capi»: se mira desde sus ojos (para el safari), sin que él tape la foto
@@ -596,8 +603,8 @@ class Game {
     this.muestras.listen(play ? c.pos : cam.target, this.camera);   // los sonidos grabados se oyen desde donde está Capi
     // --- Mundo ---
     const night = G.night(), pct = G.out.pct, needs = w.interList.filter(it => it.state === 'need');
-    const st = { grid: G, hour: G.hour, night, focus: cam.target, cam: this.camera.position, barrios: play ? [pct >= 33, pct >= 63, pct >= 88] : [true, true, true], demo: !play, fx: this.fx, zoom: cam.dist, cine: !!this.cine, capi: c.pos, talking: this.ui.talking, needs, busesOn: G.buses, audio: this.audio };
-    w.update(dt, st); this.actors.update(dt, st); vidaGente(dt, this.ui.talking, c.pos);
+    const st = { grid: G, hour: G.hour, night, focus: cam.target, cam: this.camera.position, barrios: play ? [pct >= 33, pct >= 63, pct >= 88] : [true, true, true], demo: !play, fx: this.fx, zoom: cam.dist, cine: !!this.cine, charla: chk > 0.15, capi: c.pos, talking: this.ui.talking, needs, busesOn: G.buses, audio: this.audio };
+    w.update(dt, st); this.actors.update(dt, st); vidaGente(dt, this.ui.hablando ? this.ui.talking : null, c.pos);
     c.setLed(pct / 100, pct >= 100); c.lamp.material.emissiveIntensity = 0.5 + night * 3;
     if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 4.6, c.pos.z); this.capiLight.intensity = night * 16; }
     verBarrancas(w, this.camera.position);
@@ -626,7 +633,7 @@ class Game {
     this.audio.realDrums = this.muestras.ok; this.audio.realBirds = this.muestras.ok && !!this.muestras.buf.benteveo_a; this.audio.duck = this.muestras.level;
     this.audio.update(dt, { pct, title: !play, amb, festSoft: this.fiestas.soft, carnaval: this.fiestas.mode === 'carnaval', wind: G.wind, windNear, waterNear, humNear: Math.max(near(POS.substation[0], POS.substation[1], 14), near(POS.windTx[0], POS.windTx[1], 14), near(POS.bioSub[0], POS.bioSub[1], 14), near(POS.batYard[0], POS.batYard[1], 16)), deficit: play && G.freq < 49.5 });
     if ((this.curT = (this.curT || 0) - dt) <= 0) { this.curT = 0.08; this.cursor(); }
-    if (play) this.ui.update(dt, { capi: c.pos, heading: c.heading, yaw: cam.yaw, inter: w.interList, panel: this.panel, capiTalk: this.ui.talking === 'capi', colors: this.extras.colors(), buses: G.buses, sparks: this.extras.sparks.filter(q => !this.extras.got.has(q.i)) });
+    if (play) this.ui.update(dt, { capi: c.pos, heading: c.heading, yaw: cam.yaw, inter: w.interList, panel: this.panel, capiTalk: this.ui.talking === 'capi' && this.ui.hablando, colors: this.extras.colors(), buses: G.buses, sparks: this.extras.sparks.filter(q => !this.extras.got.has(q.i)) });
     const r = this.renderer;
     r.autoClear = true; r.shadowMap.autoUpdate = true; this.camera.layers.set(0); r.info.autoReset = false; r.info.reset();   // contadores de todo el cuadro (escena + postproceso)
     w.follaje.update(cdt, this.camera);
@@ -634,7 +641,7 @@ class Game {
     { const P = this.post, W = w.waterMat.uniforms; W.uRef.value = P.ssr && P.histOk ? this.refN ?? 36 : 0; W.uHist.value = P.hist.texture; W.uHVP.value.copy(P.vp); W.uHSize.value.set(P.hist.width, P.hist.height); }   // el río refleja el cuadro anterior
     this.post.begin();
     r.render(this.scene, this.camera);
-    if (play && !this.cine) {   // segunda pasada: silueta de Capi a través de los obstáculos
+    if (play && !this.cine && chk < 0.15) {   // segunda pasada: silueta de Capi a través de los obstáculos
       r.autoClear = false; r.shadowMap.autoUpdate = false; this.camera.layers.set(1); this.scene.overrideMaterial = this.xray;
       const bg = this.scene.background; this.scene.background = null;
       r.render(this.scene, this.camera);
@@ -675,6 +682,7 @@ const STEPS = [
   { id: 'viajes', label: 'Armando los destinos de la Gira por el Uruguay…', ms: 300 },
   { id: 'sistemas', label: 'Misiones, minijuegos y menús…', ms: 220 },
   { id: 'fiestas', label: 'Colgando las guirnaldas de las fiestas…', ms: 260 },
+  { id: 'retratos', label: 'Sacando los retratos de los vecinos…', ms: 420 },
   { id: 'mapa', label: 'Dibujando el mapa grande…', ms: 330 },
   { id: 'sonidos', label: 'Afinando tambores, caballos y fuegos…', ms: 260 },
   { id: 'sombreadores', label: 'Preparando luces y colores en la placa de video…', ms: 700 },
@@ -693,7 +701,7 @@ async function boot() {
   try {
     await L.step('fuentes', preloadAssets);
     const g = new Game(L); await g.ready;
-    window.__bootMs = Math.round(performance.now()); window.__game = g;
+    window.__bootMs = Math.round(performance.now()); window.__game = g; if (location.hash === '#prueba') { window.__df = drawFace; window.__sf = drawSuperFace; window.__QUIEN = QUIEN; }
   } catch (e) { L.fail(e, !!window.CAPI_KIOSCO); }
 }
 boot();

@@ -99,7 +99,7 @@ class Dispatch {
   draw(g) {
     const s = this.s, o = s.out, X = h => 44 + h * 25, Y = mw => 336 - mw * 1.12;
     g.fillStyle = '#0a1930'; g.fillRect(0, 0, SW, SH);
-    txt(g, 'Pronóstico y demanda del día', 44, 30, 20, '#fff7e6', 'left'); txt(g, 'MW', 30, 60, 12, '#a9bbd6', 'center', NUN);
+    txt(g, 'Pronóstico y demanda del día', 44, 30, 20, '#fff7e6', 'left'); txt(g, 'MW', 30, 47, 12, '#a9bbd6', 'center', NUN);
     g.strokeStyle = '#1f3a66'; g.lineWidth = 1; for (let mw = 0; mw <= 240; mw += 60) { g.beginPath(); g.moveTo(44, Y(mw)); g.lineTo(644, Y(mw)); g.stroke(); txt(g, String(mw), 28, Y(mw), 11, '#6f84a8', 'center', NUN); }
     const area = (f0, f1, col) => { g.fillStyle = col; g.beginPath(); this.fc.forEach((p, i) => { const y = Y(f1(p)); if (i) g.lineTo(X(p[0]), y); else g.moveTo(X(p[0]), y); }); for (let i = this.fc.length - 1; i >= 0; i--) g.lineTo(X(this.fc[i][0]), Y(f0(this.fc[i]))); g.closePath(); g.fill(); };
     area(() => 0, () => BIO, '#7fae54'); area(() => BIO, p => BIO + p[1], '#7fd4ff'); area(p => BIO + p[1], p => BIO + p[1] + p[2], '#ffd23f');

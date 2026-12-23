@@ -110,7 +110,7 @@ export class Arqueo {
       w.addInter('arq:' + f.k, f.x - 2.3, f.z + 2.3, { console: false, h: 3, r: 2.4 });
     }
     // Laura, la arqueóloga
-    const [cx, cz] = CAMP, lp = this.laura = makePerson({ skin: 0xe0ac86, shirt: 0xb59a6a, jacket: 0x7d6a48, pants: 0x5a4a32, hair: 0x5a3a22, pony: true, hat: 'ala', hatColor: 0xc9b07a, extra: 'pincel' });
+    const [cx, cz] = CAMP, lp = this.laura = makePerson({ quien: 'laura', trenza: true, skin: 0xe0ac86, shirt: 0xb59a6a, jacket: 0x7d6a48, pants: 0x5a4a32, hair: 0x5a3a22, pony: true, hat: 'ala', hatColor: 0xc9b07a, extra: 'pincel' });
     lp.group.position.set(cx, w.groundAt(cx, cz), cz); sc.add(lp.group); w.addInter('npc:laura', cx, cz + 0.6, { console: false, h: 3.6 });
     // la luz mala: un resplandor que flota a poca altura y se aleja cuando uno se acerca
     w.addInter('arq:luz', LUZ_A[0], LUZ_A[1], { console: false, h: 2 });

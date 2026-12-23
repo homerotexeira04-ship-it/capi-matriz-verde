@@ -324,11 +324,11 @@ export class U2050 {
   }
   // ---- gráficos ----
   weekChart(cv, r) {
-    const { g, W, H } = fit(cv, 260), pad = 34, n = r.week.length;
+    const { g, W, H } = fit(cv, 260), pad = 62, n = r.week.length;
     const top = Math.max(...r.week.map(h => Math.max(h.d, h.hidro + h.bio + h.eol + h.sol + h.bat + h.gas + h.ter + h.imp + h.falla))) * 1.08;
     const X = i => pad + (W - pad - 8) * i / (n - 1), Y = v => H - 22 - (H - 34) * v / top;
     g.clearRect(0, 0, W, H); g.fillStyle = '#0f2140'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,255,255,.08)'; g.fillStyle = '#a9bbd6'; g.font = '11px Nunito,sans-serif';
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.fillStyle = '#a9bbd6'; g.font = '700 16px Nunito,sans-serif';
     for (let v = 0; v <= top; v += 500) { g.beginPath(); g.moveTo(pad, Y(v)); g.lineTo(W - 8, Y(v)); g.stroke(); g.fillText(v >= 1000 ? fmt(v / 1000, 1) + ' GW' : v + '', 2, Y(v) + 4); }
     ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'].forEach((d, i) => g.fillText(d, X(i * 24 + 10), H - 6));
     // pila de lo que se consume en el país (de abajo hacia arriba)
@@ -353,7 +353,7 @@ export class U2050 {
   }
   histChart(cv) {
     const S = this.S, { g, W, H } = fit(cv, 170), n = 5, bw = Math.min(90, (W - 40) / n - 14);
-    g.clearRect(0, 0, W, H); g.fillStyle = '#0f2140'; g.fillRect(0, 0, W, H); g.font = '11px Nunito,sans-serif';
+    g.clearRect(0, 0, W, H); g.fillStyle = '#0f2140'; g.fillRect(0, 0, W, H); g.font = '700 16px Nunito,sans-serif';
     S.hist.forEach((r, i) => {
       const x0 = Math.max(34, (W - n * (bw + 14)) / 2), x = x0 + i * (bw + 14); let y = H - 20; const tot = r.E.demand + r.E.exp + r.E.vert + r.E.h2;
       for (const k of ['hidro', 'bio', 'eol', 'sol', 'gas', 'ter', 'imp']) { const v = r.E[k] / 22 * (H - 34); g.fillStyle = SRC[k][1]; g.fillRect(x, y - v, bw, v); y -= v; }

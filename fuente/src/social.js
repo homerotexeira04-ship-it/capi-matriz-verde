@@ -179,13 +179,13 @@ export class Social {
     const g = this.g = game, w = g.world, sc = g.scene, R = rng(77); this.t = 0; this.done = {}; this.active = null; this.prog = [false, false, false]; this.emoT = 2;
     const add = (o, x, z, ry) => { const p = makePerson(o); p.group.position.set(x, w.groundAt(x, z), z); p.group.rotation.y = ry; p.ry = ry; p.ph = R() * 6; sc.add(p.group); return p; };
     this.npc = {
-      pascual: add({ skin: 0xe2b896, shirt: 0xf2ede2, jacket: 0x5a1f2a, pants: 0x3a3430, hair: 0x9a9590, hat: 'boina', hatColor: 0x2b2d33, bigote: true }, ...NEW.pascual),
-      rosa: add({ skin: 0xd9a17a, shirt: 0xf2a93b, pants: 0x4a6b3a, hair: 0x5a4636, hat: 'boina', hatColor: 0xe9dcc0 }, ...NEW.rosa),
-      beto: add({ skin: 0xc58b62, shirt: 0x3f7d8c, pants: 0x3a3a44, hair: 0x555555, hat: 'gorra', hatColor: 0xd4483b, bigote: true }, ...NEW.beto),
-      sofi: add({ skin: 0xe0ac86, shirt: 0x35c9d2, pants: 0xf4f1ea, hair: 0x1a1412, pony: true }, ...NEW.sofi),
-      guia: add({ skin: 0xc58b62, shirt: 0xe6007e, jacket: 0x6a2c91, pants: 0x2b2d42, hair: 0x3b2314, hat: 'gorra', hatColor: 0xffc420 }, ...NEW.guia),
-      graciela: add({ skin: 0xf1c9a5, shirt: 0x75aadb, jacket: 0xf8f8f8, pants: 0x2b2d42, hair: 0x6b4a2a, pony: true }, ...NEW.graciela),   // guardapolvo blanco de maestra
-      quiroga: add({ skin: 0xe2b896, shirt: 0xf2ede2, jacket: 0x3a3430, pants: 0x2e2a28, hair: 0x1a1412, beard: 0x1a1412, extra: 'libro' }, ...NEW.quiroga)   // barba larga y oscura, como en sus fotos
+      pascual: add({ quien: 'pascual', skin: 0xe2b896, shirt: 0xf2ede2, jacket: 0x5a1f2a, pants: 0x3a3430, hair: 0x9a9590, hat: 'boina', hatColor: 0x2b2d33, bigote: true }, ...NEW.pascual),
+      rosa: add({ quien: 'rosa', fem: true, peinado: 'rodete', skin: 0xd9a17a, shirt: 0xf2a93b, pants: 0x4a6b3a, hair: 0x5a4636, hat: 'boina', hatColor: 0xe9dcc0 }, ...NEW.rosa),
+      beto: add({ quien: 'beto', skin: 0xc58b62, shirt: 0x3f7d8c, pants: 0x3a3a44, hair: 0x555555, hat: 'gorra', hatColor: 0xd4483b, bigote: true }, ...NEW.beto),
+      sofi: add({ quien: 'sofi', fem: true, peinado: 'melena', skin: 0xe0ac86, shirt: 0x35c9d2, pants: 0xf4f1ea, hair: 0x1a1412, pony: true }, ...NEW.sofi),
+      guia: add({ quien: 'guia', skin: 0xc58b62, shirt: 0xe6007e, jacket: 0x6a2c91, pants: 0x2b2d42, hair: 0x3b2314, hat: 'gorra', hatColor: 0xffc420 }, ...NEW.guia),
+      graciela: add({ quien: 'graciela', fem: true, peinado: 'melena', anteojos: 0x3a2a4a, skin: 0xf1c9a5, shirt: 0x75aadb, jacket: 0xf8f8f8, pants: 0x2b2d42, hair: 0x6b4a2a, pony: true }, ...NEW.graciela),   // guardapolvo blanco de maestra
+      quiroga: add({ quien: 'quiroga', skin: 0xe2b896, shirt: 0xf2ede2, jacket: 0x3a3430, pants: 0x2e2a28, hair: 0x1a1412, beard: 0x1a1412, extra: 'libro' }, ...NEW.quiroga)   // barba larga y oscura, como en sus fotos
     };
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.035, 3.6, 5), new THREE.MeshStandardMaterial({ color: 0x5a4636 })); rod.position.set(0.5, 1.9, 1.5); rod.rotation.x = 1.05; this.npc.beto.group.add(rod);
     this.kids = [0xffc420, 0x4fc3f7, 0x57e389, 0xff8fab].map((col, i) => add({ skin: i % 2 ? 0xc58b62 : 0xe0ac86, shirt: 0xffffff, pants: 0x23395d, hair: i % 2 ? 0x1a1412 : 0x5a4636, hat: 'gorra', hatColor: col, scale: 0.62 }, NEW.guia[0] + 2.2 + (i % 2) * 1.1, NEW.guia[1] - 1.4 + i * 0.95, -1.9));

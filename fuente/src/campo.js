@@ -142,8 +142,8 @@ export class Campo {
       const post = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), new THREE.MeshStandardMaterial({ color: 0x6a4a2c })); post.position.set(x, y + 0.6, z - 0.18); post.visible = false; sc.add(post); return { m, post, set: false }; });
     // --- personas: la bióloga y el estanciero ---
     const person = (o, x, z, ry) => { const p = makePerson(o); p.group.position.set(x, w.groundAt(x, z), z); p.group.rotation.y = ry; sc.add(p.group); return p; };
-    this.ana = person({ skin: 0xe0ac86, shirt: 0x6b8f4e, jacket: 0x4a5a3a, pants: 0x8a7a5a, hair: 0x3b2314, hat: 'gorra', hatColor: 0x2f5a3a, pony: true }, BIOLOGA[0], BIOLOGA[1], -0.6);
-    this.ramon = person({ skin: 0xc58b62, shirt: 0xf2efe8, pants: 0x3a3a44, hair: 0x9a9a9a, hat: 'boina', hatColor: 0x1c1c1e, bigote: true }, ESTANCIA[0] - 6, ESTANCIA[1] + 6, 0.4);
+    this.ana = person({ quien: 'biologa', trenza: true, skin: 0xe0ac86, shirt: 0x6b8f4e, jacket: 0x4a5a3a, pants: 0x8a7a5a, hair: 0x3b2314, hat: 'gorra', hatColor: 0x2f5a3a, pony: true }, BIOLOGA[0], BIOLOGA[1], -0.6);
+    this.ramon = person({ quien: 'estanciero', skin: 0xc58b62, shirt: 0xf2efe8, pants: 0x3a3a44, hair: 0x9a9a9a, hat: 'boina', hatColor: 0x1c1c1e, bigote: true }, ESTANCIA[0] - 6, ESTANCIA[1] + 6, 0.4);
     w.addInter('npc:biologa', BIOLOGA[0], BIOLOGA[1], { console: false, h: 3.6 });
     w.addInter('npc:estanciero', ESTANCIA[0] - 6, ESTANCIA[1] + 6, { console: false, h: 3.6 });
     CAMS.forEach(([x, z], i) => w.addInter('ct:' + i, x, z, { console: false, h: 2.8, r: 3 }));
@@ -342,7 +342,7 @@ export class Campo {
       const v = clamp(Math.pow(l / 255, 0.85) * 255 * fl * 1.15 + n * 2.4, 0, 255); im2.data[di] = v; im2.data[di + 1] = v * 1.02; im2.data[di + 2] = v * 0.98; im2.data[di + 3] = 255;
     }
     gc.putImageData(img, 0, 0); gi.putImageData(im2, 0, 0);
-    const stamp = (c2, night) => { const x = c2.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 280, 480, 20); x.fillStyle = '#fff'; x.font = '13px monospace'; x.textAlign = 'left'; x.fillText(`CAM ${s.i + 1}  ${s.time}  ${s.temp}°C  ${night ? 'IR' : ''}`, 8, 294); x.textAlign = 'right'; x.fillText('ENERGIMUNDO', 472, 294); };
+    const stamp = (c2, night) => { const x = c2.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 274, 480, 26); x.fillStyle = '#fff'; x.font = '18px monospace'; x.textAlign = 'left'; x.fillText(`CAM ${s.i + 1}  ${s.time}  ${s.temp}°C  ${night ? 'IR' : ''}`, 8, 294); x.textAlign = 'right'; x.fillText('ENERGIMUNDO', 472, 294); };
     stamp(color, false); stamp(ir, true);
     return { color, ir };
   }

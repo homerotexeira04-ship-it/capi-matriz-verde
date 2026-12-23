@@ -53,12 +53,12 @@ export class Viajes {
     for (const k in GENTE) NAMES[GENTE[k].id] = GENTE[k].name;
     this.people = {};
     for (const d of DESTINOS) {
-      const G = GENTE[d.k], [u, v, ry] = d.npc, x = d.ox + u, p = makePerson(G.look);
+      const G = GENTE[d.k], [u, v, ry] = d.npc, x = d.ox + u, p = makePerson(Object.assign({ quien: G.id, fem: G.id !== 'guiafb', trenza: G.id === 'guarda' }, G.look));
       p.group.position.set(x, w.groundAt(x, v), v); p.group.rotation.y = ry; d.group.add(p.group); this.people[d.k] = p;
       w.addInter('npc:' + G.id, x, v, { console: false, h: 3.6 }).group && d.group.add(w.inter['npc:' + G.id].group);
     }
     // jefa de estación en el andén de Salto
-    const [sx, sz] = ESTACION, jp = makePerson({ skin: 0xd9a17a, shirt: 0x1d4f8a, jacket: 0x1d4f8a, pants: 0x2b2d42, hair: 0x2a1c12, hat: 'gorra', hatColor: 0x1d4f8a, pony: true });
+    const [sx, sz] = ESTACION, jp = makePerson({ quien: 'jefa', fem: true, peinado: 'melena', skin: 0xd9a17a, shirt: 0x1d4f8a, jacket: 0x1d4f8a, pants: 0x2b2d42, hair: 0x2a1c12, hat: 'gorra', hatColor: 0x1d4f8a, pony: true });
     jp.group.position.set(sx + 0.4, w.groundAt(sx + 0.4, sz + 6.5), sz + 6.5); jp.group.rotation.y = -Math.PI * 0.85; g.scene.add(jp.group); w.addInter('npc:jefa', sx + 0.4, sz + 6.5, { console: false, h: 3.6 });
     // destellos de los destinos: vapor de la central de Fray Bentos, haz del faro, ballena y lobos marinos
     const pol = DESTINOS[3], beam = new THREE.Mesh(new THREE.ConeGeometry(4, 40, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff3c4, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide, fog: false }));
@@ -160,7 +160,7 @@ export class Viajes {
       if (tok !== this.tok) return;
       DESTINOS.forEach(x => { x.group.visible = x === d; });
       Object.assign(BND, { minX: d.ox - HALF, maxX: d.ox + HALF, minZ: -HALF, maxZ: HALF });
-      const [u, v, h] = d.spawn; g.capi.teleport(d.ox + u, v); g.capi.heading = h; g.capi.root.visible = true; g.cam.follow = null; g.cam.distT = 38; g.cam.yawT = h + Math.PI;
+      const [u, v, h] = d.spawn; g.capi.teleport(d.ox + u, v); g.capi.heading = h; g.capi.root.visible = true; g.cam.follow = null; g.cam.distT = g.cerca(32); g.cam.yawT = h + Math.PI;
       this.cur = { k: d.k, d, st: {}, done: !!this.sellos[d.k] && false };
       document.body.classList.add('viaje'); this.cine = null;
       setTimeout(() => { if (tok !== this.tok) return; $('fade').classList.remove('on'); g.extras.fading = false; g.ui.toast(d.name.toUpperCase(), d.where, 3.2); g.audio.ok(); }, 600);
@@ -183,7 +183,7 @@ export class Viajes {
       if (tok !== this.tok) return;
       DESTINOS.forEach(x => { x.group.visible = false; });
       Object.assign(BND, { minX: B.minX, maxX: B.maxX, minZ: B.minZ, maxZ: B.maxZ });
-      const [sx, sz] = ESTACION; g.capi.teleport(sx + 0.4, sz + 3); g.capi.heading = Math.PI; g.cam.distT = 40;
+      const [sx, sz] = ESTACION; g.capi.teleport(sx + 0.4, sz + 3); g.capi.heading = Math.PI; g.cam.distT = g.cerca(32);
       if (this.clock) { G.clockRate = this.clock.rate; G.holdAt = this.clock.hold; this.clock = null; }
       this.cur = null; document.body.classList.remove('viaje');
       const T = g.campo.tr; T.s = S_HOME; T.state = 'parado'; T.t = 25; g.campo.placeTrain();
@@ -205,7 +205,7 @@ export class Viajes {
       x.strokeStyle = COLS[i]; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 58, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 48, 0, 7); x.stroke();
       x.fillStyle = COLS[i]; x.font = '900 15px "Lilita One","Arial Black",sans-serif'; x.textAlign = 'center';
       const words = d.name.toUpperCase().split(' '), mid = Math.ceil(words.length / 2); x.fillText(words.slice(0, mid).join(' '), 0, -6); x.fillText(words.slice(mid).join(' '), 0, 14);
-      x.font = '700 11px Nunito,sans-serif'; x.fillText(on ? 'GIRA · CAPI' : 'FALTA', 0, 34); x.restore();
+      x.font = '800 14px Nunito,sans-serif'; x.fillText(on ? 'GIRA' : 'FALTA', 0, 34); x.restore();
     });
     $('paMsg').textContent = this.count() >= 4 ? '¡Gira completa! Conociste cuatro lugares donde el Uruguay produce, cuida y ahorra energía.' : `Llevás ${this.count()} de 4 sellos. El tren sale desde la estación de Salto.`;
     if (g.extras.open) $(g.extras.open).classList.add('hidden'); g.extras.open = 'pasaporte'; $('pasaporte').classList.remove('hidden');

@@ -3,7 +3,8 @@ import { clamp, lerp, rng } from './util.js';
 
 const $ = id => document.getElementById(id);
 export const W = 560, H = 300, FONT = '"Lilita One","Arial Black",sans-serif';
-export const txt = (g, s, x, y, size, col, align = 'center', font = FONT) => { g.font = `${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+let MIN = 12;   // letra mínima según el tamaño del juego: en pantalla queda en 16 px o más
+export const txt = (g, s, x, y, size, col, align = 'center', font = FONT) => { size = Math.max(size, MIN); g.font = `${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 export const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 
 // 1) Sincronización de fase: detener el indicador dentro de la ventana verde de 50.0 Hz
@@ -108,7 +109,7 @@ class Gates {
     txt(g, 'EMBALSE', 135, 40, 15, '#a9bbd6', 'center', 'Nunito,sans-serif');
     g.fillStyle = '#2f86c8'; g.fillRect(310, dy, 230, base - dy); g.fillStyle = '#6fd0f2'; g.fillRect(310, dy, 230, 4);
     g.strokeStyle = '#ff6b4a'; g.lineWidth = 3; g.setLineDash([8, 6]); const ly = lerp(base, base - 110, 0.8); g.beginPath(); g.moveTo(310, ly); g.lineTo(540, ly); g.stroke(); g.setLineDash([]);
-    txt(g, 'RÍO ABAJO', 425, ly - 14, 13, this.dn >= 0.8 ? '#ff6b4a' : '#a9bbd6', 'center', 'Nunito,sans-serif');
+    txt(g, 'RÍO ABAJO', 425, 66, 13, this.dn >= 0.8 ? '#ff6b4a' : '#a9bbd6', 'center', 'Nunito,sans-serif');
     g.fillStyle = '#bdb5a8'; g.fillRect(250, top - 10, 60, base - top + 10); g.fillStyle = '#12305c'; g.fillRect(262, 100, 36, 150);
     const gy = 100 + (1 - this.u) * 0; g.fillStyle = '#2f86c8'; g.fillRect(262, 250 - this.u * 150, 36, this.u * 150);
     g.fillStyle = '#ffc93c'; g.fillRect(258, 100 - 6 + (1 - this.u) * 150 - 150 * 0 - 0, 44, 0);
@@ -519,14 +520,15 @@ export const GAMES = { excavar: Excavar, cascada: Cascada, polonio: Polonio, syn
 export class Minigames {
   constructor(audio) {
     this.audio = audio; this.active = null; this.cv = $('mgCv'); this.g = this.cv.getContext('2d'); this.end = 0; this.msg = ''; this.time = 0;
-    const pt = e => { const r = this.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * this.cv.width, (e.clientY - r.top) / r.height * this.cv.height]; };
+    const pt = e => { const r = this.cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * this.lw, (e.clientY - r.top) / r.height * this.lh]; };
     this.cv.addEventListener('pointerdown', e => { e.preventDefault(); if (this.active && this.active.down && !this.active.done) { const [x, y] = pt(e); this.active.down(x, y); } });
     this.cv.addEventListener('pointermove', e => { if (this.active && this.active.move && !this.active.done) { const [x, y] = pt(e); this.active.move(x, y); } });
     window.addEventListener('pointerup', () => { if (this.active && this.active.up) this.active.up(); });
   }
   has(type) { return !!GAMES[type]; }
   start(type, opts, cb) {
-    const sz = GAMES[type].size || [W, H]; this.cv.width = sz[0]; this.cv.height = sz[1]; $('mg').classList.toggle('big', !!GAMES[type].size);
+    const sz = GAMES[type].size || [W, H]; $('mg').classList.toggle('big', !!GAMES[type].size); MIN = GAMES[type].size ? 15 : 12;
+    const K = this.K = GAMES[type].size ? 1.5 : 2; this.lw = sz[0]; this.lh = sz[1]; this.cv.width = sz[0] * K; this.cv.height = sz[1] * K;   // más puntos que antes: no se ve borroso al agrandarlo
     this.active = new GAMES[type](this, opts || {}); this.cb = cb; this.end = 0; this.time = 0; this.type = type; this.startedAt = performance.now(); if (this.onStart) this.onStart(type); this.eased = false; this.slow = Math.min(this.base || 1, this.struggle && this.struggle[type] ? 0.8 : 1);
     $('mgTitle').textContent = this.active.title; this.setHint(this.active.hint); $('mg').classList.remove('hidden'); this.audio.click();
   }
@@ -537,15 +539,15 @@ export class Minigames {
   update(dt) {
     const a = this.active; if (!a) return;
     this.time += dt; const g = this.g;
-    g.fillStyle = '#061226'; g.fillRect(0, 0, W, H);
+    const w = this.lw, h = this.lh; g.setTransform(this.K, 0, 0, this.K, 0, 0); g.fillStyle = '#061226'; g.fillRect(0, 0, w, h);
     // Ayuda automática: si el minijuego se alarga, va más despacio; pasado un minuto y medio, Capi lo resuelve
     const kk = (this.base || 1) < 1 ? 0.6 : 1, ease = a.noEase ? 1 : this.time > 50 * kk ? 0.5 : this.time > 24 * kk ? Math.min(0.7, this.slow) : this.slow;
     if (ease < 0.8 && !this.eased && !a.done) { this.eased = true; (this.struggle = this.struggle || {})[this.type] = true; this.setHint(a.hint + ' Ayuda activada: ahora va más despacio.'); }
     if (!a.done) { a.update(dt * ease); if (this.time > 90 && !a.done && !a.noEase) this.finish(true, '¡LO LOGRAMOS JUNTOS!'); }
     a.draw(g);
     if (a.done) {
-      this.end -= dt; g.fillStyle = 'rgba(6,18,38,.72)'; g.fillRect(0, 0, W, H);
-      txt(g, this.msg, W / 2, H / 2 - 10, 38, '#57e389'); txt(g, this.time - (1 - this.end) < 10 ? '¡Tiempo perfecto!' : 'Buen trabajo', W / 2, H / 2 + 30, 18, '#fff7e6', 'center', 'Nunito,sans-serif');
+      this.end -= dt; g.fillStyle = 'rgba(6,18,38,.72)'; g.fillRect(0, 0, w, h);
+      txt(g, this.msg, w / 2, h / 2 - 10, 38, '#57e389'); txt(g, this.time - (1 - this.end) < 10 ? '¡Tiempo perfecto!' : 'Buen trabajo', w / 2, h / 2 + 30, 18, '#fff7e6', 'center', 'Nunito,sans-serif');
       if (this.end <= 0) { const cb = this.cb; this.active = null; $('mg').classList.add('hidden'); if (cb) cb(true); }
     }
   }

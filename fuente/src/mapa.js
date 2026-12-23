@@ -198,7 +198,7 @@ export class Mapa {
     x.rotate(Math.PI - g.capi.heading); x.fillStyle = '#fff7e6'; x.strokeStyle = '#0f2140'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(0, -14); x.lineTo(10, 11); x.lineTo(0, 5); x.lineTo(-10, 11); x.closePath(); x.stroke(); x.fill(); x.restore();
     // norte y escala
     x.fillStyle = '#0f2140'; x.beginPath(); x.arc(this.W - 26, 26, 17, 0, 7); x.fill(); x.fillStyle = '#ffc93c'; x.font = '20px "Lilita One","Arial Black",sans-serif'; x.fillText('N', this.W - 26, 27);
-    const m = s * 50 > 140 ? 25 : s * 50 < 50 ? 100 : 50; x.fillStyle = 'rgba(11,26,51,.85)'; this.rr(x, 10, this.H - 32, m * s + 64, 22, 8); x.fill(); x.fillStyle = '#fff7e6'; x.fillRect(18, this.H - 22, m * s, 3); x.font = '800 12px Nunito,sans-serif'; x.textAlign = 'left'; x.fillText(m + ' m', 24 + m * s, this.H - 20);
+    const m = s * 50 > 140 ? 25 : s * 50 < 50 ? 100 : 50; x.fillStyle = 'rgba(11,26,51,.85)'; this.rr(x, 10, this.H - 32, m * s + 78, 24, 8); x.fill(); x.fillStyle = '#fff7e6'; x.fillRect(18, this.H - 22, m * s, 3); x.font = '800 16px Nunito,sans-serif'; x.textAlign = 'left'; x.fillText(m + ' m', 24 + m * s, this.H - 20);
   }
   rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
   vehicle(x, a, b, h, L, Wd, col, stripe) { x.save(); x.translate(a, b); x.rotate(-h); x.fillStyle = col; x.strokeStyle = '#0f2140'; x.lineWidth = 1.5; x.fillRect(-Wd / 2, -L / 2, Wd, L); x.strokeRect(-Wd / 2, -L / 2, Wd, L); if (stripe) { x.fillStyle = stripe; x.fillRect(-Wd / 2, -L * 0.1, Wd, L * 0.2); } x.restore(); }

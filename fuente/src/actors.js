@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { clamp, lerp, damp, angDiff, body as addBody } from './util.js';
 import { POS, CITY_Y } from './terrain.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { gentePartes, mGente, anotar, loft, bola } from './figuras.js';
+import { gentePartes, mGente, anotar, QUIEN, loft, bola } from './figuras.js';
 
 const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
 // Fusiona las mallas hijas directas de un grupo en una sola malla con color por vértice
@@ -45,7 +45,7 @@ export function makePerson(o) {
   g.add(legL, legR, armL, armR, head); g.scale.setScalar(s);
   if (!o.noBody) addBody(g, 0.45);
   anotar(g);
-  return { group: g, legL, legR, armL, armR, head, phase: Math.random() * 6 };
+  const p = { group: g, legL, legR, armL, armR, head, phase: Math.random() * 6 }; if (o.quien) QUIEN[o.quien] = p; return p;
 }
 
 function makeTero() {
@@ -89,9 +89,9 @@ export class Actors {
     this.w = world; this.scene = scene; this.t = 0; this.celebrate = 0; this.gathered = false;
     const Y = CITY_Y;
     this.npc = {
-      valeria: this.addNpc(makePerson({ skin: 0xd9a17a, shirt: 0xf4f1ea, jacket: 0x23395d, pants: 0x2b2d42, hair: 0x3b2314, hat: 'casco', hatColor: 0xf4f4f4, extra: 'tablet' }), POS.valeria[0], Y, POS.valeria[1], Math.PI),
-      mateo: this.addNpc(makePerson({ skin: 0xc58b62, shirt: 0xe9dcc0, poncho: 0xa5522d, pants: 0x50623a, hat: 'boina', hatColor: 0x1e1e22, bigote: true, extra: 'mate', sleeve: 0xe9dcc0 }), POS.mateo[0], world.groundAt(POS.mateo[0], POS.mateo[1]), POS.mateo[1], -2.2),
-      lucia: this.addNpc(makePerson({ skin: 0xe0ac86, shirt: 0x4aa3d8, pants: 0x1f2f4f, hair: 0x1a1412, pony: true, hat: 'gorra', hatColor: 0x1f2f4f }), POS.lucia[0], Y, POS.lucia[1], Math.PI / 2)
+      valeria: this.addNpc(makePerson({ quien: 'valeria', fem: true, peinado: 'melena', skin: 0xd9a17a, shirt: 0xf4f1ea, jacket: 0x23395d, pants: 0x2b2d42, hair: 0x3b2314, hat: 'casco', hatColor: 0xf4f4f4, extra: 'tablet' }), POS.valeria[0], Y, POS.valeria[1], Math.PI),
+      mateo: this.addNpc(makePerson({ quien: 'mateo', skin: 0xc58b62, shirt: 0xe9dcc0, poncho: 0xa5522d, pants: 0x50623a, hat: 'boina', hatColor: 0x1e1e22, bigote: true, extra: 'mate', sleeve: 0xe9dcc0 }), POS.mateo[0], world.groundAt(POS.mateo[0], POS.mateo[1]), POS.mateo[1], -2.2),
+      lucia: this.addNpc(makePerson({ quien: 'lucia', trenza: true, gomita: 0xf4f1ea, skin: 0xe0ac86, shirt: 0x4aa3d8, pants: 0x1f2f4f, hair: 0x1a1412, pony: true, hat: 'gorra', hatColor: 0x1f2f4f }), POS.lucia[0], Y, POS.lucia[1], Math.PI / 2)
     };
     // Ciudadanos con termo y mate
     this.citizens = [];

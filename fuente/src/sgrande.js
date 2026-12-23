@@ -17,9 +17,9 @@ export const MIRADOR = [-85, -139];
 const RUINAS = [-106, -136];
 const NPCS = {
   agus: { pos: [-80.5, -134.5, -2.2], o: { skin: 0xd9a17a, shirt: 0x1d4f8a, pants: 0x2e2a28, hair: 0x2a1c12, extra: 'tablet' } },
-  abuela: { pos: [-83.9, -141.8, -1.4], o: { skin: 0xe8c2a0, shirt: 0x8a5a8a, pants: 0x4a3a4a, hair: 0xe8e4dc, extra: 'baston' } },
+  abuela: { pos: [-83.9, -141.8, -1.4], o: { fem: true, peinado: 'rodete', anteojos: 0x7a6a5a, skin: 0xe8c2a0, shirt: 0x8a5a8a, pants: 0x4a3a4a, hair: 0xe8e4dc, extra: 'baston' } },
   anibal: { pos: [-87.3, -128.5, -1.6], o: { skin: 0xc58b62, shirt: 0x74acdf, pants: 0x3a3a44, hair: 0xbdbdbd, hat: 'boina', hatColor: 0x2a2a2a, extra: 'mate' } },
-  hector: { pos: [-80.5, -113, 2.6], o: { skin: 0xe0ac86, shirt: 0xf2efe8, jacket: 0x0b4f7a, pants: 0x2e3a4a, hair: 0xd8d8d8, hat: 'casco', hatColor: 0xffffff } }
+  hector: { pos: [-80.5, -113, 2.6], o: { anteojos: true, skin: 0xe0ac86, shirt: 0xf2efe8, jacket: 0x0b4f7a, pants: 0x2e3a4a, hair: 0xd8d8d8, hat: 'casco', hatColor: 0xffffff } }
 };
 
 // Lo que cuenta cada uno (y lo que se le puede preguntar)
@@ -93,7 +93,7 @@ export class SGrande {
     // ---- personajes ----
     this.np = {};
     for (const k in NPCS) {
-      const N = NPCS[k], [x, z, ry] = N.pos, p = makePerson(N.o); p.group.position.set(x, w.groundAt(x, z) + (k === 'abuela' || k === 'agus' ? 0.35 : 0), z); p.group.rotation.y = ry; sc.add(p.group);
+      const N = NPCS[k], [x, z, ry] = N.pos, p = makePerson(Object.assign({ quien: k }, N.o)); p.group.position.set(x, w.groundAt(x, z) + (k === 'abuela' || k === 'agus' ? 0.35 : 0), z); p.group.rotation.y = ry; sc.add(p.group);
       this.np[k] = { p, ry }; w.addCircle(x, z, 0.5); w.addInter('npc:' + k, x + Math.sin(ry) * 1.3, z + Math.cos(ry) * 1.3, { console: false, h: 3.6 });
     }
     this.hud();

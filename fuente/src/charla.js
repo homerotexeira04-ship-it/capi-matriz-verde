@@ -59,6 +59,8 @@ export class Charla {
     for (const [pt, kd, ex] of [[0.17, 1, 0], [0.36, 1, 0.5], [0.17, 0.68, 1.0], [0.62, 0.9, 1.6], [0.30, 0.52, 1.9], [0.85, 0.8, 2.6]]) for (const s of LADOS) { const d = D * kd, yaw = a + s, px = mx + Math.sin(yaw) * Math.cos(pt) * d, pz = mz + Math.cos(yaw) * Math.cos(pt) * d, py = my + Math.sin(pt) * d; let v = ex + Math.abs(dif(cam.yaw, yaw)) * 0.30 + Math.abs(Math.abs(s) - 0.95) * 0.8 + Math.max(0, 1.45 - Math.abs(Math.sin(s)) * N.d) * 2.6 + Math.max(0, Math.abs(s) - 1.5) * 1.8; if (v >= bs) continue; v += this.tapado(px, py, pz, N, C); if (v >= bs) continue; v += this.rayos(T, px, py, pz, N, C, Math.cos(yaw), -Math.sin(yaw)); if (v < bs) { bs = v; best = { yaw, pt, D: d }; } }
     Object.assign(this.goal, { x: mx, y: my, z: mz }); best.malo = bs; return best;
   }
+  // durante la carga hace la búsqueda en varios lugares, para que la primera charla no se trabe
+  calentar() { const y = this.g.cam.yaw; for (const k of ['guia', 'valeria', 'mateo', 'rosa']) { const p = QUIEN[k]; if (!p) continue; p.group.updateWorldMatrix(true, true); const e = p.group.matrixWorld.elements; try { this.elegir({ k, p, x: e[12], y: e[13], z: e[14], d: 2 }); } catch (er) { console.warn('charla', er); } } this.g.cam.yaw = y; }
   update(dt) {
     const g = this.g, cam = g.cam, libre = g.mode === 'play' && !g.cine && !g.photo && !g.riding && !cam.follow && !g.dron.flying && !(g.mg && g.mg.active), ml = this.mal; let N = libre ? this.con() : null;
     if (N && ml && ml.k === N.k && Math.hypot(ml.x - g.capi.pos.x, ml.z - g.capi.pos.z) < 0.6) N = { radio: true };   // ya se probó desde acá: no hay costado libre

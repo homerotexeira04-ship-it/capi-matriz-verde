@@ -142,10 +142,21 @@ function fragBody(mode) {
     bool brown = hue >= 22.0 && hue < 50.0 && sat > 0.28 && val < 0.62, warm = !brown && hue > 4.0 && hue < 30.0 && sat > 0.3 && val < 0.86;   // teja y ladrillo: rojo anaranjado, no el rojo de un auto
     float g = 0.5, amp = 0.0;
     ${leaf ? `g = texture2D(uPT1, uv / 3.4).a; amp = 0.8; diffuseColor.rgb *= 0.62 + 0.38 * smoothstep(-1.0, 0.8, vLY);   // la copa más oscura abajo, como pintada` : terr ? `
-    if (ny > 0.72) {
-      float gr = texture2D(uPT0, uv / 3.6).r * 0.75 + texture2D(uPT0, uv / 13.0 + 0.37).r * 0.25, ti = texture2D(uPT0, uv / 4.2).g;
-      g = green ? gr : ti; amp = green ? 0.8 : 0.75;
-    } else { g = texture2D(uPT0, vec2(uv.x / 4.5, uv.y / 1.8)).a; amp = 0.85; }` : `
+    vec3 nm = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix));   // normal suave: sin los triángulos del terreno
+    float gr = texture2D(uPT0, vPW.xz / 3.6).r * 0.75 + texture2D(uPT0, vPW.xz / 13.0 + 0.37).r * 0.25, ti = texture2D(uPT0, vPW.xz / 4.2).g;
+    float gA = green ? gr : ti, aA = green ? 0.8 : 0.75, rot = texture2D(uPT0, vPW.xz / 9.0).b, bar = 1.0 - smoothstep(0.70, 0.86, nm.y + (rot - 0.5) * 0.16 + (gr - 0.5) * 0.14);
+    if (bar > 0.002) {   // barranca: capas de greda y piedra, con grietas; más oscura y mojada junto al agua
+      vec3 an = pow(abs(nm), vec3(4.0)); an /= an.x + an.y + an.z; float yy = vPW.y, wv = (texture2D(uPT0, vPW.xz / 21.0).b - 0.5) * 0.9;
+      float r1 = texture2D(uPT0, vPW.zy / vec2(2.6, 2.1)).a * an.x + texture2D(uPT0, vPW.xy / vec2(2.6, 2.1)).a * an.z + texture2D(uPT0, vPW.xz / 2.6).a * an.y;
+      float r2 = texture2D(uPT0, vPW.zy / vec2(0.95, 0.8) + 0.31).a * an.x + texture2D(uPT0, vPW.xy / vec2(0.95, 0.8) + 0.31).a * an.z + texture2D(uPT0, vPW.xz / 0.95).a * an.y;
+      float e = (yy + wv + (r1 - 0.5) * 0.35) * 1.9, es = fract(e), id = fract(sin(floor(e) * 57.3) * 4375.5), junta = smoothstep(0.0, 0.10, es) * smoothstep(1.0, 0.86, es);
+      vec3 capa = mix(vec3(0.78, 0.50, 0.33), mix(vec3(0.90, 0.72, 0.50), vec3(0.62, 0.56, 0.49), step(0.62, id)), step(0.34, id)); capa = pow(capa, vec3(2.2));
+      float roca = r1 * 0.55 + r2 * 0.45, ag = vPW.y > 0.0 ? smoothstep(1.05, 0.12, vPW.y + (r1 - 0.5) * 0.5) * step(vPW.y, 1.3) : 0.0;
+      vec3 bc = mix(diffuseColor.rgb, capa, 0.62) * (0.45 + 1.10 * roca) * mix(0.62, 1.06, junta) * mix(1.0, 0.55, ag);
+      bc = mix(bc, vec3(0.060, 0.105, 0.028) * (0.6 + r2), ag * smoothstep(0.52, 0.68, r1) * 0.7);   // musgo en la línea de agua
+      diffuseColor.rgb = mix(diffuseColor.rgb, bc, bar * mix(0.55, 1.0, fade)); 
+    }
+    g = gA; amp = aA * (1.0 - bar);` : `
     if (ny > 0.75) {
       if (green) { g = texture2D(uPT0, uv / 3.4).r; amp = 0.8; }
       else if (gray && val < 0.42) { g = texture2D(uPT0, uv / 3.0).a; amp = 0.55; }

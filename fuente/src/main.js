@@ -1,4 +1,7 @@
+import { barrancas, verBarrancas } from './barranca.js';
+import { capas } from './pelaje.js';
 // Arranque del juego: render, cámara isométrica orbital, entrada (teclado, ratón y táctil) y bucle principal.
+import { vidaGente } from './figuras.js';
 import * as THREE from 'three';
 import './luz.js';
 import { Calidad } from './calidad.js';
@@ -117,6 +120,7 @@ class Game {
     await L.step('luces', () => { w.nightLights(); w.groundShadows(); w.buildPuddles(); });
     await L.step('detalle', () => { this.detalle = new Detalle(w); });
     await L.step('capi', () => { this.capi = new Capi(this.scene, w, this.fx, this.audio); this.actors = new Actors(w, this.scene); });
+    await L.step('barrancas', () => { barrancas(w); });
     await L.step('caminos', () => { this.capi.nav = new NavGrid(w); });
     await L.step('viajes', () => { buildDestinos(w); });
     await L.step('sistemas', () => this.systems());
@@ -593,9 +597,11 @@ class Game {
     // --- Mundo ---
     const night = G.night(), pct = G.out.pct, needs = w.interList.filter(it => it.state === 'need');
     const st = { grid: G, hour: G.hour, night, focus: cam.target, cam: this.camera.position, barrios: play ? [pct >= 33, pct >= 63, pct >= 88] : [true, true, true], demo: !play, fx: this.fx, zoom: cam.dist, cine: !!this.cine, capi: c.pos, talking: this.ui.talking, needs, busesOn: G.buses, audio: this.audio };
-    w.update(dt, st); this.actors.update(dt, st);
+    w.update(dt, st); this.actors.update(dt, st); vidaGente(dt, this.ui.talking, c.pos);
     c.setLed(pct / 100, pct >= 100); c.lamp.material.emissiveIntensity = 0.5 + night * 3;
     if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 4.6, c.pos.z); this.capiLight.intensity = night * 16; }
+    verBarrancas(w, this.camera.position);
+    if (c.pelos) capas(c.pelos, c.root.visible ? innerHeight * (this.post ? this.post.scale || 1 : 1) / (2 * Math.tan(this.camera.fov * Math.PI / 360) * Math.max(1, this.camera.position.distanceTo(c.pos))) : 0);
     if (c.rimU) c.rimU.uRim.value = lerp(0.14, 0.3, night); this.fx.setLight(lerp(1, 0.4, night) * (1 - 0.25 * (w.storm || 0)));   // halo suave: con la noche oscura y el resplandor, más quemaba
     for (const it of needs) if (Math.random() < 5 * dt) this.fx.sparks(it.x + (Math.random() - 0.5), it.y + 1.6, it.z + (Math.random() - 0.5), 3, 0xffb020);
     this.extras.update(dt, { fx: this.fx, play: play && !this.cine && !this.riding }); this.vida.update(dt, st); this.campo.update(dt, st); this.viajes.update(dt, st); this.arqueo.update(dt, st); this.secretos.update(dt, st); this.dron.update(dt, st); if (this.sgrande) this.sgrande.update(dt, st); this.detalle.update(dt, this.cam.target, this.cam.dist, !!this.viajes.cur); this.social.update(dt, st); this.vecinos.update(dt, st); this.fiestas.update(dt, st); this.intl.update(dt, st); this.corte.update(dt, st); this.urbano.update(dt, st); this.museo.update(dt, st); this.escuela.update();
@@ -663,6 +669,7 @@ const STEPS = [
   { id: 'unir', label: 'Uniendo las piezas de la maqueta…', ms: 260 },
   { id: 'luces', label: 'Ventanas, sombras y charcos…', ms: 160 },
   { id: 'detalle', label: 'Sembrando pasto, flores silvestres y piedritas…', ms: 700 },
+  { id: 'barrancas', label: 'Acomodando piedras y raíces en las barrancas…', ms: 260 },
   { id: 'capi', label: 'Despertando a Capi y a los vecinos…', ms: 140 },
   { id: 'caminos', label: 'Calculando caminos para caminar…', ms: 150 },
   { id: 'viajes', label: 'Armando los destinos de la Gira por el Uruguay…', ms: 300 },

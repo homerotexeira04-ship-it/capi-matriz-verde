@@ -1,5 +1,6 @@
 // Ciudad ampliada: Barrio Norte y costanera, Teatro Larrañaga, puerto con faro y lancha sobre el río Uruguay,
 // Concordia en la otra orilla y el Barrio Jardín de casas solares. Todo se arma con lotes fusionados para no cargar la PC.
+import { teatro as teatroL, catedral as catedralS, museoHT as museoT } from './edificios.js';
 import * as THREE from 'three';
 import { POS, CITY_Y, B, terrainH, farD, westBank } from './terrain.js';
 import { C, Batch, textTex, canvasTex } from './world.js';
@@ -50,7 +51,7 @@ export function buildBarrios(w) {
   M.flood = new THREE.MeshStandardMaterial({ color: 0xfffbe8, emissive: 0xfff4d0, emissiveIntensity: 0, roughness: 0.4 });
   M.wallbox = new THREE.MeshStandardMaterial({ color: 0x1b3a2a, emissive: 0x4dffa0, emissiveIntensity: 0.9 });
   w.nightBatch = new Batch(); w.floodBatch = new Batch(); w.ledBatch = new Batch();
-  norte(w, R); teatro(w); museoHT(w); casaQuiroga(w); catedral(rotWorld(w, POS.catedral[0], POS.catedral[1], Math.PI / 2)); cancha(w); puerto(w, R); orilla(w, R); jardin(w, R);
+  norte(w, R); teatroL(w, plaque); museoT(w, plaque, gable); casaQuiroga(w); catedralS(rotWorld(w, POS.catedral[0], POS.catedral[1], Math.PI / 2), plaque, gable); cancha(w); puerto(w, R); orilla(w, R); jardin(w, R);
   const s = w.scene, nb = w.nightBatch.mesh(M.nightWin); if (nb) s.add(nb);
   const fl = w.floodBatch.mesh(M.flood); if (fl) s.add(fl);
   const lb = w.ledBatch.mesh(M.wallbox); if (lb) s.add(lb);
@@ -162,62 +163,6 @@ function mercado(w, cx, cz) {
 }
 
 // ================= TEATRO Y CATEDRAL =================
-function teatro(w) {
-  // Teatro Larrañaga (1882): ocupa toda su manzana y mira al sur, a la Plaza 33 Orientales. Cuerpo neoclásico, pórtico de seis columnas,
-  // frontón con el nombre y, atrás, la caja escénica más alta.
-  const [cx, cz] = POS.teatro, cb = w.cityBatch, b = w.batch, col = 0xead7ae, trim = 0xfaf4e6, base = 0xb9a47a, H = 9.4;
-  const x0 = cx - 6.0, x1 = cx + 6.0, z0 = cz - 4.9, z1 = cz + 3.2;
-  cb.boxB(cx, Y, (z0 + z1) / 2, x1 - x0, H, z1 - z0, col); cb.boxB(cx, Y, (z0 + z1) / 2, x1 - x0 + 0.2, 0.9, z1 - z0 + 0.2, base);
-  cb.boxB(cx, Y + H, (z0 + z1) / 2, x1 - x0 + 0.4, 0.45, z1 - z0 + 0.4, trim);
-  for (const k of [-1, 1]) cb.boxB(cx + k * 5.75, Y + 0.9, (z0 + z1) / 2, 0.5, H - 0.9, z1 - z0 + 0.12, trim);   // pilastras de esquina
-  cb.boxB(cx, Y + 4.6, (z0 + z1) / 2, x1 - x0 + 0.14, 0.22, z1 - z0 + 0.14, trim);                         // cornisa intermedia
-  // caja escénica (detrás) y cúpula baja de la sala
-  cb.boxB(cx, Y + H + 0.45, z0 + 2.3, 9.4, 3.4, 4.0, col); cb.boxB(cx, Y + H + 3.85, z0 + 2.3, 9.8, 0.3, 4.4, trim);
-  cb.cyl(cx, Y + H + 0.45, cz + 0.4, 2.6, 2.8, 0.7, trim, 16); cb.add(DOME, 0x9fb7b0, cx, Y + H + 1.15, cz + 0.4, 2.55, 1.2, 2.55);
-  // pórtico de columnas con frontón y escalinata
-  const zp = z1 + 1.15;
-  b.boxB(cx, Y, zp - 0.05, 12.4, 0.25, 2.6, 0xe6dccb); b.boxB(cx, Y, zp + 1.25, 11.0, 0.12, 0.9, 0xe6dccb);
-  for (let i = 0; i < 6; i++) { const x = cx - 5.0 + i * 2.0; b.cyl(x, Y + 0.25, zp, 0.34, 0.38, 6.1, trim, 10); b.boxB(x, Y + 0.25, zp, 0.9, 0.25, 0.9, trim); b.boxB(x, Y + 6.35, zp, 0.86, 0.28, 0.86, trim); w.addCircle(x, zp, 0.4); }
-  cb.boxB(cx, Y + 6.63, zp - 0.3, 12.0, 1.2, 2.3, trim); cb.boxB(cx, Y + 7.83, zp - 0.3, 12.3, 0.2, 2.5, 0xd8c79f);
-  gable(cb, cx, Y + 8.03, zp - 0.3, 12.3, 2.1, 2.5, col);
-  cb.add(new THREE.CircleGeometry(0.55, 14), base, cx, Y + 8.75, zp + 0.97, 1, 1, 1, 0, 0, 0, 0);
-  plaque(w, 'TEATRO LARRAÑAGA', cx, Y + 7.25, zp + 0.88, 0, 6.6, 0.8, { bg: '#7a1f2b', fg: '#ffe9a8', border: '#e8c66a', glow: 0.5 });
-  // puertas, balcón y ventanas en arco
-  for (let i = 0; i < 3; i++) b.boxB(cx - 3 + i * 3, Y + 0.25, z1 + 0.04, 1.4, 3.0, 0.08, 0x5a2a1e);
-  b.boxB(cx, Y + 4.4, z1 + 0.35, 8.4, 0.16, 0.7, trim); for (let x = cx - 4; x <= cx + 4; x += 0.5) b.boxB(x, Y + 4.56, z1 + 0.66, 0.06, 0.7, 0.06, trim);
-  for (let i = -1; i <= 1; i++) { w.winBatch[1].add(new THREE.PlaneGeometry(1.1, 2.0), 0xffffff, cx + i * 3, Y + 5.8, z1 + 0.04, 1, 1, 1, 0, 0, 0, 0); w.winBatch[1].add(new THREE.CircleGeometry(0.55, 10, 0, Math.PI), 0xffffff, cx + i * 3, Y + 6.8, z1 + 0.04, 1, 1, 1, 0, 0, 0, 0); }
-  for (const fx of [-1, 1]) for (let i = 0; i < 3; i++) { const z = z0 + 1.6 + i * 2.5; w.winBatch[1].add(new THREE.PlaneGeometry(0.9, 2.0), 0xffffff, cx + fx * 6.05, Y + 5.8, z, 1, 1, 1, 0, fx * Math.PI / 2, 0, 0); w.winBatch[1].add(new THREE.PlaneGeometry(0.9, 1.4), 0xffffff, cx + fx * 6.05, Y + 2.3, z, 1, 1, 1, 0, fx * Math.PI / 2, 0, 0); }
-  for (const sx of [-1, 1]) { const x = cx + sx * 6.3, z = zp + 1.4; b.cyl(x, Y, z, 0.08, 0.1, 2.6, 0x2a2a2e, 6); b.sph(x, Y + 3.0, z, 0.26, 0xffe8a8); w.addCircle(x, z, 0.15); }
-  // cartelera de funciones
-  plaque(w, 'HOY · FUNCIÓN 20:30', cx + 4.5, Y + 1.7, z1 + 0.1, 0, 1.9, 0.5, { bg: '#2a1a12', fg: '#ffd166', border: '#e8c66a', glow: 0.6 });
-  w.addSolid(x0, x1, z0, z1); w.addOcc(x0, x1, z0, z1, Y + H + 4.2); w.addOcc(cx - 6.2, cx + 6.2, zp - 1.4, zp + 0.9, Y + 10.2);
-}
-
-// Museo del Hombre y la Tecnología: el ex Mercado Central de Salto (1909-1915, arq. Domingo F. Rocco), entre el puerto y el
-// centro. Dos plantas, planta baja con arcos, cornisa con balaustrada y, arriba del patio central, la linterna del viejo mercado.
-function museoHT(w) {
-  const cb = w.cityBatch, b = w.batch, col = 0xece0c4, trim = 0xfaf4e6, dark = 0x3a2e26, H = 7.2;
-  const x0 = -74, x1 = -62, z0 = 15.2, z1 = 25, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
-  cb.boxB(cx, Y, cz, x1 - x0, H, z1 - z0, col); cb.boxB(cx, Y, cz, x1 - x0 + 0.2, 0.7, z1 - z0 + 0.2, 0xcdbf9f);
-  cb.boxB(cx, Y + 3.5, cz, x1 - x0 + 0.24, 0.3, z1 - z0 + 0.24, trim); cb.boxB(cx, Y + H, cz, x1 - x0 + 0.5, 0.35, z1 - z0 + 0.5, trim);
-  for (let x = x0 + 0.3; x <= x1 - 0.2; x += 0.42) b.boxB(x, Y + H + 0.35, z1 + 0.1, 0.12, 0.6, 0.12, trim);   // balaustrada del frente
-  b.boxB(cx, Y + H + 0.95, z1 + 0.1, x1 - x0, 0.14, 0.24, trim);
-  for (const x of [x0, x1]) for (const z of [z0, z1]) cb.boxB(x + (x === x0 ? 0.3 : -0.3), Y, z + (z === z0 ? 0.3 : -0.3), 0.8, H + 0.3, 0.8, trim);   // pilastras de esquina
-  // planta baja: arcos en el frente y en los costados
-  for (let i = 0; i < 5; i++) { const x = x0 + 1.6 + i * 2.2; b.boxB(x, Y + 0.3, z1 + 0.04, 1.3, 2.0, 0.08, i === 2 ? 0x5a2a1e : dark); b.add(new THREE.CircleGeometry(0.65, 10, 0, Math.PI), i === 2 ? 0x5a2a1e : dark, x, Y + 2.3, z1 + 0.05, 1, 1, 1, 0, 0, 0, 0); }
-  for (const [fx, ry] of [[x0 - 0.04, -Math.PI / 2], [x1 + 0.04, Math.PI / 2]]) for (let i = 0; i < 4; i++) { const z = z0 + 1.4 + i * 2.35; b.boxB(fx, Y + 0.6, z, 0.08, 1.7, 1.1, dark); w.winBatch[1].add(new THREE.PlaneGeometry(0.9, 1.6), 0xffffff, fx + Math.sign(fx - cx) * 0.03, Y + 5.3, z, 1, 1, 1, 0, ry, 0, 0); }
-  // primer piso: ventanas altas y el frontón del cuerpo central con el nombre
-  for (let i = 0; i < 5; i++) { const x = x0 + 1.6 + i * 2.2; b.boxB(x, Y + 4.4, z1 + 0.04, 1.0, 1.9, 0.08, 0x2d3a44); w.winBatch[1].add(new THREE.PlaneGeometry(0.85, 1.7), 0xffffff, x, Y + 5.35, z1 + 0.09, 1, 1, 1, 0, 0, 0, 0); }
-  cb.boxB(cx, Y + H, z1 - 0.3, 4.6, 1.1, 0.7, trim); gable(cb, cx, Y + H + 1.1, z1 - 0.3, 4.8, 1.1, 0.8, trim);
-  plaque(w, 'MUSEO DEL HOMBRE Y LA TECNOLOGÍA', cx, Y + 3.0, z1 + 0.12, 0, 7.6, 0.6, { bg: '#2f3a33', fg: '#f3e2b0', border: '#cfa24a', glow: 0.4 });
-  // linterna del mercado sobre el patio central
-  cb.boxB(cx, Y + H + 0.35, cz - 0.4, 5.2, 1.6, 4.2, col); cb.boxB(cx, Y + H + 1.95, cz - 0.4, 5.6, 0.2, 4.6, trim);
-  for (const sz of [-1, 1]) b.boxB(cx, Y + H + 0.7, cz - 0.4 + sz * 2.12, 4.6, 0.9, 0.06, 0x8fb3c4);
-  gable(cb, cx, Y + H + 2.15, cz - 0.4, 4.6, 1.2, 5.6, 0x9aa0a4, true);
-  w.addSolid(x0, x1, z0, z1); w.addOcc(x0, x1, z0, z1, Y + H + 3.2);
-  w.addInter('mon:mhyt', cx + 2.4, z1 + 1.3, { console: false, h: 3.4, r: 2 });
-}
-
 // Casa Quiroga: la casa quinta de la familia de Horacio Quiroga en las afueras, al norte de Salto (hoy avenida Líber
 // Seregni esquina Maciel). Desde 2003 es museo, mausoleo y centro cultural; Monumento Histórico Nacional desde 2009.
 // Una planta con galería de columnas hacia la calle, azotea con balaustrada, jardín con naranjos y palmeras y, en el
@@ -279,36 +224,10 @@ function rotWorld(w, cx, cz, th) {
   const rect = (x0, x1, z0, z1) => { const [ax, az] = P(x0, z0), [bx, bz] = P(x1, z1); return [Math.min(ax, bx), Math.max(ax, bx), Math.min(az, bz), Math.max(az, bz)]; };
   return { cityBatch: wrap(w.cityBatch), batch: wrap(w.batch), winBatch: w.winBatch.map(wrap), rand: w.rand,
     addSolid: (x0, x1, z0, z1, top, walk) => w.addSolid(...rect(x0, x1, z0, z1), top, walk), addOcc: (x0, x1, z0, z1, y1) => w.addOcc(...rect(x0, x1, z0, z1), y1),
+    addPlatform: (x0, x1, z0, z1, top) => w.addPlatform(...rect(x0, x1, z0, z1), typeof top === 'function' ? (X, Z) => { const dx = X - cx, dz = Z - cz; return top(cx + dx * c - dz * sn, cz + dx * sn + dz * c); } : top),
     addCircle: (x, z, r) => w.addCircle(...P(x, z), r), terrainAt: (x, z) => w.terrainAt(...P(x, z)), groundAt: (x, z) => w.groundAt(...P(x, z)),
     scene: { add: m => { const [X, Z] = P(m.position.x, m.position.z); m.position.x = X; m.position.z = Z; m.rotation.y += th; w.scene.add(m); } } };
 }
-function catedral(w) {
-  const [cx, cz] = POS.catedral, cb = w.cityBatch, b = w.batch, col = 0xecdcb5, trim = 0xfaf4e6, dome = 0x7fb3a8, H = 7.0;
-  const zf = cz - 4.6;   // fachada sobre la calle de la plaza
-  cb.boxB(cx, Y, cz + 0.8, 8.2, H, 8.6, col); cb.boxB(cx, Y + H, cz + 0.8, 8.5, 0.3, 8.9, trim);
-  gable(cb, cx, Y + H + 0.3, cz + 0.8, 8.4, 2.0, 8.8, 0xb5533c);
-  // fachada con frontón y rosetón
-  cb.boxB(cx, Y, zf + 0.6, 7.6, 8.4, 1.2, col); cb.boxB(cx, Y + 8.4, zf + 0.6, 7.9, 0.3, 1.4, trim); gable(cb, cx, Y + 8.7, zf + 0.6, 7.9, 1.6, 1.4, col);
-  b.boxB(cx, Y, zf - 0.04, 1.8, 3.0, 0.08, 0x4a2c1c); b.add(new THREE.CircleGeometry(0.9, 12, 0, Math.PI), 0x4a2c1c, cx, Y + 3.0, zf - 0.04, 1, 1, 1, 0, Math.PI, 0, 0);
-  w.winBatch[1].add(new THREE.CircleGeometry(1.0, 16), 0xffffff, cx, Y + 5.7, zf - 0.05, 1, 1, 1, 0, Math.PI, 0, 0);
-  for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) w.winBatch[1].add(new THREE.PlaneGeometry(0.7, 2.0), 0xffffff, cx + sx * 4.13, Y + 3.6, cz - 1.8 + i * 2.6, 1, 1, 1, 0, sx * Math.PI / 2, 0, 0);
-  // campanarios con cupulín
-  for (const sx of [-1, 1]) {
-    const tx = cx + sx * 4.6, tz = zf + 1.0;
-    cb.boxB(tx, Y, tz, 2.6, 11.4, 2.6, col); cb.boxB(tx, Y + 11.4, tz, 2.9, 0.3, 2.9, trim);
-    for (const [fx, fz, ry] of [[0, -1.31, Math.PI], [0, 1.31, 0], [1.31, 0, Math.PI / 2], [-1.31, 0, -Math.PI / 2]]) b.boxB(tx + fx, Y + 8.6, tz + fz, fx ? 0.06 : 1.0, 1.8, fx ? 1.0 : 0.06, 0x2a2622, 0);
-    cb.add(DOME, dome, tx, Y + 11.7, tz, 1.25, 1.5, 1.25); cb.cyl(tx, Y + 13.1, tz, 0.05, 0.05, 1.0, 0xcfa24a, 5); cb.box(tx, Y + 13.8, tz, 0.5, 0.07, 0.07, 0xcfa24a);
-    w.addSolid(tx - 1.3, tx + 1.3, tz - 1.3, tz + 1.3); w.addOcc(tx - 1.3, tx + 1.3, tz - 1.3, tz + 1.3, Y + 13.2);
-  }
-  // cúpula central sobre tambor
-  cb.cyl(cx, Y + H + 1.2, cz + 2.2, 2.3, 2.4, 1.9, col, 14); cb.cyl(cx, Y + H + 3.1, cz + 2.2, 2.5, 2.5, 0.2, trim, 14);
-  cb.add(DOME, dome, cx, Y + H + 3.3, cz + 2.2, 2.35, 2.3, 2.35); cb.cyl(cx, Y + H + 5.5, cz + 2.2, 0.35, 0.4, 0.8, trim, 8); cb.cyl(cx, Y + H + 6.3, cz + 2.2, 0.05, 0.05, 1.2, 0xcfa24a, 5); cb.box(cx, Y + H + 7.1, cz + 2.2, 0.6, 0.08, 0.08, 0xcfa24a);
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; w.winBatch[1].add(new THREE.PlaneGeometry(0.5, 1.0), 0xffffff, cx + Math.sin(a) * 2.42, Y + H + 2.1, cz + 2.2 + Math.cos(a) * 2.42, 1, 1, 1, 0, a, 0, 0); }
-  b.boxB(cx, Y, zf - 0.7, 7.0, 0.18, 1.2, 0xe6dccb);
-  plaque(w, 'CATEDRAL', cx, Y + 7.6, zf - 0.08, Math.PI, 3.0, 0.5, { bg: '#4a2c1c', fg: '#ffe9a8', border: '#cfa24a', glow: 0.3 });
-  w.addSolid(cx - 4.1, cx + 4.1, zf, cz + 5.1); w.addOcc(cx - 4.1, cx + 4.1, zf, cz + 5.1, Y + H + 5.5);
-}
-
 // ================= PARQUE Y CANCHA DE LA COSTANERA =================
 function cancha(w) {
   const b = w.batch, [cx, cz] = POS.cancha, y = w.terrainAt(cx, cz) + 0.02, W = 18, D = 11, line = 0xf4f4f4;

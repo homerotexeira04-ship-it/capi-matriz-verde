@@ -1,3 +1,4 @@
+import { mGente, genteGeo, loft, bola, Masa } from './figuras.js';
 // Vida urbana de la ciudad ampliada: autos eléctricos con semáforos, bicisenda, escolares, fútbol, feria,
 // mercado, huerta, pescadores, kayaks, lancha a la otra orilla, faro y ambulancia.
 import * as THREE from 'three';
@@ -63,12 +64,12 @@ function lod(p, root = p.group) {
   root.traverse(o => {
     if (!o.isMesh) return;
     for (let q = o; q && q !== root; q = q.parent) if (!q.visible) return;   // lo que está escondido (paraguas) no va en el doble
-    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(_mm.multiplyMatrices(_inv, o.matrixWorld));
-    if (g.attributes.uv) g.deleteAttribute('uv');
+    const og = o.userData.bajo ? o.userData.bajo() : o.geometry, g = og.index ? og.toNonIndexed() : og.clone(); g.applyMatrix4(_mm.multiplyMatrices(_inv, o.matrixWorld));
+    for (const k of ['uv', 'aOjo']) if (g.attributes[k]) g.deleteAttribute(k);
     if (!g.attributes.color) { const c = o.material.color || new THREE.Color(0xffffff), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); }
     geos.push(g);
   });
-  const st = new THREE.Mesh(mergeGeometries(geos, false), VC); st.visible = false; p.rig = [...root.children]; root.add(st); p.statue = st; p.near = true; p.root = root;
+  const st = new THREE.Mesh(mergeGeometries(geos, false), mGente); st.visible = false; p.rig = [...root.children]; root.add(st); p.statue = st; p.near = true; p.root = root;
 }
 function setLod(p, near) { if (p.near === near) return; p.near = near; for (const c of p.rig) c.visible = near; p.statue.visible = !near; }
 
@@ -163,8 +164,13 @@ export class Urbano {
     this.L0 = { x: Mu.x1 + 2.6, z: Mu.z + 3.6 }; this.L1 = { x: POS.orilla.x0 - 2.2, z: POS.orilla.z + 3.6 };
     // ---------- Kayaks ----------
     this.kayaks = [[-118, 24, 3.6, 10, 0xffc420], [-122, 88, 3, 6, 0xe5484d], [null, null, 0, 0, 0x2ed3c6]].map(([cx, cz, rx, rz, col], i) => {
-      const kb = new Batch(); kb.add(new THREE.SphereGeometry(1, 10, 6), col, 0, 0.1, 0, 0.42, 0.22, 1.9); kb.boxB(0, 0.18, 0, 0.36, 0.5, 0.42, [0x2a9d8f, 0x6a2c91, 0xf4a261][i]); kb.sph(0, 0.85, 0, 0.2, SKINS[i], 1, 1); kb.boxB(0, 0.6, 0, 0.44, 0.22, 0.46, 0xff6b35);
-      const g = new THREE.Group(); g.add(kb.mesh(VC)); const pad = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.05, 0.12), M(0x3a3a3a)); pad.position.y = 0.62; g.add(pad); sc.add(g);
+      // casco afinado en las puntas con su cubierta, y el remero sentado con chaleco salvavidas
+      const hu = new Masa(), g = new THREE.Group(), cl = new THREE.Color(col), os = cl.clone().multiplyScalar(0.6), cs = new THREE.Color();
+      hu.add(loft([[0, 0.30, -1.98, 0.02, 0.05], [0, 0.17, -1.6, 0.14, 0.15], [0, 0.10, -0.8, 0.34, 0.2], [0, 0.09, 0, 0.42, 0.21], [0, 0.10, 0.8, 0.34, 0.2], [0, 0.17, 1.6, 0.14, 0.15], [0, 0.31, 1.98, 0.02, 0.05]], { seg: 12, sub: 3 }), (x, y) => y > 0.16 ? cs.copy(cl).lerp(new THREE.Color(0xffffff), 0.18) : y > 0.10 ? cl : os);
+      hu.add(new THREE.TorusGeometry(0.33, 0.035, 6, 18), 0x22262b, 0, 0.29, -0.02, 0.92, 1.35, 1, Math.PI / 2).add(new THREE.CircleGeometry(0.32, 16), 0x14171a, 0, 0.285, -0.02, 0.92, 1.35, 1, -Math.PI / 2);
+      const re = genteGeo({ skin: SKINS[i], shirt: [0x2a9d8f, 0x6a2c91, 0xf4a261][i], jacket: 0xff6b35, pants: 0x2b2d42, hair: HAIRS[i], hat: i === 1 ? 'gorra' : null, hatColor: 0xffffff, pony: i === 2, criollo: false }, { pL: [-1.5, 0, 0.1], pR: [-1.5, 0, -0.1], bL: [-0.95, 0, 0], bR: [-0.95, 0, 0] }); re.scale(0.62, 0.62, 0.62); re.translate(0, -0.33, -0.08); hu.L.push(re);
+      const km = new THREE.Mesh(hu.geo(), mGente); km.castShadow = true; g.add(km);
+      const pm = new Masa(); pm.add(new THREE.CylinderGeometry(0.022, 0.022, 2.0, 6), 0x2f343a, 0, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2); for (const q of [-1, 1]) pm.add(bola(1, 8, 6), col, q * 1.12, 0, 0, 0.24, 0.10, 0.02, 0.5 * q); const pad = new THREE.Mesh(pm.geo(), mGente); pad.position.set(0, 0.60, 0.32); g.add(pad); sc.add(g);
       return { g, pad, cx, cz, rx, rz, a: R() * 6, sp: (i % 2 ? -1 : 1) * 0.22, i, x: -60, dir: 1 };
     });
     // ---------- Haz giratorio del faro ----------

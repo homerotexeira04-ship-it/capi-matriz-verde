@@ -1,5 +1,6 @@
 // Vida del campo en la ampliación: el tren de la estación, la fauna de la pradera (con encuentros raros de noche),
 // las flores del pastizal, el ganado de la estancia, la bióloga con sus cámaras trampa y el álbum de fauna.
+import { caballoGeo, mGente } from './figuras.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { rng, lerp, smooth, clamp, damp, angDiff, distPoly, body as addBody } from './util.js';
@@ -80,13 +81,6 @@ function trainCar(cab) {
 const SEASONS = ['auto', 'verano', 'otono', 'invierno', 'primavera'], SLABEL = { auto: 'automática', verano: 'verano', otono: 'otoño', invierno: 'invierno', primavera: 'primavera' }, SMONTH = { verano: 0, otono: 4, invierno: 6, primavera: 10 };
 // Tropa: un gaucho arrea vacas por el camino de tierra, de la estancia hasta cerca de la ruta y de vuelta
 const TROPA = [[151, 190], [150, 220], [146, 250], [128, 256], [90, 256.5], [52, 257]];
-function horseGeo() {
-  const parts = [], P = (col, x, y, z, sx, sy, sz, rx = 0) => { const g = new THREE.BoxGeometry(sx, sy, sz).toNonIndexed(); g.rotateX(rx); g.translate(x, y, z); const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(col); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); parts.push(g); };
-  for (const sx of [-0.2, 0.2]) for (const sz of [-0.6, 0.6]) P(0x4a2e1c, sx, 0.45, sz, 0.13, 0.9, 0.13);
-  P(0x7a4a2a, 0, 1.15, 0, 0.5, 0.55, 1.5); P(0x7a4a2a, 0, 1.55, 0.78, 0.26, 0.7, 0.3, -0.5); P(0x7a4a2a, 0, 1.82, 1.02, 0.24, 0.26, 0.5); P(0x1c1410, 0, 1.6, 0.7, 0.06, 0.6, 0.14, -0.5); P(0x1c1410, 0, 1.1, -0.85, 0.1, 0.6, 0.12, 0.4);
-  P(0x3a2a1a, 0, 1.45, -0.05, 0.56, 0.1, 0.6); P(0x9b2226, 0, 1.5, -0.05, 0.6, 0.06, 0.5);
-  return mergeGeometries(parts, false);
-}
 function tractorGeo() {
   const parts = [], P = (geo, col, x, y, z, rz = 0) => { const g = geo.toNonIndexed(); if (rz) g.rotateZ(rz); g.translate(x, y, z); const n = g.attributes.position.count, a = new Float32Array(n * 3), c = new THREE.Color(col); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.attributes.uv) g.deleteAttribute('uv'); parts.push(g); };
   P(new THREE.BoxGeometry(1.2, 0.9, 2.2), 0xc0392b, 0, 1.05, 0.3); P(new THREE.BoxGeometry(1.3, 1.3, 1.1), 0xc0392b, 0, 1.6, -0.6); P(new THREE.BoxGeometry(1.2, 0.7, 1.0), 0x2a3a4a, 0, 2.0, -0.6);
@@ -156,16 +150,16 @@ export class Campo {
     // --- interfaz del álbum de fauna ---
     $('bFauna').onclick = () => this.openAlbum(); $('faClose').onclick = () => g.extras.close(); $('fpClose').onclick = () => this.closePhotos();
     // --- tropa de ganado con su gaucho a caballo ---
-    this.horse = new THREE.Mesh(horseGeo(), VC); this.horse.castShadow = true; sc.add(this.horse); addBody(this.horse, 0.5, { len: 2.3, h: 2.1 });
-    this.gaucho = makePerson({ skin: 0xc58b62, shirt: 0xf2efe8, jacket: 0x9b2226, pants: 0x2b2d42, hair: 0x2a1c12, hat: 'boina', hatColor: 0x1c1c1e, bigote: true });
-    this.gaucho.group.position.set(0, 1.0, 0); for (const l of [this.gaucho.legL, this.gaucho.legR]) if (l) { l.rotation.x = -1.3; l.rotation.z = l === this.gaucho.legL ? 0.35 : -0.35; }
+    this.horse = new THREE.Mesh(caballoGeo({ pelo: 0x7a4a2a, crin: 0x1c1410, calzado: 0x2a1a10, recado: true, estribos: false, pose: { patas: [-0.28, 0.22, 0.24, -0.26], cola: 0.12 } }), mGente); this.horse.castShadow = true; sc.add(this.horse); addBody(this.horse, 0.5, { len: 2.3, h: 2.1 });
+    this.gaucho = makePerson({ skin: 0xc58b62, shirt: 0xf2efe8, jacket: 0x9b2226, pants: 0x2b2d42, hair: 0x2a1c12, hat: 'boina', hatColor: 0x1c1c1e, bigote: true, jinete: true });
+    this.gaucho.group.position.set(0, 1.045, -0.06); this.gaucho.armL.rotation.x = this.gaucho.armR.rotation.x = -0.8;
     this.horse.add(this.gaucho.group);
     this.tropa = { s: 0, dir: 1, wait: 8, len: 0 }; for (let i = 1; i < TROPA.length; i++) this.tropa.len += Math.hypot(TROPA[i][0] - TROPA[i - 1][0], TROPA[i][1] - TROPA[i - 1][1]);
     const vacas = this.sp.vaca.list; this.arreo = vacas.slice(0, 6).map((a, i) => { a.tropa = true; a.r = 0; a.off = [(i % 3 - 1) * 1.8, 3 + Math.floor(i / 3) * 2.6]; return a; });
     // --- tractor arando una chacra al este de las Termas, cerca del Daymán ---
     this.tractor = new THREE.Mesh(tractorGeo(), VC); this.tractor.castShadow = true; sc.add(this.tractor); addBody(this.tractor, 0.95, { len: 4.4, h: 2.4 }); this.tra = { x: 110, row: 0, dir: 1 };
     this.season = 'auto'; try { this.season = localStorage.getItem('capi-estacion') || 'auto'; } catch (e) { /* sin almacenamiento */ }
-    this.refresh();
+    this.refresh(); this.updateTropa(0); this.updateTractor(0);   // cada uno en su lugar desde el arranque (si no, esperaban en el medio del mapa)
   }
   seasonLabel() { const s = this.season === 'auto' ? this.autoSeason() : this.season; return this.season === 'auto' ? `automática (${SLABEL[s]})` : SLABEL[s]; }
   autoSeason() { const m = new Date().getMonth(); return m === 11 || m < 2 ? 'verano' : m < 5 ? 'otono' : m < 8 ? 'invierno' : 'primavera'; }

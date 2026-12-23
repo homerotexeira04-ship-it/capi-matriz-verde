@@ -1,5 +1,6 @@
 // Modo festivo (se elige desde el modo guía y queda guardado en la PC): Carnaval, Semana Criolla, Día del Patrimonio, Museos en la Noche, Fin de año, Noche de Reyes, Fiestas patrias y Semana de la Ciencia.
 // Decoraciones de temporada en la plaza y la rambla, gente que celebra, sonido y frases de los personajes.
+import { caballoPartes, CABALLO, mGente } from './figuras.js';
 import * as THREE from 'three';
 import { makePerson } from './actors.js';
 import { canvasTex, textTex } from './world.js';
@@ -186,7 +187,7 @@ export class Fiestas {
       const mama = makePerson({ skin: 0x6b4a33, shirt: 0xffffff, pants: 0xffffff, hair: 0x1a1412 }); mama.group.add(skirt(0xffffff, 0xe6007e));
       const scarf = new THREE.Mesh(new THREE.SphereGeometry(0.37, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xf4f1ea)); scarf.position.y = 0.08; mama.head.add(scarf);
       mama.armR.add(held(parasol(), 0)); mama.armL.add(held(fan(), 0, -0.05));
-      const gram = makePerson({ skin: 0x5a3c2a, shirt: 0x26262b, pants: 0x26262b, hair: 0xe2e2e2 }); gram.head.add(topHat()); const beard = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.34, 0.14), mat(0xf2f2f2)); beard.position.set(0, -0.2, 0.3); gram.head.add(beard);
+      const gram = makePerson({ skin: 0x5a3c2a, shirt: 0x26262b, pants: 0x26262b, hair: 0xe2e2e2, beard: 0xf2f2f2, arrugas: true }); gram.head.add(topHat());
       const cane = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.0, 5), mat(0x5a3a22)); cane.position.set(0, -1.2, 0.05); gram.armR.add(cane);
       const bag = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.26, 0.14), mat(0x7a4b23)); bag.position.set(0, -0.92, 0.08); gram.armL.add(bag);
       const esc = makePerson({ skin: 0x7a5238, shirt: 0xffffff, pants: 0xffffff, hair: 0x1a1412, hat: 'gorra', hatColor: 0xe6007e }); const broom = escoba(); esc.armR.add(broom);
@@ -270,10 +271,10 @@ export class Fiestas {
       { p: oy[1], x: 60.9, z: 17.6, ry: -1.4, dance: 'listen', sit: true }] };
     // desfile de tropillas: la yegua madrina con su cencerro adelante, la tropilla de un mismo pelo atrás y el tropillero a caballo cerrando
     const tropa = [];
-    const madrina = horse(0xe2ddd2, 0x8f8a80); const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.18, 8), mat(0xc9a14a)); bell.position.set(0, 0.25, 0.25); madrina.neck.add(bell); tropa.push({ h: madrina, gap: 0 });
+    const madrina = horse(0xe2ddd2, 0x8f8a80); const bell = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.11, 0.18, 8), mat(0xc9a14a)); bell.position.set(0, 0.04, 0.42); madrina.neck.add(bell); tropa.push({ h: madrina, gap: 0 });
     for (let i = 0; i < 6; i++) tropa.push({ h: horse(0xc9955a, 0x3a2414), gap: 1 + i });
-    const montado = horse(0x3b2a1e, 0x1a1412), rider = makePerson({ skin: 0xc58b62, shirt: 0xf2efe8, pants: 0x26262b, hair: 0x1a1412, hat: 'boina', hatColor: 0x1c1c1e, poncho: 0xb0302a });
-    rider.group.position.set(0, -0.38, -0.12); rider.legL.rotation.z = 0.5; rider.legR.rotation.z = -0.5; rider.legL.rotation.x = rider.legR.rotation.x = -0.4; montado.body.add(rider.group); tropa.push({ h: montado, gap: 7.4, rider });
+    const montado = horse(0x3b2a1e, 0x1a1412, 'jinete'), rider = makePerson({ skin: 0xc58b62, shirt: 0xf2efe8, pants: 0x26262b, hair: 0x1a1412, hat: 'boina', hatColor: 0x1c1c1e, poncho: 0xb0302a, jinete: true });
+    rider.group.position.set(0, -0.305, -0.06); rider.armL.rotation.x = -0.8; montado.body.add(rider.group); tropa.push({ h: montado, gap: 7.4, rider });
     tropa.forEach(o => S.root.add(o.h.group));
     S.tropa = { list: tropa, a: 0, rider };
     S.crowd = [];
@@ -507,10 +508,10 @@ export class Fiestas {
     T.list.forEach((o, i) => { const h = o.h, a = T.a - o.gap * step, x = R.x + Math.cos(a) * rr, z = R.z + Math.sin(a) * rr, gy = w.groundAt(x, z), f = t * (trot ? 9 : 5.5) + i * 1.3;
       h.group.position.set(x, gy + (trot ? Math.abs(Math.sin(f)) * 0.08 : 0), z); h.group.rotation.y = -a;
       h.body.rotation.x = Math.sin(f) * (trot ? 0.05 : 0.025); h.legs.forEach((l, j) => { l.rotation.x = Math.sin(f + (j === 0 || j === 3 ? 0 : Math.PI)) * (trot ? 0.45 : 0.32); });
-      h.tail.rotation.x = 0.45 + Math.sin(t * 2.2 + i) * 0.2; h.neck.rotation.x = -0.55 + Math.sin(f) * 0.06; });
+      h.tail.rotation.x = 0.12 + Math.sin(t * 2.2 + i) * 0.2; h.neck.rotation.x = 0.06 + Math.sin(f) * 0.06; });
     T.rider.armR.rotation.x = -2.5 + Math.sin(t * 1.4) * 0.35;   // el tropillero saluda con el brazo en alto
     const clap = Math.sin(t * 9) > 0; S.crowd.forEach((p, i) => { const cheer = trot || Math.sin(t * 0.6 + i) > 0.55; p.armR.rotation.x = cheer ? (clap ? -1.5 : -1.2) : 0; p.armL.rotation.x = cheer ? (clap ? -1.2 : -1.5) : 0; });
-    S.tied.forEach((h, i) => { h.tail.rotation.x = 0.4 + Math.sin(t * 2.3 + i * 2) * 0.35; h.neck.rotation.x = -0.55 + Math.sin(t * 0.8 + i) * 0.1; });
+    S.tied.forEach((h, i) => { h.tail.rotation.x = 0.08 + Math.sin(t * 2.3 + i * 2) * 0.35; h.neck.rotation.x = 0.06 + Math.sin(t * 0.8 + i) * 0.1; });
     S.stalls.forEach((v, i) => { v.armR.rotation.x = Math.sin(t * 1.3 + i * 2) > 0.85 ? -2.4 : 0; });
     // sonido: guitarra del payador, chisporroteo del fogón y gritos del público
     if (A) {
@@ -675,18 +676,10 @@ function guitarra() {
 }
 function neckerchief(c) { const t = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 3), mat(c)); t.rotation.x = Math.PI; t.scale.z = 0.35; t.position.set(0, 1.58, 0.24); return t; }
 // Caballo criollo: cuerpo, cuello, cabeza, patas, cola y recado con pellón
-function horse(c, mane) {
-  const group = new THREE.Group(), body = new THREE.Group(); body.position.y = 1.35; group.add(body); const M1 = mat(c), M2 = mat(mane);
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.68, 1.7), M1); body.add(torso);
-  const neck = new THREE.Group(); neck.position.set(0, 0.3, 0.75); neck.rotation.x = -0.55; body.add(neck);
-  const nk = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.8, 0.36), M1); nk.position.y = 0.38; neck.add(nk);
-  const mn = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.8, 0.12), M2); mn.position.set(0, 0.42, -0.2); neck.add(mn);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.3, 0.68), M1); head.position.set(0, 0.82, 0.22); head.rotation.x = 0.6; neck.add(head);
-  for (const sx of [-0.09, 0.09]) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.14, 4), M1); e.position.set(sx, 1.0, 0.0); neck.add(e); }
-  const legs = []; for (const [lx, lz] of [[-0.2, 0.62], [0.2, 0.62], [-0.2, -0.62], [0.2, -0.62]]) { const l = new THREE.Group(); l.position.set(lx, -0.3, lz); body.add(l); const m = new THREE.Mesh(new THREE.BoxGeometry(0.15, 1.05, 0.16), M1); m.position.y = -0.5; l.add(m); const hoof = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.12, 0.2), M2); hoof.position.y = -1.0; l.add(hoof); legs.push(l); }
-  const tail = new THREE.Group(); tail.position.set(0, 0.2, -0.85); body.add(tail); const tm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.75, 0.12), M2); tm.position.y = -0.36; tail.add(tm);
-  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.62), mat(0xe9dcc0)); saddle.position.set(0, 0.38, -0.05); body.add(saddle);
-  group.traverse(o => { if (o.isMesh) o.castShadow = true; });
+function horse(c, mane, recado = true) {
+  const P = caballoPartes({ pelo: c, crin: mane, recado, matra: 0x2f5a8a, estribos: recado !== 'jinete', riendas: recado === 'jinete' }), group = new THREE.Group(), body = new THREE.Group(); body.position.y = 1.35; group.add(body);
+  const pz = (m, p) => { const g = new THREE.Group(), k = new THREE.Mesh(m.geo(), mGente); k.castShadow = true; g.add(k); g.position.set(p[0], p[1] - 1.35, p[2]); body.add(g); return g; };
+  pz(P.cuerpo, [0, 0, 0]); const neck = pz(P.cuello, CABALLO.cuello), tail = pz(P.cola, CABALLO.cola), legs = P.patas.map((m, i) => pz(m, CABALLO.patas[i]));
   BODY(group, 0.48, { len: 2.4, h: 2.4 });
   return { group, body, neck, legs, tail };
 }

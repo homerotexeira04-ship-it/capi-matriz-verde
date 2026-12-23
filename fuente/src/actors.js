@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { clamp, lerp, damp, angDiff, body as addBody } from './util.js';
 import { POS, CITY_Y } from './terrain.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { gentePartes, mGente, anotar, loft, bola } from './figuras.js';
 
 const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 });
 // Fusiona las mallas hijas directas de un grupo en una sola malla con color por vértice
@@ -25,36 +26,25 @@ const BOX = (a, b, c) => new THREE.BoxGeometry(a, b, c);
 
 export function makePerson(o) {
   const g = new THREE.Group(), s = o.scale || 1;
-  const legL = new THREE.Group(), legR = new THREE.Group(), armL = new THREE.Group(), armR = new THREE.Group();
-  legL.position.set(-0.17, 0.82, 0); legR.position.set(0.17, 0.82, 0); armL.position.set(-0.47, 1.62, 0); armR.position.set(0.47, 1.62, 0);
-  part(BOX(0.25, 0.82, 0.28), o.pants, 0, -0.41, 0, legL); part(BOX(0.25, 0.82, 0.28), o.pants, 0, -0.41, 0, legR);
-  part(BOX(0.27, 0.14, 0.4), 0x2a2420, 0, -0.78, 0.06, legL); part(BOX(0.27, 0.14, 0.4), 0x2a2420, 0, -0.78, 0.06, legR);
-  part(BOX(0.74, 0.86, 0.44), o.shirt, 0, 1.25, 0, g);
-  if (o.jacket) { part(BOX(0.78, 0.88, 0.2), o.jacket, 0, 1.25, -0.14, g); part(BOX(0.24, 0.88, 0.47), o.jacket, -0.27, 1.25, 0, g); part(BOX(0.24, 0.88, 0.47), o.jacket, 0.27, 1.25, 0, g); }
-  if (o.poncho) part(new THREE.ConeGeometry(0.72, 0.95, 4), o.poncho, 0, 1.3, 0, g).rotation.y = Math.PI / 4;
-  part(BOX(0.2, 0.72, 0.22), o.jacket || o.sleeve || o.shirt, 0, -0.34, 0, armL); part(BOX(0.2, 0.72, 0.22), o.jacket || o.sleeve || o.shirt, 0, -0.34, 0, armR);
-  part(BOX(0.17, 0.16, 0.18), o.skin, 0, -0.76, 0, armL); part(BOX(0.17, 0.16, 0.18), o.skin, 0, -0.76, 0, armR);
-  const head = new THREE.Group(); head.position.set(0, 2.02, 0);
-  part(new THREE.IcosahedronGeometry(0.34, 1), o.skin, 0, 0, 0, head);
-  part(BOX(0.07, 0.09, 0.04), 0x20242c, -0.12, 0.04, 0.31, head); part(BOX(0.07, 0.09, 0.04), 0x20242c, 0.12, 0.04, 0.31, head);
-  if (o.hair) { part(BOX(0.62, 0.27, 0.58), o.hair, 0, 0.22, -0.06, head);   // tapa bien la coronilla
-    part(BOX(0.6, 0.5, 0.2), o.hair, 0, -0.02, -0.26, head); }
-  if (o.pony) part(BOX(0.16, 0.5, 0.16), o.hair, 0, -0.25, -0.4, head);
-  if (o.bigote) part(BOX(0.3, 0.07, 0.06), 0xd8d8d8, 0, -0.1, 0.32, head);
-  if (o.beard) { part(BOX(0.5, 0.3, 0.22), o.beard, 0, -0.2, 0.2, head); part(BOX(0.34, 0.34, 0.2), o.beard, 0, -0.44, 0.24, head); part(BOX(0.2, 0.22, 0.14), o.beard, 0, -0.66, 0.28, head); part(BOX(0.3, 0.06, 0.06), o.beard, 0, -0.07, 0.33, head); }   // barba larga
-  if (o.hat === 'ala') { part(new THREE.CylinderGeometry(0.62, 0.64, 0.04, 14), o.hatColor, 0, 0.2, 0, head); part(new THREE.CylinderGeometry(0.3, 0.36, 0.3, 12), o.hatColor, 0, 0.36, 0, head); part(new THREE.CylinderGeometry(0.37, 0.37, 0.06, 12), o.band || 0x5a3a22, 0, 0.25, 0, head); }   // sombrero de ala ancha
-  if (o.hat === 'casco') { part(new THREE.SphereGeometry(0.38, 10, 6, 0, 6.3, 0, Math.PI / 2), o.hatColor, 0, 0.12, 0, head); part(new THREE.CylinderGeometry(0.44, 0.44, 0.05, 10), o.hatColor, 0, 0.13, 0.05, head); }
-  if (o.hat === 'boina') { const bo = part(new THREE.IcosahedronGeometry(0.4, 1), o.hatColor, 0.06, 0.26, 0, head); bo.scale.set(1.1, 0.35, 1.1); }
-  if (o.hat === 'gorra') { part(new THREE.SphereGeometry(0.36, 10, 6, 0, 6.3, 0, Math.PI / 2), o.hatColor, 0, 0.14, 0, head); part(BOX(0.4, 0.05, 0.3), o.hatColor, 0, 0.17, 0.38, head); }
-  if (o.extra === 'tablet') part(BOX(0.36, 0.28, 0.04), 0x4fd6ff, 0.02, -0.72, 0.16, armL);
-  if (o.extra === 'libro') { part(BOX(0.3, 0.38, 0.08), 0x7a2f2f, 0.02, -0.78, 0.14, armL); part(BOX(0.27, 0.35, 0.09), 0xf2ead8, 0.04, -0.78, 0.14, armL); }
-  if (o.extra === 'pincel') { part(new THREE.CylinderGeometry(0.025, 0.025, 0.42, 5), 0xc98a3a, 0, -0.9, 0.14, armR); part(BOX(0.07, 0.12, 0.05), 0x2a2420, 0, -1.12, 0.14, armR); part(BOX(0.34, 0.26, 0.06), 0x6b8f4e, 0.02, -0.78, 0.16, armL); }
-  if (o.extra === 'baston') part(new THREE.CylinderGeometry(0.03, 0.03, 1.05, 5), 0x5a3a22, 0, -0.95, 0.12, armR);   // bastón del abuelo
-  if (o.extra === 'bolsa') { part(BOX(0.34, 0.36, 0.16), o.bag || 0xf2efe6, 0, -0.92, 0.02, armL); part(new THREE.SphereGeometry(0.09, 5, 4), 0x2f7d32, -0.05, -0.68, 0.0, armL); part(new THREE.SphereGeometry(0.07, 5, 4), 0xe5484d, 0.07, -0.7, 0.02, armL); }   // mandados: verduras asomando
-  if (o.extra === 'mate') { part(new THREE.SphereGeometry(0.11, 6, 5), 0x7a4b23, 0, -0.84, 0.06, armR); part(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 4), 0xd8d8d8, 0.03, -0.72, 0.08, armR); part(new THREE.CylinderGeometry(0.08, 0.08, 0.42, 6), 0x9aa3ad, -0.16, -0.36, 0.1, armL); }
-  [g, legL, legR, armL, armR, head].forEach(fuse);
+  const legL = new THREE.Group(), legR = new THREE.Group(), armL = new THREE.Group(), armR = new THREE.Group(), head = new THREE.Group();
+  legL.position.set(-0.17, 0.82, 0); legR.position.set(0.17, 0.82, 0); armL.position.set(-0.47, 1.62, 0); armR.position.set(0.47, 1.62, 0); head.position.set(0, 2.02, 0);
+  const P = gentePartes(o), mL = P.br[0], mR = P.br[1], ci = (r, h, n = 8) => new THREE.CylinderGeometry(r, r, h, n);
+  if (o.extra === 'tablet') { mL.add(BOX(0.36, 0.28, 0.03), 0x23272e, 0.02, -0.76, 0.16); mL.add(BOX(0.32, 0.24, 0.01), 0x4fd6ff, 0.02, -0.76, 0.178); }
+  if (o.extra === 'libro') { mL.add(BOX(0.3, 0.38, 0.08), 0x7a2f2f, 0.02, -0.82, 0.13); mL.add(BOX(0.27, 0.35, 0.09), 0xf2ead8, 0.04, -0.82, 0.13); }
+  if (o.extra === 'pincel') { mR.add(ci(0.016, 0.34, 6), 0xc98a3a, -0.02, -0.92, 0.10).add(ci(0.022, 0.05, 8), 0xc9ced4, -0.02, -1.10, 0.10).add(new THREE.ConeGeometry(0.03, 0.12, 8), 0x2a2420, -0.02, -1.17, 0.10, 1, 1, 0.6, Math.PI); mL.add(BOX(0.34, 0.26, 0.05), 0x6b8f4e, 0.02, -0.80, 0.14).add(BOX(0.30, 0.22, 0.054), 0xf2e6c9, 0.03, -0.80, 0.142); }
+  if (o.extra === 'baston') { mR.add(new THREE.CylinderGeometry(0.024, 0.017, 0.78, 8), 0x5a3a22, 0, -1.19, 0.10).add(new THREE.TorusGeometry(0.06, 0.022, 6, 10, Math.PI), 0x5a3a22, 0, -0.80, 0.04, 1, 1, 1, 0, Math.PI / 2, 0).add(ci(0.022, 0.03), 0x1c1c1e, 0, -1.575, 0.10); }   // bastón del abuelo
+  if (o.extra === 'bolsa') {   // mandados: verduras y pan asomando de una bolsa de tela
+    const bg = new THREE.Color(o.bag || 0xf2efe6); mL.add(loft([[0, -1.30, 0.02, 0.15, 0.085], [0, -1.22, 0.02, 0.175, 0.10], [0, -1.05, 0.02, 0.17, 0.09], [0, -0.94, 0.02, 0.155, 0.075]], { seg: 14, exp: 3.4, cap: [0.05, null] }), bg);
+    for (const z of [-0.05, 0.09]) mL.add(new THREE.TorusGeometry(0.085, 0.011, 5, 12, Math.PI), bg.clone().multiplyScalar(0.8), 0, -0.95, z, 0.8, 1.9, 1);
+    mL.add(new THREE.IcosahedronGeometry(0.085, 1), 0x3d8a3a, -0.07, -0.93, 0.02).add(bola(0.06), 0xe5484d, 0.05, -0.93, 0.05).add(ci(0.032, 0.34, 8), 0xd9a45a, 0.09, -0.87, -0.01, 1, 1, 1, 0.1, 0, -0.35);
+  }
+  if (o.extra === 'mate') { mR.add(loft([[0, -0.90, 0.075, 0.05, 0.05], [0, -0.85, 0.075, 0.088, 0.088], [0, -0.78, 0.075, 0.082, 0.082], [0, -0.735, 0.075, 0.062, 0.062]], { seg: 12, sub: 2, cap: [0.4, 0] }), 0x7a4b23).add(new THREE.TorusGeometry(0.062, 0.012, 5, 12), 0xd8dde3, 0, -0.735, 0.075, 1, 1, 1, Math.PI / 2).add(ci(0.055, 0.01, 10), 0x6f8f35, 0, -0.735, 0.075).add(ci(0.009, 0.24, 5), 0xd8d8d8, 0.025, -0.66, 0.085, 1, 1, 1, 0.1, 0, -0.22);
+    mL.add(loft([[0.13, -0.62, 0.02, 0.075, 0.075], [0.13, -0.24, 0.02, 0.075, 0.075]], { seg: 12, cap: [0.05, 0.1] }), o.termo || 0x2e7d4f).add(ci(0.055, 0.09, 10), 0x1d1f24, 0.13, -0.19, 0.02).add(ci(0.077, 0.03, 12), 0xc9ced4, 0.13, -0.30, 0.02); }
+  const bajo = i => { if (!bajo.L) { const B = gentePartes(Object.assign({}, o, { det: 0 })); bajo.L = [B.cu, ...B.pi, ...B.br, B.ca].map(m => m.geo()); } return bajo.L[i]; }; let nk = 0;   // versión liviana, para cuando se lo ve de lejos
+  for (const [m, gr] of [[P.cu, g], [P.pi[0], legL], [P.pi[1], legR], [P.br[0], armL], [P.br[1], armR], [P.ca, head]]) { const i = nk++, k = new THREE.Mesh(m.geo(), mGente); k.castShadow = true; k.userData.bajo = () => bajo(i); gr.add(k); }
   g.add(legL, legR, armL, armR, head); g.scale.setScalar(s);
   if (!o.noBody) addBody(g, 0.45);
+  anotar(g);
   return { group: g, legL, legR, armL, armR, head, phase: Math.random() * 6 };
 }
 

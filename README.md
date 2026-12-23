@@ -171,6 +171,10 @@ Temas: el viento que afloja, la represa como reserva, las baterías del parque s
 - **Vegetación con volumen:** palmeras de hojas arqueadas, copas con hojas que asoman, ceibos florecidos por toda la copa y naranjos con fruta. De lejos se usa una versión más simple.
 - **Río con reflejos:** el agua refleja la costa, los barcos, el faro y las ventanas prendidas que se ven en pantalla.
 - **Ventanas con marco, cortinas y reflejo en el vidrio.**
+- **Capi con pelo:** de cerca lleva pelo de verdad, en capas finas; de lejos alcanza con la textura. El hocico es de carpincho, los ojos miran y parpadean, abre la boca al hablar y va cambiando de ademán (señala, abre los brazos, se toca el pecho, se encoge de hombros).
+- **Personajes modelados:** cuerpo redondeado, manos con dedos, cara con expresión, peinados, y ropa según quién es: bombacha, botas y pañuelo para la gente de campo, chaqueta y casco para la ingeniera. Parpadean, y el que habla mueve la boca. De lejos se dibuja una versión más simple.
+- **Edificios hechos a partir de fotos:** el Teatro Larrañaga, la Catedral, el Museo del Hombre y la Tecnología y el monumento a Artigas se modelaron mirando fotos de Wikimedia Commons. Son versiones simplificadas: las proporciones y varios detalles no son exactos.
+- **Barrancas:** capas de greda y piedra, piedras en la línea del agua, raíces y matas de pasto.
 - **Ahorro que no se nota:** las piezas que en pantalla medirían menos de 4 píxeles no se dibujan, y las muy chicas no proyectan sombra. Si la PC viene justa, las sombras se rehacen cada 2 o 3 cuadros.
 - **Fluidez sin perder detalle:** si la PC no llega a 30 cuadros por segundo de forma sostenida, el mundo 3D se dibuja con menos puntos y se reconstruye al tamaño de la pantalla siguiendo los bordes (con la idea de AMD FSR 1, licencia MIT). Los textos, los botones, el mapa y las fotos siguen siempre a resolución completa. Baja de a un escalón (87, 77 y 67 %), comprueba que haya servido y, si no, devuelve la definición; cuando sobra tiempo, vuelve a subir. Para probar: `?nitidez=100` (o 87, 77, 67) y `?calidad=2` (o 1, 0). El medidor de cuadros muestra los dos valores.
 

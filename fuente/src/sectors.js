@@ -1,4 +1,6 @@
 // WorldBuilder (sectores): ciudad y rambla, represa, parque eólico, parque solar + baterías, biomasa, red de transmisión y flora.
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { artigasGeo, acompananteGeo, broncear, mBronce, Masa, bola } from './figuras.js';
 import * as THREE from 'three';
 import { clamp, lerp, damp, smooth, noise2, rng, angDiff } from './util.js';
 import { POS, CITY_Y, B0 as B, coastD, channelD, terrainH, RES, DAM_Z, HYDRO_OFF, SOLAR_OFF } from './terrain.js';
@@ -226,28 +228,29 @@ export function buildCity(w) {
 // Monumento a Artigas, en el centro de la Plaza Artigas (la plaza principal de Salto, frente a la catedral)
 function monumentoArtigas(w, cx, cz) {
   const b = w.batch, Y = 2.2;
-  // Monumento a Artigas (Edmundo Prati, 1940): el prócer a caballo sobre un pedestal de granito, el ciudadano y el gaucho
-  // a los lados y palmeras detrás, que representan al pueblo de la Redota marchando hacia el norte. Versión estilizada, mirando al norte.
-  const GR = 0xbcb0a3, GL = 0xd6ccbf, BRZ = 0x5b4a33, BRH = 0x4f4936;
+  // Monumento a Artigas (Edmundo Prati, 1940): el prócer a caballo, con la cabeza descubierta y el sombrero en la mano, sobre un
+  // pedestal de granito rosado con cornisa y relieves de bronce; el ciudadano y el gaucho a los lados y palmeras detrás, que
+  // representan al pueblo de la Redota marchando hacia el norte. Modelado mirando fotos del monumento; mira al norte.
+  const GR = 0xc3a799, GL = 0xd2b9ac, JU = 0xa58b7e;
   b.boxB(cx, Y, cz, 4.8, 0.3, 4.4, GL); b.boxB(cx, Y + 0.3, cz, 3.9, 0.3, 3.6, GL);
-  b.boxB(cx, Y + 0.6, cz, 2.0, 2.5, 3.0, GR); b.boxB(cx, Y + 3.1, cz, 2.3, 0.2, 3.3, GL); b.boxB(cx, Y + 0.6, cz, 2.2, 0.22, 3.2, GL);
+  b.boxB(cx, Y + 0.6, cz, 2.5, 0.2, 3.4, GL); b.boxB(cx, Y + 0.8, cz, 2.3, 0.1, 3.2, GR);
+  b.boxB(cx, Y + 0.9, cz, 2.04, 1.76, 3.0, GR); for (const sx of [-1, 1]) for (const sz of [-1, 1]) b.boxB(cx + sx * 0.92, Y + 0.9, cz + sz * 1.37, 0.32, 1.76, 0.34, GL);   // cuerpo con pilares en las esquinas
+  for (const h of [1.34, 1.78, 2.22]) b.boxB(cx, Y + h, cz, 2.172, 0.018, 3.092, JU);   // juntas de los sillares
+  b.boxB(cx, Y + 2.66, cz, 2.36, 0.09, 3.3, GL); b.boxB(cx, Y + 2.75, cz, 2.62, 0.13, 3.56, GL); b.boxB(cx, Y + 2.88, cz, 2.3, 0.08, 3.24, GR);   // cornisa
+  b.boxB(cx, Y + 2.96, cz, 2.0, 0.2, 2.94, GR); b.boxB(cx, Y + 3.16, cz, 1.8, 0.14, 2.74, GL);
+  const G = [], pon = (g, x, y, z, ry) => { g.rotateY(ry); g.translate(x, y, z); G.push(g); };
+  pon(artigasGeo(), cx, Y + 3.3, cz, Math.PI);
   for (const sx of [-1, 1]) {   // el ciudadano (oeste) y el gaucho (este), de pie sobre sus plintos
-    const px = cx + sx * 1.95; b.boxB(px, Y + 0.6, cz + 0.4, 0.95, 1.0, 0.95, GR); b.boxB(px, Y + 1.6, cz + 0.4, 1.05, 0.1, 1.05, GL);
-    b.boxB(px - 0.11, Y + 1.7, cz + 0.4, 0.16, 0.75, 0.18, BRZ); b.boxB(px + 0.11, Y + 1.7, cz + 0.4, 0.16, 0.75, 0.18, BRZ);
-    b.boxB(px, Y + 2.42, cz + 0.4, 0.46, 0.68, 0.28, BRZ); b.sph(px, Y + 3.28, cz + 0.4, 0.15, BRZ);
-    if (sx > 0) { b.add(new THREE.ConeGeometry(0.4, 0.62, 7), BRZ, px, Y + 2.62, cz + 0.4, 1, 1, 0.8); b.cyl(px, Y + 3.38, cz + 0.4, 0.26, 0.26, 0.04, BRZ, 10); b.cyl(px, Y + 3.42, cz + 0.4, 0.12, 0.15, 0.12, BRZ, 8); }   // gaucho con poncho y sombrero
-    else { b.box(px, Y + 3.44, cz + 0.4, 0.3, 0.06, 0.3, BRZ); b.box(px + 0.3, Y + 2.65, cz + 0.2, 0.1, 0.5, 0.1, BRZ, 0, -0.6); }   // ciudadano con galera y el brazo adelante
+    const px = cx + sx * 1.95; b.boxB(px, Y + 0.6, cz + 0.4, 1.02, 0.14, 1.02, GL); b.boxB(px, Y + 0.74, cz + 0.4, 0.88, 0.8, 0.88, GR); b.boxB(px, Y + 1.54, cz + 0.4, 1.05, 0.16, 1.05, GL);
+    pon(acompananteGeo(sx > 0 ? 'gaucho' : 'ciudadano'), px, Y + 1.7, cz + 0.4, Math.PI);
+    // relieve de bronce en cada costado: óvalo con sol naciente, ramas de laurel y banderas cruzadas
+    const m = new Masa(), B = 0x5a4c36; m.add(new THREE.BoxGeometry(0.05, 1.02, 1.0), B).add(bola(1, 14, 10), B, 0.03, 0, 0, 0.07, 0.32, 0.25).add(new THREE.TorusGeometry(0.31, 0.035, 6, 20), B, 0.04, 0, 0, 1, 1.14, 0.9, 0, Math.PI / 2);
+    for (let k = 0; k < 7; k++) { const a = (k - 3) * 0.28; m.add(new THREE.BoxGeometry(0.03, 0.12, 0.022), B, 0.09, 0.30 + 0.05 * Math.cos(a), Math.sin(a) * 0.17, 1, 1, 1, a); }
+    for (const q of [-1, 1]) for (let k = 0; k < 6; k++) { const a = 0.5 + k * 0.36; m.add(bola(1, 6, 4), B, 0.05, -Math.cos(a) * 0.40, q * Math.sin(a) * 0.37, 0.025, 0.075, 0.035, q * (a - 0.4)); }
+    for (const q of [-1, 1]) m.add(new THREE.CylinderGeometry(0.018, 0.018, 1.15, 6), B, 0.02, 0, 0, 1, 1, 1, q * 0.72);
+    pon(broncear(m.geo()), cx + sx * 1.03, Y + 1.78, cz, sx > 0 ? 0 : Math.PI);
   }
-  { const y = Y + 3.3, z = cz + 0.1, S = new THREE.SphereGeometry(1, 10, 8);   // caballo al paso y jinete
-    b.add(S, BRH, cx, y + 1.3, z, 0.42, 0.47, 1.02);
-    b.boxB(cx - 0.21, y, z + 0.66, 0.17, 1.0, 0.19, BRH); b.boxB(cx + 0.21, y, z + 0.66, 0.17, 1.0, 0.19, BRH); b.boxB(cx + 0.21, y, z - 0.62, 0.17, 1.0, 0.19, BRH);
-    b.box(cx - 0.21, y + 0.98, z - 0.82, 0.16, 0.5, 0.18, BRH, 0, 0.75); b.box(cx - 0.21, y + 0.72, z - 1.02, 0.15, 0.4, 0.16, BRH, 0, -0.35);   // mano levantada: va al paso
-    b.box(cx, y + 1.82, z - 0.98, 0.3, 0.85, 0.42, BRH, 0, -0.62); b.box(cx, y + 2.2, z - 1.0, 0.07, 0.5, 0.32, BRZ, 0, -0.62); b.box(cx, y + 2.16, z - 1.42, 0.24, 0.28, 0.64, BRH, 0, -0.45);
-    b.add(new THREE.ConeGeometry(0.12, 0.85, 6), BRH, cx, y + 1.1, z + 1.08, 1, 1, 1, 2.75, 0, 0);
-    b.box(cx, y + 1.98, z + 0.08, 0.42, 0.62, 0.32, BRZ); b.add(new THREE.ConeGeometry(0.44, 0.85, 8), BRZ, cx, y + 1.88, z + 0.16, 1, 1, 0.82);   // torso y poncho
-    for (const sx of [-1, 1]) { b.box(cx + sx * 0.36, y + 1.55, z - 0.02, 0.13, 0.6, 0.17, BRZ, 0, 0.25); b.box(cx + sx * 0.24, y + 1.98, z - 0.28, 0.1, 0.45, 0.1, BRZ, 0, -1.05); }
-    b.sph(cx, y + 2.45, z + 0.04, 0.15, BRZ); b.box(cx, y + 2.6, z + 0.04, 0.54, 0.08, 0.2, BRZ); b.box(cx, y + 2.66, z + 0.04, 0.22, 0.12, 0.17, BRZ);
-  }
+  { const m = new THREE.Mesh(mergeGeometries(G, false), mBronce); m.castShadow = m.receiveShadow = true; w.scene.add(m); }
   w.addSolid(cx - 2.4, cx + 2.4, cz - 2.2, cz + 2.2, Y + 7);
   plaqueSign(w, 'JOSÉ G. ARTIGAS', cx, Y + 1.95, cz - 1.52, Math.PI, 1.7, 0.36);
   plaqueSign(w, 'PLAZA ARTIGAS', cx, Y + 1.95, cz + 1.52, 0, 1.5, 0.34);

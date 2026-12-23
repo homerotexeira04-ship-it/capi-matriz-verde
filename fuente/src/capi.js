@@ -4,6 +4,9 @@ import { Huellas } from './huellas.js';
 import { clamp, lerp, damp, smooth, angDiff, rng } from './util.js';
 import { B, BND, POS, CITY_Y } from './terrain.js';
 import { canvasTex, Batch } from './world.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { loft, bola, Masa } from './figuras.js';
+import { mPelaje, pelaje, cabezaCapi, cabezaZ, pintar } from './pelaje.js';
 
 const S = { IDLE: 'idle', RUN: 'run', JUMP: 'jump', SWIM: 'swim', INTERACT: 'interact', CELEBRATE: 'celebrate' };
 
@@ -18,25 +21,27 @@ export class Capi {
   }
 
   build(scene) {
-    const fur = canvasTex(64, 64, (g) => {
-      g.fillStyle = '#a56f3e'; g.fillRect(0, 0, 64, 64); const r = rng(3);
-      for (let i = 0; i < 420; i++) { g.fillStyle = r() < 0.5 ? 'rgba(80,45,20,0.28)' : 'rgba(215,160,100,0.25)'; g.fillRect(r() * 64, r() * 64, 1.5, 4 + r() * 6); }
-    }, { repeat: 2 });
+    // pelaje: mechones finos y largos, con raya oscura y clara
+    const fur = canvasTex(256, 256, (g) => {
+      g.fillStyle = '#ab7340'; g.fillRect(0, 0, 256, 256); const r = rng(3); g.lineCap = 'round';
+      for (let i = 0; i < 5200; i++) { const x = r() * 256, y = r() * 256, L = 7 + r() * 14, k = r(); g.strokeStyle = k < 0.42 ? `rgba(72,40,18,${0.14 + r() * 0.2})` : k < 0.9 ? `rgba(206,150,92,${0.12 + r() * 0.2})` : `rgba(240,200,150,${0.12 + r() * 0.16})`; g.lineWidth = 0.8 + r() * 0.9; const dx = (r() - 0.5) * 5; for (const oy of [0, -256]) for (const ox of [0, -256]) { if ((oy && y + L < 256) || (ox && x + 5 < 256)) continue; g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + dx, y + oy + L * 0.5, x + ox + dx * 0.6, y + oy + L); g.stroke(); } }
+    }, { repeat: 2 }); fur.anisotropy = 4;
     const M = (hex, o = {}) => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.8, ...o });
-    const mFur = new THREE.MeshStandardMaterial({ map: fur, roughness: 1 }), mFurD = M(0x7a4a26, { roughness: 1 }), mBelly = M(0xcfa06c, { roughness: 1 });
+    const mFur = new THREE.MeshStandardMaterial({ map: fur, roughness: 1 }), mPiel = new THREE.MeshStandardMaterial({ map: fur, vertexColors: true, roughness: 0.95, bumpMap: fur, bumpScale: 0.6 }), PEL = [], mFurD = M(0x7a4a26, { roughness: 1 }), mBelly = M(0xcfa06c, { roughness: 1 });
     const mDark = M(0x2b1c12), mYellow = M(0xffc420, { roughness: 0.45 }), mVest = M(0x4fc3f7, { roughness: 0.7, side: THREE.DoubleSide });
     this.mats = { helmet: mYellow, vest: mVest };
     const mBand = this.mats.band = M(0xf1ff6b, { emissive: 0xc8d83a, emissiveIntensity: 0.5 }), mSteel = M(0xb6bec7, { metalness: 0.6, roughness: 0.35 }), mPack = M(0x3d4650);
     const add = (geo, m, x, y, z, parent) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; parent.add(o); return o; };
     const root = new THREE.Group(), rig = new THREE.Group(); rig.position.y = 1.0; root.add(rig); this.root = root; this.rig = rig;
     // Torso, chaleco técnico y cinturón (coordenadas relativas al centro del torso)
-    add(new THREE.SphereGeometry(0.62, 16, 12), mFur, 0, 0.02, 0, rig).scale.set(1, 1.12, 0.92);
-    add(new THREE.SphereGeometry(0.5, 12, 10), mBelly, 0, -0.08, 0.3, rig).scale.set(0.82, 0.95, 0.5);
-    this.vestM = add(new THREE.CylinderGeometry(0.645, 0.7, 0.74, 16, 1, true), mVest, 0, 0.14, 0, rig); this.vestM.scale.z = 0.94; this.bands = [];
-    for (const y of [-0.08, 0.3]) { const b = add(new THREE.TorusGeometry(0.69, 0.045, 6, 20), mBand, 0, y, 0, rig); b.rotation.x = Math.PI / 2; b.scale.y = 0.94; this.bands.push(b); }
+    const piel = (geo, f, parent) => { const g = pintar(geo, f), o = add(g, mPiel, 0, 0, 0, parent); PEL.push([g, parent]); return o; };
+    { const g = new THREE.SphereGeometry(0.62, 28, 20); g.scale(1, 1.12, 0.92); g.translate(0, 0.02, 0);
+      piel(g, (x, y, z) => { const v = smooth(0.12, 0.46, z) * (1 - smooth(0.26, 0.5, Math.abs(x))), k = 1 - 0.25 * smooth(-0.3, -0.65, y); return [k * (1 + 0.42 * v), k * (1 + 0.52 * v), k * (1 + 0.72 * v), y > 0.50 || y < -0.36 ? 1 : 0]; }, rig); }   // panza más clara; bajo el chaleco va sin pelo largo
+    this.vestM = add(new THREE.CylinderGeometry(0.645, 0.7, 0.74, 36, 3, true), mVest, 0, 0.14, 0, rig); this.vestM.scale.z = 0.94; this.bands = [];
+    for (const y of [-0.08, 0.3]) { const b = add(new THREE.CylinderGeometry(0.688 - (y + 0.05) * 0.0743, 0.688 - (y - 0.05) * 0.0743, 0.10, 36, 1, true), mBand, 0, y, 0, rig); b.scale.z = 0.94; b.scale.x = b.scale.z / 0.94 * 1.015; b.scale.z *= 1.015; this.bands.push(b); }
     const emb = canvasTex(64, 64, (g) => { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#12325a'; g.beginPath(); g.moveTo(37, 6); g.lineTo(16, 36); g.lineTo(30, 36); g.lineTo(25, 58); g.lineTo(48, 26); g.lineTo(34, 26); g.closePath(); g.fill(); });
-    const em = add(new THREE.CircleGeometry(0.15, 12), new THREE.MeshStandardMaterial({ map: emb, roughness: 0.6 }), -0.3, 0.3, 0.6, rig); em.rotation.y = -0.5; this.emblem = em; this.emb = emb;
-    const belt = add(new THREE.TorusGeometry(0.66, 0.05, 6, 18), mDark, 0, -0.34, 0, rig); belt.rotation.x = Math.PI / 2;
+    const em = add(new THREE.CircleGeometry(0.15, 28), new THREE.MeshStandardMaterial({ map: emb, roughness: 0.6 }), -0.3, 0.112, 0.592, rig); em.rotation.y = -0.47; this.emblem = em; this.emb = emb;
+    const belt = add(new THREE.TorusGeometry(0.66, 0.05, 8, 36), mDark, 0, -0.34, 0, rig); belt.rotation.x = Math.PI / 2;
     add(new THREE.BoxGeometry(0.14, 0.12, 0.08), mYellow, 0, -0.34, 0.63, rig);
     this.beltWrench = add(new THREE.BoxGeometry(0.07, 0.42, 0.07), mSteel, 0.62, -0.52, 0.12, rig);
     // Mochila-batería con barra LED
@@ -47,9 +52,17 @@ export class Capi {
     for (let i = 0; i < 5; i++) { const m = new THREE.MeshStandardMaterial({ color: 0x15201a, emissive: 0x4dffa0, emissiveIntensity: 0 }); this.leds.push(add(new THREE.BoxGeometry(0.36, 0.085, 0.03), m, 0, -0.26 + i * 0.12, -0.18, pack)); this.leds[i].castShadow = false; }
     // Patas y brazos
     const limb = (x, y, z, len, r, hand) => {
-      const g = new THREE.Group(); g.position.set(x, y, z); rig.add(g);
-      add(new THREE.CapsuleGeometry(r, len, 4, 8), mFur, 0, -len / 2 - r * 0.4, 0, g);
-      const e = add(new THREE.SphereGeometry(r * 1.15, 8, 6), mFurD, 0, -len - r * 1.2, hand ? 0 : 0.07, g); if (!hand) e.scale.set(1, 0.6, 1.5);
+      const g = new THREE.Group(); g.position.set(x, y, z); rig.add(g); const yh = -len - r * 1.2, R = r * 1.12, P = [], X = new THREE.Matrix4();
+      // brazo o pata de una pieza, más ancha arriba, y la mano con sus dedos (cuatro adelante, tres atrás) y uñas
+      const br = loft(hand ? [[0, 0.02, 0, r * 0.92, r * 0.95], [0, -len * 0.3, 0, r * 1.12, r * 1.15], [0, -len * 0.72, 0, r * 0.94, r * 0.98], [0, yh + 0.02, 0, r * 0.86, r * 0.92]] : [[0, 0.06, 0, r * 1.05, r * 1.15], [0, -len * 0.4, 0, r * 1.12, r * 1.18], [0, yh + 0.03, 0.01, r * 0.9, r * 1.0]], { seg: 14, sub: 3, cap: [0.7, 0.2] }); P.push(br);
+      const pal = new THREE.SphereGeometry(1, 14, 10); pal.applyMatrix4(X.makeScale(hand ? R * 0.92 : R * 1.02, hand ? R * 0.82 : R * 0.58, hand ? R * 0.9 : R * 1.32)); pal.translate(0, yh, hand ? 0.01 : 0.06); P.push(pal);
+      const nd = hand ? 4 : 3, un = new Masa();
+      for (let i = 0; i < nd; i++) { const u = nd > 3 ? (i - 1.5) / 1.5 : i - 1, dx = u * R * (hand ? 0.58 : 0.62), d = hand ? loft([[dx * 0.8, yh - R * 0.35, 0.03 + R * 0.35, R * 0.26, R * 0.26], [dx, yh - R * 0.75, 0.03 + R * 0.55, R * 0.25, R * 0.25], [dx * 1.05, yh - R * 1.08, 0.02 + R * 0.55, R * 0.19, R * 0.19]], { seg: 8, sub: 2 }) : loft([[dx * 0.8, yh - 0.01, 0.06 + R * 0.75, R * 0.34, R * 0.32], [dx, yh - R * 0.12, 0.06 + R * 1.3, R * 0.30, R * 0.27], [dx * 1.05, yh - R * 0.24, 0.06 + R * 1.62, R * 0.2, R * 0.18]], { seg: 8, sub: 2 }); P.push(d);
+        if (hand) un.add(bola(1, 6, 5), 0x241812, dx * 1.05, yh - R * 1.16, 0.03 + R * 0.66, R * 0.15, R * 0.17, R * 0.13); else un.add(bola(1, 6, 5), 0x241812, dx * 1.06, Math.max(yh - R * 0.24, -0.468), 0.06 + R * 1.76, R * 0.15, R * 0.12, R * 0.2); }
+      let n0 = 0; const cta = q => q.index ? q.index.count : q.attributes.position.count; n0 = cta(P[0]) + cta(P[1]);
+      const G = mergeGeometries(P.map(q => { const w = q.index ? q.toNonIndexed() : q; const p = w.attributes.position; if (!hand) { for (let i = 0; i < p.count; i++) if (p.getY(i) < -0.492) p.setY(i, -0.492); } const uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = Math.atan2(p.getX(i), p.getZ(i)) * 0.32; uv[i * 2 + 1] = p.getY(i) * 1.1; } w.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return w; }), false);
+      const pm = piel(G, (px, py) => { const k = 1 - 0.42 * smooth(yh + (hand ? 0.2 : 0.14), yh, py); return [k, k * 0.97, k * 0.94, py < yh + 0.03 ? 0.18 : 0.62]; }, g);
+      const uñ = add(un.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }), 0, 0, 0, g); uñ.castShadow = false; (this.dedos = this.dedos || []).push({ m: pm, unas: uñ, n0, mano: !!hand, i: PEL.length - 1 });
       return g;
     };
     this.legL = limb(-0.27, -0.5, 0, 0.22, 0.18); this.legR = limb(0.27, -0.5, 0, 0.22, 0.18);
@@ -60,32 +73,53 @@ export class Capi {
     const tb = add(new THREE.BoxGeometry(0.44, 0.32, 0.04), new THREE.MeshStandardMaterial({ color: 0x103040, emissive: 0x4fd6ff, emissiveIntensity: 1.3, transparent: true, opacity: 0.85 }), 0.1, -0.62, 0.22, this.armL); tb.rotation.x = -1.0; this.tablet = tb;
     // Cabeza
     const head = new THREE.Group(); head.position.set(0, 0.86, 0.06); rig.add(head); this.head = head;
-    add(new THREE.SphereGeometry(0.56, 16, 12), mFur, 0, 0, 0, head).scale.set(1, 0.92, 1);
-    const mz = add(new THREE.SphereGeometry(0.42, 14, 10), mFur, 0, -0.11, 0.44, head); mz.scale.set(1.05, 0.8, 1.12);
-    add(new THREE.SphereGeometry(0.12, 10, 8), mDark, 0, 0.02, 0.86, head).scale.set(1.35, 0.7, 0.55);
-    add(new THREE.BoxGeometry(0.2, 0.025, 0.05), mDark, 0, -0.25, 0.85, head);
-    add(new THREE.BoxGeometry(0.055, 0.08, 0.04), M(0xffffff), -0.035, -0.3, 0.85, head); add(new THREE.BoxGeometry(0.055, 0.08, 0.04), M(0xffffff), 0.035, -0.3, 0.85, head);
-    this.eyes = [];
+    piel(cabezaCapi(), (x, y, z) => {   // hocico más oscuro, antifaz claro alrededor del ojo, mentón claro y un rubor en los cachetes
+      const ax = Math.abs(x), h = smooth(0.5, 0.86, z) * smooth(-0.34, -0.1, y), oj = Math.exp(-((ax - 0.40) ** 2 + (y - 0.05) ** 2 + (z - 0.42) ** 2) / 0.03), me = smooth(-0.22, -0.4, y), ru = Math.exp(-((ax - 0.34) ** 2 + (y + 0.13) ** 2 + (z - 0.62) ** 2) / 0.018);
+      const k = 1 - 0.34 * h + 0.22 * oj + 0.18 * me + 0.10 * smooth(0.2, 0.5, y); return [k + 0.20 * ru, k * (1 - 0.03 * h) + 0.04 * ru, k * (1 - 0.06 * h) + 0.10 * ru, Math.max(0.05, 1 - 0.80 * smooth(0.55, 0.84, z) - 0.35 * smooth(0.30, 0.45, y) - 0.95 * smooth(0.6, 1, oj))]; }, head);
+    const cz = cabezaZ, sua = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45 }), F = new Masa(), linea = (P, c) => F.add(loft(P.map(q => [q[0], q[1], cz(q[0], q[1]) + (q[3] || 0.002), q[2], q[2]]), { seg: 6, sub: 3 }), c);
+    // nariz ancha con dos ollares, surco, boca con sonrisa, dientes de roedor y puntitos de los bigotes
+    F.add(bola(1, 16, 12), 0x3a241a, 0, 0.045, 0.835, 0.185, 0.10, 0.062); for (const sx of [-1, 1]) F.add(bola(1, 10, 8), 0x0c0605, sx * 0.082, 0.035, 0.878, 0.040, 0.030, 0.026, 0, sx * 0.35, sx * 0.5).add(bola(1, 8, 6), 0x53382a, sx * 0.075, 0.095, 0.862, 0.055, 0.02, 0.026, 0, 0, -sx * 0.35);
+    linea([[0, -0.04, 0.012], [0, -0.12, 0.011], [0, -0.20, 0.010]], 0x2b1a12);
+    linea([[-0.215, -0.165, 0.006], [-0.17, -0.215, 0.012], [-0.08, -0.232, 0.014], [0, -0.205, 0.013], [0.08, -0.232, 0.014], [0.17, -0.215, 0.012], [0.215, -0.165, 0.006]], 0x2b1a12);
+    for (const sx of [-1, 1]) for (const [px, py] of [[0.19, -0.06], [0.245, -0.03], [0.24, -0.095], [0.30, -0.065], [0.18, -0.125]]) F.add(bola(1, 5, 4), 0x2b1a12, sx * px, py, cz(px, py) + 0.002, 0.0095, 0.0095, 0.006);
+    for (const sx of [-1, 1]) for (const [px, py, dy] of [[0.245, -0.03, 0.10], [0.30, -0.065, 0.0], [0.24, -0.095, -0.09]]) { const z0 = cz(px, py); F.add(loft([[sx * px, py, z0, 0.0045, 0.0045], [sx * (px + 0.14), py + dy * 0.6 + 0.02, z0 + 0.02, 0.0035, 0.0035], [sx * (px + 0.27), py + dy, z0 - 0.03, 0.001, 0.001]], { seg: 4, sub: 3 }), 0x4a382c); }
+    add(F.geo(), sua, 0, 0, 0, head);
+    // mandíbula: se abre al hablar y deja ver la boca, la lengua y los dientes
+    const jaw = this.jaw = new THREE.Group(); jaw.position.set(0, -0.26, 0.28); head.add(jaw);
+    { const g = new THREE.SphereGeometry(1, 20, 14), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 0.235, Math.min(0.028, p.getY(i) * 0.12), p.getZ(i) * 0.27); g.translate(0, -0.075, 0.245); g.computeVertexNormals(); piel(g, (x, y, z) => [1.12, 1.14, 1.18, 0.3], jaw);
+      const J = new Masa(); J.add(bola(1, 12, 8), 0xd9777a, 0, -0.055, 0.30, 0.13, 0.035, 0.18).add(bola(1, 12, 8), 0x6b2320, 0, -0.062, 0.25, 0.20, 0.03, 0.23); for (const sx of [-1, 1]) J.add(new THREE.BoxGeometry(0.048, 0.06, 0.03), 0xf7f1df, sx * 0.027, -0.03, 0.465); add(J.geo(), sua, 0, 0, 0, jaw);
+      const I = new Masa(); I.add(bola(1, 14, 10), 0x4a1614, 0, -0.30, 0.52, 0.205, 0.085, 0.235); for (const sx of [-1, 1]) I.add(loft([[sx * 0.036, -0.225, 0.805, 0.031, 0.016], [sx * 0.036, -0.285, 0.808, 0.032, 0.015], [sx * 0.035, -0.325, 0.80, 0.027, 0.010]], { seg: 8, exp: 3.5, cap: [0, 0.2] }), 0xfffaf0); add(I.geo(), sua, 0, 0, 0, head); }
+    // ojos: globo con iris y pupila que mira, brillo fijo, reborde y párpados que se cierran
+    const ojT = canvasTex(256, 128, (g) => { g.fillStyle = '#21140d'; g.fillRect(0, 0, 256, 128); const X = 64, Y = 64; const rd = g.createRadialGradient(X, Y, 4, X, Y, 46); rd.addColorStop(0, '#0a0503'); rd.addColorStop(0.44, '#0a0503'); rd.addColorStop(0.5, '#5a3010'); rd.addColorStop(0.72, '#9a5a22'); rd.addColorStop(0.92, '#5a3212'); rd.addColorStop(1, '#1a0e08'); g.fillStyle = rd; g.beginPath(); g.ellipse(X, Y, 46, 46, 0, 0, 7); g.fill();
+      const r = rng(8); for (let i = 0; i < 70; i++) { const a = r() * 6.283, r0 = 23 + r() * 4, r1 = 34 + r() * 9; g.strokeStyle = r() < 0.5 ? 'rgba(220,150,80,.35)' : 'rgba(50,24,8,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); g.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); g.stroke(); } });
+    this.eyes = []; this.lids = []; const mOjo = new THREE.MeshStandardMaterial({ map: ojT, roughness: 0.07, metalness: 0.0 }), mGl = new THREE.MeshBasicMaterial({ color: 0xffffff }), mPar = M(0x855530, { roughness: 0.9 });
     for (const sx of [-1, 1]) {
-      const e = add(new THREE.SphereGeometry(0.095, 10, 8), M(0x120c08, { roughness: 0.2 }), sx * 0.38, 0.04, 0.42, head); this.eyes.push(e);
-      add(new THREE.SphereGeometry(0.032, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), sx * 0.4, 0.085, 0.495, head);
-      add(new THREE.SphereGeometry(0.06, 8, 6), M(0xe8b59a, { roughness: 1 }), sx * 0.3, -0.12, 0.72, head).scale.set(1.3, 0.6, 0.6);
+      const eg = new THREE.Group(); eg.position.set(sx * 0.392, 0.055, 0.405); eg.rotation.set(-0.04, sx * 0.60, 0); head.add(eg);
+      const e = add(new THREE.SphereGeometry(0.108, 20, 14), mOjo, 0, 0, 0, eg); this.eyes.push(e); e.castShadow = false;   // el centro de la textura (u = 0,25) mira hacia +z
+      const br = add(new THREE.SphereGeometry(0.026, 8, 6), mGl, -0.030, 0.042, 0.096, eg); br.scale.set(0.86, 1.0, 0.3); const b2 = add(new THREE.SphereGeometry(0.011, 6, 5), mGl, 0.034, -0.030, 0.102, eg); b2.scale.z = 0.3; br.castShadow = b2.castShadow = false;
+      const up = add(new THREE.SphereGeometry(0.1235, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), mPar, 0, 0, 0, eg), lo = add(new THREE.SphereGeometry(0.1225, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), mPar, 0, 0, 0, eg); up.castShadow = lo.castShadow = false; this.lids.push([up, lo]);
     }
     this.ears = [];
     for (const sx of [-1, 1]) {
       const eg = new THREE.Group(); eg.position.set(sx * 0.47, 0.44, -0.1); head.add(eg); this.ears.push(eg);
-      add(new THREE.SphereGeometry(0.14, 8, 8), mFurD, 0, 0.06, 0, eg).scale.set(0.7, 1, 0.9); add(new THREE.SphereGeometry(0.08, 6, 6), M(0xd99a84), sx * 0.04, 0.06, 0.05, eg).scale.set(0.5, 0.9, 0.6);
+      { const g = new THREE.SphereGeometry(0.15, 16, 12), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = Math.max(0, z) / 0.15; p.setXYZ(i, x * 0.86 * (1 - 0.18 * smooth(0.05, 0.15, y)), y * 1.02, z * 0.55 - f * f * 0.14 * Math.max(0, 1 - (x * x + y * y) / 0.0125)); } g.translate(0, 0.075, 0); g.computeVertexNormals(); piel(g, (x, y, z) => [0.78, 0.74, 0.70, z > 0.02 ? 0.1 : 0.45], eg); }   // pabellón con su hueco
+      add(new THREE.SphereGeometry(0.085, 10, 8), M(0xb9745c), 0, 0.075, 0.004, eg).scale.set(0.82, 1.02, 0.22); eg.rotation.y = sx * 0.45;
       const rim = add(new THREE.TorusGeometry(0.15, 0.035, 5, 10), mYellow, sx * 0.44, 0.42, -0.1, head); rim.rotation.y = Math.PI / 2; rim.rotation.x = sx * 0.4; (this.rims = this.rims || []).push(rim);
     }
     // Casco con dos aberturas para las orejas
     const helm = new THREE.Group(); helm.position.set(0, 0.2, -0.04); helm.rotation.x = -0.3; head.add(helm); this.helm = helm;   // echado hacia atrás para que se vean los ojos
-    add(new THREE.SphereGeometry(0.58, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mYellow, 0, 0.03, 0, helm).scale.set(1.0, 0.72, 1.04);
-    add(new THREE.CylinderGeometry(0.61, 0.63, 0.06, 18), mYellow, 0, 0.04, 0, helm); add(new THREE.BoxGeometry(0.44, 0.05, 0.16), mYellow, 0, 0.04, 0.62, helm);
-    add(new THREE.BoxGeometry(0.12, 0.07, 0.9), mYellow, 0, 0.45, 0, helm);
+    // casquete liso con tres nervios, ala fina y visera curva
+    const LA = P => new THREE.LatheGeometry(P.map(q => new THREE.Vector2(q[0], q[1])), 36);
+    add(LA([[0.595, 0.035], [0.60, 0.06], [0.585, 0.13], [0.545, 0.24], [0.455, 0.36], [0.31, 0.435], [0.15, 0.468], [0.001, 0.475]]), mYellow, 0, 0, 0, helm).scale.set(1, 1, 1.03);
+    add(LA([[0.57, 0.015], [0.655, 0.01], [0.668, 0.025], [0.655, 0.045], [0.59, 0.06]]), mYellow, 0, 0, 0, helm);
+    add(new THREE.CylinderGeometry(0.585, 0.575, 0.02, 36), mYellow, 0, 0.032, 0, helm);
+    { const v = new THREE.CylinderGeometry(0.60, 0.60, 0.03, 24, 1, false, -0.72, 1.44), q = v.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i); q.setXYZ(i, x, q.getY(i) - x * x * 0.14 - Math.max(0, z) * 0.10, z * 0.98); } v.computeVertexNormals(); add(v, mYellow, 0, 0.075, 0.185, helm); }
+    const ner = [-1, 0, 1].map(k => { const P = []; for (let i = 0; i <= 14; i++) { const a = -1.12 + 2.24 * i / 14; P.push(new THREE.Vector3(k * 0.17, 0.02 + 0.462 * Math.cos(a) ** 0.72 * (1 - Math.abs(k) * 0.045), Math.sin(a) * 0.60)); } const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 22, 0.028, 6, false); return g; });
+    for (const g of ner) add(g, mYellow, 0, 0, 0, helm);
     this.lamp = add(new THREE.BoxGeometry(0.16, 0.1, 0.06), new THREE.MeshStandardMaterial({ color: 0xe8fbff, emissive: 0x9ff0ff, emissiveIntensity: 0.6 }), 0, 0.2, 0.57, helm);
     this.wrench.visible = false; this.tablet.visible = false;
     this.helmetParts = [...helm.children];
-    this.furM = mFur; this.buildKits(M);
+    this.furM = mFur; this.buildKits(M); this.PEL = PEL;
     // Capa 1 + estarcido: permite dibujar la silueta de Capi cuando queda detrás de un edificio
     root.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.renderOrder = 3; const m = o.material; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.AlwaysStencilFunc; m.stencilZPass = THREE.ReplaceStencilOp; } });
     root.position.copy(this.pos); scene.add(root);
@@ -106,10 +140,12 @@ export class Capi {
     root.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || seen.has(m)) return; seen.add(m);
       m.onBeforeCompile = sh => { sh.uniforms.uRim = this.rimU.uRim; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(1.0, 0.93, 0.78) * uRim * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);'); };
       m.customProgramCacheKey = () => 'capiRim'; });
+    const mP = this.mPel = mPelaje(fur, this.rimU.uRim); mP.stencilWrite = true; mP.stencilRef = 1; mP.stencilFunc = THREE.AlwaysStencilFunc; mP.stencilZPass = THREE.ReplaceStencilOp;
+    this.pelos = PEL.map(([g, pa]) => { const m = pelaje(g, mP); pa.add(m); return m; }); for (const D of this.dedos) D.pelo = this.pelos[D.i]; this.applyKit();
   }
   // Atuendos del vestuario: cada uno trae piezas propias, no sólo colores
   buildKits(M) {
-    const VCm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, flatShading: true });
+    const VCm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
     const K = this.kits = {}, P = { rig: this.rig, head: this.head, helm: this.helm, armL: this.armL, armR: this.armR, legL: this.legL, legR: this.legR };
     const kit = (name, flags = {}) => { const k = K[name] = Object.assign({ parts: [], b: {} }, flags); return k; };
     const bat = (k, part) => k.b[part] || (k.b[part] = new Batch());
@@ -207,7 +243,7 @@ export class Capi {
     done(k, ['head']);
     // ---- Chofer: gorra de chofer, cuello de camisa, corbata, bolsillos y charreteras ----
     k = kit('chofer', { noHelmet: true, noBands: true, noEmblem: true }); const hc = bat(k, 'head'), cap = 0x1f2f4f;
-    hc.cyl(0, 0.44, -0.04, 0.6, 0.5, 0.28, cap, 16, -0.12, 0, 0); hc.cyl(0, 0.585, -0.06, 0.61, 0.61, 0.04, cap, 16, -0.12, 0, 0);
+    hc.cyl(0, 0.44, -0.04, 0.6, 0.5, 0.28, cap, 36, -0.12, 0, 0); hc.cyl(0, 0.585, -0.06, 0.61, 0.61, 0.04, cap, 36, -0.12, 0, 0);
     hc.add(new THREE.TorusGeometry(0.51, 0.04, 4, 20), 0x2a9d8f, 0, 0.36, -0.03, 1, 1, 1, Math.PI / 2 - 0.12, 0, 0, 0);
     hc.add(new THREE.CylinderGeometry(0.4, 0.42, 0.03, 14, 1, false, -Math.PI / 2, Math.PI), 0x111111, 0, 0.33, 0.36, 1, 1, 0.75, 0.35, 0, 0, 0);
     hc.box(0, 0.47, 0.5, 0.14, 0.1, 0.03, 0xffd23f, 0, -0.12);
@@ -230,7 +266,7 @@ export class Capi {
     done(k);
     // ---- Viajero: piluso con el Sol de Mayo (está en las dos banderas), cámara de fotos y parches de Uruguay y Argentina ----
     k = kit('viajero', { noHelmet: true }); const hv = bat(k, 'head'), cel = 0x75aadb, sol = 0xfcd116;
-    hv.cyl(0, 0.36, -0.04, 0.44, 0.6, 0.36, 0xfbfbf8, 16); hv.cyl(0, 0.37, -0.04, 0.605, 0.615, 0.1, cel, 16); hv.cyl(0, 0.3, -0.04, 0.6, 0.86, 0.07, 0xf2f2ee, 18);
+    hv.cyl(0, 0.36, -0.04, 0.44, 0.6, 0.36, 0xfbfbf8, 36); hv.cyl(0, 0.37, -0.04, 0.605, 0.615, 0.1, cel, 36); hv.cyl(0, 0.3, -0.04, 0.6, 0.86, 0.07, 0xf2f2ee, 36);
     hv.cyl(0, 0.42, 0.57, 0.07, 0.07, 0.03, sol, 10, Math.PI / 2, 0, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; hv.box(Math.cos(a) * 0.1, 0.42 + Math.sin(a) * 0.1, 0.575, 0.07, 0.022, 0.015, sol, 0, 0, a); }
     b = bat(k, 'rig');
     b.box(0.05, 0.22, 0.62, 0.05, 0.95, 0.025, 0x2b2d33, 0, -0.12, 0.62);                       // correa cruzada
@@ -238,8 +274,8 @@ export class Capi {
     for (const [y, c1, c2] of [[0.34, cel, 0xffffff], [0.16, 0xffffff, 0x0038a8]]) { b.box(0.3, y + 0.035, 0.625, 0.15, 0.035, 0.02, c1, 0.4, -0.2); b.box(0.3, y, 0.63, 0.15, 0.035, 0.02, c2, 0.4, -0.2); b.box(0.3, y - 0.035, 0.625, 0.15, 0.035, 0.02, c1, 0.4, -0.2); }
     done(k, ['head']);
     // ---- Arqueólogo: sombrero de ala ancha, pañuelo, chaleco con bolsillos, pincel y libreta ----
-    k = kit('arqueologo', { noHelmet: true }); const ha = bat(k, 'head'), kh = 0xc9b07a;
-    ha.cyl(0, 0.34, -0.04, 0.95, 0.95, 0.05, kh, 18); ha.cyl(0, 0.5, -0.04, 0.46, 0.55, 0.36, kh, 14); ha.cyl(0, 0.4, -0.04, 0.56, 0.56, 0.09, 0x5a3a22, 14);
+    k = kit('arqueologo', { noHelmet: true, noEmblem: true }); const ha = bat(k, 'head'), kh = 0xc9b07a;
+    ha.cyl(0, 0.34, -0.04, 0.95, 0.95, 0.05, kh, 36); ha.cyl(0, 0.5, -0.04, 0.46, 0.55, 0.36, kh, 36); ha.cyl(0, 0.4, -0.04, 0.56, 0.56, 0.09, 0x5a3a22, 36);
     b = bat(k, 'rig');
     for (const sx of [-1, 1]) { b.box(sx * 0.27, 0.2, 0.61, 0.18, 0.16, 0.05, 0x9c835a, sx * 0.4); b.box(sx * 0.27, 0.27, 0.635, 0.19, 0.04, 0.02, 0x7d6a48, sx * 0.4); }
     b.add(new THREE.ConeGeometry(0.2, 0.3, 3), 0x2a9d8f, 0, 0.42, 0.56, 1, 1, 0.4, Math.PI, 0, 0, 0);   // pañuelo
@@ -248,7 +284,7 @@ export class Capi {
     done(k, ['head']);
     // ---- Explorador de la selva: sombrero de paja, pañuelo rojo y morral ----
     k = kit('selva', { noHelmet: true }); const hsv = bat(k, 'head'), paja = 0xe8d9a8;
-    hsv.cyl(0, 0.34, -0.04, 1.0, 1.0, 0.05, paja, 18); hsv.cyl(0, 0.48, -0.04, 0.48, 0.55, 0.3, paja, 14); hsv.cyl(0, 0.4, -0.04, 0.56, 0.56, 0.08, 0xd62828, 14);
+    hsv.cyl(0, 0.34, -0.04, 1.0, 1.0, 0.05, paja, 36); hsv.cyl(0, 0.48, -0.04, 0.48, 0.55, 0.3, paja, 36); hsv.cyl(0, 0.4, -0.04, 0.56, 0.56, 0.08, 0xd62828, 36);
     b = bat(k, 'rig');
     b.add(new THREE.ConeGeometry(0.24, 0.34, 3), 0xd62828, 0, 0.42, 0.56, 1, 1, 0.4, Math.PI, 0, 0, 0);
     b.box(0.05, 0.22, 0.62, 0.05, 0.95, 0.025, 0x7a5a32, 0, -0.12, -0.62); b.box(0.36, -0.12, 0.62, 0.32, 0.3, 0.16, 0x9a7a4a, -0.4); b.box(0.36, -0.01, 0.66, 0.33, 0.08, 0.12, 0x7a5a32, -0.4);
@@ -413,6 +449,9 @@ export class Capi {
     const helmetOff = k.noHelmet && !hat;
     for (const m of this.helmetParts) m.visible = !helmetOff; for (const r of this.rims) r.visible = !helmetOff;
     this.vestM.visible = !k.noVest; for (const b of this.bands) b.visible = !k.noVest && !k.noBands; this.emblem.visible = !k.noVest && !k.noEmblem;
+    // con botas o guantes puestos, los dedos quedan adentro (y el pelo de esa parte también)
+    const bota = ['hidro', 'cowboy', 'voltio', 'hidrogeno'].includes(this.kitKey), guante = ['biomasa', 'liniero', 'hidrogeno'].includes(this.kitKey);
+    for (const D of this.dedos) { if (!D.pelo) break; const tapa = D.mano ? guante : bota; for (const g of [D.m.geometry, D.pelo.geometry]) g.setDrawRange(0, tapa ? D.n0 : Infinity); D.unas.visible = !tapa; D.pelo.scale.setScalar(tapa ? 0.001 : 1); }
     for (const a of [this.armL, this.armR]) a.scale.set(k.muscle ? 1.35 : 1, k.muscle ? 1.1 : 1, k.muscle ? 1.35 : 1);
   }
   // gestos que elige el jugador (botón Gestos o tecla X): se cortan apenas Capi se mueve
@@ -575,7 +614,14 @@ export class Capi {
     } else if (this.dancing) {   // baile de candombe en la ceremonia final
       const s2 = Math.sin(t * 6.1), s3 = Math.sin(t * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.5; legR = -s3 * 0.5; headX = -0.15 + Math.sin(t * 12.2) * 0.06; spin = Math.sin(t * 1.5) * 0.5;
     } else if (this.talking) {   // discurso: gesticula con los brazos y asiente
-      armR = -1.25 + Math.sin(t * 4.6) * 0.55; armRz = -0.35; armL = -0.45 + Math.sin(t * 2.9 + 1) * 0.3; armLz = 0.3; headX = Math.sin(t * 6.5) * 0.07 - 0.05; roll = Math.sin(t * 1.7) * 0.04; sy = 1 + Math.sin(t * 9) * 0.012;
+      // va cambiando de ademán: abre los brazos, señala, se toca el pecho, marca con la mano, se encoge de hombros
+      const H = this.habla = this.habla || { k: 0, t: 0, d: 1.6 }; H.t += dt; if (H.t > H.d) { H.t = 0; H.d = 1.3 + Math.random() * 1.3; H.k = (H.k + 1 + Math.floor(Math.random() * 4)) % 5; }
+      const co = Math.sin(t * 7.2) * 0.14, a = H.t, en = smooth(0, 0.3, a); headX = Math.sin(t * 5.3) * 0.05 - 0.05; sy = 1 + Math.sin(t * 7.2) * 0.010; roll = Math.sin(t * 1.7) * 0.035; headY = Math.sin(t * 0.9) * 0.10;
+      if (H.k === 0) { armL = -0.95 + co; armR = -0.95 - co; armLz = 0.62; armRz = -0.62; headX -= 0.04; }
+      else if (H.k === 1) { armR = -1.65 + co * 0.8; armRz = -0.10; armL = -0.25; armLz = 0.34; tilt = 0.05; headX += 0.05; }
+      else if (H.k === 2) { armL = -1.18 + co * 0.35; armLz = -0.62; armR = -0.35 + co; armRz = -0.42; headX += 0.08 * en; roll += 0.05; }
+      else if (H.k === 3) { armR = -2.0 + Math.sin(t * 7.2) * 0.38; armRz = -0.30; armL = -0.4; armLz = 0.45; headX += Math.sin(t * 7.2) * 0.04; }
+      else { const u = smooth(0, 0.25, a) * (1 - smooth(H.d - 0.35, H.d, a)); armL = -0.75 * u; armR = -0.75 * u; armLz = 0.3 + 0.75 * u; armRz = -0.3 - 0.75 * u; lift = 0.05 * u; headY = 0.22 * u; roll += 0.09 * u; }
     } else {
       sy = 1 + Math.sin(t * 2.2) * 0.018; headX = Math.sin(t * 0.7) * 0.04;
       // ratos de espera: un mate, un saludo, una estirada o mirar alrededor
@@ -619,8 +665,16 @@ export class Capi {
     // Orejas móviles y parpadeo
     const ew = Math.sin(t * 9) * (Math.sin(t * 0.9) > 0.75 ? 0.35 : 0.04) + (st === S.RUN ? Math.sin(this.phase * 2) * 0.12 : 0);
     this.ears[0].rotation.z = 0.25 + ew; this.ears[1].rotation.z = -0.25 - ew;
-    this.blink -= dt; const bl = this.blink < 0.12 ? 0.12 : 1; if (this.blink < 0) this.blink = 2 + Math.random() * 3;
-    this.eyes[0].scale.y = bl; this.eyes[1].scale.y = bl;
+    // párpados: parpadeo rápido, ojos achinados de contento, caídos al bostezar; la mirada salta de a poco
+    this.blink -= dt; if (this.blink < 0) this.blink = Math.random() < 0.18 ? 0.34 : 2 + Math.random() * 3; const bl = this.blink < 0.15 ? Math.sin(this.blink / 0.15 * Math.PI) : 0;
+    const feliz = st === S.CELEBRATE || this.dancing || (this.gest && this.gest.k !== 'aplauso') ? 1 : this.talking ? 0.12 : 0, sue = this.idleAct === 'bostezo' ? smooth(0.2, 0.8, this.idleA) * (1 - smooth(1.9, 2.4, this.idleA)) : this.flinch > 0 ? 1 : 0;
+    j.feliz = damp(j.feliz || 0, feliz, 8, dt); j.sue = damp(j.sue || 0, sue, 10, dt); const cierra = Math.max(bl, j.sue * 0.9);
+    for (const [up, lo] of this.lids) { up.rotation.x = lerp(-0.62 + 0.10 * j.feliz, 0.92, cierra); lo.rotation.x = Math.PI + lerp(0.80, 0.18, Math.max(j.feliz * 0.62, cierra * 0.7)); }
+    const G = this.mira = this.mira || { x: 0, y: 0, t: 0 }; if ((G.t -= dt) < 0) { G.t = 0.7 + Math.random() * 2.2; const q = Math.random() < 0.45; G.x = q ? 0 : (Math.random() - 0.5) * 0.5; G.y = q ? 0 : (Math.random() - 0.5) * 0.22; }
+    j.mx = damp(j.mx || 0, G.x + (headY - j.headY) * 0.5, 22, dt); j.my = damp(j.my || 0, G.y, 22, dt); for (const e of this.eyes) { e.rotation.y = j.mx; e.rotation.x = j.my; }
+    // boca: sílabas al hablar, bostezo grande y sonrisa abierta al festejar
+    const sil = this.talking ? Math.max(0, 0.30 * Math.sin(t * 16.5) + 0.22 * Math.sin(t * 10.3 + 1) + 0.14) * (Math.sin(t * 2.3) > -0.82 ? 1 : 0.1) : 0; j.boca = damp(j.boca || 0, Math.max(sil * 0.85, j.sue * (this.idleAct === 'bostezo' ? 0.62 : 0), j.feliz > 0.5 && feliz === 1 ? 0.26 : 0), 26, dt); this.jaw.rotation.x = j.boca;
+    if (this.mPel) this.mPel.userData.u.uViento.value = t;
     // atuendos con partes móviles: el molinito del casco y la capa del Guardián
     const spd = Math.hypot(this.vel.x, this.vel.z);
     if (this.kitKey === 'eolico' && this.kitRotor) this.kitRotor.rotation.z -= dt * (5 + spd * 2.5);

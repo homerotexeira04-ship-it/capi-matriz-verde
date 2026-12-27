@@ -7,8 +7,11 @@ import { retrato } from './retratos.js';
 const $ = id => document.getElementById(id);
 import { vozId } from './vozid.js';
 import { VOCES } from './voces-lista.js';
+import { dicho } from './dichos.js';
 // Las voces grabadas de los personajes suenan solas (si el sonido del juego está prendido)
 const VOZ_AUTO = true;
+// Además de las que conoce el juego, valen las de voces/lista.js: alcanza con copiar la carpeta «voces» nueva, sin rearmar nada
+const tiene = id => VOCES.has(id) || (Array.isArray(window.CAPI_VOCES) && (tiene.s || (tiene.s = new Set(window.CAPI_VOCES))).has(id));
 export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', noelia: 'Noelia, de la lancha solar', tito: 'Tito, pescador de Constitución', zulma: 'Zulma, de las Termas del Arapey', ramon: 'Ramón, maestro de Belén', nilda: 'Nilda, de Federación', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', pascual: 'Don Pascual, viñatero', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
 // Un dato corto por zona para el cartel de «lugar nuevo» (los mismos datos que ya cuenta el juego en el mapa y en los carteles)
 const ZDATO = {
@@ -380,7 +383,7 @@ export class UI {
   vozBtn() { const b = $('dVoz'); if (b) b.classList.toggle('hidden', !this.voz() && !(VOCES.size && !VOZ_AUTO)); }
   // Voz grabada del personaje (siempre la misma, en cualquier computadora). Si la frase no tiene audio grabado,
   // solo se lee con la voz de la computadora cuando el visitante apretó «Leer».
-  grabada(who, text) { const id = vozId(who, text); return VOCES.has(id) ? id : null; }
+  grabada(who, text) { const id = vozId(who, dicho(who, text)); return tiene(id) ? id : null; }
   sonar(id) {
     this.callar(); if (this.g.audio.muted) return false;
     try { const a = this._aud || (this._aud = new Audio()); a.src = 'voces/' + id + '.mp3'; a.volume = 1; a.onended = a.onerror = () => { if (this._audId === id) this.speaking = false; }; this._audId = id; this.speaking = true; const p = a.play(); if (p && p.catch) p.catch(() => { this.speaking = false; }); return true; } catch (e) { this.speaking = false; return false; }

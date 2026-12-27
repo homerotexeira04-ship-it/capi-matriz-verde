@@ -980,6 +980,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   }
   function tag(src, onerr) { var s = d.createElement('script'); s.src = src; s.onerror = onerr; d.body.appendChild(s); }
   function plain() { tag('game.js', fail); }
+  tag('voces/lista.js', function () {});   // qué frases tienen voz grabada
   if (location.protocol === 'file:' || !window.fetch || !window.Blob || !window.URL || !URL.createObjectURL) { plain(); return; }
   show(0, 'Descargando el juego…');
   fetch('game.js').then(function (r) {

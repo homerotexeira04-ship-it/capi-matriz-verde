@@ -35,17 +35,22 @@ computadora y sin internet.
      hechas quedan marcadas "voz vieja" y se rehacen en la próxima tanda,
      para que no queden dos voces distintas en el mismo personaje.
 
-5. MANDARME LOS AUDIOS
-   - "Descargar audios (.zip)" junta las frases listas en voces-capi.zip.
-   - Mandame ese zip: yo recorto los silencios, emparejo el volumen, los
-     paso a MP3 liviano y los meto en el juego, el kiosco y la página.
-   - Se puede mandar de a partes: lo que ya está en el juego no se pierde.
+5. CUANDO TERMINA
+   - El generador recorta los silencios, empareja el volumen y arma los MP3
+     finales a medida que graba. Arriba dice cuántas voces van y cuánto falta.
+   - Cuando aparece "¡Listo!", apretá "Descargar la carpeta «voces» (.zip)".
+   - Descomprimí el zip y copiá la carpeta "voces" dentro de la carpeta del
+     juego (donde está index.html), encima de la que hay. Nada más: el juego
+     lee la lista nueva y las voces suenan solas, también sin internet.
+   - Se puede hacer a mitad de camino: lo que falte se ve escrito, sin voz.
 
 Notas
-- Las frases que el juego arma en el momento (con números o nombres que
-  cambian) no se pueden grabar de antemano: esas se muestran escritas, sin
-  voz, salvo que el visitante apriete "Leer".
-- Si cambio un texto del juego, esa frase pide audio nuevo: te paso un
-  generador actualizado y genera solo lo que falta.
+- Si dejás la página abierta con "seguir solo" marcado, espera a que vuelva
+  la cuota del día y continúa sin que toques nada.
+- Las frases con números que cambian (tiempos, porcentajes) muestran el dato
+  exacto en pantalla y la voz dice una versión fija (src/dichos.js).
+- Si cambio un texto del juego, esa frase pide audio nuevo y el generador
+  hace solo lo que falta.
+- El MP3 se arma con lamejs (LGPL-3.0), que va aparte en lame.min.js.
 - Revisá los términos de uso de Gemini antes de exhibir el juego en el
   museo (aistudio.google.com).

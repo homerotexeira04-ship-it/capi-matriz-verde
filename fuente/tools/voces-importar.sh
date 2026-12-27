@@ -1,13 +1,15 @@
 #!/bin/bash
 # Mete en el juego los audios que salen del generador de voces.
 # Uso: tools/voces-importar.sh voces-capi.zip
-# Cada WAV se recorta (silencios del principio y del final), se empareja el volumen y se pasa a MP3 mono liviano.
+# El generador ya entrega los MP3 finales (lista.js y hechas.json las rehace build.mjs). Si el zip trae WAV viejos,
+# cada uno se recorta (silencios del principio y del final), se empareja el volumen y se pasa a MP3 mono liviano.
 set -e
 zip="$1"; [ -f "$zip" ] || { echo "falta el zip"; exit 1; }
 tmp=$(mktemp -d); unzip -q -o "$zip" -d "$tmp"
 mkdir -p voces/audio
-n=0; for w in "$tmp"/voces/*.wav; do
-  id=$(basename "$w" .wav)
+n=0; for m in "$tmp"/voces/*.mp3; do [ -f "$m" ] || continue; id=$(basename "$m" .mp3); [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || continue; cp "$m" voces/audio/; n=$((n+1)); done
+for w in "$tmp"/voces/*.wav; do
+  [ -f "$w" ] || continue; id=$(basename "$w" .wav)
   [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || { echo "nombre raro, lo salteo: $id"; continue; }
   # dos pasos: recortar silencios y después emparejar volumen (juntos en un solo filtro ffmpeg se traba)
   ffmpeg -nostdin -hide_banner -loglevel error -y -i "$w" \

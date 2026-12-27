@@ -26,6 +26,8 @@ button.main{background:var(--sun);color:#0f2140;border-color:var(--sun)}button:d
 #log{font-size:13px;color:var(--mut);white-space:pre-wrap;max-height:120px;overflow:auto;margin-top:8px}
 .note{font-size:13px;color:var(--mut);line-height:1.45}
 a{color:var(--sun)}
+#tot{flex:1 1 100%;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}#tot b{font-size:17px}#tot .bar{width:100%;height:12px;border-radius:6px}#tot small{grid-column:1/-1;color:var(--mut);font-size:13.5px}
+#tot.fin{background:#12432f;border:2px solid var(--ok);border-radius:12px;padding:10px 14px}#tot.fin b{color:var(--ok)}
 </style>
 </head>
 <body>
@@ -35,7 +37,9 @@ a{color:var(--sun)}
   <label><input id="rec" type="checkbox"> recordar en esta computadora</label></div>
   <div class="row"><label>Modelo <select id="model"><option>gemini-3.8-flash-tts</option><option>gemini-3.8-flash-lite-tts</option><option>gemini-3.1-flash-tts-preview</option><option>gemini-2.5-flash-preview-tts</option></select></label>
   <label>Espera entre frases <input id="gap" type="number" min="1" max="120" value="7" style="width:64px"> s</label></div>
-  <div class="row"><button id="all" class="main">Generar todo lo que falta</button><button id="stop" disabled>Pausar</button><button id="zip">Descargar audios (.zip)</button></div>
+  <div class="row"><button id="all" class="main">Generar todo lo que falta</button><button id="stop" disabled>Pausar</button><button id="zip">Descargar la carpeta «voces» (.zip)</button>
+  <label title="Cuando Google corta por el límite del día, espera a que vuelva la cuota y sigue. La página tiene que quedar abierta."><input id="solo" type="checkbox" checked> seguir solo cuando vuelva la cuota</label></div>
+  <div id="tot"></div>
 </header>
 <main>
   <section class="pane">
@@ -48,6 +52,7 @@ a{color:var(--sun)}
     <div id="log"></div>
   </section>
 </main>
+<script src="lame.min.js"></script>
 <script>
 const GUION = /*GUION*/[];
 const REPARTO = /*REPARTO*/{};
@@ -62,8 +67,40 @@ const como = w => (cast[w].como + ' ' + cast._base).trim();
 const firma = w => cast[w].voz + '|' + como(w);   // si cambia la voz o la descripción, las frases de ese personaje quedan «viejas»
 let db; const idb = new Promise((ok, no) => { const r = indexedDB.open('capi-voces', 1); r.onupgradeneeded = () => r.result.createObjectStore('a', { keyPath: 'id' }); r.onsuccess = () => ok(db = r.result); r.onerror = () => no(r.error); });
 const tx = (m, f) => idb.then(d => new Promise((ok, no) => { const t = d.transaction('a', m), s = t.objectStore('a'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
-const have = new Map();   // id -> firma
-async function loadHave() { const all = await tx('readonly', s => s.getAll()); for (const a of all) have.set(a.id, a.f); }
+const have = new Map(), prontas = new Set();   // id -> firma · frases que ya tienen el MP3 final armado
+const MV = 1;   // versión del armado del MP3: si cambia, se rehacen solos desde el audio original
+async function loadHave() { const d = await idb; await new Promise((ok, no) => { const q = d.transaction('a').objectStore('a').openCursor(); q.onerror = () => no(q.error); q.onsuccess = () => { const c = q.result; if (!c) return ok(); have.set(c.value.id, c.value.f); if (c.value.mp3 && c.value.mv === MV) prontas.add(c.value.id); c.continue(); }; }); }
+// ---- El audio final, igual al del juego: sin silencios de más, volumen parejo (-16 LUFS, norma BS.1770), MP3 mono de 48 kbps ----
+async function finalMp3(blob) {
+  const sr = 24000, ab = await new OfflineAudioContext(1, 1, sr).decodeAudioData((await blob.arrayBuffer()).slice(0)), x = ab.getChannelData(0), W = 240, n = Math.floor(x.length / W);
+  let a = -1, b = -1; for (let i = 0; i < n; i++) { let e = 0; for (let k = i * W; k < (i + 1) * W; k++) e += x[k] * x[k]; if (Math.sqrt(e / W) > 0.0032) { if (a < 0) a = i; b = i; } }
+  if (a < 0) throw new Error('el audio vino mudo');
+  const y = x.slice(Math.max(0, a * W - sr * 0.05), Math.min(x.length, (b + 1) * W + sr * 0.15));
+  // volumen percibido: filtro K a 48 kHz, bloques de 400 ms y los dos umbrales de la norma
+  const off = new OfflineAudioContext(1, Math.max(1, y.length * 2), 48000), bf = off.createBuffer(1, y.length, sr); bf.copyToChannel(y, 0); const src = off.createBufferSource(); src.buffer = bf;
+  const f1 = off.createIIRFilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, 0.73248077421585]), f2 = off.createIIRFilter([1, -2, 1], [1, -1.99004745483398, 0.99007225036621]);
+  src.connect(f1).connect(f2).connect(off.destination); src.start(); const k = (await off.startRendering()).getChannelData(0), B = Math.min(19200, k.length), P = 4800, ms = [];
+  for (let o = 0; o + B <= k.length; o += P) { let e = 0; for (let i = o; i < o + B; i++) e += k[i] * k[i]; ms.push(e / B); }
+  const L = m => -0.691 + 10 * Math.log10(m), media = v => v.reduce((s, m) => s + m, 0) / Math.max(1, v.length); let g = ms.filter(m => m > 0 && L(m) > -70); const rel = L(media(g)) - 10; g = g.filter(m => L(m) > rel);
+  const gan = Math.pow(10, Math.min(24, -16 - L(media(g))) / 20), T = 0.82, N = y.length, look = 120, env = new Float32Array(N);
+  // limitador: baja un instante los picos en vez de recortarlos
+  for (let i = 0; i < N; i++) { const v = Math.abs(y[i] * gan); env[i] = v > T ? T / v : 1; }
+  let m = 1; const red = new Float32Array(N); for (let i = N - 1; i >= 0; i--) { m = Math.min(env[i], m + (1 - m) / look); red[i] = m; } m = 1; for (let i = 0; i < N; i++) { m = Math.min(red[i], m + (1 - m) / 1400); red[i] = m; }
+  const pcm = new Int16Array(N); for (let i = 0; i < N; i++) pcm[i] = Math.max(-1, Math.min(1, y[i] * gan * red[i])) * 32767;
+  const enc = new lamejs.Mp3Encoder(1, sr, 48), out = []; for (let o = 0; o < N; o += 1152) { const q = enc.encodeBuffer(pcm.subarray(o, o + 1152)); if (q.length) out.push(new Uint8Array(q)); } const z = enc.flush(); if (z.length) out.push(new Uint8Array(z));
+  return { mp3: new Blob(out, { type: 'audio/mpeg' }), dur: N / sr };
+}
+let armando = false;
+async function armar() {   // va armando los MP3 que faltan, de a uno, para que al terminar esté todo pronto
+  if (armando) return; armando = true;
+  try { for (const l of GUION) { if (have.get(l.id) !== firma(l.who) || prontas.has(l.id)) continue;
+    const a = await tx('readonly', s => s.get(l.id)); if (!a) continue; const f = await finalMp3(a.blob); const b = await tx('readonly', s => s.get(l.id)); if (!b || b.t !== a.t) continue;
+    b.mp3 = f.mp3; b.mv = MV; b.dur = f.dur; await tx('readwrite', s => s.put(b)); prontas.add(l.id); drawTot(); await new Promise(q => setTimeout(q, 0)); } }
+  catch (e) { log('No pude armar un MP3: ' + e.message); } armando = false; drawTot();
+}
+// Ritmo de lectura: si una frase larga sale demasiado rápida o lenta, casi seguro falta o sobra texto
+const ritmoMal = (l, dur) => l.text.length >= 40 && (l.text.length / dur < 7 || l.text.length / dur > 27);
+const durDe = async blob => { const ab = await new OfflineAudioContext(1, 1, 24000).decodeAudioData((await blob.arrayBuffer()).slice(0)); return ab.duration; };
 let enJuego = new Set();   // frases que ya tienen audio dentro del juego (voces/hechas.json): no se vuelven a pedir
 const estado = l => have.has(l.id) ? (have.get(l.id) === firma(l.who) ? 'ok' : 'old') : enJuego.has(l.id) ? 'ok' : 'no';
 // ---- pedido a Gemini ----
@@ -96,7 +133,7 @@ async function pedirTexto(texto, estilo, voz) {
   }
   throw new Error(last || 'No se pudo generar.');
 }
-async function generar(l) { const blob = await pedir(l); const f = firma(l.who); await tx('readwrite', s => s.put({ id: l.id, who: l.who, f, blob, t: Date.now() })); have.set(l.id, f); return blob; }
+async function generar(l, estricto) { const blob = await pedir(l); if (estricto) { const d = await durDe(blob); if (ritmoMal(l, d)) return null; } const f = firma(l.who); await tx('readwrite', s => s.put({ id: l.id, who: l.who, f, blob, t: Date.now() })); have.set(l.id, f); prontas.delete(l.id); armar(); return blob; }
 // ---- Tandas: varias frases del mismo personaje en un solo pedido (el nivel gratuito permite pocos pedidos por día) ----
 // Gemini lee las frases seguidas con un silencio largo entre una y otra; después se corta el audio en esos silencios.
 const PAUSA = ' Son varias frases sueltas, una por renglón: leelas en orden, con la misma voz y el mismo tono, y entre una frase y la siguiente hacé un silencio largo, de unos dos segundos. No digas números ni nada que no esté escrito.';
@@ -128,8 +165,9 @@ async function cortar(blob, ls) {
 }
 async function generarTanda(ls) {
   const w = ls[0].who, blob = await pedirTexto(ls.map(l => l.text.replace(/\s*\n\s*/g, ' ')).join('\n\n'), como(w) + PAUSA, cast[w].voz), r = await cortar(blob, ls);
-  if (!r.ok) return r;
-  const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); }
+  if (!r.ok) return r; const mal = ls.findIndex((l, i) => ritmoMal(l, r.segs[i].dur)); if (mal >= 0) return { ok: false, why: `la frase ${mal + 1} salió con un ritmo raro` };
+  const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); prontas.delete(ls[i].id); }
+  armar();
   return { ok: true };
 }
 const TANDA_MAX = 1100, TANDA_N = 8;   // alrededor de un minuto de audio por pedido: en tandas más largas Gemini acorta las pausas y el corte falla
@@ -141,7 +179,14 @@ let playing; async function play(id) { const b = await audio(id); if (!b) return
 // ---- interfaz ----
 let sel = Object.keys(cast).filter(k => k[0] !== '_' && GUION.some(l => l.who === k))[0];
 const quien = () => Object.keys(cast).filter(k => k[0] !== '_' && GUION.some(l => l.who === k)).sort((a, b) => GUION.filter(l => l.who === b).length - GUION.filter(l => l.who === a).length);
+const POR_DIA = 10;   // pedidos gratis por día, aproximado
+function drawTot() {
+  const ok = GUION.filter(l => estado(l) === 'ok').length, n = GUION.length, falta = n - ok, ped = falta ? tandas(quien().flatMap(w => GUION.filter(l => l.who === w)).filter(l => estado(l) !== 'ok')).length : 0, arm = GUION.filter(l => have.get(l.id) === firma(l.who) && !prontas.has(l.id)).length, fin = !falta && !arm;
+  $('tot').className = fin ? 'fin' : ''; $('zip').className = fin ? 'main' : '';
+  $('tot').innerHTML = `<b>${fin ? '¡Listo! Las ' + n + ' voces están prontas' : ok + ' de ' + n + ' voces'}</b><span class="bar"><i style="width:${100 * ok / n}%"></i></span><small>${fin ? 'Apretá «Descargar la carpeta voces» y copiala dentro de la carpeta del juego: las voces suenan solas, sin ningún otro paso.' : falta ? `Faltan ${falta} frases: unos ${ped} pedidos, alrededor de ${Math.ceil(ped / POR_DIA)} día${ped > POR_DIA ? 's' : ''} de cuota gratis.` + (vuelve ? ` Sigo solo a las ${new Date(vuelve).toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })} si dejás esta página abierta.` : '') : ''}${arm ? ` Preparando ${arm} audio${arm > 1 ? 's' : ''} para el juego…` : ''}</small>`;
+}
 function drawCast() {
+  drawTot();
   $('cast').innerHTML = quien().map(w => { const ls = GUION.filter(l => l.who === w), ok = ls.filter(l => estado(l) === 'ok').length;
     return `<div class="who${w === sel ? ' sel' : ''}" data-w="${w}"><span><b>${NOMBRE[w] || w}</b><br><small>${cast[w].voz} · ${ls.length} frases</small></span><span class="bar" title="${ok} de ${ls.length} listas"><i style="width:${100 * ok / ls.length}%"></i></span></div>`; }).join('');
 }
@@ -164,24 +209,27 @@ function saveCast() { const diff = {}; for (const k in cast) if (k[0] !== '_' &&
 $('cast').onclick = e => { const d = e.target.closest('.who'); if (!d) return; sel = d.dataset.w; drawCast(); drawDet(); };
 async function uno(l) { try { log('Generando: ' + l.text.slice(0, 60) + '…'); await generar(l); drawCast(); drawDet(); play(l.id); } catch (e) { log((e instanceof Cuota ? 'Límite de Google: ' : 'Error: ') + e.message); } }
 let parar = false, corriendo = false;
+let reloj = 0, vuelve = 0;
+function esperar(min) { clearTimeout(reloj); vuelve = 0; if (!$('solo').checked) return; vuelve = Date.now() + min * 60000; const mirar = () => { if (!vuelve) return; if (Date.now() >= vuelve) { vuelve = 0; $('all').click(); } else reloj = setTimeout(mirar, 30000); }; mirar(); drawTot(); }
+$('solo').onchange = () => { if (!$('solo').checked) { vuelve = 0; clearTimeout(reloj); drawTot(); } };
 async function lote(ls) {
-  if (corriendo) return; corriendo = true; parar = false; $('stop').disabled = false; $('all').disabled = true;
+  if (corriendo) return; vuelve = 0; clearTimeout(reloj); corriendo = true; parar = false; $('stop').disabled = false; $('all').disabled = true;
   const cola = tandas(ls.filter(l => estado(l) !== 'ok')); let hechas = 0, pedidos = 0; const total = cola.reduce((s, t) => s + t.length, 0);
   log(`Hay ${total} frases para generar, en ${cola.length} pedidos.`);
   while (cola.length && !parar) {
     const t = cola.shift(), w = NOMBRE[t[0].who] || t[0].who;
     try { pedidos++;
-      if (t.length === 1) { await generar(t[0]); hechas++; log(`Lista: ${w} (1 frase). Van ${hechas} de ${total}.`); }
+      if (t.length === 1) { if (await generar(t[0], !t[0].otra)) { hechas++; log(`Lista: ${w} (1 frase). Van ${hechas} de ${total}.`); } else { t[0].otra = true; cola.push(t); log(`Una frase de ${w} salió con un ritmo raro: la vuelvo a pedir.`); } }
       else { const r = await generarTanda(t); if (r.ok) { hechas += t.length; log(`Listas: ${w} (${t.length} frases de una vez). Van ${hechas} de ${total}.`); } else { log(`No pude separar las frases de ${w}: ${r.why}. Lo divido en dos y lo vuelvo a pedir.`); const h = Math.ceil(t.length / 2); cola.unshift(t.slice(0, h), t.slice(h)); } }
       drawCast(); if (t[0].who === sel) drawDet();
     } catch (e) {
-      if (e instanceof Cuota) { cola.unshift(t); pedidos--; if (e.dia) { const m = /retry in ((\d+)h)?(\d+)m/.exec(e.message); log('Se terminó la cuota gratuita de hoy' + (m ? ` (vuelve en ${m[2] || 0} h ${m[3]} min)` : '') + `. Lo hecho queda guardado: faltan ${total - hechas} frases.`); break; }
+      if (e instanceof Cuota) { cola.unshift(t); pedidos--; if (e.dia) { const m = /retry in ((\d+)h)?(\d+)m/.exec(e.message); log('Se terminó la cuota gratuita de hoy' + (m ? ` (vuelve en ${m[2] || 0} h ${m[3]} min)` : '') + `. Lo hecho queda guardado: faltan ${total - hechas} frases.`); esperar(m ? (+(m[2] || 0) * 60 + +m[3] + 3) : 60); break; }
         const s = Math.max(20, e.wait || 40); log(`Google pide esperar ${Math.round(s)} s (límite por minuto)…`); await new Promise(r => setTimeout(r, s * 1000)); continue; }
       log('Error con ' + w + ': ' + e.message); if (/API key|clave|PERMISSION|401|403/i.test(e.message)) break;
     }
     await new Promise(r => setTimeout(r, Math.max(1, +$('gap').value || 7) * 1000));
   }
-  corriendo = false; $('stop').disabled = true; $('all').disabled = false; log(parar ? 'Pausado.' : 'Terminó la tanda.');
+  corriendo = false; $('stop').disabled = true; $('all').disabled = false; log(parar ? 'Pausado.' : 'Terminó la tanda.'); drawTot();
 }
 $('all').onclick = () => lote(quien().flatMap(w => GUION.filter(l => l.who === w)));
 $('stop').onclick = () => { parar = true; };
@@ -215,16 +263,29 @@ async function zip(files) { const parts = [], dir = []; let off = 0; const enc =
     parts.push(h.buffer, n, data); const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, n.length, true); c.setUint32(42, off, true); dir.push(c.buffer, n); off += 30 + n.length + data.length; }
   const size = dir.reduce((s, x) => s + (x.byteLength || x.length), 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
   return new Blob([...parts, ...dir, e.buffer], { type: 'application/zip' }); }
-$('zip').onclick = async () => { const all = await tx('readonly', s => s.getAll()); const ok = all.filter(a => { const l = GUION.find(q => q.id === a.id); return l && a.f === firma(l.who); });
-  if (!ok.length) return log('Todavía no hay audios listos.');
-  const files = []; for (const a of ok) files.push(['voces/' + a.id + '.wav', new Uint8Array(await a.blob.arrayBuffer())]);
-  const usado = { _base: cast._base }; for (const k of quien()) usado[k] = cast[k]; files.push(['voces/reparto-usado.json', new TextEncoder().encode(JSON.stringify(usado, null, 1))]);
-  const b = await zip(files), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'voces-capi.zip'; a.click(); log(`Zip con ${ok.length} audios listo (${(b.size / 1048576).toFixed(1)} MB). Mandámelo y lo meto en el juego.`); };
+// La carpeta «voces» completa y final: se copia dentro de la carpeta del juego y no hay que tocar nada más.
+$('zip').onclick = async () => {
+  $('zip').disabled = true;
+  try {
+    await armar(); while (armando) await new Promise(r => setTimeout(r, 300));
+    const files = [], ids = []; let deJuego = 0, sinBajar = 0;
+    for (const l of GUION) {
+      if (have.get(l.id) === firma(l.who) && prontas.has(l.id)) { const a = await tx('readonly', s => s.get(l.id)); files.push(['voces/' + l.id + '.mp3', new Uint8Array(await a.mp3.arrayBuffer())]); ids.push(l.id); }
+      else if (enJuego.has(l.id)) { const q = await fetch(l.id + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); ids.push(l.id); if (q) { files.push(['voces/' + l.id + '.mp3', new Uint8Array(q)]); deJuego++; } else sinBajar++; }
+    }
+    if (!files.length) return log('Todavía no hay audios listos.');
+    ids.sort(); const T = t => new TextEncoder().encode(t), usado = { _base: cast._base }; for (const k of quien()) usado[k] = cast[k];
+    files.push(['voces/lista.js', T('window.CAPI_VOCES=' + JSON.stringify(ids) + ';\n')], ['voces/hechas.json', T(JSON.stringify(ids))], ['voces/reparto-usado.json', T(JSON.stringify(usado, null, 1))]);
+    const b = await zip(files), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'voces-capi.zip'; a.click();
+    log(`Carpeta «voces» lista: ${ids.length} de ${GUION.length} frases (${(b.size / 1048576).toFixed(1)} MB).` + (sinBajar ? ` Ojo: ${sinBajar} ya están en el juego y no pude leerlas desde acá; copiá la carpeta encima de la que hay, sin borrarla.` : ''));
+  } catch (e) { log('No pude armar el zip: ' + e.message); } finally { $('zip').disabled = false; }
+};
 // ---- arranque ----
 const k0 = LS('capi-voz-key'); if (k0) { $('key').value = k0; $('rec').checked = true; }
 $('key').onchange = $('rec').onchange = () => LS('capi-voz-key', $('rec').checked ? $('key').value.trim() : null);
 const m0 = LS('capi-voz-model'); if (m0) $('model').value = m0; $('model').onchange = () => LS('capi-voz-model', $('model').value);
-fetch('hechas.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { enJuego = new Set(a); }).then(loadHave).then(() => { drawCast(); drawDet(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${[...have.keys()].length} audios guardados en esta computadora y ${enJuego.size} dentro del juego.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => 0);   // que el navegador no borre los audios si falta lugar
+fetch('hechas.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { enJuego = new Set(a); }).then(loadHave).then(() => { drawCast(); drawDet(); armar(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${[...have.keys()].length} audios guardados en esta computadora y ${enJuego.size} dentro del juego.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
 </script>
 </body>
 </html>

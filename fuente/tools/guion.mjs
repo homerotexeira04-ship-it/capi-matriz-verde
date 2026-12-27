@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const NM = path.resolve(process.env.ACORN_DIR || (fs.existsSync('node_modules/acorn') ? 'node_modules' : '/tmp/voz/node_modules'));
 const acorn = require(path.join(NM, 'acorn')), walk = require(path.join(NM, 'acorn-walk'));
 import { vozId } from '../src/vozid.js';
+import { DICHOS } from '../src/dichos.js';
 
 const SRC = 'src', files = fs.readdirSync(SRC).filter(f => /^[a-z].*\.js$/.test(f));
 // quiénes hablan: claves de NAMES + las que se agregan en otros módulos
@@ -78,7 +79,21 @@ for (const P of Object.values(tabla('preguntas.js', 'PREG'))) { T(P.who, `¡Exac
 for (const D of tabla('sgrande.js', 'DILEMAS')) for (const o of D.o || []) for (const [who, t] of o[3] || []) T(who, t, 'sgrande.js:164');
 for (const D of tabla('lago.js', 'DECIDE')) for (const o of D.o) T('valeria', o[3], 'lago.js:80');
 for (const P of Object.values(tabla('lago.js', 'PLACAS'))) for (const t of P.t) T('placa2', t, 'lago.js:60');
-const norte = l => /^lago\.js/.test(l.src) ? 1 : 0;   // las del norte van al final: primero se terminan las que ya estaban en marcha
+// Lo que faltaba para que ninguna frase quede sin voz (regalos de las fiestas, vitrinas, despedidas y frases con números)
+const Z = (who, text) => add(who, text, 'zz-final (tabla)');
+for (const [who, , t] of DICHOS) Z(who, t);
+for (const A of Object.values(tabla('fiestas.js', 'ACCS'))) Z(A.npc, A.gift);
+for (const f of tabla('arqueo.js', 'FINDS')) Z('guia', `${f.name}: ${f.t[0]}`);
+for (const f of tabla('campo.js', 'FAUNA')) Z('guia', `${f.name}: ${f.fact}`);
+for (const r of Object.values(tabla('vitrinas.js', 'RECUERDO'))) Z('guia', `${r.name}: ${r.fact}`);
+for (const t of ['Hallazgos arqueológicos', 'Fauna en fotos', 'Recuerdos de la Gira']) Z('guia', `¡La vitrina «${t}» quedó completa!`);
+for (const P of Object.values(tabla('viajes.js', 'GENTE'))) for (const t of ['¡Gracias por la visita, Capi! Ya tenés el sello en el pasaporte.', 'Seguí con lo que charlamos, Capi: te marqué el camino con las flechas amarillas.']) Z(P.id, t);
+for (const who of Object.keys(tabla('social.js', 'FAV'))) Z(who, 'Primero terminá el favor que ya empezaste, y después volvé por acá.');
+for (const t of ['Anotado. Con el lago más bajo, el agua cae desde menos altura y cada turbina rinde menos.', 'Cada vez hay menos agua para turbinar. Andá por la que falta, que tenemos que decidir qué hacer.', 'Es una bajante grande, Capi. En 2023 pasó algo así: el agua dio apenas el 28 % de la electricidad del país, lo más bajo en dos décadas.']) Z('valeria', t);
+for (const [a, b] of [['ROJO', 'radiación altamente perjudicial: buscá la sombra, gorro y protector'], ['AMARILLO', 'radiación potencialmente perjudicial: cuidate igual'], ['VERDE', 'radiación no perjudicial']]) Z('capi', `Ahora la punta de la sombra cae en el ${a}: ${b}.`);
+// control: los textos copiados acá a mano tienen que seguir estando tal cual en el código del juego
+{ const todo = files.map(f => fs.readFileSync(path.join(SRC, f), 'utf8')).join('\n'); for (const t of ['Anotado. Con el lago más bajo', 'Es una bajante grande, Capi. En 2023 pasó algo así: el agua dio apenas el 28 % de', 'radiación altamente perjudicial: buscá la sombra, gorro y protector', 'Primero terminá el favor que ya empezaste, y después volvé por acá.', 'te marqué el camino con las flechas amarillas.', "title: 'Fauna en fotos'"]) if (!todo.includes(t)) throw new Error('cambió en el juego: ' + t); }
+const norte = l => /^zz/.test(l.src) ? 2 : /^lago\.js/.test(l.src) ? 1 : 0;   // las del norte van al final: primero se terminan las que ya estaban en marcha
 const list = [...out.values()].sort((a, b) => norte(a) - norte(b) || a.who.localeCompare(b.who) || a.src.localeCompare(b.src, undefined, { numeric: true }));
 fs.mkdirSync('voces', { recursive: true });
 fs.writeFileSync('voces/guion.json', JSON.stringify(list, null, 1));

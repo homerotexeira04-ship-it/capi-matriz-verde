@@ -1977,7 +1977,7 @@
   "id": "quiroga-1i2yuz21uxv",
   "who": "quiroga",
   "text": "La casa de la familia de Horacio Quiroga es museo y centro cultural, y Monumento Histórico Nacional.",
-  "src": "ui.js:36"
+  "src": "ui.js:37"
  },
  {
   "id": "rosa-e67k0yhrzc",
@@ -2715,19 +2715,19 @@
   "id": "capi-b7uwmeu0vk",
   "who": "capi",
   "text": "Nada de esto me lo llevo: le saco una foto y queda donde está. Voy a contarle a Nilda.",
-  "src": "lago.js:119"
+  "src": "lago.js:130"
  },
  {
   "id": "capi-1klmi2fudv3",
   "who": "capi",
   "text": "Están las baldosas del patio, los escalones de la escuela, el aljibe y los troncos de la vereda. Todo en su lugar.",
-  "src": "lago.js:125"
+  "src": "lago.js:136"
  },
  {
   "id": "capi-18wbowv1kx4",
   "who": "capi",
   "text": "Entonces una matriz variada es como una familia grande: cuando uno está cansado, los otros dan una mano.",
-  "src": "lago.js:154"
+  "src": "lago.js:165"
  },
  {
   "id": "nilda-1lzgzb11da9",
@@ -2793,31 +2793,31 @@
   "id": "nilda-1ylqkkkxgys",
   "who": "nilda",
   "text": "Vení, mirá. Hace años que no la veía así.",
-  "src": "lago.js:124"
+  "src": "lago.js:135"
  },
  {
   "id": "nilda-1n089u93msa",
   "who": "nilda",
   "text": "Esas líneas son mis calles. Yo nací ahí, a dos cuadras de la plaza. Casi el 70 % de la ciudad quedó abajo del agua en 1979.",
-  "src": "lago.js:124"
+  "src": "lago.js:135"
  },
  {
   "id": "nilda-3g6cvu1iih",
   "who": "nilda",
   "text": "Bajá por la playa y caminala vos, que a mí me da no sé qué. Hay cuatro lugares que quiero que me cuentes cómo están.",
-  "src": "lago.js:124"
+  "src": "lago.js:135"
  },
  {
   "id": "nilda-4ffeq0woeg",
   "who": "nilda",
   "text": "Gracias, Capi. ¿Sabés qué? La sequía es mala para todos. Pero cada vez que baja el agua, yo vuelvo un ratito a casa.",
-  "src": "lago.js:125"
+  "src": "lago.js:136"
  },
  {
   "id": "nilda-ptoya88g31",
   "who": "nilda",
   "text": "¿Sentís? Viento del norte y olor a tierra mojada. ¡Va a llover!",
-  "src": "lago.js:125"
+  "src": "lago.js:136"
  },
  {
   "id": "noelia-val2cxxblp",
@@ -2859,37 +2859,37 @@
   "id": "noelia-1r542hg9203",
   "who": "noelia",
   "text": "¡Capi, qué bueno que viniste! Hace meses que casi no llueve en la cuenca y el lago está bajando todos los días.",
-  "src": "lago.js:123"
+  "src": "lago.js:134"
  },
  {
   "id": "noelia-1xuruso18it",
   "who": "noelia",
   "text": "Hay tres reglas clavadas en el agua: en Constitución, en la isla y en Belén. Necesito que las leas, así le pasamos los datos a Valeria.",
-  "src": "lago.js:123"
+  "src": "lago.js:134"
  },
  {
   "id": "noelia-tqomkr1p1v",
   "who": "noelia",
   "text": "Llevate la lancha: se maneja como caminás, y anda con sol. Está en la punta del muelle.",
-  "src": "lago.js:123"
+  "src": "lago.js:134"
  },
  {
   "id": "noelia-10xslt1166p",
   "who": "noelia",
   "text": "Mirá: el lago baja unos cinco metros y aparecen las calles de la vieja Federación. Con menos agua, la represa también genera menos: fijate en el panel de la red.",
-  "src": "lago.js:131"
+  "src": "lago.js:142"
  },
  {
   "id": "noelia-p5sx7qwa51",
   "who": "noelia",
   "text": "Llovió en la cuenca, el lago sube y las calles vuelven a dormir abajo del agua.",
-  "src": "lago.js:131"
+  "src": "lago.js:142"
  },
  {
   "id": "noelia-1ltozffwq0g",
   "who": "noelia",
   "text": "¡Llueve en la cuenca! El lago ya está subiendo y las calles vuelven a dormir abajo del agua.",
-  "src": "lago.js:151"
+  "src": "lago.js:162"
  },
  {
   "id": "placa2-t63iyr1o3q",
@@ -3129,43 +3129,43 @@
   "id": "valeria-1yi977y1ljw",
   "who": "valeria",
   "text": "Encima la planta de biomasa está parada por mantenimiento. Hay que tomar tres decisiones para que la ciudad no se quede corta. Te escucho.",
-  "src": "lago.js:143"
+  "src": "lago.js:154"
  },
  {
   "id": "valeria-24hzw8cllr",
   "who": "valeria",
   "text": "Decidiste como operador de verdad: la red aguanta con lo nuestro y el agua queda para la noche.",
-  "src": "lago.js:147"
+  "src": "lago.js:158"
  },
  {
   "id": "valeria-1pkitvwe9yy",
   "who": "valeria",
   "text": "La red aguanta. Un poco más justa de lo que me gusta, pero aguanta.",
-  "src": "lago.js:147"
+  "src": "lago.js:158"
  },
  {
   "id": "valeria-4ail551ai1",
   "who": "valeria",
   "text": "La ciudad tiene luz, pero hubo que quemar bastante combustible. La próxima, probá con lo renovable primero.",
-  "src": "lago.js:147"
+  "src": "lago.js:158"
  },
  {
   "id": "valeria-g5wmnk1vdv",
   "who": "valeria",
   "text": "Che, me avisan de la otra orilla que el lago está tan bajo que asoman las calles de la vieja Federación. Andá a ver: Nilda te espera en la costa argentina.",
-  "src": "lago.js:147"
+  "src": "lago.js:158"
  },
  {
   "id": "valeria-19xk60mm2id",
   "who": "valeria",
   "text": "Lo que viviste pasó de verdad: en 2023, con la peor sequía en mucho tiempo, el agua dio sólo el 28 % de la electricidad. Hubo que comprarle a Brasil y prender centrales a combustible.",
-  "src": "lago.js:152"
+  "src": "lago.js:163"
  },
  {
   "id": "valeria-kby924huqb",
   "who": "valeria",
   "text": "Pero, igual, más del 90 % de lo que se generó en el año fue renovable. ¿Por qué? Porque ya no dependíamos sólo del agua: estaban el viento, la biomasa y el sol.",
-  "src": "lago.js:153"
+  "src": "lago.js:164"
  },
  {
   "id": "zulma-1wkf087faaw",
@@ -3196,5 +3196,401 @@
   "who": "zulma",
   "text": "Para la luz y la heladera. El sol arriba y el agua caliente abajo: acá la energía viene de los dos lados.",
   "src": "lago.js:33"
+ },
+ {
+  "id": "capi-1el3zx0eukk",
+  "who": "capi",
+  "text": "El polvo tapa la luz: con menos sol en las celdas, los paneles producen menos.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-chfj5t14n1",
+  "who": "capi",
+  "text": "La sombra del eje marca la hora solar. Las marcas van de 5 en 5 minutos.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-coog3h1mdl",
+  "who": "capi",
+  "text": "La regla marca menos de lo normal, que es unos 35 metros.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-1sizgbp1ce6",
+  "who": "capi",
+  "text": "Pasaron unas semanas sin lluvia y el lago volvió a bajar.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-svg1og10la",
+  "who": "capi",
+  "text": "¡Bajó un montón!",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-1a8zeyf1coz",
+  "who": "capi",
+  "text": "Ahora la punta de la sombra cae en el ROJO: radiación altamente perjudicial: buscá la sombra, gorro y protector.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-g3v6xz1w1t",
+  "who": "capi",
+  "text": "Ahora la punta de la sombra cae en el AMARILLO: radiación potencialmente perjudicial: cuidate igual.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "capi-aqszdcw50r",
+  "who": "capi",
+  "text": "Ahora la punta de la sombra cae en el VERDE: radiación no perjudicial.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "clara-1bccjqxjc1s",
+  "who": "clara",
+  "text": "En el laboratorio, primero la seguridad: unos lentes de protección para el científico Capi.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "elsa-u69siz1b2x",
+  "who": "elsa",
+  "text": "¡Gracias por la visita, Capi! Ya tenés el sello en el pasaporte.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "elsa-114k5oa1r20",
+  "who": "elsa",
+  "text": "Seguí con lo que charlamos, Capi: te marqué el camino con las flechas amarillas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guarda-13ps6n414xf",
+  "who": "guarda",
+  "text": "¡Gracias por la visita, Capi! Ya tenés el sello en el pasaporte.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guarda-11nw6g5h29d",
+  "who": "guarda",
+  "text": "Seguí con lo que charlamos, Capi: te marqué el camino con las flechas amarillas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-ov63mhd9i9",
+  "who": "guia",
+  "text": "¡Piezas nuevas para el museo! Muchas gracias, Capi.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1smf1g1vnnc",
+  "who": "guia",
+  "text": "Placa grabada: Una piedra con líneas grabadas. En la zona de Salto Grande aparecieron más de cien piedras así: los arqueólogos las llamaron «placas grabadas». El sitio donde estaban se dató en unos 4.600 años.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-13n1cxg16gi",
+  "who": "guia",
+  "text": "Punta «cola de pescado»: Una punta de proyectil con la base en forma de cola de pescado. Son de los primeros cazadores de América, de hace unos 11.000 años.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1cd11byqekm",
+  "who": "guia",
+  "text": "Hueso de perezoso gigante: Un hueso enorme: parte del fémur de un Lestodon, un perezoso gigante que vivía en estas tierras a fines de la última Edad de Hielo.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1mlj3rabwi9",
+  "who": "guia",
+  "text": "Bola de boleadora: Una piedra redonda y pulida, con una canaleta alrededor para atarla con tientos de cuero: una bola de boleadora. Se tiraba girando, para cazar.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1rbn0ytrecg",
+  "who": "guia",
+  "text": "Placas de caparazón de gliptodonte: Placas de hueso de la coraza de un gliptodonte, un pariente gigante del tatú: medía hasta tres metros de largo, pesaba más de una tonelada y su caparazón tenía cientos de placas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1woixq21l81",
+  "who": "guia",
+  "text": "Piedra con grabados: Una piedra con grabados: líneas en zigzag y surcos hechos picoteando la roca con otra piedra más dura.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-16tisou1unf",
+  "who": "guia",
+  "text": "Tiesto de cerámica guaraní: Un pedazo de olla de barro con la superficie corrugada, marcada apretando el barro con los dedos: así decoraban muchas ollas los guaraníes. Sus restos aparecen en el bajo río Uruguay.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1qbp4s4s7f",
+  "who": "guia",
+  "text": "Venado de campo: Es Monumento Natural de Uruguay desde 1985. De sus cuatro poblaciones en el país, tres están en Salto.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1phof5o1eo6",
+  "who": "guia",
+  "text": "Ñandú: Es el ave más grande de Uruguay. No vuela, pero corre muy rápido. El macho empolla los huevos y cuida a los pichones.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-14loald1grh",
+  "who": "guia",
+  "text": "Aguará guazú: El cánido más grande de América del Sur. Se lo creía extinguido en Uruguay, hasta que en 2021 lo filmaron en Salto.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-acm50rbqbw",
+  "who": "guia",
+  "text": "Puma: Se lo consideró extinto en Uruguay a principios del siglo XX. Hoy hay avistamientos muy esporádicos, también en Salto.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-ll85t8tdn1",
+  "who": "guia",
+  "text": "Zorro gris: Come de todo: frutos, insectos y roedores. Así ayuda a controlar las plagas del campo. Anda más de noche.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-uar5rs1hu1",
+  "who": "guia",
+  "text": "Mulita: Es un armadillo: tiene caparazón de placas y cava cuevas con sus uñas fuertes.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1ndgsdi1hep",
+  "who": "guia",
+  "text": "Hornero: Arma su nido de barro con forma de horno. Adentro tiene una pared que protege la cámara de los huevos.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1hnzk8vzi09",
+  "who": "guia",
+  "text": "Lechucita de campo: Anda de día y vive en cuevas en el suelo, a veces en las que dejaron las mulitas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-yf1xhf9h7u",
+  "who": "guia",
+  "text": "Chajá: Grita fuerte cuando ve algo raro: es el guardián del bañado. Tiene dos espolones filosos en cada ala.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-f2wlbuugu9",
+  "who": "guia",
+  "text": "Carancho: Un ave rapaz que come de todo: carroña, insectos y animales chicos. Le gusta pararse en los postes.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-17s6phnump9",
+  "who": "guia",
+  "text": "Garza blanca: Pesca quieta en la orilla y atrapa peces y ranas con su pico largo.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-s5kxyvaetb",
+  "who": "guia",
+  "text": "Carpincho: El roedor más grande del mundo. Nada muy bien y puede quedarse varios minutos bajo el agua.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-jryr60f2l6",
+  "who": "guia",
+  "text": "Guazubirá: Un venado chico que vive escondido en el monte nativo. Sale a comer al amanecer y al atardecer.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1p5fk82107o",
+  "who": "guia",
+  "text": "Mano pelada: Busca cangrejos y otros bichos en la orilla con sus manos sin pelo: de ahí viene su nombre.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1xahrl81fn7",
+  "who": "guia",
+  "text": "Zorrillo: Si se siente en peligro, levanta la cola y tira un líquido con muy mal olor.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1tu98kxj5it",
+  "who": "guia",
+  "text": "Lobito de río: Es una nutria que vive en arroyos de agua limpia. Verlo es señal de un río sano.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-ztemr71dbg",
+  "who": "guia",
+  "text": "Placa de Rincón del Bonete: La central de Rincón del Bonete empezó a mandar energía el 21 de diciembre de 1945: fue la primera gran hidroeléctrica del país.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-1s9p2pz48ct",
+  "who": "guia",
+  "text": "Lata de corned beef del Anglo: Al frigorífico Anglo de Fray Bentos le decían «la cocina del mundo». En 2015 la UNESCO lo declaró Patrimonio Mundial.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-31ziqctjra",
+  "who": "guia",
+  "text": "Piedra de basalto del Lunarejo: Los cerros chatos del Valle del Lunarejo son de basalto: el agua fue cavando quebradas con paredones, cuevas y cascadas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-t992j6i0jo",
+  "who": "guia",
+  "text": "Panelito solar de Cabo Polonio: A Cabo Polonio no llega la red eléctrica: cada casa tiene sus paneles solares, algún molinito y una batería.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-11po7r21saj",
+  "who": "guia",
+  "text": "¡La vitrina «Hallazgos arqueológicos» quedó completa!",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-plbqx1y9cf",
+  "who": "guia",
+  "text": "¡La vitrina «Fauna en fotos» quedó completa!",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guia-do4bkdtlir",
+  "who": "guia",
+  "text": "¡La vitrina «Recuerdos de la Gira» quedó completa!",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guiafb-sdt1e6vb9r",
+  "who": "guiafb",
+  "text": "¡Gracias por la visita, Capi! Ya tenés el sello en el pasaporte.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "guiafb-zwc4ej19nb",
+  "who": "guiafb",
+  "text": "Seguí con lo que charlamos, Capi: te marqué el camino con las flechas amarillas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "ines-m5nlyersbf",
+  "who": "ines",
+  "text": "¡Tomá una banderita, Capi! Así desfilás con la escuela. Las franjas son nueve, y el sol tiene dieciséis rayos.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "lucia-1ygpte9c2rz",
+  "who": "lucia",
+  "text": "Primero terminá el favor que ya empezaste, y después volvé por acá.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "mamavieja-1xft5an114k",
+  "who": "mamavieja",
+  "text": "¡Tomá, para que bailes de incógnito! Un antifaz de Carnaval, con plumas y todo.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "marta-qmd37agn5j",
+  "who": "marta",
+  "text": "Te regalo una escarapela celeste y blanca. El patrimonio es de todos, y entre todos se cuida.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "martin-y7nnhdd4uc",
+  "who": "martin",
+  "text": "¡Récord! Nadie voló tan rápido en esta computadora.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "martin-1cw3hynjrii",
+  "who": "martin",
+  "text": "Vuelo terminado. En la pantalla tenés tu tiempo.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "mateo-3dhtb51d1s",
+  "who": "mateo",
+  "text": "Primero terminá el favor que ya empezaste, y después volvé por acá.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "melchor-48pj469osk",
+  "who": "melchor",
+  "text": "Para vos, Capi, una corona de Rey. Guardianes de la energía también merecen una.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "nico-a9vnf9eful",
+  "who": "nico",
+  "text": "¡Prendiste las seis lamparitas con tus piernas! Tomá este farol LED para recorrer los museos de noche.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "operadora-nony5vwmxx",
+  "who": "operadora",
+  "text": "¡Gracias por la visita, Capi! Ya tenés el sello en el pasaporte.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "operadora-n0oa7m1j4u",
+  "who": "operadora",
+  "text": "Seguí con lo que charlamos, Capi: te marqué el camino con las flechas amarillas.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "papanoel-ehcvzf13mq",
+  "who": "papanoel",
+  "text": "¡Jo, jo, jo! Un gorro como el mío. Eso sí: con este calor, usalo un ratito nomás.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "payador-dcpmy54wbx",
+  "who": "payador",
+  "text": "Para el cuello, como se usa en el campo: un pañuelo criollo. ¡Ya parece de la cuchilla, compañero!",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-1sogzvbqcfu",
+  "who": "valeria",
+  "text": "¡Perfecto! Respondiste bien todas las preguntas del recorrido.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-10g3r7gvcx6",
+  "who": "valeria",
+  "text": "¡Muy bien! Mirá cuántas preguntas respondiste bien en el recorrido.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-e91iuqs7us",
+  "who": "valeria",
+  "text": "Lo importante es lo que aprendimos en el camino.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-ht6yoxpq08",
+  "who": "valeria",
+  "text": "Primero terminá el favor que ya empezaste, y después volvé por acá.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-18m3ppjkso8",
+  "who": "valeria",
+  "text": "Anotado. Con el lago más bajo, el agua cae desde menos altura y cada turbina rinde menos.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-362nh41d09",
+  "who": "valeria",
+  "text": "Cada vez hay menos agua para turbinar. Andá por la que falta, que tenemos que decidir qué hacer.",
+  "src": "zz-final (tabla)"
+ },
+ {
+  "id": "valeria-1ihbe4p17wr",
+  "who": "valeria",
+  "text": "Es una bajante grande, Capi. En 2023 pasó algo así: el agua dio apenas el 28 % de la electricidad del país, lo más bajo en dos décadas.",
+  "src": "zz-final (tabla)"
  }
 ]

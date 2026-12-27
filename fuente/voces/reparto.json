@@ -35,5 +35,10 @@
  "secreto": { "voz": "Algieba", "como": "Narrador de leyendas: voz grave y suave, en tono de misterio para chicos, como quien cuenta un secreto junto al fuego." },
  "placa": { "voz": "Algieba", "como": "Locutor de museo que lee una placa histórica: voz neutra, clara y solemne, sin personaje." },
  "placa2": { "voz": "Algieba", "como": "Locutor de museo que lee un cartel informativo: voz neutra y clara, ritmo pausado." },
- "corte": { "voz": "Algieba", "como": "Narrador de una maqueta explicativa: voz clara y didáctica." }
+ "corte": { "voz": "Algieba", "como": "Narrador de una maqueta explicativa: voz clara y didáctica." },
+ "noelia": { "voz": "Leda", "como": "Noelia, unos 28 años, maneja una lancha solar en el lago de Salto Grande. Alegre, práctica y con aire de río; habla rápido y natural, como una muchacha del interior del Uruguay que ama su trabajo." },
+ "tito": { "voz": "Algieba", "como": "Tito, pescador de Villa Constitución, en el norte de Salto, unos 60 años. Habla bajito para no espantar los peces, pausado, pícaro y cariñoso; voz algo gastada, cadencia del campo uruguayo." },
+ "zulma": { "voz": "Sulafat", "como": "Zulma, encargada de las Termas del Arapey, unos 50 años. Cálida y hospitalaria, contenta de recibir gente; habla clara y sonriente, con acento del norte uruguayo." },
+ "ramon": { "voz": "Charon", "como": "Ramón, maestro rural jubilado de Belén, en el norte de Salto, unos 75 años. Voz serena, didáctica y cálida, dicción cuidada de maestro de antes, con emoción contenida al recordar el pueblo viejo." },
+ "nilda": { "voz": "Vindemiatrix", "como": "Nilda, vecina de Federación, Entre Ríos, Argentina, unos 65 años. Acento entrerriano del litoral, tono íntimo y nostálgico pero sin dramatizar, con alguna sonrisa." }
 }

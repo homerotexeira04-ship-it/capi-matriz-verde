@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly, BODIES } from './util.js';
-import { B, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
+import { B, VIEJO_N, LAGO, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
 import { RX, RZ0, railNear } from './rail.js';
 import { paintShader } from './pintura.js';
 import { lampU, bakeLamps, lampShader } from './luz.js';
@@ -295,9 +295,9 @@ export class World {
   // ventanas vivas: qué parte de las casas tiene la luz prendida a cada hora
   litAt(h) { return h < 5 ? lerp(0.5, 0.18, h / 5) : h < 7 ? lerp(0.18, 0.55, (h - 5) / 2) : h < 21.5 ? 0.92 : lerp(0.92, 0.5, (h - 21.5) / 2.5); }
   buildTerrain() {
-    const W = B.maxX - B.minX, D = B.maxZ - B.minZ, N = Math.round(W / 1.8);   // celdas de 1,8 (el diorama es cuadrado)
-    this.N = N; this.cell = W / N;
-    const g = new THREE.PlaneGeometry(W, D, N, N);
+    const W = B.maxX - B.minX, D = B.maxZ - B.minZ, N = Math.round(W / 1.8), M = Math.round(D / (W / N));   // celdas cuadradas de 1,8
+    this.N = N; this.M = M; this.cell = W / N;
+    const g = new THREE.PlaneGeometry(W, D, N, M);
     g.rotateX(-Math.PI / 2); g.translate((B.minX + B.maxX) / 2, 0, (B.minZ + B.maxZ) / 2);
     const pos = g.attributes.position, n = pos.count;
     this.hgrid = new Float32Array(n);
@@ -307,8 +307,8 @@ export class World {
     for (let i = 0; i < n; i++) { groundColor(_c, pos.getX(i), pos.getZ(i), this.hgrid[i], nor.getY(i)); col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const m = new THREE.Mesh(g, this.mats.terrain); m.receiveShadow = true;
-    this.terrain = m; const T = 10, ix = g.index.array, parts = Array.from({ length: T * T }, () => []);   // en 10 × 10 sectores que comparten los vértices
-    for (let i = 0; i < ix.length; i += 3) { const v = ix[i], cx = Math.min(T - 1, Math.floor((v % (N + 1)) / (N + 1) * T)), cz = Math.min(T - 1, Math.floor(Math.floor(v / (N + 1)) / (N + 1) * T)); parts[cz * T + cx].push(ix[i], ix[i + 1], ix[i + 2]); }
+    this.terrain = m; const T = 10, TZ = Math.round(T * M / N), ix = g.index.array, parts = Array.from({ length: T * TZ }, () => []);   // en sectores de 52 m que comparten los vértices
+    for (let i = 0; i < ix.length; i += 3) { const v = ix[i], cx = Math.min(T - 1, Math.floor((v % (N + 1)) / (N + 1) * T)), cz = Math.min(TZ - 1, Math.floor(Math.floor(v / (N + 1)) / (M + 1) * TZ)); parts[cz * T + cx].push(ix[i], ix[i + 1], ix[i + 2]); }
     for (const p of parts) if (p.length) {
       const pg = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'color']) pg.setAttribute(k, g.attributes[k]); pg.setIndex(p);
       const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const i of p) bb.expandByPoint(v.fromBufferAttribute(g.attributes.position, i)); pg.boundingBox = bb; pg.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
@@ -331,8 +331,8 @@ export class World {
         }
       }
     };
-    edge(B.minX, B.maxZ, B.maxX, B.maxZ, N); edge(B.maxX, B.maxZ, B.maxX, B.minZ, N);
-    edge(B.maxX, B.minZ, B.minX, B.minZ, N); edge(B.minX, B.minZ, B.minX, B.maxZ, N);
+    edge(B.minX, B.maxZ, B.maxX, B.maxZ, N); edge(B.maxX, B.maxZ, B.maxX, B.minZ, M);
+    edge(B.maxX, B.minZ, B.minX, B.minZ, N); edge(B.minX, B.minZ, B.minX, B.maxZ, M);
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.Float32BufferAttribute(sk, 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(skc, 3)); sg.computeVertexNormals();
     this.skirtMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }); this.scene.add(new THREE.Mesh(sg, this.skirtMat));
@@ -343,7 +343,7 @@ export class World {
     plinth.position.set((B.minX + B.maxX) / 2, -10.5, (B.minZ + B.maxZ) / 2); plinth.receiveShadow = true; this.scene.add(plinth);
   }
   terrainAt(x, z) {
-    const fx = clamp((x - B.minX) / this.cell, 0, this.N - 0.001), fz = clamp((z - B.minZ) / this.cell, 0, this.N - 0.001);
+    const fx = clamp((x - B.minX) / this.cell, 0, this.N - 0.001), fz = clamp((z - B.minZ) / this.cell, 0, this.M - 0.001);
     const ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz, s = this.N + 1, g = this.hgrid;
     const a = g[iz * s + ix], b = g[iz * s + ix + 1], c = g[(iz + 1) * s + ix], d = g[(iz + 1) * s + ix + 1];
     return lerp(lerp(a, b, u), lerp(c, d, u), v);
@@ -462,7 +462,7 @@ export class World {
     const river = new THREE.Mesh(g, this.waterMat); river.position.set((B.minX + rx1) / 2, 0, (rz0 + B.maxZ) / 2); river.renderOrder = 5; this.scene.add(river);
     depth(g, river.position.x, river.position.z, 0);
     // ampliación: arroyo de la quebrada, tajamar y río Daymán (mismo material, sin sombreadores nuevos)
-    for (const [x0, x1, z0, z1, nx, nz] of [[124, B.maxX, B.minZ, B.maxZ, 50, 170], [rx1, 124, 286, B.maxZ, 80, 30]]) {
+    for (const [x0, x1, z0, z1, nx, nz] of [[124, B.maxX, VIEJO_N, B.maxZ, 50, 170], [rx1, 124, 286, B.maxZ, 80, 30]]) {
       const ng = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz); ng.rotateX(-Math.PI / 2);
       const nmh = new THREE.Mesh(ng, this.waterMat); nmh.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); nmh.renderOrder = 5; this.scene.add(nmh);
       depth(ng, nmh.position.x, nmh.position.z, 0);
@@ -471,10 +471,20 @@ export class World {
     { const dz = (B.maxZ - rz0) / 250, z0 = rz0 + Math.floor((-54 - rz0) / dz) * dz, nz = Math.ceil((-14 - z0) / dz), ag = new THREE.PlaneGeometry(52, nz * dz, 28, nz); ag.rotateX(-Math.PI / 2);
       const am = new THREE.Mesh(ag, this.waterMat); am.position.set(rx1 + 26, 0, z0 + nz * dz / 2); am.renderOrder = 5; this.scene.add(am); depth(ag, am.position.x, am.position.z, 0); }
     // Lago de Salto Grande: espejo elevado aguas arriba de la represa
-    const lx0 = B.minX, lx1 = eastBank(DAM_Z - 3) + 8, lz0 = B.minZ, lz1 = DAM_Z - 3;
-    const rg = new THREE.PlaneGeometry(lx1 - lx0, lz1 - lz0, 110, 36); rg.rotateX(-Math.PI / 2);
-    const res = new THREE.Mesh(rg, this.waterMat); res.position.set((lx0 + lx1) / 2, RES, (lz0 + lz1) / 2); res.renderOrder = 5; this.scene.add(res);
-    depth(rg, res.position.x, res.position.z, RES);
+    // Va de la represa a Belén, y un segundo espejo sigue por el río Arapey (misma grilla, para que las olas empalmen).
+    // Los dos bajan juntos en la gran bajante (setLago).
+    this.lago = []; { const z1 = DAM_Z - 3, dz = 2.05, nz = Math.floor((z1 - B.minZ) / dz), z0 = z1 - nz * dz, xa = -12, k0 = Math.floor((-322 - z0) / dz), k1 = Math.ceil((-262 - z0) / dz);
+      for (const [x0, x1, a, b, nx] of [[B.minX, xa, 0, nz, 110], [xa, B.maxX, k0, k1, 140]]) {
+        const g2 = new THREE.PlaneGeometry(x1 - x0, (b - a) * dz, nx, b - a); g2.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g2, this.waterMat); m.position.set((x0 + x1) / 2, RES, z0 + (a + b) * dz / 2); m.renderOrder = 5; this.scene.add(m);
+        depth(g2, m.position.x, m.position.z, RES); m.userData.d0 = g2.attributes.aDepth.array.slice(); this.lago.push(m);
+      } }
+  }
+
+  // nivel del lago (5 es lo normal): baja el espejo, y la profundidad de cada punto se recalcula para que la orilla se vea bien
+  setLago(y) {
+    if (Math.abs(y - LAGO.y) < 0.004) return; LAGO.y = y; const d = y - RES;
+    for (const m of this.lago) { m.position.y = y; const A = m.geometry.attributes.aDepth, a = A.array, o = m.userData.d0; for (let i = 0; i < a.length; i++) a[i] = Math.max(-2, o[i] + d); A.needsUpdate = true; }
+    if (this.onLago) this.onLago(y);
   }
 
   // ---------- Lluvia: trazos que caen alrededor de la cámara ----------
@@ -687,11 +697,11 @@ export class World {
     });
     M.glass.clippingPlanes = this.clip; M.glass.clipIntersection = true;
     this.sectors(this.batch, M.solid);   // en sectores: lo que queda fuera de cuadro (o de la sombra) no se dibuja
-    if (this.pBatch) {   // la ampliación, en trozos de 90 m: lo que queda fuera de cuadro (o de la sombra) no se dibuja
+    for (const pb of [this.pBatch, this.nBatch]) if (pb) {   // la ampliación, en trozos de 90 m: lo que queda fuera de cuadro (o de la sombra) no se dibuja
       const cells = new Map();
-      for (const g of this.pBatch.list) { if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(_p), k = Math.floor(c.x / 90) + ',' + Math.floor(c.z / 90); if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g); }
+      for (const g of pb.list) { if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(_p), k = Math.floor(c.x / 90) + ',' + Math.floor(c.z / 90); if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g); }
       for (const cb of cells.values()) { const pm = cb.mesh(M.solid); pm.castShadow = true; pm.receiveShadow = true; s.add(pm); }
-      this.pBatch.list = [];
+      pb.list = [];
     }
     this.sectors(this.cityBatch, M.city);
     this.winBatch.forEach((b, i) => this.sectors(b, M.win[i], false));
@@ -965,9 +975,15 @@ function winLife(m, U) {
   m.customProgramCacheKey = () => 'winLife'; return m;
 }
 
+const _cB = new THREE.Color();
 export function groundColor(c, x, z, h, ny) {
   const wl = waterAt(x, z), ar = westD(x, z), d = Math.max(coastD(x, z), ar);   // distancia a la orilla más cercana (positiva en tierra)
   // bajo el agua: las playas suaves pasan de arena a hondo; las barrancas empinadas se oscurecen enseguida (si no, se transparentan como una pared clara)
+  // el norte: playas que se funden con el pasto, y barro en el bajo de la vieja Federación
+  if (z < VIEJO_N) {
+    if (h < wl - 0.15 && h > 2.2) { c.set(0x24495e).lerp(cA.set(0xcdbb8c), smooth(wl - 2.6, wl - 0.1, h) * smooth(0.5, 0.85, ny)).lerp(cA.set(0x8f7f5f), smooth(2.6, 3.2, h) * smooth(4.6, 3.6, h) * 0.8); return; }
+    if (h >= wl - 0.15 && h < wl + 1.25) { const s = smooth(wl + 1.25, wl + 0.3, h + (noise2(x * 0.35, z * 0.35) - 0.5) * 0.5); c.set(0x5fb146).lerp(cA.set(0x8ed45c), fbm(x * 0.07, z * 0.07)).lerp(cA.set(0x4c9a4a), d < 14 ? 0.35 : 0).lerp(cA.set(0xe8d6a4).lerp(_cB.set(0xd8c08a), noise2(x * 0.4, z * 0.4)), s); return; }
+  }
   if (h < wl - 0.15) { c.set(0x24495e).lerp(cA.set(0xcdbb8c), smooth(wl - 2.6, wl - 0.1, h) * smooth(0.55, 0.85, ny)); return; }
   const banks = Math.min(channelD(x, z) - 8, 99);
   if ((d < 5.2 && h < 2.6) || h < wl + 0.5) { c.set(0xe8d6a4).lerp(cA.set(0xd8c08a), noise2(x * 0.4, z * 0.4)); return; }

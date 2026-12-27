@@ -76,7 +76,10 @@ for (const c of tabla('dron.js', 'FAULTS')) { T('martin', `${c.name}. ` + c.t[0]
 for (const [, , why] of tabla('dron.js', 'QUIZ')) { T('martin', '¡Bien! ' + why, 'dron.js:306'); T('martin', 'Mmm, no. ' + why, 'dron.js:306'); }
 for (const P of Object.values(tabla('preguntas.js', 'PREG'))) { T(P.who, `¡Exacto! ${P.why}`, 'preguntas.js:81'); for (const op of P.ops) if (op[1]) T(P.who, `Mmm, no. ${op[2]}`, 'preguntas.js:87'); T(P.who, `La respuesta es: «${P.ops.find(o => !o[1])[0]}». ${P.why}`, 'preguntas.js:87'); }
 for (const D of tabla('sgrande.js', 'DILEMAS')) for (const o of D.o || []) for (const [who, t] of o[3] || []) T(who, t, 'sgrande.js:164');
-const list = [...out.values()].sort((a, b) => a.who.localeCompare(b.who) || a.src.localeCompare(b.src, undefined, { numeric: true }));
+for (const D of tabla('lago.js', 'DECIDE')) for (const o of D.o) T('valeria', o[3], 'lago.js:80');
+for (const P of Object.values(tabla('lago.js', 'PLACAS'))) for (const t of P.t) T('placa2', t, 'lago.js:60');
+const norte = l => /^lago\.js/.test(l.src) ? 1 : 0;   // las del norte van al final: primero se terminan las que ya estaban en marcha
+const list = [...out.values()].sort((a, b) => norte(a) - norte(b) || a.who.localeCompare(b.who) || a.src.localeCompare(b.src, undefined, { numeric: true }));
 fs.mkdirSync('voces', { recursive: true });
 fs.writeFileSync('voces/guion.json', JSON.stringify(list, null, 1));
 const by = {}; for (const l of list) { by[l.who] = by[l.who] || { n: 0, c: 0 }; by[l.who].n++; by[l.who].c += l.text.length; }

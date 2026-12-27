@@ -9,9 +9,15 @@ import { vozId } from './vozid.js';
 import { VOCES } from './voces-lista.js';
 // Las voces grabadas de los personajes suenan solas (si el sonido del juego está prendido)
 const VOZ_AUTO = true;
-export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', pascual: 'Don Pascual, viñatero', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
+export const NAMES = { martin: 'Martín, piloto de drones', abuela: 'Doña Elsa, de Belén', anibal: 'Don Aníbal, de Federación', hector: 'Ing. Héctor, jubilado de Salto Grande', agus: 'Agus, estudiante de liceo', noelia: 'Noelia, de la lancha solar', tito: 'Tito, pescador de Constitución', zulma: 'Zulma, de las Termas del Arapey', ramon: 'Ramón, maestro de Belén', nilda: 'Nilda, de Federación', corte: 'Maqueta en corte · una unidad de Salto Grande', capi: 'Capi', pascual: 'Don Pascual, viñatero', valeria: 'Ing. Valeria', mateo: 'Don Mateo', lucia: 'Lucía', rosa: 'Doña Rosa', beto: 'Beto, el pescador', sofi: 'Sofía', guia: 'Pepe, guía de Energimundo', mamavieja: 'Mama Vieja', marta: 'Marta, guía del Patrimonio', papanoel: 'Papá Noel', payador: 'El payador', nico: 'Nico, guía nocturno', melchor: 'Melchor, Rey Mago', ines: 'Maestra Inés', clara: 'Profe Clara', graciela: 'Graciela, maestra de Concordia', placa: 'Placa del monumento', placa2: 'Placa', quiroga: 'Horacio Quiroga', laura: 'Laura, arqueóloga', secreto: 'Secreto' };
 // Un dato corto por zona para el cartel de «lugar nuevo» (los mismos datos que ya cuenta el juego en el mapa y en los carteles)
 const ZDATO = {
+  plago: 'Desde el muelle sale la lancha solar de Noelia. El lago guarda agua como una batería guarda energía.',
+  constitucion: 'Cuando subió el lago, parte del pueblo se construyó de nuevo más arriba. Ahora tiene un parque frente al agua.',
+  belen: 'Nació en 1801 a orillas del río. Hoy mira al lago desde su costanera, unos 90 km al norte de Salto.',
+  arapeyt: 'Buscaban petróleo y salió agua a 39 °C: el calor viene de adentro de la Tierra.',
+  arapey: 'Baja del este y desemboca en el lago. El monte que lo acompaña sujeta la barranca y da sombra al agua.',
+  fedcosta: 'Enfrente, bajo el lago, están las calles de la vieja Federación. Cuando el agua baja mucho, vuelven a verse.',
   ciudad: 'De la Terminal del Bulevar salen los ómnibus eléctricos: andan con electricidad, sin quemar gasoil.',
   hidro: 'La represa es binacional: Uruguay y Argentina la comparten y se reparten su energía.',
   eolica: 'Lleva el nombre de Campo Palomas, el parque eólico real de Salto: 35 molinos de 2 MW, funcionando desde 2017.',
@@ -114,6 +120,11 @@ export function drawFace(g, who, t, talking, col, frente) {
     abuela: { bg: '#5a7a9a', skin: '#e8c2a0', hair: '#e8e4dc', body: '#8a5a8a', hat: '#e8e4dc' },
     anibal: { bg: '#3a6b8a', skin: '#c58b62', hair: '#bdbdbd', body: '#74acdf', hat: '#2a2a2a' },
     hector: { bg: '#0b4f7a', skin: '#e0ac86', hair: '#d8d8d8', body: '#f2efe8', hat: '#ffffff' },
+    noelia: { bg: '#0e8c96', skin: '#d9a17a', hair: '#3a2418', body: '#2ed3c6', hat: '#ffffff' },
+    tito: { bg: '#5a7a2e', skin: '#b87a50', hair: '#6a6a6a', body: '#c9d64a', hat: '#d9b45a' },
+    zulma: { bg: '#35a0a8', skin: '#e0ac86', hair: '#8a4a2a', body: '#ffffff', hat: '#8a4a2a' },
+    ramon: { bg: '#7a4a1d', skin: '#e0b48e', hair: '#e4e4e4', body: '#7a5a3a', hat: '#e4e4e4' },
+    nilda: { bg: '#4a8fc8', skin: '#f0c4a0', hair: '#b8b0a8', body: '#74acdf', hat: '#b8b0a8' },
     agus: { bg: '#2e7d5a', skin: '#d9a17a', hair: '#2a1c12', body: '#1d4f8a', hat: '#2a1c12' }
   }[who] || { bg: '#23395d', skin: '#d9a17a', hair: '#2a1c12', body: '#4aa3d8', hat: '#4aa3d8' };
   R(0, 0, 24, 24, P.bg); R(3, 18, 18, 6, P.body); R(10, 16, 4, 3, P.skin);
@@ -197,11 +208,10 @@ export class UI {
 
   // Mapa pre-renderizado para el minimapa
   buildMap() {
-    const S = 256, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data;
-    const W = B.maxX - B.minX, D = B.maxZ - B.minZ;
-    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, c = mapColor(B.minX + (i + 0.5) / S * W, B.minZ + (j + 0.5) / S * D); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; }
+    const W = B.maxX - B.minX, D = B.maxZ - B.minZ, S = 256, H = Math.round(S * D / W), c = document.createElement('canvas'); c.width = S; c.height = H; const g = c.getContext('2d'), img = g.createImageData(S, H), d = img.data;
+    for (let j = 0; j < H; j++) for (let i = 0; i < S; i++) { const k = (j * S + i) * 4, c = mapColor(B.minX + (i + 0.5) / S * W, B.minZ + (j + 0.5) / H * D); d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255; }
     g.putImageData(img, 0, 0);
-    const X = x => (x - B.minX) / W * S, Z = z => (z - B.minZ) / D * S;
+    const X = x => (x - B.minX) / W * S, Z = z => (z - B.minZ) / D * H;
     g.strokeStyle = 'rgba(70,70,80,.9)'; g.lineWidth = 1.6;
     for (const l of this.g.world.roads) { g.beginPath(); l.forEach((p, i) => i ? g.lineTo(X(p[0]), Z(p[1])) : g.moveTo(X(p[0]), Z(p[1]))); g.stroke(); }
     const Dm = POS.dam, Mu = POS.muelle, O = POS.orilla;

@@ -5,10 +5,12 @@ import { B, ZONES, POS } from './terrain.js';
 import { RAIL_L, railXZ } from './rail.js';
 import { mapColor } from './ui.js';
 import { INTL_STOPS } from './intl.js';
+import { MUELLES } from './norte.js';
 import { clamp } from './util.js';
 
 const $ = id => document.getElementById(id);
 const WW = B.maxX - B.minX, DD = B.maxZ - B.minZ, AR = -152;   // al oeste de x = -152 queda Argentina
+const ZMIN = Math.min(1, WW / DD);   // el más alejado: la maqueta entera
 const sideOf = x => (x < AR ? 'ar' : 'uy');
 const zc = id => ZONES.find(z => z.id === id) || {};
 // Lugares: nombre, nombre corto para el mapa, posición del cartel, parada de ómnibus más cercana y una línea de qué hay
@@ -28,7 +30,15 @@ const PLACES = [
   { id: 'jardin', name: 'Barrio Jardín', x: 22, z: -4, stop: 8, pri: 1, d: 'Casas con paneles solares en el techo, autos eléctricos y una huerta del barrio.' },
   { id: 'museo', name: 'Energimundo', x: -66, z: -66, stop: 9, pri: 1, col: '#e6007e', d: 'El museo de las energías renovables: Cronomundo, domo geodésico, escenario a pedal y el sendero de las seis energías.' },
   { id: 'hidro', name: 'Represa de Salto Grande', short: 'Represa', x: -124, z: -92, stop: 2, pri: 1, both: true, d: 'Binacional: la comparten Uruguay y Argentina, que se reparten su energía. Por arriba pasan la ruta y el tren.' },
-  { id: 'lago', name: 'Lago de Salto Grande', short: 'Lago', x: -176, z: -132, water: true, pri: 1, d: 'El embalse que forma la represa: unos 783 km² y 140 km de largo.' },
+  { id: 'lago', name: 'Lago de Salto Grande', short: 'Lago de Salto Grande', x: -136, z: -176, water: true, pri: 1, d: 'El embalse que forma la represa: unos 783 km² y 140 km de largo.' },
+  // el norte
+  { id: 'plago', name: 'Parque del Lago', x: -46, z: -172, bote: 'lago', pri: 1, d: 'A orillas del lago de Salto Grande, con el Centro de Interpretación, mesas, kayaks y el muelle de la lancha solar de Noelia.' },
+  { id: 'constitucion', name: 'Villa Constitución', short: 'Constitución', x: -46, z: -230, bote: 'consti', pri: 1, d: 'Pueblo reconocido en 1852. El lago tapó una parte y hubo que construirla de nuevo más arriba. Tiene plaza, capilla y un parque frente al agua. (De verdad queda bastante más al norte.)' },
+  { id: 'belen', name: 'Belén', x: -54, z: -380, bote: 'belen', pri: 1, col: '#f4a261', d: 'Se fundó el 14 de marzo de 1801. Por el embalse tuvo que mudar una parte. Tiene costanera frente al lago y club náutico. De verdad está a unos 90 km de la ciudad de Salto.' },
+  { id: 'arapeyt', name: 'Termas del Arapey', short: 'T. del Arapey', x: 150, z: -252, pri: 1, col: '#35c9d2', d: 'Las termas más antiguas del país: buscaban petróleo y salió agua caliente del Acuífero Guaraní, a unos 39 °C. Están junto al río Arapey.' },
+  { id: 'arapey', name: 'Río Arapey', x: 84, z: -297, water: true, pri: 1, river: true, d: 'Desemboca en el lago de Salto Grande. Se cruza por el puente de la ruta 3 o se remonta en la lancha solar. En las orillas hay monte de galería y un mirador de aves.' },
+  { id: 'federacion', name: 'Costa de Federación (Argentina)', short: 'Federación', x: -212, z: -300, bote: 'fede', pri: 1, col: '#9be7ff', d: 'Casi el 70 % de la vieja Federación quedó bajo el lago en 1979. Cuando baja mucho, asoman las calles y los cimientos. (Los de la maqueta son una recreación.)' },
+  { id: 'isla', name: 'Isla del medio del lago', short: 'Isla', x: -134, z: -344, bote: 'isla', pri: 2, d: 'Una isla con monte nativo en el medio del lago. Solo se llega por agua.' },
   { id: 'solar', name: 'Parque Solar y Baterías', short: 'Parque Solar', x: 16, z: -96, stop: 4, pri: 1, d: 'Paneles que siguen al sol y un banco de baterías. Junto a la represa está la planta Asahi (2013), la primera planta solar del país.' },
   { id: 'eolica', name: 'Parque Eólico', short: 'Parque Eólico', x: 80, z: -24, stop: 3, pri: 1, d: 'Molinos en las lomas, donde el viento corre parejo. Lleva el nombre de Campo Palomas, el parque real de Salto: 35 aerogeneradores de 2 MW (70 MW), en funcionamiento desde 2017, a unos 35 km al noreste de la ciudad. En la maqueta, las distancias están comprimidas.' },
   { id: 'asahi', name: 'Planta solar Asahi', short: 'Asahi', x: -68, z: -114.5, stop: 2, pri: 2, d: 'La primera planta solar del país (15 de marzo de 2013), en el predio de la represa de Salto Grande: 2.240 paneles y unos 480 kWp, donada por Japón.' },
@@ -78,21 +88,21 @@ export class Mapa {
   // ---------- Imagen base: relieve, agua, calles, manzanas, casas y árboles ----------
   build(sync) {
     if (this.base) return;
-    const RS = 512;
-    if (!this.raster) { this.raster = document.createElement('canvas'); this.raster.width = this.raster.height = RS; this.rx = this.raster.getContext('2d'); this.row = 0; }
+    const RS = 512, RH = Math.round(RS * DD / WW);
+    if (!this.raster) { this.raster = document.createElement('canvas'); this.raster.width = RS; this.raster.height = RH; this.rx = this.raster.getContext('2d'); this.row = 0; }
     const img = this.rx.createImageData(RS, 1);
-    const rows = sync ? RS : 24;
-    for (let n = 0; n < rows && this.row < RS; n++, this.row++) {
-      const j = this.row; for (let i = 0; i < RS; i++) { const c = mapColor(B.minX + (i + 0.5) / RS * WW, B.minZ + (j + 0.5) / RS * DD), k = i * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; }
+    const rows = sync ? RH : 24;
+    for (let n = 0; n < rows && this.row < RH; n++, this.row++) {
+      const j = this.row; for (let i = 0; i < RS; i++) { const c = mapColor(B.minX + (i + 0.5) / RS * WW, B.minZ + (j + 0.5) / RH * DD), k = i * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; }
       this.rx.putImageData(img, 0, j);
     }
-    if (this.row < RS) { if (!sync) setTimeout(() => this.build(), 30); return; }
+    if (this.row < RH) { if (!sync) setTimeout(() => this.build(), 30); return; }
     this.compose();
   }
   compose() {
-    const S = 1024, k = S / WW, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), w = this.g.world;
+    const S = 1024, k = S / WW, c = document.createElement('canvas'); c.width = S; c.height = Math.round(DD * k); const x = c.getContext('2d'), w = this.g.world;
     const X = v => (v - B.minX) * k, Z = v => (v - B.minZ) * k;
-    x.imageSmoothingEnabled = true; x.drawImage(this.raster, 0, 0, S, S);
+    x.imageSmoothingEnabled = true; x.drawImage(this.raster, 0, 0, S, c.height);
     // calles fuera de la ciudad
     x.lineCap = 'round'; x.lineJoin = 'round';
     for (const l of w.roads) { x.strokeStyle = '#7d818a'; x.lineWidth = 3.2 * k; x.beginPath(); l.forEach((p, i) => i ? x.lineTo(X(p[0]), Z(p[1])) : x.moveTo(X(p[0]), Z(p[1]))); x.stroke(); }
@@ -137,7 +147,7 @@ export class Mapa {
   zoomBy(f, anchor = true, px, py) {
     const V = this.view, s0 = this.scale(); px = px == null ? this.W / 2 : px; py = py == null ? this.H / 2 : py;
     const wx = V.cx + (px - this.W / 2) / s0, wz = V.cz + (py - this.H / 2) / s0;
-    V.z = clamp(V.z * f, 1, 4.5); const s1 = this.scale();
+    V.z = clamp(V.z * f, ZMIN, 4.5); const s1 = this.scale();
     if (anchor) { V.cx = wx - (px - this.W / 2) / s1; V.cz = wz - (py - this.H / 2) / s1; }
     this.clampView();
   }
@@ -168,6 +178,8 @@ export class Mapa {
     // paradas, muelles de la lancha y del internacional
     if (g.grid.buses) for (const st of POS.stops) { const [a, b] = P(st[0], st[1]); this.badge(x, a, b, '#35b3e8', 'P'); }
     for (const k of ['salto', 'concordia']) { const p = INTL_STOPS[k], [a, b] = P(p.x, p.z); this.badge(x, a, b, '#0b3d91', 'I', '#75aadb'); }
+    for (const m of MUELLES) { const [a, b] = P(m.x, m.z); this.badge(x, a, b, '#0e8c96', '⚓', '#2ed3c6'); }
+    { const L = g.lago.lancha.m.position; this.vehicle(x, ...P(L.x, L.z), g.lago.lancha.h, 6.6 * s, 3 * s, '#ffffff', '#2ed3c6'); }
     for (const [px, pz] of [[POS.muelle.x1 + 1, POS.muelle.z], [POS.orilla.x0 - 1, POS.orilla.z]]) { const [a, b] = P(px, pz); this.badge(x, a, b, '#1d6fb8', '⚓'); }
     // favor en curso y objetivos de la misión
     // chispas de saber: las que faltan (rombo amarillo) y las ya juntadas (rombo hueco)
@@ -226,14 +238,15 @@ export class Mapa {
     if (!target) { h.textContent = 'Mapa de la maqueta'; d.textContent = 'Tocá un lugar para ver qué hay y cómo llegar. Arrastrá para moverte y usá la rueda, dos dedos o los botones + y − para acercar.'; box.append(h, d); return; }
     const p = this.sel, x = target.x, z = target.z, w = g.world, wet = p ? !!p.water : w.waterAt(x, z) > w.groundAt(x, z) + 0.3;
     const there = p && p.both ? here : sideOf(x), dist = Math.round(Math.hypot(x - c.x, z - c.z));
-    h.textContent = p ? p.name : 'Punto elegido'; d.textContent = p ? p.d : wet ? 'Ahí hay agua. Para cruzar el río están la lancha, el ómnibus internacional y el puente de la represa.' : `Un lugar a ${dist} m de Capi, en ${there === 'ar' ? 'Argentina' : 'Uruguay'}.`;
+    h.textContent = p ? p.name : 'Punto elegido'; d.textContent = p ? p.d : wet ? 'Ahí hay agua. ' + (z < -112 ? 'El lago se navega con la lancha solar del Parque del Lago.' : 'Para cruzar el río están la lancha, el ómnibus internacional y el puente de la represa.') : `Un lugar a ${dist} m de Capi, en ${there === 'ar' ? 'Argentina' : 'Uruguay'}.`;
     box.append(h, d);
     if (!wet && there === here) btn(`Caminar hasta ahí <small>${dist} m</small>`, () => this.go('walk', x, z));
     if (!wet && there === here && p && p.stop != null && g.grid.buses && here === 'uy') btn(`Ómnibus eléctrico <small>parada ${POS.stops[p.stop][2]}</small>`, () => this.go('bus', p.stop), 'ghost');
-    if (there !== here && !wet) {
+    if (there !== here && !wet && !(p && p.bote)) {
       btn(`Ómnibus internacional <small>por arriba de la represa</small>`, () => this.go('intl', here === 'uy' ? 0 : 1));
       btn(`Lancha <small>cruza el río en un rato</small>`, () => this.go('lancha', here === 'uy'), 'ghost');
     }
+    if (p && p.bote) btn(`Lancha solar <small>te deja en el muelle</small>`, () => this.go('bote', p.bote), there === here ? 'ghost' : '');
     if (p && p.stop != null && !g.grid.buses && here === 'uy' && there === 'uy') { const n = document.createElement('p'); n.className = 'bmNote'; n.textContent = 'Los ómnibus eléctricos salen cuando la terminal tiene potencia para cargarlos.'; box.append(n); }
     box.append(acts);
   }
@@ -242,6 +255,7 @@ export class Mapa {
     if (kind === 'walk') { g.capi.navigate(a, b, 1.4); g.ringAt(a, b); g.ui.note('Capi va caminando. Si querés frenar, movelo con las flechas o tocá el piso.', 3.5); }
     if (kind === 'bus') { g.extras.from = -1; g.extras.travel(a); }
     if (kind === 'intl') g.intl.go(a);
+    if (kind === 'bote') g.lago.viajar(a);
     if (kind === 'lancha') g.urbano.lanchaGo(a);
   }
   key(code) { if (code === 'Equal' || code === 'NumpadAdd') this.zoomBy(1.4); if (code === 'Minus' || code === 'NumpadSubtract') this.zoomBy(1 / 1.4); }

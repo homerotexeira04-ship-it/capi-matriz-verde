@@ -63,7 +63,8 @@ export class EnergyGrid {
     // Generación por fuente
     const o = this.out, head = this.head();
     o.hydro = 0;
-    this.hydro.t.forEach((u, i) => { const p = u.on && !u.fault ? CAP.hydro * head : 0; this.hydroUnit[i] = p; o.hydro += p; });
+    // seca: con el lago bajo hay menos agua y menos altura
+    this.hydro.t.forEach((u, i) => { const p = u.on && !u.fault ? CAP.hydro * head * (1 - 0.6 * (this.seca || 0)) : 0; this.hydroUnit[i] = p; o.hydro += p; });
     o.wind = 0;
     const live = this.windP.tx && !this.windP.txFault;
     this.windP.t.forEach((u, i) => {

@@ -2,7 +2,7 @@
 // Son decenas de miles de piezas chicas, en trozos de 48 m: solo se dibujan los trozos cerca de lo que mira la cámara.
 import * as THREE from 'three';
 import { rng, smooth, noise2 } from './util.js';
-import { B, terrainH, waterAt, newMask } from './terrain.js';
+import { B, VIEJO_N, terrainH, waterAt, newMask } from './terrain.js';
 import { windSway, groundColor } from './world.js';
 
 const CH = 48;
@@ -26,9 +26,9 @@ export class Detalle {
     const tm = windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), w.windU, 0.32, false);
     const fm = w.treeMats.fl;
     const FLOR = [0xf6f3e6, 0xf2d14b, 0xd58fd8, 0xf6f3e6, 0xffffff];
-    const cells = new Map(), cell = (x, z) => { const k = Math.floor((x - B.minX) / CH) + ',' + Math.floor((z - B.minZ) / CH); if (!cells.has(k)) cells.set(k, { t: [], f: [], p: [], cx: 0, cz: 0, n: 0 }); return cells.get(k); };
+    let cells; const cell = (x, z) => { const k = Math.floor((x - B.minX) / CH) + ',' + Math.floor((z - VIEJO_N) / CH); if (!cells.has(k)) cells.set(k, { t: [], f: [], p: [], cx: 0, cz: 0, n: 0 }); return cells.get(k); };
     const STEP = 1.2;
-    for (let z = B.minZ + 1; z < B.maxZ - 1; z += STEP) for (let x = B.minX + 1; x < B.maxX - 1; x += STEP) {
+    const sembrar = (X0, X1, Z0, Z1, R) => { cells = new Map(); for (let z = Z0; z < Z1; z += STEP) for (let x = X0; x < X1; x += STEP) {
       const px = x + (R() - 0.5) * STEP * 1.2, pz = z + (R() - 0.5) * STEP * 1.2, h = terrainH(px, pz);
       if (h < waterAt(px, pz) + 0.35 || !free(px, pz)) continue;
       const nm = newMask(px, pz), dens = 0.35 + 0.45 * nm + 0.25 * smooth(0.35, 0.75, noise2(px * 0.06 + 3, pz * 0.06 - 5));
@@ -44,7 +44,7 @@ export class Detalle {
       const fl = nm > 0.5 ? 0.004 : 0.022;
       if (R() < fl) C.f.push([px + 0.3, h + 0.13, pz, 1, FLOR[Math.floor(R() * FLOR.length)]]);
       if (R() < 0.012) C.p.push([px - 0.4, h, pz, 0.5 + R() * 0.8, R() < 0.5 ? 0x9a948a : 0x7f786e]);
-    }
+    } };
     const make = (geo, mat, list, kind) => {
       if (!list.length) return null; const m = new THREE.InstancedMesh(geo, mat, list.length);
       list.forEach(([x, y, z, s, c], i) => {
@@ -55,19 +55,23 @@ export class Detalle {
       });
       m.castShadow = false; m.receiveShadow = true; m.computeBoundingSphere(); return m;
     };
-    for (const C of cells.values()) {
+    const armar = C => {
       const g = new THREE.Group(); g.visible = false; this.w.scene.add(g);
       for (const m of [make(tg, tm, C.t, 't'), make(fg, fm, C.f, 'f'), make(pg, fm, C.p, 'p')]) if (m) g.add(m);
-      if (!g.children.length) { this.w.scene.remove(g); continue; }
-      this.chunks.push({ g, x: C.cx / C.n, z: C.cz / C.n });
-      this.count = (this.count || 0) + C.t.length;
-    }
+      if (!g.children.length) { this.w.scene.remove(g); return null; }
+      this.count = (this.count || 0) + C.t.length; return { g, x: C.cx / C.n, z: C.cz / C.n };
+    };
+    sembrar(B.minX + 1, B.maxX - 1, VIEJO_N + 1, B.maxZ - 1, R); for (const C of cells.values()) { const c = armar(C); if (c) this.chunks.push(c); }
+    // el norte se siembra recién cuando Capi se acerca, de a un trozo por vez: así no alarga la carga
+    this.sembrar = q => { sembrar(q.x - CH / 2, q.x + CH / 2, q.z - CH / 2, q.z + CH / 2, rng(q.s)); q.g = null; q.lista = true; let best = null; for (const C of cells.values()) { const c = armar(C); if (c) { c.x = q.x; c.z = q.z; this.chunks.push(c); best = c; } } return best; };
+    this.porSembrar = []; for (let z = VIEJO_N + 1 - CH / 2, k = 1; z > B.minZ - CH / 2; z -= CH) for (let x = B.minX + CH / 2; x < B.maxX + CH / 2; x += CH) this.porSembrar.push({ x, z, s: 9000 + k++ });
     this.t = 0;
   }
   // cada tanto, se prenden los trozos cerca de lo que mira la cámara (y ninguno si la cámara está muy lejos)
   update(dt, target, dist, inDest) {
     this.t -= dt; if (this.t > 0) return; this.t = 0.25;
     const far = dist > 150 || inDest, R2 = (dist < 60 ? 80 : 110) ** 2;
+    if (!far) { let b = -1, bd = R2; for (let i = 0; i < this.porSembrar.length; i++) { const q = this.porSembrar[i], d = (q.x - target.x) ** 2 + (q.z - target.z) ** 2; if (d < bd) { bd = d; b = i; } } if (b >= 0) { const q = this.porSembrar[b]; this.porSembrar[b] = this.porSembrar[this.porSembrar.length - 1]; this.porSembrar.pop(); this.sembrar(q); } }
     for (const c of this.chunks) { const dx = c.x - target.x, dz = c.z - target.z; c.g.visible = !far && dx * dx + dz * dz < R2; }
   }
 }

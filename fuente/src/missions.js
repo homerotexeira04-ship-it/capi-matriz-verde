@@ -14,12 +14,14 @@ export const SEQ = {
   gira: ['gira'],   // Gira por el Uruguay: cuatro viajes en tren desde la estación de Salto
   arqueo: ['arqueo'],   // Expedición arqueológica: excavaciones, una piedra grabada y la luz mala
   dron: ['dron'],   // Desafío: inspección con dron y carrera
+  bajante: ['bajante'],   // Desafío: la gran bajante del lago
   sgrande: ['sgrande']   // Desafío: Salto Grande, lo que el agua tapó
 };
-const EXT = { arqueo: 'arqueo', dron: 'dron', sgrande: 'sgrande' };   // modos que llevan sus propios objetivos en un módulo aparte
-const LABEL = { rapida: ['VISITA RÁPIDA', ''], gira: ['GIRA POR EL URUGUAY', 'Cuatro sellos para el pasaporte'], arqueo: ['EXPEDICIÓN ARQUEOLÓGICA', 'Siete hallazgos y un misterio'], dron: ['DRON DE INSPECCIÓN', 'Seis fallas para encontrar desde el aire'], sgrande: ['SALTO GRANDE', 'Lo que el agua tapó'] };
+const EXT = { arqueo: 'arqueo', dron: 'dron', sgrande: 'sgrande', bajante: 'bajante' };   // modos que llevan sus propios objetivos en un módulo aparte
+const LABEL = { rapida: ['VISITA RÁPIDA', ''], gira: ['GIRA POR EL URUGUAY', 'Cuatro sellos para el pasaporte'], arqueo: ['EXPEDICIÓN ARQUEOLÓGICA', 'Siete hallazgos y un misterio'], dron: ['DRON DE INSPECCIÓN', 'Seis fallas para encontrar desde el aire'], sgrande: ['SALTO GRANDE', 'Lo que el agua tapó'], bajante: ['LA GRAN BAJANTE', 'Cuando el lago se queda sin agua'] };
 const DEF = {
   dron: { title: 'Dron de inspección', scn: { hour: 11, rate: 1 / 90, hold: 16.5, wind: 0.55, gust: 0.12, extra: 0 } },
+  bajante: { title: 'La gran bajante', scn: { hour: 10.5, rate: 1 / 80, hold: 18.2, wind: 0.5, gust: 0.08, extra: 0 } },
   sgrande: { title: 'Salto Grande: lo que el agua tapó', scn: { hour: 16.4, rate: 1 / 70, hold: 19.2, wind: 0.4, gust: 0.05, extra: 0 } },
   arqueo: { title: 'Expedición arqueológica', scn: { hour: 15.5, rate: 1 / 60, hold: 18.4, wind: 0.6, gust: 0.08, extra: 0 } },
   gira: { title: 'Gira por el Uruguay', scn: { hour: 10, rate: 1 / 60, hold: 17, wind: 0.6, gust: 0.08, extra: 0 } },
@@ -39,6 +41,7 @@ export const missionTitle = k => (DEF[k] || {}).title;   // el nombre de cada mi
 
 const INTRO = {
   dron: [L('martin', '¡Bienvenido a la base de drones, Capi! Desde acá se ven el parque eólico y el parque solar.'), L('martin', 'Hoy hacemos una inspección de verdad: buscar fallas desde el aire, algunas con cámara térmica. Vení, que antes de volar hay que saber las reglas.')],
+  bajante: [L('valeria', 'Capi, te necesito en el lago. Hace meses que casi no llueve río arriba y a la represa le entra cada vez menos agua.'), L('valeria', 'Noelia te espera en el Parque del Lago, al lado del muelle. Tiene una lancha solar para prestarte.')],
   sgrande: [L('agus', '¡Hola, Capi! Soy Agus, estoy en sexto de liceo y hago un trabajo sobre la represa de Salto Grande.'), L('agus', 'Todos dicen que la represa es lo mejor que le pasó a Salto. Pero mi abuela Elsa dice que el lago le tapó el pueblo. ¿Me ayudás a escuchar a la gente que lo vivió?'), L('agus', 'Después vamos a tener que decidir cosas difíciles. No hay respuestas correctas: hay que pensar.')],
   arqueo: [L('laura', '¡Hola, Capi! Soy Laura, arqueóloga. Este campamento está en la orilla del lago de Salto Grande.'),
     L('laura', 'Cuando se construyó la represa, el agua iba a tapar muchos sitios arqueológicos. Entre 1976 y 1978 hubo una misión de rescate de la UNESCO para estudiarlos antes de que se llenara el lago.'),
@@ -88,6 +91,7 @@ const INTRO = {
 const OUTRO = {
   dron: [L('martin', '¡Inspección completa, Capi! Seis fallas registradas sin subir a un solo molino.'), L('martin', 'Eso es mantenimiento predictivo: encontrar el problema antes de que rompa algo. Con la cámara térmica se ve lo que el ojo no ve.'), L('martin', 'Ahora, si te animás, hablame para la carrera de drones: doce aros por el parque, contra el reloj.')],
   sgrande: [],
+  bajante: [],
   arqueo: [L('laura', '¡Qué expedición, Capi! Puntas, huesos, piedras grabadas y cerámica: miles de años de historia debajo de nuestros pies.'),
     L('laura', 'Y la luz mala nos llevó justo a la cerámica… ¿casualidad? Las leyendas también son parte del patrimonio.'),
     L('laura', 'Algo importante: si un día encontrás algo así, no lo saques ni te lo lleves. Sacá una foto, marcá el lugar y avisá a un museo. Fuera de su lugar, un objeto pierde casi toda la historia que cuenta.'),
@@ -182,6 +186,7 @@ export class Missions {
     switch (this.key) {
       case 'arqueo': return this.g.arqueo.steps(k => this.flag(k));
       case 'dron': return this.g.dron.steps(k => this.flag(k));
+      case 'bajante': return this.g.lago.steps();
       case 'sgrande': return this.g.sgrande.steps(k => this.flag(k));
       case 'gira': { const V = this.g.viajes; return [
         { text: 'Hablar con Inés, la jefa de estación', targets: ['npc:jefa'], done: this.flag('jefa') || V.count() > 0 },
@@ -512,7 +517,7 @@ export class Missions {
     }
     if (g.tut && g.tut.on) { U.mission('Primeros pasos', `Tutorial · antes de la misión 1`, g.tut.items()); return; }
     const SC = this.school && g.escuela ? g.escuela.info(this.school) : null;
-    U.mission(SC ? `Modo escuela · ${SC.name}` : this.mode === 'rapida' ? `Visita rápida · ${this.title}` : this.mode === 'gira' ? 'Gira por el Uruguay' : this.mode === 'arqueo' ? 'Expedición arqueológica' : this.mode === 'dron' ? 'Dron de inspección' : this.mode === 'sgrande' ? 'Salto Grande: lo que el agua tapó' : `Misión ${this.phase + 1} de ${this.seq.length} · ${this.title}`, this.active ? 'Objetivos' : this.schoolDone ? '¡Misión completa!' : 'Recibiendo instrucciones…', st.map((s, i) => ({ text: s.text, state: i < cur || (s.done && (this.mode === 'dron' || this.mode === 'sgrande')) ? 'done' : i === cur ? 'now' : 'next' })));   // en la inspección con dron las fallas se pueden encontrar en cualquier orden
+    U.mission(SC ? `Modo escuela · ${SC.name}` : this.mode === 'rapida' ? `Visita rápida · ${this.title}` : this.mode === 'gira' ? 'Gira por el Uruguay' : this.mode === 'arqueo' ? 'Expedición arqueológica' : this.mode === 'dron' ? 'Dron de inspección' : this.mode === 'sgrande' ? 'Salto Grande: lo que el agua tapó' : this.mode === 'bajante' ? 'La gran bajante' : `Misión ${this.phase + 1} de ${this.seq.length} · ${this.title}`, this.active ? 'Objetivos' : this.schoolDone ? '¡Misión completa!' : 'Recibiendo instrucciones…', st.map((s, i) => ({ text: s.text, state: i < cur || (s.done && (this.mode === 'dron' || this.mode === 'sgrande')) ? 'done' : i === cur ? 'now' : 'next' })));   // en la inspección con dron las fallas se pueden encontrar en cualquier orden
     if (!this.active) return;
     if (G.out.pct < 97) this.flags.low = true;
     if (!this.flags.full && this.flags.low && G.out.pct >= 99.9 && !this.lapse) { this.flags.full = true; g.celebrate100(); }
@@ -560,6 +565,7 @@ export class Missions {
         if (this.mode === 'rapida') { const out = this.lines(OUTRO[done]); return U.dialog(out, () => { this.pending = 0; g.quickEnd(); }); }
         if (this.mode === 'arqueo') { return U.dialog(this.lines(OUTRO.arqueo), () => { this.pending = 0; this.quietFree = true; this.start('arqueo', 1, false); g.arqueo.openVitrina(); }); }
         if (this.mode === 'dron') { return U.dialog(this.lines(OUTRO.dron), () => { this.pending = 0; this.quietFree = true; this.start('dron', 1, false); }); }
+        if (this.mode === 'bajante') { return U.dialog(g.lago.outro(), () => { this.pending = 0; this.quietFree = true; this.start('bajante', 1, false); }); }
         if (this.mode === 'sgrande') { return g.sgrande.finale(() => { this.pending = 0; this.quietFree = true; this.start('sgrande', 1, false); }); }
         if (this.mode === 'gira') { return U.dialog(this.lines(OUTRO.gira), () => { this.pending = 0; this.quietFree = true; this.start('gira', 1, false); g.viajes.openPasaporte(); }); }
         const next = () => { this.pending = 0; this.flags = {}; this.phase++; this.save(); this.step = 0; this.preset(this.phase); this.scenario(this.key, false); this.begin(); };

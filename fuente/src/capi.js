@@ -461,10 +461,11 @@ export class Capi {
   work(t = 1.2) { this.busy = t; }
   // Navegación automática hacia un punto: usa la grilla A* si está disponible
   navigate(x, z, r = 0.6, done = null) {
-    const path = this.nav && x < 1000 && this.pos.x < 1000 ? this.nav.find(this.pos.x, this.pos.z, x, z) : null;   // en los destinos de la Gira se camina derecho
+    const path = this.nav && !this.bote && x < 1000 && this.pos.x < 1000 ? this.nav.find(this.pos.x, this.pos.z, x, z) : null;   // en los destinos de la Gira se camina derecho
+    if (this.bote) { const p2 = this.bote.ruta(x, z); if (p2) { const u = p2[p2.length - 1]; if (Math.hypot(u.x - x, u.z - z) > 3) { x = u.x; z = u.z; } this.goto = { x, z, r: Math.max(r, 2.4), done, path: p2, pi: 0 }; return; } }   // por agua
     this.goto = { x, z, r, done, path, pi: 0 };
   }
-  teleport(x, z) { this.huellas.wet = 0; this.pos.set(x, this.world.groundAt(x, z), z); this.vel.set(0, 0, 0); this.vy = 0; this.goto = null; this.swimming = false; this.grounded = true; }
+  teleport(x, z) { if (this.bote) this.bote.soltar(); this.huellas.wet = 0; this.pos.set(x, this.world.groundAt(x, z), z); this.vel.set(0, 0, 0); this.vy = 0; this.goto = null; this.swimming = false; this.grounded = true; }
 
   update(dt, inp) {
     const w = this.world, p = this.pos;
@@ -482,7 +483,7 @@ export class Capi {
         if (d < (this.goto.r || 0.6)) { const cb = this.goto.done; this.goto = null; if (cb) cb(); }
         else {
           const gp = this.goto.path; let tx = this.goto.x, tz = this.goto.z;
-          if (gp) { while (this.goto.pi < gp.length - 1 && Math.hypot(gp[this.goto.pi].x - p.x, gp[this.goto.pi].z - p.z) < 1.0) this.goto.pi++; if (this.goto.pi < gp.length) { tx = gp[this.goto.pi].x; tz = gp[this.goto.pi].z; if (this.goto.pi === gp.length - 1 && Math.hypot(tx - p.x, tz - p.z) < 0.5) this.goto.pi++; } }
+          if (gp) { while (this.goto.pi < gp.length - 1 && Math.hypot(gp[this.goto.pi].x - p.x, gp[this.goto.pi].z - p.z) < (this.bote ? 4.5 : 1.0)) this.goto.pi++; if (this.goto.pi < gp.length) { tx = gp[this.goto.pi].x; tz = gp[this.goto.pi].z; if (this.goto.pi === gp.length - 1 && Math.hypot(tx - p.x, tz - p.z) < 0.5) this.goto.pi++; } }
           const ex = tx - p.x, ez = tz - p.z, el = Math.hypot(ex, ez) || 1;
           wx = ex / el; wz = ez / el;
           if (this.detour > 0) { this.detour -= dt; const a = this.side * 1.3, c = Math.cos(a), s = Math.sin(a), tx = wx * c - wz * s; wz = wx * s + wz * c; wx = tx; }
@@ -490,6 +491,11 @@ export class Capi {
       }
     } else if (inp.locked) this.goto = null;
 
+    if (this.bote) {   // a bordo de la lancha solar: maneja ella (lancha.js)
+      if (inp.jump && !locked) this.bote.bocina();
+      const prev = this.state; this.bote.mover(Math.max(dt, 1e-4), wx, wz); this.swimming = false; this.grounded = true; this.vy = 0; this.state = this.cele > 0 ? S.CELEBRATE : S.IDLE;
+      this.animate(dt, 0, p.y, w.waterAt(p.x, p.z), prev); this.root.position.copy(p); this.root.rotation.y = this.heading; return;
+    }
     const wl = w.waterAt(p.x, p.z);
     let speed = this.swimming ? 6.8 : 11.5; if (this.dash > 0) speed *= 2.0;
     const acc = this.swimming ? 4 : this.grounded ? 14 : 5;

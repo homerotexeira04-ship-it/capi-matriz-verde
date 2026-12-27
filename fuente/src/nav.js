@@ -3,14 +3,14 @@ import { B, waterAt } from './terrain.js';
 
 export class NavGrid {
   constructor(world) {
-    const N = this.N = Math.round((B.maxX - B.minX) / 1.25), cell = this.cell = (B.maxX - B.minX) / N, n = N * N;
+    const N = this.N = Math.round((B.maxX - B.minX) / 1.25), cell = this.cell = (B.maxX - B.minX) / N, M = this.M = Math.round((B.maxZ - B.minZ) / cell), n = N * M;
     this.h = new Float32Array(n); this.ok = new Uint8Array(n); this.water = new Uint8Array(n); this.deck = new Uint8Array(n);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
       const x = B.minX + (i + 0.5) * cell, z = B.minZ + (j + 0.5) * cell, c = j * N + i, g = world.groundAt(x, z), wl = waterAt(x, z);
       this.ok[c] = 1;
       if (g < wl - 1.2) { this.water[c] = 1; this.h[c] = wl; } else { this.h[c] = g; if (g - world.terrainAt(x, z) > 0.5) this.deck[c] = 1; }
     }
-    const R = 0.62, ci = v => Math.max(0, Math.min(N - 1, Math.floor((v - B.minX) / cell))), cj = v => Math.max(0, Math.min(N - 1, Math.floor((v - B.minZ) / cell)));
+    const R = 0.62, ci = v => Math.max(0, Math.min(N - 1, Math.floor((v - B.minX) / cell))), cj = v => Math.max(0, Math.min(M - 1, Math.floor((v - B.minZ) / cell)));
     for (const b of world.boxes) for (let j = cj(b.z0 - R); j <= cj(b.z1 + R); j++) for (let i = ci(b.x0 - R); i <= ci(b.x1 + R); i++) {
       const x = B.minX + (i + 0.5) * cell, z = B.minZ + (j + 0.5) * cell, c = j * N + i;
       if (x >= b.x0 - R && x <= b.x1 + R && z >= b.z0 - R && z <= b.z1 + R && b.top > this.h[c] + 0.72) this.ok[c] = 0;
@@ -23,7 +23,7 @@ export class NavGrid {
     }
     this.gs = new Float32Array(n); this.from = new Int32Array(n); this.closed = new Uint8Array(n); this.heap = [];
   }
-  idx(x, z) { const N = this.N; return Math.max(0, Math.min(N - 1, Math.floor((z - B.minZ) / this.cell))) * N + Math.max(0, Math.min(N - 1, Math.floor((x - B.minX) / this.cell))); }
+  idx(x, z) { const N = this.N; return Math.max(0, Math.min(this.M - 1, Math.floor((z - B.minZ) / this.cell))) * N + Math.max(0, Math.min(N - 1, Math.floor((x - B.minX) / this.cell))); }
   cx(c) { return B.minX + ((c % this.N) + 0.5) * this.cell; }
   cz(c) { return B.minZ + (Math.floor(c / this.N) + 0.5) * this.cell; }
   can(a, b) {
@@ -37,7 +37,7 @@ export class NavGrid {
   nearest(c, rad) {
     if (this.ok[c]) return c;
     const N = this.N, i0 = c % N, j0 = Math.floor(c / N); let best = -1, bd = 1e9;
-    for (let j = Math.max(0, j0 - rad); j <= Math.min(N - 1, j0 + rad); j++) for (let i = Math.max(0, i0 - rad); i <= Math.min(N - 1, i0 + rad); i++) { const k = j * N + i; if (!this.ok[k]) continue; const d = (i - i0) ** 2 + (j - j0) ** 2 + Math.abs(this.h[k] - this.h[c]) * 4; if (d < bd) { bd = d; best = k; } }
+    for (let j = Math.max(0, j0 - rad); j <= Math.min(this.M - 1, j0 + rad); j++) for (let i = Math.max(0, i0 - rad); i <= Math.min(N - 1, i0 + rad); i++) { const k = j * N + i; if (!this.ok[k]) continue; const d = (i - i0) ** 2 + (j - j0) ** 2 + Math.abs(this.h[k] - this.h[c]) * 4; if (d < bd) { bd = d; best = k; } }
     return best;
   }
   los(a, b) {
@@ -62,7 +62,7 @@ export class NavGrid {
       const d = (this.cx(c) - gx) ** 2 + (this.cz(c) - gz) ** 2; if (d < bd) { bd = d; best = c; }
       const i = c % N, j = Math.floor(c / N);
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= N || nj >= N) continue;
+        if (!di && !dj) continue; const ni = i + di, nj = j + dj; if (ni < 0 || nj < 0 || ni >= N || nj >= this.M) continue;
         const k = nj * N + ni; if (closed[k] || !this.can(c, k)) continue;
         if (di && dj && (!this.can(c, j * N + ni) || !this.can(c, nj * N + i))) continue;
         const cost = gs[c] + (di && dj ? 1.414 : 1) * (this.water[k] ? 1.8 : 1) + Math.max(0, this.h[k] - this.h[c]) * 0.3;

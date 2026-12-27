@@ -105,7 +105,7 @@ export class Campo {
     sc.add(this.train); this.tr = { s: S_HOME, v: 0, state: 'parado', t: 18, dir: 1 }; this.placeTrain();
     // --- fauna ---
     this.sp = {}; this.ani = [];
-    const kinds = ['venado', 'nandu', 'aguara', 'zorro', 'mulita', 'hornero', 'lechucita', 'chaja', 'carancho', 'garza', 'vaca'];
+    const kinds = ['venado', 'nandu', 'aguara', 'zorro', 'mulita', 'hornero', 'lechucita', 'chaja', 'carancho', 'garza', 'vaca', 'carpincho'];
     const add = (k, x, z, o = {}) => this.ani.push(Object.assign({ k, x, z, hx: x, hz: z, h: R() * 6.28, r: 10, st: 'idle', t: R() * 4, v: 0, tx: x, tz: z, y: 0, bob: 0, tilt: 0 }, o));
     for (const [cx, cz, n] of [[204, 176, 4], [250, 112, 3]]) for (let i = 0; i < n; i++) add('venado', cx + (R() - 0.5) * 12, cz + (R() - 0.5) * 12, { r: 16, flee: 11, see: 16 });
     for (let i = 0; i < 5; i++) add('nandu', 262 + (R() - 0.5) * 14, 200 + (R() - 0.5) * 14, { r: 18, flee: 9, see: 15 });
@@ -118,6 +118,9 @@ export class Campo {
     for (const [x, z] of [[178, 150], [134, 214]]) add('carancho', x, z, { r: 0, see: 9, look: true, y0: 1.25 });
     for (const [x, z] of [[TAJAMAR[0] + 9, TAJAMAR[1] + 3], [TAJAMAR[0] + 10, TAJAMAR[1] + 5.5], [40, 302], [44, 300]]) add('chaja', x, z, { r: 3, flee: 6, see: 12, alarm: true });
     for (const [x, z] of [[TAJAMAR[0] - 6, TAJAMAR[1] - 4], [120, 300], [-20, 318]]) add('garza', x, z, { r: 2, flee: 5, see: 10 });
+    for (const [x, z] of [[70, -310], [76, -282], [100, -303], [26, -278], [-82, -352], [-124, -205]]) add('garza', x, z, { r: 1.5, flee: 5, see: 10 });   // el norte: orillas del Arapey y del lago
+    for (let i = 0; i < 5; i++) add('carpincho', 84 + (i % 3) * 2.4, -314 - i * 1.3, { r: 5, flee: 5, see: 12, slow: true }); for (const [x, z] of [[118, -268], [122, -266]]) add('chaja', x, z, { r: 3, flee: 6, see: 12, alarm: true });
+    for (let i = 0; i < 9; i++) add('vaca', 62 + (R() - 0.5) * 34, -222 + (R() - 0.5) * 26, { r: 14, flee: 0, see: 0, slow: true });
     for (let i = 0; i < 12; i++) add('vaca', 156 + (R() - 0.5) * 36, 214 + (R() - 0.5) * 30 - (i % 2) * 30, { r: 14, flee: 0, see: 0, slow: true });
     for (const k of kinds) {
       const list = this.ani.filter(a => a.k === k), P = animalParts(k), mk = (geo, n) => { const m = new THREE.InstancedMesh(geo, VC, n); m.castShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sc.add(m); return m; };

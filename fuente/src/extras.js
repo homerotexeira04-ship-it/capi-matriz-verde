@@ -70,7 +70,14 @@ const SPARKS = [
   // Geografía nueva: plaza, lago y naranjales
   [-40.2, 47.2, 0, 'el monumento de la Plaza Artigas', 'El monumento a Artigas de la plaza que lleva su nombre, en Salto, es obra del escultor Edmundo Prati y se inauguró el 29 de septiembre de 1940.'],
   [-85, -118, 0, 'la orilla del lago de Salto Grande', 'Al cerrar la represa se formó el lago de Salto Grande: ocupa 783 km² y se estira unos 140 km río arriba.'],
-  [33.5, 125, 0, 'los cajones del packing de citrus', 'En el litoral norte (Salto, Paysandú y Artigas) está cerca del 90 % de las plantaciones de cítricos del país, y lo que más se exporta son mandarinas sin semilla.']
+  [33.5, 125, 0, 'los cajones del packing de citrus', 'En el litoral norte (Salto, Paysandú y Artigas) está cerca del 90 % de las plantaciones de cítricos del país, y lo que más se exporta son mandarinas sin semilla.'],
+  // El norte: el lago, el Arapey y Belén
+  [-85, -179.6, 0, 'la punta del muelle del Parque del Lago', 'Un motor eléctrico en el agua no larga humo ni pierde aceite, y casi no hace ruido. Por eso en muchos lagos del mundo solo se permite navegar a vela, a remo o con motor eléctrico.'],
+  [-136, -345.5, 0, 'la isla del medio del lago', 'El lago funciona como una batería gigante: cuando sobra viento o sol se deja de turbinar y el agua queda guardada. Cuando faltan, se abre el paso y vuelve a generar en minutos.'],
+  [-69, -246.5, 0, 'el parque de Villa Constitución', 'Constitución fue reconocida como pueblo el 11 de julio de 1852. Con el embalse de Salto Grande, una parte quedó bajo el agua y se levantaron casas nuevas más arriba.'],
+  [62, -287.6, 0, 'el mirador de aves del Arapey', 'El monte de galería crece pegado al río: sus raíces sujetan la barranca y su sombra mantiene fresca el agua. Cuidarlo también es cuidar el agua que mueve las turbinas.'],
+  [146, -255.6, 0, 'las Termas del Arapey', 'El calor de adentro de la Tierra se llama energía geotérmica. En Arapey sale agua a unos 39 °C: alcanza para bañarse, pero para hacer electricidad se necesita mucho más caliente.'],
+  [-82.2, -388, 0, 'la costanera de Belén', 'Belén se fundó el 14 de marzo de 1801 y es una de las localidades más antiguas del norte del país. Está a unos 90 kilómetros de la ciudad de Salto.']
 ];
 
 export class Extras {
@@ -169,7 +176,7 @@ export class Extras {
     if (play && M.active && !M.free && !g.locked && !this.fading && !this.open && !g.mg.active && !g.ui.dlg && !g.cine && !(g.tut && g.tut.on)) {
       const c = g.capi.pos; for (const it of g.world.interList) if (it.target) { const d = Math.hypot(it.x - c.x, it.z - c.z); if (!best || d < best.d) best = { it, d }; }
     }
-    const show = !!best && best.d > 115; if (show === el.classList.contains('hidden')) el.classList.toggle('hidden', !show); this.rideTo = show ? best.it : null;
+    const show = !!best && best.d > 115 && !g.capi.bote && !/^reg:/.test(best.it.id); if (show === el.classList.contains('hidden')) el.classList.toggle('hidden', !show); this.rideTo = show ? best.it : null;
   }
   rideSpot(it) {   // un lugar firme a pocos metros del objetivo, a su misma altura (sirve para el coronamiento y los techos)
     const w = this.g.world, n = this.g.capi.nav;

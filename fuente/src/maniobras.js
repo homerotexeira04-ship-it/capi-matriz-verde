@@ -154,11 +154,11 @@ export class Aparato {
 // Maniobra suelta: el fondo es la última imagen del mapa, desenfocada
 export class ManiobraSola extends Escenario {
   constructor(m, tipo, o) {
-    super(m.g, { hemiI: 1.8, solI: 2.8 }); this.m = m; this.tres = true; this.vivo = true; this.tipo = tipo; const g = m.g, P = g.post; this.title = o.title; this.noEase = true; this.radio = 14; Object.assign(this.sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 });
+    super(m.juego, { hemiI: 1.8, solI: 2.8 }); this.m = m; this.tres = true; this.vivo = true; this.tipo = tipo; const g = m.juego, P = g.post; this.title = o.title; this.noEase = true; this.radio = 14; Object.assign(this.sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14 });
     // fondo
     const h = { type: P.gl2 ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false }, w = Math.max(64, P.rt.width >> 2), hh = Math.max(36, P.rt.height >> 2); this.fa = new THREE.WebGLRenderTarget(w, hh, h); this.fb = new THREE.WebGLRenderTarget(w, hh, h); const D = P.mDown.uniforms, ac = g.renderer.autoClear; g.renderer.autoClear = true; if (g.renderer.info) g.renderer.info.autoReset = false; D.t.value = P.rt.texture; D.px.value.set(2 / P.rt.width, 2 / P.rt.height); P.pass(P.mDown, this.fa); for (const s of [1, 2, 3, 2]) P.blur(this.fa, this.fb, s); g.renderer.setRenderTarget(null); g.renderer.autoClear = ac; this.scene.background = this.fa.texture; this.scene.backgroundIntensity = 0.82;
     this.fijo.cil(8.8, 9.2, 0.9, C.tealD, 0, -0.46, 0.6, { n: 56 }); this.fijo.toro(8.9, 0.34, C.crema, 0, -0.1, 0.6, { rx: Math.PI / 2, n: 72 }); this.fijo.chato(8.7, C.arena, 0, 0.01, 0.6, { n: 64 }); this.fijo.anillo(6.6, 7.1, C.teal, 0, 0.02, 0.6); this.fijo.fin();
-    this.ap = new Aparato(this, tipo, new THREE.Vector3(0, 0, -1), 0, Object.assign({ base: m.base || 1 }, o)); const c = this.tomarCapi(), v = new THREE.Vector3(); this.rumbo = this.ap.lugar(v); c.pos.copy(v); c.root.position.copy(v); c.root.rotation.y = c.heading = this.rumbo; this.ap.camara(this.cam, true, 0.02); this.foco.set(0, 1, 0); this.ui = m.g.piUI; this.ui.maniobra(this); this.cola = 1.5;
+    this.ap = new Aparato(this, tipo, new THREE.Vector3(0, 0, -1), 0, Object.assign({ base: m.base || 1 }, o)); const c = this.tomarCapi(), v = new THREE.Vector3(); this.rumbo = this.ap.lugar(v); c.pos.copy(v); c.root.position.copy(v); c.root.rotation.y = c.heading = this.rumbo; this.ap.camara(this.cam, true, 0.02); this.foco.set(0, 1, 0); this.ui = m.juego.piUI; this.ui.maniobra(this); this.cola = 1.5;
   }
   key(c, d) { this.ap.key(c, d); }
   puntero(k, x, y) { this.ap[k === 'baja' ? 'down' : k === 'mueve' ? 'move' : 'up'](x, y); }

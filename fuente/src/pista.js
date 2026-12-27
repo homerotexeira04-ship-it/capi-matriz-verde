@@ -37,7 +37,7 @@ class Ruta {
 
 export class Pista extends Escenario {
   constructor(m, def, o = {}) {
-    super(m.g, def.luz || {}); this.m = m; this.tres = true; this.def = def; this.o = o; this.title = def.nombre; this.noEase = true; this.est = 'carga'; this.paso0 = 0; this.ui = m.g.piUI; this.au = m.audio;
+    super(m.juego, def.luz || {}); this.m = m; this.tres = true; this.def = def; this.o = o; this.title = def.nombre; this.noEase = true; this.est = 'carga'; this.paso0 = 0; this.ui = m.juego.piUI; this.au = m.audio;
     this.ruta = new Ruta(); this.mov = []; this.din = []; this.aires = []; this.zonas = []; this.luces = []; this.cps = []; this.rand = rng(def.semilla || 7); this.nivel = m.base < 1 ? 'explorador' : 'ingeniero'; this.esc = m.base < 1 ? 0.8 : 1; this.rayos = [0, 0, 0]; this.tiempo = 0; this.caidas = 0; this.giro = 0; this.giroT = 0; this.ent = { mx: 0, mz: 0, k: {}, p: null };
     this.W = { solidos: this.solidos, viento: a => this.aire(a), ev: (n, a, d) => this.evento(n, a, d) }; this.vv = V(); this.foco.set(0, 0, 0); this.ui.carga(this);
   }

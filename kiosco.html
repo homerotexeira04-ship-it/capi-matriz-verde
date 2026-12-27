@@ -405,7 +405,7 @@ body.photo.postal #photoHint{bottom:auto;top:clamp(16px,3.2vw,40px)}
 body.riding::before,body.riding::after{content:"";position:fixed;left:0;right:0;height:7vh;background:#050b18;z-index:3;pointer-events:none}
 body.riding::before{top:0} body.riding::after{bottom:0}
 #boteHud{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:12px;background:rgba(8,20,44,.88);border:3px solid #2ed3c6;font-size:16px;color:var(--ink);white-space:nowrap;pointer-events:none!important} #boteHud.hidden{display:none} #boteHud b{font-family:var(--display);font-weight:400;font-size:17px;color:#9ff2e9} #boteHud small{font-size:16px} #boteHud i{display:block;width:74px;height:12px;border-radius:7px;background:rgba(255,255,255,.18);overflow:hidden} #boteHud em{display:block;height:100%;border-radius:7px;transition:width .3s}
-@media (min-width:1060px){#boteHud{left:calc(50% + 48px)}}
+@media (min-width:1060px){#boteHud{left:calc(50% + 48px)}} @media (min-width:1060px) and (max-width:1200px){#boteHud{left:calc(50% + 41px);padding:7px 9px;gap:7px} #boteHud i{width:64px}}
 body.touchUsed #boteHud{left:auto;right:12px;top:72px;bottom:auto;transform:none;flex-direction:column;gap:5px;padding:7px 9px} body.touchUsed #boteHud b,body.touchUsed #boteHud small{display:none} body.touchUsed #boteHud i{width:52px}
 @media (max-width:560px){#boteHud,body.touchUsed #boteHud{left:auto;right:8px;top:118px;bottom:auto;transform:none;flex-direction:column;gap:5px;padding:7px 9px} #boteHud b,#boteHud small{display:none} #boteHud i{width:52px}}
 @media (min-width:561px) and (max-height:520px){#boteHud,body.touchUsed #boteHud{left:300px;right:auto;top:10px;bottom:auto;transform:none;flex-direction:column;gap:5px;padding:7px 9px} #boteHud b,#boteHud small{display:none} #boteHud i{width:52px}}
@@ -962,7 +962,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2122417, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2122425, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

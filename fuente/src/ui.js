@@ -327,7 +327,7 @@ export class UI {
     const t = Math.min((W / 2 - m) / Math.max(1e-4, Math.abs(dx)), (H / 2 - m) / Math.max(1e-4, Math.abs(dy)));
     let px = W / 2 + dx * t, py = H / 2 + dy * t;
     // que no pise la tarjeta, el tablero, los botones ni el minimapa: se corre hacia el centro hasta quedar libre
-    if ((this.oaT -= dt) <= 0) { this.oaT = 0.15; const vis = q => q && !q.classList.contains('hidden') && getComputedStyle(q).display !== 'none' && getComputedStyle(q).visibility !== 'hidden'; this.oaR = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'prompt', 'keys', 'zBan', 'fact', 'note', 'toast', 'mochila', 'gestMenu'].map(id => $(id)).filter(q => vis(q) && (!['zBan', 'fact', 'note', 'toast'].includes(q.id) || q.classList.contains('on'))).map(q => q.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); }
+    if ((this.oaT -= dt) <= 0) { this.oaT = 0.15; const vis = q => q && !q.classList.contains('hidden') && getComputedStyle(q).display !== 'none' && getComputedStyle(q).visibility !== 'hidden'; this.oaR = ['card', 'tele', 'tr', 'timer', 'cam', 'mini', 'bMap', 'zone', 'prompt', 'keys', 'zBan', 'fact', 'note', 'toast', 'mochila', 'gestMenu', 'boteHud'].map(id => $(id)).filter(q => vis(q) && (!['zBan', 'fact', 'note', 'toast'].includes(q.id) || q.classList.contains('on'))).map(q => q.getBoundingClientRect()).filter(r => r.width > 0 && r.height > 0); }
     const hw = 34, hh = 40, hit = (a, b) => this.oaR.some(r => a - hw < r.right + 4 && a + hw > r.left - 4 && b - hh < r.bottom + 4 && b + hh > r.top - 4);
     for (let k = 0; k < 40 && hit(px, py); k++) { px -= dx * 12; py -= dy * 12; }
     if (hit(px, py)) return hide();

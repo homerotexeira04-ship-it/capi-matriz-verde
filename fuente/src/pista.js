@@ -17,7 +17,7 @@ let MARCAS = null;   // fantasma del día: solo tiempos y posiciones, nada de qu
 const marcas = () => { if (!MARCAS) { try { MARCAS = JSON.parse(localStorage.getItem('capi-pista') || 'null'); } catch (e) { /* sin guardado */ } } if (!MARCAS || MARCAS.d !== hoy()) MARCAS = { d: hoy(), p: {} }; return MARCAS; };
 const guardar = () => { try { localStorage.setItem('capi-pista', JSON.stringify(MARCAS)); } catch (e) { /* sin guardado */ } };
 
-const RIVALES = [
+export const RIVALES = [
   { n: 'Lucía', col: '#4aa3d8', car: -0.55, r: 0.94, tor: 0.06, o: { trenza: true, gomita: 0xf4f1ea, skin: 0xe0ac86, shirt: 0x4aa3d8, pants: 0x1f2f4f, hair: 0x1a1412, pony: true, hat: 'gorra', hatColor: 0x1f2f4f } },
   { n: 'Mateo', col: '#d98a5a', car: 0.5, r: 0.88, tor: 0.16, o: { skin: 0xc58b62, shirt: 0xe9dcc0, poncho: 0xa5522d, pants: 0x50623a, hat: 'boina', hatColor: 0x1e1e22, bigote: true, sleeve: 0xe9dcc0 } },
   { n: 'Valeria', col: '#f4f1ea', car: 0.05, r: 0.91, tor: 0.1, o: { fem: true, peinado: 'melena', skin: 0xd9a17a, shirt: 0xf4f1ea, jacket: 0x23395d, pants: 0x2b2d42, hair: 0x3b2314, hat: 'casco', hatColor: 0xf4f4f4 } }
@@ -63,6 +63,8 @@ export class Pista extends Escenario {
   }
   // muro bajo a los costados: para tramos donde no se quiere que nadie se caiga
   baranda(w, A, B, alto = 1.1, c = C.crema) { const L = Math.hypot(B[0] - A[0], B[2] - A[2]); for (const s of [-1, 1]) { const x = (A[0] + B[0]) / 2 + s * (w / 2 + 0.2), z = (A[2] + B[2]) / 2; this.fijo.caja(0.6, alto + 0.5, L, c, x, A[1] + alto / 2 - 0.25, z, { r: 0.28 }); this.sol('caja', 0.3, 3, L / 2, null, mover(x, A[1] + 2, z)); } }
+  // valla de la largada: cierra el fondo y los costados, para que nadie se caiga antes de empezar
+  corral(R, x, y, z, c) { const n = 11, a0 = 0.62, a1 = Math.PI * 2 - a0; for (let i = 0; i < n; i++) { const a = a0 + (i + 0.5) * (a1 - a0) / n, px = x - Math.sin(a) * R, pz = z - Math.cos(a) * R, L = R * (a1 - a0) / n; this.fijo.caps(0.3, L - 0.5, i % 2 ? c : C.crema, px, y + 0.95, pz, { ry: a, rz: Math.PI / 2 }); this.fijo.cil(0.16, 0.2, 1, C.crema, x - Math.sin(a - (a1 - a0) / n / 2) * R, y + 0.5, z - Math.cos(a - (a1 - a0) / n / 2) * R); this.sol('caja', L / 2 + 0.2, 2.6, 0.3, null, mover(px, y + 2.2, pz, 0, a)); } }
   nodo(x, y, z, o) { return this.ruta.add(x, y, z, o); }
   // punto de control: dos postes con una bandera que se pone verde
   control(x, y, z, w = 3.6, o = {}) {
@@ -101,7 +103,7 @@ export class Pista extends Escenario {
   }
   // mientras se lee la tarjeta, la cámara recorre la pista
   vuelo(dt) { const R = this.ruta; this.vs = ((this.vs || 0) + dt * 9) % (R.L + 14); const s = Math.max(0, this.vs - 14), p = R.en(s, V()), q = R.en(Math.min(R.L, s + 16), V()); if (dt === 0 || this.vs < dt * 9.5) { this.vp = p.clone(); this.vq = q.clone(); } this.vp.lerp(p, 1 - Math.exp(-2 * dt)); this.vq.lerp(q, 1 - Math.exp(-2 * dt)); this.cam.position.set(this.vp.x + 8, this.vp.y + 11, this.vp.z + 17); this.cam.lookAt(this.vq.x, this.vq.y + 1, this.vq.z); this.foco.copy(this.vq); for (const a of this.todos) this.pinta(a, dt); }
-  largada() { const s = this.ruta.n[0]; this.todos.forEach((a, i) => { a.nada(); a.golpes = 0; a.p.set(s.x + [-1.5, -4.5, 1.5, 4.5][i], s.y + 0.02, s.z); a.k = 0; a.s = 0; a.smax = 0; a.ni = 1; a.cp = s; a.burb = null; a.fin = 0; a.cd = 0; a.ign = null; a.jug = 0; }); this.yo.cam = 0; this.tiempo = 0; this.caidas = 0; this.puente = null; this.repe = {}; this.llegaron = 0; this.grab = []; this.sec = -1; for (const l of this.luces) { l.on = true; l.G.visible = true; } for (const c of this.cps) c.m.color.setHex(0xb8c4d8); for (const z of this.zonas) { z.v = 0; z.on = 0; } this.nl = 0; if (this.def.inicio) this.def.inicio(this); const d = this.ruta.dir(0, V()); this.yaw = Math.atan2(-d.x, -d.z); this.cy = s.y; }
+  largada() { const s = this.ruta.n[0]; this.todos.forEach((a, i) => { a.nada(); a.golpes = 0; a.p.set(s.x + [-1.5, -4.5, 1.5, 4.5][i], s.y + 0.02, s.z); a.k = 0; a.s = 0; a.smax = 0; a.ni = 1; a.cp = s; a.burb = null; a.fin = 0; a.cd = 0; a.saluda = false; a.ign = null; a.jug = 0; }); this.yo.cam = 0; this.tiempo = 0; this.caidas = 0; this.puente = null; this.repe = {}; this.llegaron = 0; this.grab = []; this.sec = -1; for (const l of this.luces) { l.on = true; l.G.visible = true; } for (const c of this.cps) c.m.color.setHex(0xb8c4d8); for (const z of this.zonas) { z.v = 0; z.on = 0; } this.nl = 0; if (this.def.inicio) this.def.inicio(this); const d = this.ruta.dir(0, V()); this.yaw = Math.atan2(-d.x, -d.z); this.cy = s.y; }
 
   empezar(paseo) { this.paseo = !!paseo; this.esc = paseo ? 0.6 : this.m.base < 1 ? 0.8 : 1; this.largada(); this.yo.suave = paseo ? 0.45 : 0; this.est = 'cuenta'; this.ct = 3.2; this.ui.jugar(this); this.camara(0); this.verPuente(); }
   aManiobra() { this.solo = true; this.largada(); const f = this.ruta.n[this.ruta.n.length - 1]; this.yo.p.set(f.x, f.y, f.z); this.ri.forEach((a, i) => { a.p.set(f.x + [-6.5, 6.4, 5][i], f.y, f.z + [1, 1.4, 3.4][i]); a.fin = i + 1; }); this.ui.jugar(this); this.empiezaManiobra(); }
@@ -148,7 +150,7 @@ export class Pista extends Escenario {
       if (a.p.y < Math.min(a.ry, a.cp.y) - 8 || a.p.y < this.def.fondo) this.cae(a);
       if (!a.fin && a.k >= N.length - 2 && Math.hypot(a.p.x - N[N.length - 1].x, a.p.z - N[N.length - 1].z) < 3.4 && a.suelo) { a.fin = ++this.llegaron; if (a.yo) return this.llega(); this.ui.nota(a.d.n + (a.d.n === 'Mateo' ? ' llegó primero' : ' llegó primera'), a.fin === 1); }
     }
-    for (const a of this.ri) { if (a.burb) continue; if (a.fin) { a.wx = a.wz = 0; const i = this.ri.indexOf(a), f = N[N.length - 1], tx = f.x + [-6.5, 6.4, 5][i], tz = f.z + [1, 1.4, 3.4][i], d = Math.hypot(tx - a.p.x, tz - a.p.z); if (d > 0.5) { a.wx = (tx - a.p.x) / d * 0.6; a.wz = (tz - a.p.z) / d * 0.6; } continue; } const dif = a.s - yo.s; a.ritmo = a.d.r * (this.paseo ? 0.6 : this.m.base < 1 ? 0.82 : 1) * (dif > 26 ? 0.62 : dif > 12 ? 0.82 : dif < -30 ? 1.12 : 1); this.guiar(a, dt); }
+    for (const a of this.ri) { if (a.burb) continue; if (a.fin) { a.wx = a.wz = 0; const i = this.ri.indexOf(a), f = N[N.length - 1], tx = f.x + [-6.5, 6.4, 5][i], tz = f.z + [1, 1.4, 3.4][i], d = Math.hypot(tx - a.p.x, tz - a.p.z); if (d > 0.5) { a.wx = (tx - a.p.x) / d * 0.6; a.wz = (tz - a.p.z) / d * 0.6; } continue; } const dif = a.s - yo.s; a.ritmo = a.d.r * (this.paseo ? 0.6 : this.m.base < 1 ? 0.82 : 1) * (dif > 12 ? 0.86 : dif < -30 ? 1.12 : 1); this.guiar(a, dt); }
     // no se pisan: el vecino se corre, a Capi nadie lo empuja
     for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = this.todos[i], b = this.todos[j]; if (a.burb || b.burb) continue; const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, d = Math.hypot(dx, dz); if (d < 1.15 && Math.abs(a.p.y - b.p.y) < 1.7) { const k = (1.15 - d) / (d || 1), q = a.yo ? 1 : 0.5; b.p.x += dx * k * q; b.p.z += dz * k * q; if (!a.yo) { a.p.x -= dx * k * 0.5; a.p.z -= dz * k * 0.5; } } }
     for (const l of this.luces) if (l.on && !yo.burb && Math.hypot(l.G.position.x - yo.p.x, l.G.position.y - yo.p.y - 1, l.G.position.z - yo.p.z) < 1.75) { l.on = false; l.G.visible = false; this.nl++; this.au.tone(660 + this.nl * 110, 0.14, 'triangle', 0.13, 0, 990 + this.nl * 110); this.fx.sparks(l.G.position.x, l.G.position.y, l.G.position.z, 22); }
@@ -162,7 +164,7 @@ export class Pista extends Escenario {
   }
   flota(a, h) { const b = a.burb; b.t += h / (a.yo ? 1.0 : 1.6); const k = clamp(b.t, 0, 1), e = k * k * (3 - 2 * k); a.p.lerpVectors(b.a, b.b, e); a.p.y += Math.sin(k * Math.PI) * 5; if (k >= 1) { a.burb = null; a.p.copy(b.b); a.inmune = 1; a.vy = 0; a.k = Math.min(a.cp.i, this.ruta.n.length - 2); a.s = a.cp.s; a.ry = a.cp.y; a.ni = a.cp.i + 1; a.ign = null; const d = this.ruta.dir(a.s, V()); a.rumbo = Math.atan2(d.x, d.z); } }
   llega() { this.rayos[0] = 1; this.rayos[1] = this.nl >= this.luces.length ? 1 : 0; this.au.fanfare(); this.fx.confetti(this.yo.p.x, this.yo.p.y + 3, this.yo.p.z, 90); const M = marcas(), k = this.def.id, v = M.p[k]; this.antes = v ? v.t : 0; if (!this.paseo && (!v || this.tiempo < v.t)) { M.p[k] = { t: this.tiempo, g: this.grab }; guardar(); this.record = true; } this.lleg = this.yo.fin; this.empiezaManiobra(); }
-  terminar() { this.rayos[2] = this.ap.fin.ok && this.ap.fallos === 0 && !this.ap.ayuda ? 1 : 0; if (this.solo) return this.m.fin3(true, this); this.est = 'fin'; this.ui.final(this); }
+  terminar() { this.rayos[2] = this.ap.fin.ok && this.ap.fallos === 0 && !this.ap.ayuda ? 1 : 0; if (this.solo) return this.m.fin3(true, this); this.est = 'fin'; this.ui.final(this); if (this.o.equipo) { const q = this.o.equipo, n = this.rayos[0] + this.rayos[1] + this.rayos[2]; q.res[q.i] = { rayos: n, t: this.paseo ? 0 : this.tiempo }; } }
   // otra vuelta sin volver a cargar: solo se arma de nuevo la maniobra
   otra(paseo) { soltar(this.ap.o); this.ap.o.removeFromParent(); this.nuevaManiobra(); this.muro.o = this.ap.o; this.muro.pon(); this.muro.on = true; this.feliz = false; this.record = false; this.solo = false; this.cap.c.cele = 0; this.ri.forEach(a => { a.fies = false; }); if (this.fan) { soltar(this.fan.o); this.fan.o.removeFromParent(); } this.fantasma(); this.empezar(paseo); }
   nuevaManiobra() { this.ap = new Aparato(this, this.def.maniobra[0], V(...this.def.final), this.def.finalR || 0, Object.assign({ base: this.m.base || 1 }, this.def.maniobra[1] || {})); }
@@ -184,7 +186,10 @@ export class Pista extends Escenario {
     if (a.ign !== a.ni) { a.ign = a.ni; a.dis = Math.random() < a.tor; a.tq = 0; a.td = 2.5; } if (a.dis && (a.td -= dt) <= 0) a.dis = false;
     if (q.esq && !a.dis) { const r = q.esq(a, this, lat); if (r === 'salta') { if (a.suelo && a.cd <= 0) { a.buf = 0.12; a.cd = 0.5; } } else if (r === 'alto') vel = 0; else if (typeof r === 'number') lat = r; }
     const tx = q.x - uz * lat, tz = q.z + ux * lat, ex = tx - a.p.x, ez = tz - a.p.z, d = Math.hypot(ex, ez), pas = (a.p.x - q.x) * ux + (a.p.z - q.z) * uz;
-    if ((d < (q.salta ? 0.55 : 0.9) || (pas > -0.25 && d < 2.6)) && Math.abs(a.p.y - q.y) < (q.dy || 2.2)) { const sig = N[a.ni + 1]; if (!a.suelo && !q.aire && (q.salta || q.espera || (sig && sig.salta))) { a.wx = ex * 0.5; a.wz = ez * 0.5; return; } a.tq += dt; if (q.espera && !(a.dis && !q.firme) && !q.espera(a, this)) { if (q.mientras) return q.mientras(a); a.wx = ex * (d > 0.3 ? 0.4 : 0); a.wz = ez * (d > 0.3 ? 0.4 : 0); return; } if (q.salta) { if (!a.suelo) return; a.buf = 0.12; } if (a.ni < N.length - 1) a.ni++; return; }
+    if ((d < (q.salta ? 0.55 : 0.9) || (pas > -0.25 && d < 2.6)) && Math.abs(a.p.y - q.y) < (q.dy || 2.2)) { const sig = N[a.ni + 1]; if (!a.suelo && !q.aire && (q.salta || q.espera || (sig && sig.salta))) { a.wx = ex * 0.5; a.wz = ez * 0.5; return; } a.tq += dt; a.saluda = false;
+      // si van muy adelante, esperan a Capi en el punto de control y lo alientan (como mucho, un rato)
+      if (!a.yo && q.cp && !this.paseo && a.suelo && a.s - this.yo.s > 24 && a.tq < 14) { a.wx = ex * 0.4; a.wz = ez * 0.4; if (d < 0.9) { a.wx = a.wz = 0; a.saluda = true; a.rumbo += angDiff(a.rumbo, Math.atan2(this.yo.p.x - a.p.x, this.yo.p.z - a.p.z)) * Math.min(1, dt * 6); } return; }
+      if (q.espera && !(a.dis && !q.firme) && !q.espera(a, this)) { if (q.mientras) return q.mientras(a); a.wx = ex * (d > 0.3 ? 0.4 : 0); a.wz = ez * (d > 0.3 ? 0.4 : 0); return; } if (q.salta) { if (!a.suelo) return; a.buf = 0.12; } if (a.ni < N.length - 1) a.ni++; return; }
     if (d < 1e-3) return; a.wx = ex / d * vel; a.wz = ez / d * vel;
   }
   key(c, d) {
@@ -209,7 +214,8 @@ export class Pista extends Escenario {
     }
     const p = a.pr, g = p.group, on = a.suelo && !a.burb, k = clamp(a.sp / 9, 0, 1); p.phase += a.sp * dt * 1.15; const s = Math.sin(p.phase); g.position.copy(a.p); const tu = a.tumba > 0 ? Math.sin(a.tumba / 0.62 * Math.PI) : 0; g.rotation.set(tu * -1.2, a.rumbo, 0, 'YXZ');
     const T = (o, x, z = 0) => { o.rotation.x = damp(o.rotation.x, x, 18, dt); o.rotation.z = damp(o.rotation.z, z, 18, dt); };
-    if (a.fies) { const u = Math.sin(this.t * 7 + a.car * 5); T(p.armL, -2.7 + u * 0.25, -0.3); T(p.armR, -2.7 - u * 0.25, 0.3); T(p.legL, 0); T(p.legR, 0); g.position.y += Math.abs(u) * 0.35; }
+    if (a.saluda && on && a.sp < 0.6) { T(p.armR, -2.75, 0.25 + Math.sin(this.t * 9) * 0.4); T(p.armL, 0, -0.08); T(p.legL, 0); T(p.legR, 0); g.position.y += Math.max(0, Math.sin(this.t * 5 + a.car * 6)) * 0.12; }
+    else if (a.fies) { const u = Math.sin(this.t * 7 + a.car * 5); T(p.armL, -2.7 + u * 0.25, -0.3); T(p.armR, -2.7 - u * 0.25, 0.3); T(p.legL, 0); T(p.legR, 0); g.position.y += Math.abs(u) * 0.35; }
     else if (!on) { T(p.legL, -0.6); T(p.legR, 0.5); T(p.armL, -2.4, -0.5); T(p.armR, -2.4, 0.5); } else if (a.sp > 0.6) { T(p.legL, s * 0.95 * k); T(p.legR, -s * 0.95 * k); T(p.armL, -s * 0.9 * k, -0.12); T(p.armR, s * 0.9 * k, 0.12); g.position.y += Math.abs(Math.cos(p.phase)) * 0.1 * k; } else { T(p.legL, 0); T(p.legR, 0); T(p.armL, 0, -0.08); T(p.armR, 0, 0.08); }
   }
   // el vecino que queda entre la cámara y Capi se vuelve casi transparente
@@ -232,6 +238,8 @@ export class Pista extends Escenario {
   verPuente() { const q = this.paseo ? [0, this.ruta.n.length - 1] : this.puente; this.pl.visible = !!q; if (q) this.pl.geometry.setDrawRange(q[0] * 6, (q[1] - q[0]) * 6); }
   fantasma() { const v = marcas().p[this.def.id]; this.fan = null; if (!v || !v.g || v.g.length < 30) return; const F = new Lote(this.scene); F.caps(0.5, 0.75, 0xd8f3ff, 0, 0.95, 0, { m: 'vid' }); F.esf(0.46, 0xd8f3ff, 0, 1.95, 0.16, { m: 'vid' }); for (const s of [-1, 1]) F.esf(0.14, 0xd8f3ff, s * 0.3, 2.34, 0, { m: 'vid' }); F.fin(false); F.o.visible = false; this.fan = { o: F.o, g: v.g, t: v.t }; }
   verFantasma() { const f = this.fan; if (!f || this.paseo) return; const n = f.g.length / 3 - 1, u = this.tiempo * 10, i = Math.floor(u); f.o.visible = i < n; if (i >= n) return; const k = u - i, g = f.g, q = j => lerp(g[i * 3 + j], g[i * 3 + 3 + j], k) / 20, x = q(0), y = q(1), z = q(2); if (Math.hypot(x - f.o.position.x, z - f.o.position.z) > 0.02) f.o.rotation.y = Math.atan2(x - f.o.position.x, z - f.o.position.z); f.o.position.set(x, y, z); }
+  // música propia: cada pista en su tono, y al final apura
+  sonido() { const d = this.def.son || {}, c = this.est === 'corre' || this.est === 'cuenta', f = c && this.yo && this.yo.s > this.ruta.L * 0.72; let w = d.viento || 0.08; if (this.def.id === 'viento') for (const z of this.aires) w = Math.max(w, z.k * 0.75); return { title: false, amb: null, windNear: w, waterNear: d.agua || 0, wind: 0.8, festSoft: 0, carnaval: false, pista: { tr: d.tr || 0, bpm: (d.bpm || 114) + (f ? 8 : 0), capa: c ? (this.est === 'cuenta' ? 2 : 3) : this.est === 'maniobra' ? 2 : 1, final: f } }; }
   get mejor() { const v = marcas().p[this.def.id]; return v ? v.t : 0; }
 
   ver(dt) { if (this.est === 'carga' && !this.lista) return; this.dibujar(this.quieto ? 1e-6 : dt, this.foco); }

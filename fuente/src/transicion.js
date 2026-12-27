@@ -102,8 +102,8 @@ export function buildTransicion(w) {
 // (de 0 a 7). Precios tomados como proporción de la tarifa residencial triple horario de UTE: el valle cuesta casi cinco
 // veces menos que la punta.
 const DEM = [[0, 108], [3, 96], [6, 118], [9, 160], [12, 165], [15, 156], [18, 186], [20, 210], [21.5, 216], [23, 184], [24, 108]];
-const dem = h => { h = ((h % 24) + 24) % 24; for (let i = 1; i < DEM.length; i++) if (h <= DEM[i][0]) { const [a, va] = DEM[i - 1], [b2, vb] = DEM[i]; return va + (vb - va) * (h - a) / (b2 - a); } return 108; };
-const band = h => { h = ((h % 24) + 24) % 24; return h < 7 ? 'valle' : h >= 17.5 && h < 21.5 ? 'punta' : 'llano'; };   // punta: cuatro horas elegidas entre las 17 y las 23
+export const dem = h => { h = ((h % 24) + 24) % 24; for (let i = 1; i < DEM.length; i++) if (h <= DEM[i][0]) { const [a, va] = DEM[i - 1], [b2, vb] = DEM[i]; return va + (vb - va) * (h - a) / (b2 - a); } return 108; };
+export const band = h => { h = ((h % 24) + 24) % 24; return h < 7 ? 'valle' : h >= 17.5 && h < 21.5 ? 'punta' : 'llano'; };   // punta: cuatro horas elegidas entre las 17 y las 23
 class Carga {
   constructor(m, o) {
     this.m = m; this.title = o.title || 'Programar la carga'; this.noEase = true; this.t = 0; this.need = o.need || 4; this.leave = 7;

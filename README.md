@@ -158,7 +158,11 @@ Cada energía tiene su **pista de obstáculos**: un lugar aparte, con Capi corri
 - **Modo Paseo:** más lento y sin caídas. En Explorador y en Paseo, Capi salta solo cuando llega a un borde.
 - **Solo la maniobra:** para saltearse la carrera.
 - **Tres rayos por pista:** llegar, juntar las cinco luces y hacer la maniobra sin fallar. La mejor marca del día queda como fantasma para el siguiente; se guardan solo el tiempo y el recorrido, sin nombres, y se borra al otro día.
-- **Copa Renovable:** en la feria de minijuegos, las seis pistas seguidas, sumando rayos.
+- **Copa Renovable:** en la feria de minijuegos, las seis pistas seguidas, sumando rayos. Termina en un podio con la copa (oro desde 15 rayos, plata desde 10) y una columna por energía.
+- **Por equipos:** también en la feria, para grupos con un guía. De dos a cuatro equipos (Viento, Agua, Sol y Biomasa) corren la misma pista, un turno cada uno. Gana el que junta más rayos y, si empatan, el de menor tiempo. Al final, una pregunta para todos.
+- **Una pregunta por pista:** en la feria, después de cada pista viene una pregunta de tres opciones, una sola vez por visita. Las respuestas se suman al informe del modo SuperCapi. En las misiones no aparece, porque ahí ya pregunta un personaje.
+- **Música propia:** el mismo tema del juego, más rápido y en otro tono en cada pista; apura en el último tramo.
+- **También en 3D:** la carga del auto, la casa eficiente, la torre del aerogenerador y la excavación. El Centro de Control sigue plano porque es una pantalla de datos.
 - En las historias corta y larga, la primera vez de cada energía es la pista; las reparaciones que siguen son la **maniobra en 3D**, en el lugar donde está Capi. La visita rápida, el modo escuela y las fallas de la hora pico van directo a la maniobra.
 - `?mg=2d` vuelve a los minijuegos planos de antes.
 

@@ -6,16 +6,17 @@ import { clamp, lerp, damp } from './util.js';
 import { GAMES } from './minigames.js';
 import { Escenario } from './escenario.js';
 import { Lote, C, letrero, letra, cartelFondo, hex } from './kit.js';
+import { VISTAS2 } from './maniobras2.js';
 
 // del plano del minijuego (560 × 300) al aparato: el mismo punto sirve para tocar y para dibujar
 const K = 0.022, X = x => (x - 280) * K, Y = y => (262 - y) * K + 1.0, IX = x => x / K + 280, IY = y => 262 - (y - 1.0) / K;
-const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.42 }, o));
-const malla = (geo, m, x, y, z, p, cs = true) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = cs; o.receiveShadow = true; p.add(o); return o; };
+export const mat = (c, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.42 }, o));
+export const malla = (geo, m, x, y, z, p, cs = true) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = cs; o.receiveShadow = true; p.add(o); return o; };
 const sector = (r0, r1, a0, a1) => { const s = new THREE.Shape(); const n = 24; for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n); i ? s.lineTo(Math.sin(a) * r1, Math.cos(a) * r1) : s.moveTo(Math.sin(a) * r1, Math.cos(a) * r1); } for (let i = n; i >= 0; i--) { const a = lerp(a0, a1, i / n); s.lineTo(Math.sin(a) * r0, Math.cos(a) * r0); } s.closePath(); return new THREE.ShapeGeometry(s); };
-const luzM = c => mat(c, { emissive: c, emissiveIntensity: 0 });
-const prende = (m, on, k = 1.1) => { m.emissiveIntensity = damp(m.emissiveIntensity, on ? k : 0, 14, 0.033); };
+export const luzM = c => mat(c, { emissive: c, emissiveIntensity: 0 });
+export const prende = (m, on, k = 1.1) => { m.emissiveIntensity = damp(m.emissiveIntensity, on ? k : 0, 14, 0.033); };
 // barra de avance hecha de cubitos que se prenden
-function avance(o, x, y, n, w, col, vert, z = 0.2) { const L = []; for (let i = 0; i < n; i++) L.push(malla(new THREE.BoxGeometry(vert ? 0.62 : w * 0.82, vert ? w * 0.82 : 0.34, 0.3), luzM(col), x + (vert ? 0 : (i + 0.5 - n / 2) * w), y + (vert ? (i + 0.5) * w : 0), z, o, false)); return v => L.forEach((m, i) => { const on = v * n > i + 0.02; m.material.color.setHex(on ? col : 0x2c4373); prende(m.material, on, 0.7); }); }
+export function avance(o, x, y, n, w, col, vert, z = 0.2) { const L = []; for (let i = 0; i < n; i++) L.push(malla(new THREE.BoxGeometry(vert ? 0.62 : w * 0.82, vert ? w * 0.82 : 0.34, 0.3), luzM(col), x + (vert ? 0 : (i + 0.5 - n / 2) * w), y + (vert ? (i + 0.5) * w : 0), z, o, false)); return v => L.forEach((m, i) => { const on = v * n > i + 0.02; m.material.color.setHex(on ? col : 0x2c4373); prende(m.material, on, 0.7); }); }
 const tablero = (F, w = 12.4, h = 6.4, col = C.noche, y = 4.1) => { F.caja(w, h, 0.7, col, 0, y, -0.55, { r: 0.35 }); F.caja(w + 0.5, h + 0.5, 0.45, C.crema, 0, y, -0.85, { r: 0.45 }); };
 const patas = (F, c = C.nar) => { for (const s of [-1, 1]) { F.caps(0.28, 1.0, c, s * 4.6, 0.55, -0.7); F.esf(0.5, C.crema, s * 4.6, 0.2, -0.7); } };
 
@@ -157,6 +158,7 @@ const VISTAS = {
     return { cap: [-7.6, 1.6], upd(dt, L) { L.D.forEach((D, i) => { const q = D3[i], mal = D.L < 0.3 || D.L > 0.85; q.a.scale.y = Math.max(0.03, D.L * q.h + Math.sin(L.t * 3 + i) * 0.02); q.a.material.color.setHex(mal ? C.coral : 0x3aa6f0); q.ca.visible = !!D.spill; q.tu.forEach((u, k) => { const on = k < D.q; u.m.color.setHex(on ? C.ok : 0x55658c); prende(u.m, on, 0.9); if (on) u.q.scale.setScalar(1 + 0.12 * Math.sin(L.t * 12 + k)); }); q.fl.forEach(m => prende(m, i === L.sel, 0.45)); if (q.s !== (i === L.sel)) { q.s = i === L.sel; q.no.pinta((i + 1) + '. ' + D.n, q.s); } }); av(L.prog); nu.o.scale.setScalar(0.6 + L.rain * 0.4); if (Math.random() < L.rain * 14 * dt) R.fx(X(20 + Math.random() * 100), Y(26), 0, 'agua'); }, estado: L => { const m = L.D.findIndex(D => D.L < 0.3 || D.L > 0.85); return m >= 0 ? `${L.D[m].n}: ${L.D[m].L > 0.85 ? 'muy lleno, abrí turbinas' : 'muy bajo, cerrá turbinas'}` : L.mw > 280 ? `En equilibrio · ${Math.round(L.mw)} MW` : `${Math.round(L.mw)} MW: abrí más turbinas`; } };
   }
 };
+Object.assign(VISTAS, VISTAS2);
 export const TIENE3D = t => !!VISTAS[t];
 
 // El aparato en su lugar. E: escenario; pos y ry: dónde y hacia dónde mira
@@ -164,22 +166,23 @@ export class Aparato {
   constructor(E, tipo, pos, ry, op = {}) {
     this.E = E; this.tipo = tipo; const g = E.g, me = this; this.o = new THREE.Group(); this.o.position.copy(pos); this.o.rotation.y = ry; E.scene.add(this.o); this.fallos = 0; this.t = 0; this.fin = null; this.op = op; this.base = op.base || 1;
     const au = Object.create(g.audio); au.bad = () => { me.fallos++; g.audio.bad(); };
-    this.m = { audio: au, setHint: t => { me.pista = t; }, finish: (ok, msg) => { if (!me.fin) { me.L.done = true; me.fin = { ok, msg }; if (ok) g.audio.fanfare(); } } }; this.L = new GAMES[tipo](this.m, op); this.pista = this.L.hint;
+    this.m = { audio: au, get time() { return me.t; }, setHint: t => { me.pista = t; }, finish: (ok, msg) => { if (!me.fin) { me.L.done = true; me.fin = { ok, msg }; if (ok) g.audio.fanfare(); } } }; this.L = new GAMES[tipo](this.m, op); this.pista = this.L.hint;
     const F = new Lote(this.o); this.v = new THREE.Vector3(); this.V = VISTAS[tipo]({ L: this.L, fx: (x, y, z, k) => this.chispa(x, y, z, k) }, this.o, F); F.fin(); this.o.updateMatrixWorld(true); this.pl = new THREE.Plane(); this.rc = new THREE.Raycaster(); this.V.upd(0.016, this.L, this);
   }
-  chispa(x, y, z, k) { const v = this.v.set(x, y, z); this.o.localToWorld(v); const f = this.E.fx; if (k === 'agua') f.soft.emit(v.x, v.y, v.z, (Math.random() - 0.5) * 1.5, 1.5 + Math.random(), (Math.random() - 0.5) * 1.5, 0.6, 0.22, 0.5, 0xffffff, 0.7, 5, 0.5); else f.soft.emit(v.x, v.y, v.z, (Math.random() - 0.5) * 0.4, 1.4, 0, 2.2, 0.5, 1.9, 0xffffff, 0.7, -0.1, 0.4); }
+  chispa(x, y, z, k) { const v = this.v.set(x, y, z); this.o.localToWorld(v); const f = this.E.fx; if (k === 'agua') f.soft.emit(v.x, v.y, v.z, (Math.random() - 0.5) * 1.5, 1.5 + Math.random(), (Math.random() - 0.5) * 1.5, 0.6, 0.22, 0.5, 0xffffff, 0.7, 5, 0.5); else if (k === 'ok') f.sparks(v.x, v.y, v.z, 16, 0x57e389); else if (k === 'polvo') f.soft.emit(v.x, v.y, v.z, (Math.random() - 0.5) * 1.6, 0.3, 0.8 + Math.random(), 0.7, 0.16, 0.5, 0xc9a878, 0.6, 3, 1); else f.soft.emit(v.x, v.y, v.z, (Math.random() - 0.5) * 0.4, 1.4, 0, 2.2, 0.5, 1.9, 0xffffff, 0.7, -0.1, 0.4); }
   // lugar de Capi, y hacia dónde mira
   lugar(out) { const [x, z] = this.V.cap; out.set(x, 0, z); this.o.localToWorld(out); return this.o.rotation.y + Math.atan2(-x * 0.55, -z); }
-  camara(cam, k, dt) { const asp = innerWidth / innerHeight, d = asp > 1.15 ? Math.max(12.8, 8.6 / (0.4245 * asp) + 1.3) : 6.9 / (0.4245 * asp) + 0.5, v = this.v.set(0, 4.9, d); this.o.localToWorld(v); if (!this.cl) { this.cl = new THREE.Vector3(); this.cp = cam.position.clone(); this.o.localToWorld(this.cl.set(0, 3.75, 0)); this.cq = this.cl.clone(); const dir = new THREE.Vector3(); cam.getWorldDirection(dir); this.cq.copy(cam.position).addScaledVector(dir, 10); if (k) { this.cp.copy(v); this.cq.copy(this.cl); } } const s = 1 - Math.exp(-4.5 * dt); this.cp.lerp(v, s); this.cq.lerp(this.cl, s); cam.position.copy(this.cp); cam.lookAt(this.cq); }
+  camara(cam, k, dt) { const asp = innerWidth / innerHeight, d = asp > 1.15 ? Math.max(12.8, 8.6 / (0.4245 * asp) + 1.3) : 6.9 / (0.4245 * asp) + 0.5, al = this.V.alto ? this.V.alto(this.L) : 0, v = this.v.set(0, 4.9 + al * 1.0, d); this.o.localToWorld(v); if (!this.cl) { this.cl = new THREE.Vector3(); this.cp = cam.position.clone(); this.cl.set(0, 3.75, 0); this.o.localToWorld(this.cl); this.cq = this.cl.clone(); const dir = new THREE.Vector3(); cam.getWorldDirection(dir); this.cq.copy(cam.position).addScaledVector(dir, 10); if (k) { this.cp.copy(v); this.cq.copy(this.cl); } } if (this.V.alto) { this.cl.set(0, 3.75 + al, 0); this.o.localToWorld(this.cl); } const s = 1 - Math.exp(-4.5 * dt); this.cp.lerp(v, s); this.cq.lerp(this.cl, s); cam.position.copy(this.cp); cam.lookAt(this.cq); }
   update(dt) {
     this.t += dt; const L = this.L; if (!this.fin) { const kk = this.base < 1 ? 0.6 : 1, e = L.noEase ? 1 : this.t > 50 * kk ? 0.5 : this.t > 24 * kk ? Math.min(0.7, this.base) : this.base; if (e < this.base && !this.ayuda) { this.ayuda = true; this.pista = L.hint + ' Ayuda activada: ahora va más despacio.'; } L.update(dt * e); if (this.tipo === 'polonio' && !this.fin && !L.A[3].on && !L.A[4].on) L.update(dt * 1.6); if (this.t > 90 && !L.noEase && !this.fin) this.m.finish(true, '¡LO LOGRAMOS JUNTOS!'); }
     this.V.upd(dt, L, this);
   }
+  get ayudaTxt() { return this.V.pista && !this.fin ? this.V.pista(this.L) : this.pista; }
   estado() { return this.fin ? this.fin.msg : this.V.estado(this.L); }
   key(c, d) { if (!this.fin && this.L.key) this.L.key(c, d); }
   // toque o mouse: se busca dónde corta el frente del aparato y se pasa a las medidas del minijuego
-  punto(px, py) { const n = this.v.set(0, 0, 1).applyQuaternion(this.o.quaternion); this.pl.setFromNormalAndCoplanarPoint(n.clone(), this.o.localToWorld(new THREE.Vector3(0, 0, 0.1))); this.rc.setFromCamera({ x: px / innerWidth * 2 - 1, y: -(py / innerHeight) * 2 + 1 }, this.E.cam); const h = this.rc.ray.intersectPlane(this.pl, new THREE.Vector3()); if (!h) return null; this.o.worldToLocal(h); return [IX(h.x), IY(h.y)]; }
-  down(px, py) { if (this.fin || !this.L.down) return; if (this.tipo === 'crank' || this.tipo === 'bici') return this.L.down(px < innerWidth / 2 ? 100 : 460); if (this.tipo === 'rhythm') { let b = 0, bd = 1e9; for (let l = 0; l < 4; l++) { this.v.set(X(160 + l * 80), 0.9, 0.7); this.o.localToWorld(this.v); const d = Math.abs((this.v.project(this.E.cam).x * 0.5 + 0.5) * innerWidth - px); if (d < bd) { bd = d; b = l; } } return this.L.down(160 + b * 80); } const p = this.punto(px, py); if (p) this.L.down(p[0], p[1]); }
+  punto(px, py) { const n = this.v.set(0, 0, 1).applyQuaternion(this.o.quaternion); this.pl.setFromNormalAndCoplanarPoint(n.clone(), this.o.localToWorld(new THREE.Vector3(0, 0, 0.1))); this.rc.setFromCamera({ x: px / innerWidth * 2 - 1, y: -(py / innerHeight) * 2 + 1 }, this.E.cam); const h = this.rc.ray.intersectPlane(this.pl, new THREE.Vector3()); if (!h) return null; this.o.worldToLocal(h); const M = this.V.mapa; return M ? [h.x / M.K + M.cx, M.yb - (h.y - M.y0) / M.K] : [IX(h.x), IY(h.y)]; }
+  down(px, py) { if (this.fin || !this.L.down) return; if (this.V.toque) return this.V.toque(this.L, px, py); if (this.tipo === 'crank' || this.tipo === 'bici') return this.L.down(px < innerWidth / 2 ? 100 : 460); if (this.tipo === 'rhythm') { let b = 0, bd = 1e9; for (let l = 0; l < 4; l++) { this.v.set(X(160 + l * 80), 0.9, 0.7); this.o.localToWorld(this.v); const d = Math.abs((this.v.project(this.E.cam).x * 0.5 + 0.5) * innerWidth - px); if (d < bd) { bd = d; b = l; } } return this.L.down(160 + b * 80); } const p = this.punto(px, py); if (p) this.L.down(p[0], p[1]); }
   move(px, py) { if (this.fin || !this.L.move) return; const p = this.punto(px, py); if (p) this.L.move(p[0], p[1]); }
   up() { if (this.L.up) this.L.up(); }
 }
@@ -196,7 +199,9 @@ export class ManiobraSola extends Escenario {
   key(c, d) { this.ap.key(c, d); }
   puntero(k, x, y) { this.ap[k === 'baja' ? 'down' : k === 'mueve' ? 'move' : 'up'](x, y); }
   update(dt) {
-    const A = this.ap, c = this.cap.c, pico = this.g.missions && this.g.missions.m5; if (pico) this.ui.extra(`Hora pico · faltan ${Math.max(0, Math.ceil(pico.t))} s`, pico.t / pico.total); A.update(dt); A.camara(this.cam, false, dt); c.t += dt; if (A.fin && !this.feliz) { this.feliz = true; if (A.fin.ok) { c.celebrate(9); this.fx.confetti(0, 5, 1, 90); } } c.cele = Math.max(0, c.cele - dt); const prev = c.state; c.state = c.cele > 0 ? 'celebrate' : 'interact'; c.animate(dt, 0, 0, -1e4, prev); c.root.position.copy(c.pos); c.root.rotation.y = this.rumbo;
+    const A = this.ap, c = this.cap.c, pico = this.g.missions && this.g.missions.m5; if (pico) this.ui.extra(`Hora pico · faltan ${Math.max(0, Math.ceil(pico.t))} s`, pico.t / pico.total); A.update(dt); A.camara(this.cam, false, dt); c.t += dt; if (A.fin && !this.feliz) { this.feliz = true; if (A.fin.ok) { c.celebrate(9); this.fx.confetti(0, 5, 1, 90); } } c.cele = Math.max(0, c.cele - dt); const prev = c.state;
+    if (A.V.mover) { const q = c.cele > 0 ? 'celebrate' : A.V.mover(dt, A.L, c, A); this.piso = c.pos.y; c.state = q === 'sube' ? 'run' : q === 'quieto' ? 'idle' : q; c.animate(dt, q === 'sube' ? 5 : q === 'run' ? 6 : 0, c.pos.y, -1e4, prev); c.root.position.copy(c.pos); this.gir = (this.gir ?? c.heading) + Math.atan2(Math.sin(c.heading - (this.gir ?? c.heading)), Math.cos(c.heading - (this.gir ?? c.heading))) * Math.min(1, dt * 12); c.root.rotation.y = this.gir; this.foco.set(0, c.pos.y + 1, 0); }
+    else { c.state = c.cele > 0 ? 'celebrate' : 'interact'; c.animate(dt, 0, 0, -1e4, prev); c.root.position.copy(c.pos); c.root.rotation.y = this.rumbo; }
     this.ui.tic(this, dt); if (A.fin && !this.ido && (this.cola -= dt) <= 0) { this.ido = true; this.m.fin3(true, this); }
   }
   ver(dt) { this.dibujar(dt, this.foco); }

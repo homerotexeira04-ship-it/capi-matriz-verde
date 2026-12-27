@@ -25,6 +25,7 @@ import { Pista } from './pista.js';
 import { PISTAS } from './pistas.js';
 import { PiUI } from './pistaui.js';
 import { ManiobraSola, TIENE3D } from './maniobras.js';
+import { Podio } from './copa.js';
 import { Minigames } from './minigames.js';
 import { Missions, SEQ } from './missions.js';
 import { NavGrid } from './nav.js';
@@ -172,7 +173,7 @@ class Game {
     this.lago = new Lago(this); this.mods.push(this.lago);   // el norte: vecinos, lancha solar y la gran bajante
     this.charla = new Charla(this);   // cámara cerca de las caras al hablar
     this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
-    this.mg.juego = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t.startsWith('pista:') ? PISTAS[t.slice(6)] : null, crear: (m, t, o) => { const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
+    this.mg.juego = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t === 'pista:podio' ? { maniobra: ['sync'] } : t.startsWith('pista:') ? PISTAS[t.slice(6)] : null, crear: (m, t, o) => { if (t === 'pista:podio') return new Podio(m, o); const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
@@ -428,10 +429,10 @@ class Game {
     for (const c in want) if (!!S[c] !== want[c]) { S[c] = want[c]; window.dispatchEvent(new KeyboardEvent(want[c] ? 'keydown' : 'keyup', { code: c, key: c, bubbles: true })); }
     if (this.mode === 'play' && !this.locked) this.cam.yawT += ((b(4) ? 1 : 0) - (b(5) ? 1 : 0) - (Math.abs(p.axes[2] || 0) > 0.3 ? p.axes[2] : 0)) * 1.9 * dt;
   }
-  toTitle() {
+  toTitle() { this.piUI.hechas = null;
     if (this.photo) this.togglePhoto();
     this.intl.cancel(); this.tut.stop(); this.setPaused(false); this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); this.clockStopped = null; this.stats.endSession(); if (this.extras.open === 'guide') this.guide.close();
-    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
+    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'equipos', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
     this.refreshTitle(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
@@ -573,7 +574,7 @@ class Game {
     const a = this.mg.active, play = this.mode === 'play'; try {
       if (a.vivo) { this.grid.step(dt); if (play && !this.riding) this.missions.update(dt); }
       if (this.mg.active !== a) return;
-      a.update(dt); this.muestras.frame(dt, null, !play, true); if (this.audSt) this.audio.update(dt, Object.assign({}, this.audSt, { windNear: 0.1, waterNear: 0, humNear: 0, deficit: false }));
+      a.update(dt); this.muestras.frame(dt, null, !play, true); if (this.audSt) this.audio.update(dt, Object.assign({}, this.audSt, { windNear: 0.1, waterNear: 0, humNear: 0, deficit: false }, a.sonido ? a.sonido() : null));
       if (this.mg.active === a) a.ver(dt);
     } catch (e) { console.error(e); if (this.mg.active === a) this.mg.fin3(false, a); this.ui.note('La pista tuvo un problema y volvimos al mapa.', 4); }
   }

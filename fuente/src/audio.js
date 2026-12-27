@@ -118,18 +118,19 @@ export class AudioSynth {
     for (const n of notes) for (const det of [-5, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur * 1.1); }
   }
   schedule() {
-    const c = this.ctx, sd = 60 / (this.title ? 74 : 92) / 4;
+    const c = this.ctx, Q = this.pista, tr = Q ? Q.tr : 0, sd = 60 / (Q ? Q.bpm : this.title ? 74 : 92) / 4;
     while (this.next < c.currentTime + 0.25) {
-      const s = this.step16, bar = Math.floor(s / 16) % 8, st = s % 16, ch = CH[bar], t = this.next, w = t - c.currentTime, p = this.pct;
-      const layer = p >= 90 ? 3 : p >= 65 ? 2 : p >= 35 ? 1 : 0;
-      if (this.title) { this.calm(s, bar, st, ch, t, w, sd); this.step16++; this.next += sd; continue; }
+      const s = this.step16, bar = Math.floor(s / 16) % 8, st = s % 16, ch = tr ? { b: CH[bar].b + tr, n: CH[bar].n.map(x => x + tr) } : CH[bar], t = this.next, w = t - c.currentTime, p = this.pct;
+      const layer = Q ? Q.capa : p >= 90 ? 3 : p >= 65 ? 2 : p >= 35 ? 1 : 0;
+      if (this.title && !Q) { this.calm(s, bar, st, ch, t, w, sd); this.step16++; this.next += sd; continue; }
       if (st === 0) this.pad(ch, t, sd * 16, layer / 3);
       for (const [bs, iv] of BASS) if (bs === st) this.tone(mtof(ch.b + iv), sd * 2.6, 'triangle', 0.16, w, null, this.music, 0.01);
       if (layer >= 1) { if (CLAVE[st]) this.drum('clave', t, 1); if (st % 4 !== 0) this.drum('chico', t, st % 4 === 1 ? 1 : 0.55); }
       if (layer >= 2) { if (PIANO[st]) this.drum('piano', t, 1); if (st % 2 === 0) this.tone(mtof(ch.n[(st / 2) % 4] + 12), sd * 1.6, 'triangle', 0.045, w, null, this.music); if (bar % 4 === 3 && st >= 10) this.drum('repique', t, 0.6 + (st - 10) * 0.08); }
-      if (layer >= 3) for (const [ls, m, l] of LEAD[bar]) if (ls === st) { this.tone(mtof(m), sd * l, 'square', 0.04, w, null, this.music, 0.02); this.tone(mtof(m) * 1.003, sd * l, 'sine', 0.05, w, null, this.music, 0.03); }
-      if (!this.llamada && this.soft > 0.05) { const v = this.soft * 0.7; if (CLAVE[st]) this.drum('clave', t, v); if (st % 2) this.drum('chico', t, v * 0.8); if (PIANO[st] || st === 8) this.drum('piano', t, v * 1.2); if ([3, 7, 11, 14].includes(st)) this.drum('repique', t, v); }
-      if (this.llamada && !this.realDrums) { if (CLAVE[st]) this.drum('clave', t, 1.3); this.drum('chico', t, st % 2 ? 1.3 : 0.7); if (PIANO[st] || st === 8 || st === 14) this.drum('piano', t, 1.6); if ([3, 6, 7, 11, 13, 14, 15].includes(st)) this.drum('repique', t, 1.2); }
+      if (layer >= 3) for (const [ls, m, l] of LEAD[bar]) if (ls === st) { this.tone(mtof(m + tr), sd * l, 'square', 0.04, w, null, this.music, 0.02); this.tone(mtof(m + tr) * 1.003, sd * l, 'sine', 0.05, w, null, this.music, 0.03); }
+      if (Q && Q.capa >= 3) { if ([3, 7, 10, 14].includes(st)) this.drum('repique', t, 0.55); if (st % 4 === 2) this.noise(0.03, 0.028, 'highpass', 6500, 1, w, this.music); if (st === 4 || st === 12) this.noise(0.07, 0.05, 'bandpass', 1900, 0.8, w, this.music); if (Q.final && st % 2 === 0) this.tone(mtof(ch.n[(st / 2) % 4] + 24), sd * 1.1, 'triangle', 0.03, w, null, this.music); }
+      if (!Q && !this.llamada && this.soft > 0.05) { const v = this.soft * 0.7; if (CLAVE[st]) this.drum('clave', t, v); if (st % 2) this.drum('chico', t, v * 0.8); if (PIANO[st] || st === 8) this.drum('piano', t, v * 1.2); if ([3, 7, 11, 14].includes(st)) this.drum('repique', t, v); }
+      if (!Q && this.llamada && !this.realDrums) { if (CLAVE[st]) this.drum('clave', t, 1.3); this.drum('chico', t, st % 2 ? 1.3 : 0.7); if (PIANO[st] || st === 8 || st === 14) this.drum('piano', t, 1.6); if ([3, 6, 7, 11, 13, 14, 15].includes(st)) this.drum('repique', t, 1.2); }
       this.step16++; this.next += sd;
     }
   }
@@ -144,7 +145,7 @@ export class AudioSynth {
   }
   update(dt, st) {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    this.pct = st.pct; this.title = !!st.title;
+    this.pct = st.pct; this.title = !!st.title; this.pista = st.pista || null;
     if (this.next < this.ctx.currentTime - 1) this.next = this.ctx.currentTime + 0.1;
     this.schedule();
     const now = this.ctx.currentTime;

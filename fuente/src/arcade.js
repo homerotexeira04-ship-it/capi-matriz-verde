@@ -126,7 +126,7 @@ class Dispatch {
 Dispatch.size = [SW, SH];
 
 // ---------- Escena grande: por dentro de la torre de un aerogenerador ----------
-const FLOORS = [
+export const FLOORS = [
   'Base de la torre: acá abajo el transformador sube la tensión para mandar la energía lejos.',
   'Por estos cables baja la electricidad desde la góndola, decenas de metros más arriba.',
   'La torre es hueca. Los técnicos suben por escaleras como esta y, en las más altas, en ascensor.',

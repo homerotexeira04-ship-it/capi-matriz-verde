@@ -6,6 +6,7 @@ import { makePerson } from './actors.js';
 import { sign } from './sectors.js';
 import { rng } from './util.js';
 import { PISTAS, ORDEN, ICONOS } from './pistas.js';
+import { EQUIPOS } from './copa.js';
 import { NAMES } from './ui.js';
 
 const $ = id => document.getElementById(id);
@@ -205,7 +206,7 @@ export class Social {
     // Interfaz
     $('bAlb').onclick = () => this.openAlbum(); $('alClose').onclick = () => g.extras.close(); $('arClose').onclick = () => g.extras.close(); $('bArc').onclick = () => this.openArcade();
     const box = $('arList'), pi = $('arPis'); ORDEN.forEach(k => { const d = PISTAS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = 'pista:' + k; b.style.setProperty('--c', d.css); b.innerHTML = `<i>${ICONOS[k]}</i><span>${d.nombre}<small>${d.sub}</small></span>`; b.onclick = () => this.playArcade('pista:' + k, d.nombre); pi.appendChild(b); });
-    $('arCopa').onclick = () => this.playCopa(); ARCADE.forEach(([type, name, sub]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = type; b.innerHTML = `${name}<small>${sub}</small>`; b.onclick = () => this.playArcade(type, name); box.appendChild(b); });
+    $('arCopa').onclick = () => this.playCopa(); $('arEq').onclick = () => this.abreEquipos(); ARCADE.forEach(([type, name, sub]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = type; b.innerHTML = `${name}<small>${sub}</small>`; b.onclick = () => this.playArcade(type, name); box.appendChild(b); });
     this.refresh();
   }
 
@@ -283,7 +284,17 @@ export class Social {
   // Copa Renovable: las seis pistas seguidas, con los rayos sumados
   playCopa() {
     const g = this.g, rayos = []; $('arcade').classList.add('hidden'); g.extras.open = null; g.audio.start(); g.stats.inc(g.stats.d, 'feria');
-    const va = i => g.mg.start('pista:' + ORDEN[i], { arcade: true, copa: { i, n: ORDEN.length, rayos } }, ok => { if (ok && i < ORDEN.length - 1) va(i + 1); else this.openArcade(); }); va(0);
+    const va = i => g.mg.start('pista:' + ORDEN[i], { arcade: true, copa: { i, n: ORDEN.length, rayos } }, ok => { if (ok && i < ORDEN.length - 1) va(i + 1); else if (ok) g.mg.start('pista:podio', { rayos }, () => this.openArcade()); else this.openArcade(); }); va(0);
+  }
+  // Por equipos: la misma pista, un turno cada uno, y al final el podio. Pensado para grupos con un guía
+  abreEquipos() {
+    const g = this.g, E = this.eq = this.eq || { n: 2, k: 'viento' }; $('arcade').classList.add('hidden'); g.extras.open = 'equipos'; $('equipos').classList.remove('hidden'); g.audio.click(); const N = $('eqN'), K = $('eqK');
+    if (!N.children.length) { for (const n of [2, 3, 4]) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.n = n; b.textContent = n + ' equipos'; b.onclick = () => { E.n = n; pinta(); }; N.append(b); } ORDEN.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.k = k; b.style.setProperty('--c', PISTAS[k].css); b.innerHTML = `<i>${ICONOS[k]}</i><span>${PISTAS[k].nombre}</span>`; b.onclick = () => { E.k = k; pinta(); }; K.append(b); }); $('eqIr').onclick = () => this.playEquipos(E.k, E.n); $('eqNo').onclick = () => { g.extras.close(); this.openArcade(); }; }
+    const pinta = () => { [...N.children].forEach(b => b.classList.toggle('sel', +b.dataset.n === E.n)); [...K.children].forEach(b => b.classList.toggle('sel', b.dataset.k === E.k)); $('eqL').innerHTML = EQUIPOS.slice(0, E.n).map(e => `<b style="background:${e.css}">${e.n}</b>`).join(''); }; pinta();
+  }
+  playEquipos(k, n) {
+    const g = this.g, res = []; $('equipos').classList.add('hidden'); g.extras.open = null; g.audio.start(); g.stats.inc(g.stats.d, 'feria');
+    const va = i => g.mg.start('pista:' + k, { arcade: true, equipo: { i, n, res } }, ok => { if (!ok) return this.openArcade(); if (i < n - 1) va(i + 1); else g.mg.start('pista:podio', { res, pista: k, arcade: true }, () => this.openArcade()); }); va(0);
   }
   playArcade(type, name) {
     const g = this.g; $('arcade').classList.add('hidden'); g.extras.open = null; g.audio.start(); g.stats.inc(g.stats.d, 'feria');

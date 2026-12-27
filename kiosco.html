@@ -126,7 +126,9 @@ body.bigText #zBan b{font-size:24px} body.bigText #zBan span{font-size:19px}
 #mgHint{margin:8px 0 0;font-size:16px;color:var(--ink);line-height:1.4}
 
 #arPis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%} #arPis .btn{display:flex;align-items:center;gap:12px;text-align:left;border:2px solid #4a6aa0;border-radius:14px;box-shadow:0 3px 0 #071226;padding:9px 12px;font:400 20px/1.15 var(--display);color:#fff} #arPis .btn:hover{border-color:var(--c);background:#1d3566;filter:none} #arPis i{flex:none;width:46px;height:46px;border-radius:12px;background:var(--c);color:#0f2140;display:grid;place-items:center;font-size:30px} #arPis svg{width:1em;height:1em} #arPis small,#arCopa small{display:block;font:800 16px/1.25 var(--body);letter-spacing:0} #arPis small{color:var(--dim)}
-#arCopa{width:100%;font-size:24px;padding:10px 16px} #arcade h3{margin:4px 0 -2px;width:100%;text-align:left;font:400 20px var(--display);color:var(--sun)} @media (max-width:760px){#arPis{grid-template-columns:repeat(2,1fr)}} @media (max-width:480px){#arPis{grid-template-columns:1fr}}
+.arDos{display:grid;grid-template-columns:3fr 2fr;gap:10px;width:100%} #arCopa,#arEq{font-size:24px;padding:10px 16px} #arEq small{display:block;font:800 16px/1.25 var(--body);letter-spacing:0;color:var(--dim)} @media (max-width:640px){.arDos{grid-template-columns:1fr}}
+#equipos .oBox{width:min(760px,96vw)} #equipos h3{margin:6px 0 0;width:100%;text-align:left;font:400 20px var(--display);color:var(--sun)} #eqN,#eqK{display:grid;gap:10px;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))} #eqN .btn,#eqK .btn{min-width:0;min-height:58px;font-size:20px;padding:8px 10px} #eqK .btn{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.15} #eqK i{flex:none;width:40px;height:40px;border-radius:11px;background:var(--c);color:#0f2140;display:grid;place-items:center;font-size:26px} #eqK svg{width:1em;height:1em} #equipos .sel{border-color:var(--sun);background:#25508f;box-shadow:0 4px 0 #071226,0 0 0 3px var(--sun)} #eqL{display:flex;flex-wrap:wrap;gap:8px;width:100%} #eqL b{color:#0f2140;border-radius:999px;padding:5px 16px;font:400 19px var(--display)} #equipos .piBot{width:100%} #eqIr{flex:1 1 200px;font-size:26px;min-height:66px} @media (max-width:560px){#eqK{grid-template-columns:repeat(2,minmax(0,1fr))} #eqN .btn{font-size:16px;padding:8px 4px} #eqK .btn{font-size:14.5px;padding:8px 6px;gap:6px} #eqK i{width:30px;height:30px;font-size:21px} #equipos .piBot .btn{min-width:0;padding-inline:12px}}
+@media (max-height:480px){#equipos .oBox>p,#eqL{display:none} #eqN .btn,#eqK .btn{min-height:42px;font-size:16px;padding:4px 8px} #eqK i{width:30px;height:30px;font-size:20px} #equipos h3{font-size:16px;margin:0} #equipos .oBox{gap:7px} #eqIr{min-height:46px;font-size:20px}} #arcade h3{margin:4px 0 -2px;width:100%;text-align:left;font:400 20px var(--display);color:var(--sun)} @media (max-width:760px){#arPis{grid-template-columns:repeat(2,1fr)}} @media (max-width:480px){#arPis{grid-template-columns:1fr}}
 /* ---------- Pistas y maniobras en 3D ---------- */
 #pista{position:fixed;inset:0;z-index:7;font-family:var(--body);color:var(--ink);--p:clamp(12px,2.2vmin,26px)} #pista.hidden{display:none} #pista.tapa{background:radial-gradient(circle at 50% 40%,#1d4a80 0%,#0f2140 60%,#070f22 100%)}
 body.enpista #hud,body.enpista #title,body.enpista .ov{visibility:hidden}
@@ -153,9 +155,11 @@ body.enpista #hud,body.enpista #title,body.enpista .ov{visibility:hidden}
 #piComo{margin:0;font-weight:800;font-size:clamp(16px,2.2vmin,19px);line-height:1.35} #piBarra{height:14px;border-radius:8px;background:linear-gradient(90deg,var(--sun) calc(var(--k,0)*100%),#2c4373 0)} .lista #piBarra{display:none}
 .piBot{display:flex;flex-wrap:wrap;gap:12px;align-items:center} .piBot .btn{min-height:58px;font-size:clamp(18px,2.6vmin,24px);padding:8px 20px} .piBot .btn.sel{outline:4px solid var(--sky);outline-offset:3px} .piBot .btn:disabled{opacity:.5} #piIr,#piSeguir{flex:1 1 190px;font-size:clamp(22px,3.4vmin,32px);min-height:70px} .piBot .btn small{display:block;font:800 16px var(--body);letter-spacing:0;opacity:.85}
 #piRay{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px} #piRay li{display:grid;justify-items:center;text-align:center;gap:3px;background:#1b3767;border-radius:18px;padding:12px 10px 14px} #piRay svg{font-size:clamp(44px,9vmin,84px);color:#3d5688} #piRay li.on svg{color:var(--sun);animation:piSale .5s cubic-bezier(.2,1.6,.4,1) backwards;animation-delay:calc(var(--i)*.22s + .1s)} @keyframes piSale{from{transform:scale(0) rotate(-40deg)}} #piRay b{font:400 clamp(17px,2.4vmin,22px)/1.15 var(--display)} #piRay span{font-weight:800;font-size:clamp(16px,2vmin,18px);color:var(--dim)}
+#piFin.abajo{place-items:end center;background:none;pointer-events:none} #piFin.abajo>div{pointer-events:auto;width:min(880px,100%);background:rgba(12,26,52,.88);max-height:52%} @media (max-aspect-ratio:1/1){#piFin.abajo>div{max-height:60%}} #piRay li.eq{border-top:8px solid var(--q)} #piRay li.eq b{font-size:clamp(20px,2.8vmin,27px)}
+#piPreg h2{margin:0;font:400 clamp(20px,3vmin,28px) var(--display);color:var(--sun)} #prP{margin:0;font:400 clamp(24px,4.4vmin,40px)/1.15 var(--display);text-wrap:balance} #prR{display:grid;gap:11px} #prR .btn{min-height:62px;font:800 clamp(18px,2.7vmin,25px)/1.25 var(--body);letter-spacing:0;text-align:left;padding:10px 20px} #prR .btn:disabled{opacity:.55} #prR .bien,#prR .mal{opacity:1!important} #prR .bien{background:var(--leaf);color:#0b3a22;border-color:#fff} #prR .bien::before{content:"✓  "} #prR .mal{background:#ffb23c;color:#3a2500;border-color:#fff} #prX{margin:0;font-weight:800;font-size:clamp(17px,2.4vmin,22px);line-height:1.4;border-left:6px solid var(--c);padding-left:14px}
 #piFin h2{margin:0;font:400 clamp(32px,6vmin,56px)/1.05 var(--display);color:var(--sun)} #piFin p{margin:0;font-weight:700;font-size:clamp(17px,2.3vmin,20px);line-height:1.4;text-wrap:pretty} #piDato{border-left:6px solid var(--c);padding-left:14px} #piCopa{color:var(--sun);font-weight:900!important} #piMarca{color:var(--dim)}
 @media (max-width:640px){#piPasos{grid-template-columns:1fr;gap:8px} #piPasos li{display:grid;grid-template-columns:auto 1fr;column-gap:12px;padding:9px 12px} #piPasos li::before{grid-row:1/3;margin:0;align-self:center} #piRay{gap:8px} #piRay li{padding:9px 6px 11px} #piHud{grid-template-columns:auto auto;justify-content:start;gap:8px;padding-right:0} #piVec{grid-column:1/-1;grid-row:2;max-width:none} #piLuz{grid-row:3;grid-column:1/-1;justify-self:start} #piDe{white-space:nowrap} #piSec{top:25%} #piMani{left:var(--p);right:var(--p);width:auto;transform:none;top:calc(var(--p) + 62px)} #piAv{bottom:31%} #piNota{bottom:25%} #piExtra{left:var(--p);transform:none;width:calc(100vw - 190px)}}
-@media (max-height:480px){#piSec{top:21%;padding:6px 20px 8px} #piAv{bottom:39%} #piNota{bottom:26%} #piPasos li{padding:7px 12px} #piPasos li::before{display:none} .piCaja>div{gap:8px;padding:10px 18px;width:min(860px,100%)} .piCaja{padding:8px} #piIr,#piSeguir{min-height:56px} .piBot .btn{min-height:50px} #piMani{padding:5px 16px 7px} #piManE{top:calc(100% + 6px);font-size:18px} #piRay li{padding:6px} .piBot .btn small{display:none} #piRay svg{font-size:34px}}
+@media (max-height:480px){#prR{gap:7px} #prR .btn{min-height:44px;padding:5px 16px} #piFin.abajo>div{max-height:66%;gap:6px} #piFin.abajo #piDato{display:none} #piFin.abajo #piSeguir{min-height:44px;padding-block:6px} #piSec{top:21%;padding:6px 20px 8px} #piAv{bottom:39%} #piNota{bottom:26%} #piPasos li{padding:7px 12px} #piPasos li::before{display:none} .piCaja>div{gap:8px;padding:10px 18px;width:min(860px,100%)} .piCaja{padding:8px} #piIr,#piSeguir{min-height:56px} .piBot .btn{min-height:50px} #piMani{padding:5px 16px 7px} #piManE{top:calc(100% + 6px);font-size:18px} #piRay li{padding:6px} .piBot .btn small{display:none} #piRay svg{font-size:34px}}
 
 /* ---------- Panel de red ---------- */
 .pBox{width:min(1180px,97vw);max-height:96%;overflow:auto;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:14px;background:rgba(12,26,52,.97)}
@@ -695,6 +699,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   <div id="piCard" class="piCaja hidden"><div><div class="piCab"><i id="piIco"></i><div><h2 id="piNom"></h2><p id="piSub"></p></div></div><ol id="piPasos"></ol><p id="piComo"></p><div id="piBarra"></div>
     <div class="piBot"><button id="piIr" class="btn" type="button">¡A correr!</button><button id="piPaseo" class="btn ghost" type="button">Modo Paseo<small>más lento y sin caídas</small></button><button id="piMan" class="btn ghost" type="button">Solo la maniobra<small>sin la carrera</small></button><button id="piNo" class="btn ghost" type="button">Volver</button></div></div></div>
   <div id="piFin" class="piCaja hidden"><div><h2 id="piFinT"></h2><p id="piFinD"></p><ol id="piRay"></ol><p id="piMarca"></p><p id="piDato"></p><p id="piCopa" class="hidden"></p><div class="piBot"><button id="piSeguir" class="btn" type="button">Seguir</button><button id="piOtra" class="btn ghost" type="button">Otra vez</button></div></div></div>
+  <div id="piPreg" class="piCaja hidden"><div><h2 id="prT">Una pregunta</h2><p id="prP"></p><div id="prR"></div><p id="prX" class="hidden" role="status"></p><div class="piBot"><button id="prSeguir" class="btn" type="button">Seguir</button></div></div></div>
 </div>
 
 <div id="mg" class="hidden"><div class="mgBox pane">
@@ -751,10 +756,18 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   <p>Elegí un juego. Podés salir de cualquiera con Esc.</p>
   <h3 class="arP">Pistas con Capi</h3>
   <div id="arPis" class="arP"></div>
-  <button id="arCopa" class="btn arP" type="button">Copa Renovable<small>las seis pistas seguidas, sumando rayos</small></button>
+  <div class="arP arDos"><button id="arCopa" class="btn" type="button">Copa Renovable<small>las seis pistas seguidas, sumando rayos</small></button><button id="arEq" class="btn ghost" type="button">Por equipos<small>un turno cada uno, en la misma pista</small></button></div>
   <h3 class="arP">Maniobras y desafíos</h3>
   <div id="arList"></div>
   <button class="btn" id="arClose" type="button">Cerrar <kbd>Esc</kbd></button>
+</div></div>
+
+<div id="equipos" class="ov hidden"><div class="oBox pane">
+  <h2>Por equipos</h2>
+  <p>Cada equipo juega la misma pista, un turno cada uno. Gana el que junta más rayos.</p>
+  <h3>¿Cuántos equipos?</h3><div id="eqN"></div><div id="eqL"></div>
+  <h3>¿Qué pista?</h3><div id="eqK"></div>
+  <div class="piBot"><button id="eqIr" class="btn" type="button">Empezar</button><button id="eqNo" class="btn ghost" type="button">Volver</button></div>
 </div></div>
 
 <div id="gira" class="ov hidden"><div class="oBox pane">
@@ -1013,7 +1026,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2258600, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2293350, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

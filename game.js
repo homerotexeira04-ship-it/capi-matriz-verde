@@ -3805,6 +3805,11 @@ void main(){
   vDepth=aDepth; vLejos=aLejos; vWorld=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`,NT=`
+#if __VERSION__ >= 300
+#define MIRA(u) textureLod(uHist,u,0.0)
+#else
+#define MIRA(u) texture2D(uHist,u)
+#endif
 uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uSky; uniform float uOpacity; uniform float uLight; uniform float uTime;
 uniform sampler2D uHist; uniform mat4 uHVP; uniform vec2 uHSize; uniform float uRef; uniform vec3 uTop; uniform vec2 uBote; uniform float uWave;
 varying vec3 vWorld; varying float vDepth; varying float vLejos;
@@ -3817,11 +3822,11 @@ vec4 espejo(vec3 p0,vec3 r,float jit){
   for(int i=0;i<40;i++){ if(i>=n) break;
     vec3 p=p0+r*t; vec4 q=uHVP*vec4(p,1.0); if(q.w<1.0) break; vec2 u=q.xy/q.w*0.5+0.5;
     if(u.x<0.0||u.x>1.0||u.y<0.0||u.y>1.0) break;
-    float zs=texture2D(uHist,u).a, dz=q.w-zs;
+    float zs=MIRA(u).a, dz=q.w-zs;
     if(dz>0.0&&dz<(t-tp)*1.4+0.8){
-      float a=tp,b=t; for(int k=0;k<5;k++){ float m=(a+b)*0.5; vec4 qm=uHVP*vec4(p0+r*m,1.0); u=qm.xy/qm.w*0.5+0.5; if(qm.w>texture2D(uHist,u).a) b=m; else a=m; }
-      vec4 qb=uHVP*vec4(p0+r*b,1.0); u=qb.xy/qb.w*0.5+0.5; float db=qb.w-texture2D(uHist,u).a, lb=0.7+b*0.03;
-      if(db<lb){ vec2 e=min(u,1.0-u); return vec4(texture2D(uHist,u).rgb,(1.0-smoothstep(0.35,1.0,db/lb))*smoothstep(0.0,0.08,min(e.x,e.y))*(1.0-smoothstep(38.0,62.0,t))); }
+      float a=tp,b=t; for(int k=0;k<5;k++){ float m=(a+b)*0.5; vec4 qm=uHVP*vec4(p0+r*m,1.0); u=qm.xy/qm.w*0.5+0.5; if(qm.w>MIRA(u).a) b=m; else a=m; }
+      vec4 qb=uHVP*vec4(p0+r*b,1.0); u=qb.xy/qb.w*0.5+0.5; float db=qb.w-MIRA(u).a, lb=0.7+b*0.03;
+      if(db<lb){ vec2 e=min(u,1.0-u); return vec4(MIRA(u).rgb,(1.0-smoothstep(0.35,1.0,db/lb))*smoothstep(0.0,0.08,min(e.x,e.y))*(1.0-smoothstep(38.0,62.0,t))); }
     }
     tp=t; t*=1.0+0.15*36.0/uRef;
   }

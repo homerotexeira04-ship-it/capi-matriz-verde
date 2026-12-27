@@ -24,7 +24,7 @@ export class Calidad {
     const g = this.g, l = this.level, w = g.world, sh = w.sun.shadow, sz = l === 2 && g.renderer.capabilities.maxTextureSize >= 8192 ? 4096 : 2048;
     if (sh.mapSize.x !== sz) { sh.mapSize.set(sz, sz); sh.normalBias = sz === 4096 ? 0.28 : 0.5; if (sh.map) { sh.map.dispose(); sh.map = null; } }
     if (w.follaje) { w.follaje.R = [0, 42, 66][l]; w.follaje.dirty = true; }
-    g.refN = [0, 22, 36][l];
+    g.refN = [0, 20, g.post.msaa ? 36 : 24][l];
   }
   save() { try { localStorage.setItem(KEY, JSON.stringify({ d: HOY(), l: this.level, k: this.k, b: !this.g.post.msaa })); } catch (e) { /* nada */ } }
   // real: segundos desde el cuadro anterior. Solo cuenta jugando y sin pausas; un tirón suelto no alcanza para bajar

@@ -101,18 +101,18 @@ function skyDir(ra, dec, lst, out) {   // del cielo a una dirección del mundo (
 }
 
 const WATER_VS = `
-uniform float uTime; uniform float uWave; attribute float aDepth; varying float vDepth; varying vec3 vWorld;
+uniform float uTime; uniform float uWave; attribute float aDepth; attribute float aLejos; varying float vDepth; varying float vLejos; varying vec3 vWorld;
 #include <fog_pars_vertex>
 void main(){
   vec4 w=modelMatrix*vec4(position,1.0);
   float tw=uTime*(0.75+0.35*uWave); w.y+=(sin(w.x*0.35+tw*1.3)*0.10+sin(w.z*0.42-tw*1.1)*0.09+sin((w.x+w.z)*0.18+tw*0.7)*0.12)*uWave;
-  vDepth=aDepth; vWorld=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;
+  vDepth=aDepth; vLejos=aLejos; vWorld=w.xyz; vec4 mvPosition=viewMatrix*w; gl_Position=projectionMatrix*mvPosition;
   #include <fog_vertex>
 }`;
 const WATER_FS = `
 uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uSky; uniform float uOpacity; uniform float uLight; uniform float uTime;
-uniform sampler2D uHist; uniform mat4 uHVP; uniform vec2 uHSize; uniform float uRef; uniform vec3 uTop;
-varying vec3 vWorld; varying float vDepth;
+uniform sampler2D uHist; uniform mat4 uHVP; uniform vec2 uHSize; uniform float uRef; uniform vec3 uTop; uniform vec2 uBote; uniform float uWave;
+varying vec3 vWorld; varying float vDepth; varying float vLejos;
 #include <fog_pars_fragment>
 float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); float a=fract(sin(dot(i,vec2(12.9898,78.233)))*43758.5453), b=fract(sin(dot(i+vec2(1.0,0.0),vec2(12.9898,78.233)))*43758.5453), c=fract(sin(dot(i+vec2(0.0,1.0),vec2(12.9898,78.233)))*43758.5453), d=fract(sin(dot(i+vec2(1.0,1.0),vec2(12.9898,78.233)))*43758.5453); return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
 // Reflejo de lo que está en pantalla: desde el agua se sigue el rayo rebotado y se busca dónde choca con lo dibujado en el
@@ -145,12 +145,17 @@ void main(){
   vec3 rip=vec3(vn(wq*vec2(0.5,1.2)+wv)-vn(wq*vec2(0.5,1.2)+wv+vec2(0.3,0.0)),0.0,vn(wq*vec2(0.7,0.9)-wv)-vn(wq*vec2(0.7,0.9)-wv+vec2(0.0,0.3)))*mix(0.03,0.07,near0);
   vec3 nr=normalize(vec3(n.x*0.22,1.0,n.z*0.22)+rip), rr=reflect(-v,nr); rr.y=max(rr.y,0.03); rr=normalize(rr);
   vec3 skyR=mix(uSky,uTop,smoothstep(0.0,0.7,rr.y))*1.08; float eR=0.0;
-  if(uRef>0.5){ vec4 es=espejo(vWorld,rr,fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)); skyR=mix(skyR,es.rgb,es.w); eR=es.w; }
+  // en medio del lago no hay nada que reflejar: ahí no se busca (era la mitad del tiempo del cuadro). Sí cerca de la costa y de la lancha
+  float ck=max(1.0-vLejos,1.0-smoothstep(8.0,12.0,distance(vWorld.xz,uBote)));
+  if(uRef>0.5&&ck>0.02){ vec4 es=espejo(vWorld,rr,fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)); es.w*=ck; skyR=mix(skyR,es.rgb,es.w); eR=es.w; }
   float ndv=clamp(dot(nr,v),0.0,1.0), fR=0.16+0.76*pow(1.0-ndv,2.2);
   float diff=max(dot(n,uSunDir),0.0);
   col*=uLight*(0.62+0.5*diff);
   col=mix(col,skyR,min(1.0,fR+0.22*eR)*smoothstep(0.0,0.5,vDepth));
-  float spec=pow(max(dot(n,normalize(uSunDir+v)),0.0),90.0);
+  // el brillo del sol usa la pendiente exacta de la ola: con las caras planas de la malla quedaban parches blancos de bordes rectos
+  float tw2=uTime*(0.75+0.35*uWave), c1=cos(vWorld.x*0.35+tw2*1.3)*0.035, c2=cos(vWorld.z*0.42-tw2*1.1)*0.0378, c3=cos((vWorld.x+vWorld.z)*0.18+tw2*0.7)*0.0216;
+  vec3 ns=normalize(vec3(-(c1+c3)*uWave,1.0,-(c2+c3)*uWave)+rip*0.8);
+  float spec=pow(max(dot(ns,normalize(uSunDir+v)),0.0),90.0);
   // reflejo del sol: un camino suave y destellos que titilan, en vez de una mancha blanca dura
   // destellos: puntitos redondos y suaves que se prenden y apagan, y se desvanecen a lo lejos para no titilar en píxeles
   vec2 q=vWorld.xz*2.2, cell=floor(q), f=fract(q)-0.5; float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
@@ -452,7 +457,7 @@ export class World {
     const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {
       uTime: { value: 0 }, uWave: { value: 1 }, uDeep: { value: new THREE.Color(0x15589a) }, uShallow: { value: new THREE.Color(0x6fd0f2) },
       uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunColor: { value: new THREE.Color(0xffffff) }, uSky: { value: new THREE.Color(0xbfe3f5) },
-      uOpacity: { value: 0.86 }, uLight: { value: 1 }, uHist: { value: null }, uHVP: { value: new THREE.Matrix4() }, uHSize: { value: new THREE.Vector2(1, 1) }, uRef: { value: 0 }, uTop: { value: new THREE.Color(0x62bbf0) }
+      uOpacity: { value: 0.86 }, uLight: { value: 1 }, uHist: { value: null }, uHVP: { value: new THREE.Matrix4() }, uHSize: { value: new THREE.Vector2(1, 1) }, uRef: { value: 0 }, uBote: { value: new THREE.Vector2(1e5, 1e5) }, uTop: { value: new THREE.Color(0x62bbf0) }
     }]);
     this.waterMat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, fog: true, depthWrite: false });
     const W = B.maxX - B.minX, D = B.maxZ - B.minZ;

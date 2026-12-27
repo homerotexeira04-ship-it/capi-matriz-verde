@@ -68,7 +68,7 @@ const DECIDE = [
 export class Lago {
   constructor(g) {
     this.g = g; const w = g.world, sc = g.scene; this.t = 0; this.heard = new Set(); this.goal = NORMAL; this.np = {}; this.reset0();
-    this.lancha = new LanchaSolar(g); this.lancha.onBajar = k => { if (this.on) this.llego = k; };
+    this.reflejos(); this.lancha = new LanchaSolar(g); this.lancha.onBajar = k => { if (this.on) this.llego = k; };
     for (const k in NPCS) { const N = NPCS[k], [x, z, ry] = N.pos, p = makePerson(Object.assign({ quien: k }, N.o)), y = N.y === 'zulma' ? w.zulma[1] : N.y || w.groundAt(x, z); p.group.position.set(x, y, z); p.group.rotation.y = ry; sc.add(p.group); this.np[k] = { p, ry }; }
     // la caña de Tito, con la línea hasta el agua
     { const M = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: 0.8 }), c = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.03, 3.4, 5), M); c.position.set(-95, CUB + 1.75, -219.9); c.rotation.set(0.35, 0, 1.0); sc.add(c); const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-96.4, CUB + 2.6, -219.35), new THREE.Vector3(-97.4, LAGO.y, -219)]), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 })); sc.add(l); this.boya = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshStandardMaterial({ color: 0xe5484d })); this.boya.position.set(-97.4, LAGO.y, -219); sc.add(this.boya); }
@@ -82,6 +82,17 @@ export class Lago {
       const f = this.flot = new THREE.Group(), m = b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55 })); m.castShadow = m.receiveShadow = true; f.add(m); const tex = textTex('ASÍ PODRÍA SER', { w: 512, h: 88, bg: '#0b4f7a', fg: '#ffffff', border: '#ffc93c', size: 60 }), mt = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3 }); for (const r of [0, Math.PI]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.1), mt); q.position.set(0, 2.4, 5.5 + (r ? -0.03 : 0.03)); q.rotation.y = r; f.add(q); }
       f.position.set(fx, LAGO.y, fz); sc.add(f); w.addCircle(fx, fz, D); w.addInter('no:flot', fx + A - 1, fz + D - 1, { console: false, y: LAGO.y, h: 3.6, r: 7 }); }
     for (const r of REGLAS) w.addInter('reg:' + r.k, r.x, r.z, { console: false, y: LAGO.y, h: 4.6, r: 6 });
+  }
+  // qué tan lejos queda cada punto del lago de algo que se pueda reflejar (costa, muelles, puente, paneles, veleros)
+  reflejos() {
+    const caja = MUELLES.map(m => [Math.min(m.x, m.tx) - 1, Math.max(m.x, m.tx) + 1, m.z - 3, m.z + 3]).concat(REGLAS.map(r => [r.x - 1, r.x + 1, r.z - 1, r.z + 1]), [[FLOTAN[0] - FLOTAN[2], FLOTAN[0] + FLOTAN[2], FLOTAN[1] - FLOTAN[3], FLOTAN[1] + FLOTAN[3]], [-9, -3, -318, -281], [-178, -106, -140, -104], [-114, -98, -148, -126]]);
+    for (const m of this.g.world.lago) {
+      const G = m.geometry, P = G.attributes.position, d0 = m.userData.d0, n = P.count, D = new Float32Array(n).fill(1e3), W = G.parameters.widthSegments + 1, H = G.parameters.heightSegments + 1, sx = G.parameters.width / (W - 1), sz = G.parameters.height / (H - 1), dd = Math.hypot(sx, sz);
+      for (let i = 0; i < n; i++) { const x = P.getX(i) + m.position.x, z = P.getZ(i) + m.position.z; if (d0[i] < 0.3 || caja.some(c => x > c[0] && x < c[1] && z > c[2] && z < c[3])) D[i] = 0; }
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; let v = D[k]; if (i) v = Math.min(v, D[k - 1] + sx); if (j) { v = Math.min(v, D[k - W] + sz); if (i) v = Math.min(v, D[k - W - 1] + dd); if (i < W - 1) v = Math.min(v, D[k - W + 1] + dd); } D[k] = v; }
+      for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) { const k = j * W + i; let v = D[k]; if (i < W - 1) v = Math.min(v, D[k + 1] + sx); if (j < H - 1) { v = Math.min(v, D[k + W] + sz); if (i) v = Math.min(v, D[k + W - 1] + dd); if (i < W - 1) v = Math.min(v, D[k + W + 1] + dd); } D[k] = v; }
+      G.setAttribute('aLejos', new THREE.BufferAttribute(D.map(v => Math.min(1, Math.max(0, (v - 17) / 7))), 1));
+    }
   }
   reset0() { this.medidas = new Set(); this.rec = new Set(); this.decidio = false; this.puntos = 0; this.subio = false; this.llego = null; this.fin = false; this.contado = false; this.sem = 0; }
   // en la misión, la planta de biomasa arranca parada (mantenimiento) y las baterías a medias: la bajante se siente en la red
@@ -175,6 +186,7 @@ export class Lago {
       p.armR.rotation.x = st.talking === k ? -1.2 + Math.sin(t * 7) * 0.35 : -0.25 + Math.sin(t * 1.1 + k.length) * 0.08; if (k === 'tito' && st.talking !== k) { p.armL.rotation.x = -1.1; p.armR.rotation.x = -1.2 + Math.sin(t * 0.8) * 0.04; }
       w.dynCircles.push({ x: m.x, z: m.z, r: 0.6 });
     }
+    w.waterMat.uniforms.uBote.value.set(B.m.position.x, B.m.position.z);
     this.flot.position.y = LAGO.y + Math.sin(t * 0.9) * 0.03; this.flot.rotation.z = Math.sin(t * 0.7) * 0.004;
     this.boya.position.y = LAGO.y + Math.sin(t * 2.1) * 0.05;
     for (const q of this.gente) {

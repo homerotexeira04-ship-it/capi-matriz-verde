@@ -60,6 +60,28 @@ void main(){
   vec3 c = (lob * (b + d + f + h) + e) / (4.0 * lob + 1.0);
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0); }`;
+// Bordes suaves para las PC con gráficos integrados. El antialias de la placa (4 muestras por punto) les come casi la mitad
+// del tiempo de cada cuadro. Este hace el mismo trabajo sobre la imagen ya armada: busca cada borde, mide hasta dónde
+// llega de los dos lados y corre el color lo justo para que el escalón quede parejo. Lo que no es borde no se toca.
+const BORDES = `uniform sampler2D t; uniform vec2 px; uniform float uDit; varying vec2 vUv;
+float L(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
+float S(vec2 u){ return L(textureLod(t, u, 0.0).rgb); }
+void main(){
+  vec3 c = textureLod(t, vUv, 0.0).rgb; float m = L(c), n = S(vUv + vec2(0.0, px.y)), s = S(vUv - vec2(0.0, px.y)), e = S(vUv + vec2(px.x, 0.0)), w = S(vUv - vec2(px.x, 0.0));
+  float mx = max(m, max(max(n, s), max(e, w))), mn = min(m, min(min(n, s), min(e, w))), r = mx - mn;
+  if (r > max(0.03, mx * 0.09)) {
+    float ne = S(vUv + px), sw = S(vUv - px), nw = S(vUv + vec2(-px.x, px.y)), se = S(vUv + vec2(px.x, -px.y));
+    float eh = 2.0 * abs(n + s - 2.0 * m) + abs(ne + se - 2.0 * e) + abs(nw + sw - 2.0 * w), ev = 2.0 * abs(e + w - 2.0 * m) + abs(ne + nw - 2.0 * n) + abs(se + sw - 2.0 * s);
+    bool hor = eh >= ev; float a = hor ? s : w, b = hor ? n : e, ga = abs(a - m), gb = abs(b - m), st = hor ? px.y : px.x; bool neg = ga >= gb; if (neg) st = -st;
+    float lm = 0.5 * (m + (neg ? a : b)), g = 0.25 * max(ga, gb); vec2 o = hor ? vec2(px.x, 0.0) : vec2(0.0, px.y), u = vUv + (hor ? vec2(0.0, st * 0.5) : vec2(st * 0.5, 0.0));
+    vec2 uA = u, uB = u; float dA = 0.0, dB = 0.0, k = 1.0; bool fA = false, fB = false;
+    for (int i = 0; i < 9; i++) { k = i < 4 ? 1.0 : i < 7 ? 2.0 : 4.0; if (!fA) { uA -= o * k; dA = S(uA) - lm; fA = abs(dA) >= g; } if (!fB) { uB += o * k; dB = S(uB) - lm; fB = abs(dB) >= g; } if (fA && fB) break; }
+    float lA = hor ? vUv.x - uA.x : vUv.y - uA.y, lB = hor ? uB.x - vUv.x : uB.y - vUv.y; bool dir = lA < lB; float off = ((dir ? dA : dB) < 0.0) != (m - lm < 0.0) ? 0.5 - min(lA, lB) / (lA + lB) : 0.0;
+    float sb = clamp(abs((2.0 * (n + s + e + w) + ne + nw + se + sw) / 12.0 - m) / r, 0.0, 1.0); sb = sb * sb * (3.0 - 2.0 * sb); off = max(off, sb * sb * 0.6);
+    c = textureLod(t, vUv + (hor ? vec2(0.0, off * st) : vec2(off * st, 0.0)), 0.0).rgb;
+  }
+  if (uDit > 0.5) c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  gl_FragColor = vec4(c, 1.0); }`;
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 const DOWN = `${SANO}uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
 vec3 m(vec2 o){ return sano(texture2D(t, vUv + px * o).rgb); }
@@ -165,8 +187,15 @@ export class Post {
     this.scale = 1; this.sharp = 0.5; const o8 = { depthBuffer: false, stencilBuffer: false };
     this.low = new THREE.WebGLRenderTarget(1, 1, o8); this.up = new THREE.WebGLRenderTarget(1, 1, o8);
     this.mUp = sm(SUBIR, { t: { value: null }, uSrc: { value: new THREE.Vector2() } }); this.mSharp = sm(AFINAR, { t: { value: null }, uFil: { value: 1 } });
+    this.mFx = sm(BORDES, { t: { value: null }, px: { value: new THREE.Vector2() }, uDit: { value: 0 } }); this.fx = new THREE.WebGLRenderTarget(1, 1, o8);
+    // ¿bordes suaves de la placa (4 muestras) o los nuestros? Se elige según la placa de video; ?bordes=placa o ?bordes=imagen lo fija
+    const qb = new URLSearchParams(location.search).get('bordes'); let gpu = ''; try { const x = r.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'); gpu = e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) { /* sin dato */ }
+    this.fijo = !!qb; this.msaa = qb ? qb !== 'imagen' : !/intel|uhd|iris|mali|adreno|powervr|swiftshader|llvmpipe|basic render|radeon\(tm\) (graphics|vega)/i.test(gpu) || /arc\(tm\)|arc a|arc b/i.test(gpu);
+    if (this.gl2) this.rtOpts.samples = this.rt.samples = this.msaa ? 4 : 0;
     this.w = 1; this.hgt = 1;
   }
+  // cambia de un modo a otro (lo pide calidad.js si la PC no llega)
+  muestras(on) { if (!this.gl2 || this.fijo || on === this.msaa) return; this.msaa = on; this.rtOpts.samples = this.rt.samples = on ? 4 : 0; this.rt.dispose(); this.histOk = false; }
   get on() { return this.level > 0; }
   setSize(w, h) {
     this.w = w; this.hgt = h; this.rt.setSize(w, h);
@@ -175,7 +204,7 @@ export class Post {
     this.mComp.uniforms.uAspect.value.set(w / h, 1);
   }
   // antes de dibujar la escena: todo va a la textura con antialias
-begin() {
+  begin() {
     if (!this.on) return; const D = this.r.domElement, k = this.gl2 ? this.scale : 1, w = Math.round(D.width * k), h = Math.round(D.height * k);
     if (this.rt.width !== w || this.rt.height !== h) this.setSize(w, h);
     this.r.setRenderTarget(this.rt);
@@ -221,13 +250,17 @@ begin() {
     } else U.tBlur.value = this.rt.texture;
     if (this.ssr && dtex) { const H = this.mHist.uniforms; H.t.value = this.rt.texture; H.tD.value = dtex; H.uNear.value = cam.near; H.uFar.value = cam.far; this.pass(this.mHist, this.hist); this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.histOk = true; }
     U.tScene.value = this.rt.texture; const D = r.domElement;
-    if (this.rt.width === D.width && this.rt.height === D.height) { U.uEnc.value = 0; this.pass(this.mComp, null); }
+    const full1 = this.rt.width === D.width && this.rt.height === D.height, fx = !this.msaa && this.gl2, F = this.mFx.uniforms;
+    if (full1 && !fx) { U.uEnc.value = 0; this.pass(this.mComp, null); }
     else {
       if (this.low.width !== this.w || this.low.height !== this.hgt) this.low.setSize(this.w, this.hgt);
-      if (this.up.width !== D.width || this.up.height !== D.height) this.up.setSize(D.width, D.height);
-      U.uEnc.value = 1; this.pass(this.mComp, this.low);
-      this.mUp.uniforms.t.value = this.low.texture; this.mUp.uniforms.uSrc.value.set(this.w, this.hgt); this.pass(this.mUp, this.up);
-      this.mSharp.uniforms.t.value = this.up.texture; this.mSharp.uniforms.uFil.value = this.sharp; this.pass(this.mSharp, null);
+      U.uEnc.value = 1; this.pass(this.mComp, this.low); let src = this.low;
+      if (fx) { F.t.value = this.low.texture; F.px.value.set(1 / this.w, 1 / this.hgt); F.uDit.value = full1 ? 1 : 0; if (!full1) { if (this.fx.width !== this.w || this.fx.height !== this.hgt) this.fx.setSize(this.w, this.hgt); src = this.fx; } this.pass(this.mFx, full1 ? null : this.fx); }
+      if (!full1) {
+        if (this.up.width !== D.width || this.up.height !== D.height) this.up.setSize(D.width, D.height);
+        this.mUp.uniforms.t.value = src.texture; this.mUp.uniforms.uSrc.value.set(this.w, this.hgt); this.pass(this.mUp, this.up);
+        this.mSharp.uniforms.t.value = this.up.texture; this.mSharp.uniforms.uFil.value = this.sharp; this.pass(this.mSharp, null);
+      }
     }
     r.autoClear = ac;
   }

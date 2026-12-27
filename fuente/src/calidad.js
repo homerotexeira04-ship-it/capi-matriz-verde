@@ -11,7 +11,7 @@ export class Calidad {
     this.g = g; this.level = 2; this.k = 0; this.max = 9; this.wait = 5; this.bad = 0; this.good = 0; this.reset();
     const p = new URLSearchParams(location.search), q = p.get('calidad'), z = p.get('nitidez');
     if (q) { this.fixed = true; this.level = Math.max(0, Math.min(2, +q || 0)); }
-    else if (!z) try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.d === HOY()) { this.level = o.l; this.k = o.k || 0; } } catch (e) { /* sin memoria */ }
+    else if (!z) try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.d === HOY()) { this.level = o.l; this.k = o.k || 0; if (o.b) g.post.muestras(false); } } catch (e) { /* sin memoria */ }
     if (z) { this.fixed = true; this.zf = Math.max(0.5, Math.min(1, +z / 100 || 1)); }
     this.apply();
   }
@@ -26,7 +26,7 @@ export class Calidad {
     if (w.follaje) { w.follaje.R = [0, 42, 66][l]; w.follaje.dirty = true; }
     g.refN = [0, 22, 36][l];
   }
-  save() { try { localStorage.setItem(KEY, JSON.stringify({ d: HOY(), l: this.level, k: this.k })); } catch (e) { /* nada */ } }
+  save() { try { localStorage.setItem(KEY, JSON.stringify({ d: HOY(), l: this.level, k: this.k, b: !this.g.post.msaa })); } catch (e) { /* nada */ } }
   // real: segundos desde el cuadro anterior. Solo cuenta jugando y sin pausas; un tirón suelto no alcanza para bajar
   frame(real, playing) {
     const s = this.g.photo ? 1 : this.nitidez; if (this.g.post.scale !== s) { this.g.post.scale = s; this.g.resize(); }
@@ -42,7 +42,8 @@ export class Calidad {
     this.bad = ms > 34 ? this.bad + 1 : 0; this.good = ms < 19 ? this.good + 1 : 0;
     if (this.bad >= 2) {
       this.bad = 0; this.wait = 1;
-      if (this.subio) { this.subio = false; this.k++; this.tope = true; }   // se había probado subir y no dio: queda ahí
+      if (this.g.post.msaa && !this.g.post.fijo && this.g.post.gl2) this.g.post.muestras(false);   // primero, los bordes: es lo que más pesa y lo que menos se nota
+      else if (this.subio) { this.subio = false; this.k++; this.tope = true; }   // se había probado subir y no dio: queda ahí
       else if (this.abajo && !this.inutil) { this.prev = { ms, k: this.k, l: this.level }; this.k++; }
       else if (this.level > 0 && !this.inutilL) { this.prev = { ms, k: this.k, l: this.level }; this.level--; this.apply(); }
       this.save();

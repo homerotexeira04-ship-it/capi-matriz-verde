@@ -20,6 +20,7 @@ export class Ahorro {
   update(real, cam) {
     if (real < 0.5) this.ms += (real * 1000 - this.ms) * 0.05;
     if ((this.scan -= real) <= 0) { this.scan = 6; this.collect(); }
+    this.spx = this.ms < 24 ? 11 : 18;   // con la PC justa, las piezas muy chicas dejan de hacer sombra un poco antes
     const L = this.list, n = L.length, e = cam.position, f = innerHeight / Math.tan(cam.fov * Math.PI / 360);   // tamaño en píxeles = f · radio / distancia
     const jump = !this.lx || Math.hypot(e.x - this.lx, e.y - this.ly, e.z - this.lz) > 6; this.lx = e.x; this.ly = e.y; this.lz = e.z;
     for (let k = jump ? n : Math.ceil(n / 8); k > 0; k--) {

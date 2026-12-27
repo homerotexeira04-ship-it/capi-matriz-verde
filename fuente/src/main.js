@@ -5,6 +5,7 @@ import { vidaGente, QUIEN } from './figuras.js';
 import * as THREE from 'three';
 import './luz.js';
 import { Calidad } from './calidad.js';
+import { matricesLivianas } from './matrices.js';
 import { Ahorro } from './ahorro.js';
 import { clamp, lerp, damp, angDiff, smooth } from './util.js';
 import { B, BND, POS, ZONES, CITY_Y, coastD, westD, channelD, MUSEO_OFF, ESTACION } from './terrain.js';
@@ -166,7 +167,7 @@ class Game {
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
     this.ptr = new Map(); this.drag = null; this.autoQuality = false; this.quality = 0;
-    this.bind(); this.resize(); this.calidad = new Calidad(this); this.ahorro = new Ahorro(this);
+    matricesLivianas(this.scene); this.bind(); this.resize(); this.calidad = new Calidad(this); this.ahorro = new Ahorro(this);
     if (this.kioskCfg) this.audio.start();   // el lanzador del kiosco permite sonido sin tocar nada
     this.missions.preset(0); this.grid.step(0); this.grid.fossil = this.grid.out.demand - this.grid.out.ren; this.grid.step(0);
     const level = mode => this.extras.choose('¿Cómo querés jugar?', 'Podés cambiar de idea la próxima vez.', [['Explorador', 'Más tranquilo: los minijuegos van más despacio y hay más margen'], ['Ingeniero', 'El desafío completo']], i => this.play(mode, 0, null, i ? 'ingeniero' : 'explorador'));
@@ -211,8 +212,8 @@ class Game {
       r.setRenderTarget(rt); if (!rt) r.setViewport(0, 0, 64, 36);
       r.autoClear = true; r.shadowMap.autoUpdate = true; r.shadowMap.needsUpdate = true; cam.layers.set(0);
       r.render(sc, cam);
-      r.autoClear = false; r.shadowMap.autoUpdate = false; cam.layers.set(1); sc.overrideMaterial = this.xray;
-      const bg = sc.background; sc.background = null; r.render(sc, cam); sc.background = bg; sc.overrideMaterial = null;
+      r.autoClear = false; r.shadowMap.autoUpdate = false; cam.layers.set(1);
+      { const X = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, overrideMaterial: this.xray }); X.children[0] = this.capi.root; r.render(X, cam); }
       cam.layers.set(0); r.autoClear = true;
       this.warmShadowVariants();
       if (P.on) { const k = P.scale; P.scale = 0.5; P.begin(); r.clear(); P.end({ hour: 12, night: 0, storm: 0, dist: 60, focus: this.cam.target, camera: cam }); P.scale = k; P.histOk = false; }   // también la reconstrucción de imagen, por si hace falta
@@ -642,10 +643,9 @@ class Game {
     this.post.begin();
     r.render(this.scene, this.camera);
     if (play && !this.cine && chk < 0.15) {   // segunda pasada: silueta de Capi a través de los obstáculos
-      r.autoClear = false; r.shadowMap.autoUpdate = false; this.camera.layers.set(1); this.scene.overrideMaterial = this.xray;
-      const bg = this.scene.background; this.scene.background = null;
-      r.render(this.scene, this.camera);
-      this.scene.background = bg; this.scene.overrideMaterial = null; this.camera.layers.set(0);
+      const X = this.xrayS || (this.xrayS = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, overrideMaterial: this.xray }));   // una escena con Capi solo: no hace falta recorrer todo el mundo otra vez
+      X.children[0] = c.root; r.autoClear = false; r.shadowMap.autoUpdate = false; this.camera.layers.set(1);
+      r.render(X, this.camera); this.camera.layers.set(0);
     }
     this.post.end({ hour: G.hour, night, storm: w.storm || 0, dist: cam.dist, focus: cam.target, camera: this.camera, title: !play, photo: this.photo ? (this.fp ? 'fp' : 1) : 0 });
     if (this.snapCb) { const f = this.snapCb; this.snapCb = null; try { f(r.domElement); } catch (e) { /* sin foto */ } }   // la foto del safari, en el mismo cuadro

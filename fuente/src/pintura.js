@@ -123,7 +123,14 @@ export function paintUniforms() {
 }
 
 // Partes del shader. mode: 'city' (casas y obras), 'terrain' (suelo), 'leaf' (copas de árboles)
+// Las lecturas que están adentro de un «si» llevan la pendiente calculada antes (TG): así la placa de verdad se saltea las que
+// no hacen falta. Con la lectura común hacía todas, siempre, en cada punto de la pantalla (hasta catorce) para usar una o dos.
 const FRAG_HEAD = `
+#if __VERSION__ >= 300
+#define TG(t, u, gx, gy) textureGrad(t, u, gx, gy)
+#else
+#define TG(t, u, gx, gy) texture2D(t, u)
+#endif
 uniform sampler2D uPT0; uniform sampler2D uPT1; uniform float uPK; varying vec3 vPW; varying float vLY;
 vec3 p64hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-5)), d / (q.x + 1e-5), q.x); }
 `;
@@ -131,11 +138,12 @@ function fragBody(mode) {
   const leaf = mode === 'leaf', terr = mode === 'terrain';
   return `
   if (uPK > 0.001) {
-    vec3 pn = cross(dFdx(vPW), dFdy(vPW)); pn = dot(pn, pn) > 1e-20 ? normalize(pn) : vec3(0.0, 1.0, 0.0);
+    vec3 gX = dFdx(vPW), gY = dFdy(vPW), pn = cross(gX, gY); pn = dot(pn, pn) > 1e-20 ? normalize(pn) : vec3(0.0, 1.0, 0.0);
     float ny = abs(pn.y), dist = length(vPW - cameraPosition), fade = 1.0 - smoothstep(${terr ? '160.0, 420.0' : '120.0, 340.0'}, dist);
     vec2 uv;
     if (ny > 0.92) uv = vPW.xz;
     else { vec3 tt = normalize(vec3(-pn.z, 0.0, pn.x)); vec3 bb = cross(pn, tt); if (bb.y < 0.0) bb = -bb; uv = vec2(dot(vPW, tt), -dot(vPW, bb)); }   // v crece hacia abajo, como en la imagen
+    ${leaf || terr ? '' : 'vec2 uvX = dFdx(uv), uvY = dFdy(uv);'}
     vec3 hv = p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)));
     float hue = hv.x * 360.0, sat = hv.y, val = hv.z;
     bool green = hue > 62.0 && hue < 175.0 && sat > 0.2, gray = sat < 0.15;
@@ -146,9 +154,10 @@ function fragBody(mode) {
     float gr = texture2D(uPT0, vPW.xz / 3.6).r * 0.75 + texture2D(uPT0, vPW.xz / 13.0 + 0.37).r * 0.25, ti = texture2D(uPT0, vPW.xz / 4.2).g;
     float gA = green ? gr : ti, aA = green ? 0.8 : 0.75, rot = texture2D(uPT0, vPW.xz / 9.0).b, bar = 1.0 - smoothstep(0.70, 0.86, nm.y + (rot - 0.5) * 0.16 + (gr - 0.5) * 0.14);
     if (bar > 0.002) {   // barranca: capas de greda y piedra, con grietas; más oscura y mojada junto al agua
-      vec3 an = pow(abs(nm), vec3(4.0)); an /= an.x + an.y + an.z; float yy = vPW.y, wv = (texture2D(uPT0, vPW.xz / 21.0).b - 0.5) * 0.9;
-      float r1 = texture2D(uPT0, vPW.zy / vec2(2.6, 2.1)).a * an.x + texture2D(uPT0, vPW.xy / vec2(2.6, 2.1)).a * an.z + texture2D(uPT0, vPW.xz / 2.6).a * an.y;
-      float r2 = texture2D(uPT0, vPW.zy / vec2(0.95, 0.8) + 0.31).a * an.x + texture2D(uPT0, vPW.xy / vec2(0.95, 0.8) + 0.31).a * an.z + texture2D(uPT0, vPW.xz / 0.95).a * an.y;
+      vec3 an = pow(abs(nm), vec3(4.0)); an /= an.x + an.y + an.z; float yy = vPW.y, wv = (TG(uPT0, vPW.xz / 21.0, gX.xz / 21.0, gY.xz / 21.0).b - 0.5) * 0.9;
+      const vec2 s1 = vec2(2.6, 2.1), s2 = vec2(0.95, 0.8);
+      float r1 = TG(uPT0, vPW.zy / s1, gX.zy / s1, gY.zy / s1).a * an.x + TG(uPT0, vPW.xy / s1, gX.xy / s1, gY.xy / s1).a * an.z + TG(uPT0, vPW.xz / 2.6, gX.xz / 2.6, gY.xz / 2.6).a * an.y;
+      float r2 = TG(uPT0, vPW.zy / s2 + 0.31, gX.zy / s2, gY.zy / s2).a * an.x + TG(uPT0, vPW.xy / s2 + 0.31, gX.xy / s2, gY.xy / s2).a * an.z + TG(uPT0, vPW.xz / 0.95, gX.xz / 0.95, gY.xz / 0.95).a * an.y;
       float e = (yy + wv + (r1 - 0.5) * 0.35) * 1.9, es = fract(e), id = fract(sin(floor(e) * 57.3) * 4375.5), junta = smoothstep(0.0, 0.10, es) * smoothstep(1.0, 0.86, es);
       vec3 capa = mix(vec3(0.78, 0.50, 0.33), mix(vec3(0.90, 0.72, 0.50), vec3(0.62, 0.56, 0.49), step(0.62, id)), step(0.34, id)); capa = pow(capa, vec3(2.2));
       float roca = r1 * 0.55 + r2 * 0.45, ag = vPW.y > 0.0 ? smoothstep(1.05, 0.12, vPW.y + (r1 - 0.5) * 0.5) * step(vPW.y, 1.3) : 0.0;
@@ -157,25 +166,31 @@ function fragBody(mode) {
       diffuseColor.rgb = mix(diffuseColor.rgb, bc, bar * mix(0.55, 1.0, fade)); 
     }
     g = gA; amp = aA * (1.0 - bar);` : `
+    // cada caso elige qué dibujo leer (la imagen, el canal y el tamaño) y se lee una sola vez
+    vec4 ch = vec4(0.0); float sc = 4.0, ka = 1.0, kb = 0.0; bool p1 = false, gira = false;
     if (ny > 0.75) {
-      if (green) { g = texture2D(uPT0, uv / 3.4).r; amp = 0.8; }
-      else if (gray && val < 0.42) { g = texture2D(uPT0, uv / 3.0).a; amp = 0.55; }
-      else if (gray) { vec2 f = fract(uv / 1.6); float l = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)); g = texture2D(uPT0, uv / 3.0).a * 0.7 + 0.15 + 0.35 * smoothstep(0.0, 0.05, l) - 0.07; amp = 0.65; }
-      else if (warm) { g = texture2D(uPT1, uv / 3.0).g; amp = 0.75; }
-      else if (brown) { g = texture2D(uPT1, uv.yx / 2.6).b; amp = 0.75; }   // bancos, muelles y decks
-      else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { g = texture2D(uPT0, uv / 4.0).g; amp = 0.75; }
-      else { g = texture2D(uPT0, uv / 4.0).b; amp = 0.7; }
+      if (green) { ch.r = 1.0; sc = 3.4; amp = 0.8; }
+      else if (gray && val < 0.42) { ch.a = 1.0; sc = 3.0; amp = 0.55; }
+      else if (gray) { vec2 f = fract(uv / 1.6); float l = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)); ch.a = 1.0; sc = 3.0; ka = 0.7; kb = 0.15 + 0.35 * smoothstep(0.0, 0.05, l) - 0.07; amp = 0.65; }
+      else if (warm) { p1 = true; ch.g = 1.0; sc = 3.0; amp = 0.75; }
+      else if (brown) { p1 = true; gira = true; ch.b = 1.0; sc = 2.6; amp = 0.75; }   // bancos, muelles y decks
+      else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { ch.g = 1.0; amp = 0.75; }
+      else { ch.b = 1.0; amp = 0.7; }
     } else if (ny > 0.3) {
-      if (green) { g = texture2D(uPT1, uv / 2.6).a; amp = 0.75; }
-      else if (gray) { g = 0.5 + 0.22 * sin(uv.x * 18.85) + (texture2D(uPT0, uv / 3.0).a - 0.5) * 0.5; amp = 0.6; }
-      else { g = texture2D(uPT1, uv / 3.0).g; amp = 0.8; }
+      if (green) { p1 = true; ch.a = 1.0; sc = 2.6; amp = 0.75; }
+      else if (gray) { ch.a = 1.0; sc = 3.0; ka = 0.5; kb = 0.25 + 0.22 * sin(uv.x * 18.85); amp = 0.6; }
+      else { p1 = true; ch.g = 1.0; sc = 3.0; amp = 0.8; }
     } else {
-      if (green) { g = texture2D(uPT1, uv / 2.6).a; amp = 0.75; }
-      else if (warm) { g = texture2D(uPT1, uv / 2.6).r; amp = 0.8; }
-      else if (brown) { g = texture2D(uPT1, uv / 2.6).b; amp = 0.8; }
-      else if (gray && val < 0.66) { float pl = fract(uv.y / 2.4); g = texture2D(uPT0, uv / 3.0).a * 0.8 + 0.1 + 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)) - 0.07; amp = 0.6; }
-      else { g = texture2D(uPT0, uv / 4.0).b; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); }
-    }`}
+      if (green) { p1 = true; ch.a = 1.0; sc = 2.6; amp = 0.75; }
+      else if (warm) { p1 = true; ch.r = 1.0; sc = 2.6; amp = 0.8; }
+      else if (brown) { p1 = true; ch.b = 1.0; sc = 2.6; amp = 0.8; }
+      else if (gray && val < 0.66) { float pl = fract(uv.y / 2.4); ch.a = 1.0; sc = 3.0; ka = 0.8; kb = 0.1 + 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)) - 0.07; amp = 0.6; }
+      else { ch.b = 1.0; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); }
+    }
+    vec2 q = uv / sc, qx = uvX / sc, qy = uvY / sc; if (gira) { q = q.yx; qx = qx.yx; qy = qy.yx; }
+    vec4 dib; if (p1) dib = TG(uPT1, q, qx, qy); else dib = TG(uPT0, q, qx, qy);
+    g = dot(dib, ch) * ka + kb;
+`}
     float lo = texture2D(uPT0, vPW.xz / 37.0).b;   // variación suave de tono, como pintada a pincel
     diffuseColor.rgb *= mix(1.0, 0.42 + 1.16 * g, amp * uPK * fade) * mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.93), vec3(0.95, 1.0, 1.06), lo), 0.7 * uPK);
   }`;

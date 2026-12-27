@@ -49,13 +49,13 @@ export function bakeLamps(lamps, B, R = 8.5) {
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   lampU.uLamp.value = t; lampU.uLampB.value.set(B.minX, B.minZ, W, D);
 }
-export const LAMP_PARS = 'uniform sampler2D uLamp; uniform vec4 uLampB; uniform float uLampK;\n';
+export const LAMP_PARS = '#if __VERSION__ < 300\n#define textureLod(t, u, l) texture2D(t, u)\n#endif\nuniform sampler2D uLamp; uniform vec4 uLampB; uniform float uLampK;\n';
 // pw: posición en el mundo; up: cuánto mira la superficie hacia arriba (0 pared, 1 piso)
 export const LAMP_FRAG = `
   if (uLampK > 0.001) {
     vec2 lu = (vPW.xz - uLampB.xy) / uLampB.zw;
     if (lu.x > 0.0 && lu.x < 1.0 && lu.y > 0.0 && lu.y < 1.0) {
-      vec4 lt = texture2D(uLamp, lu); float ly = lt.g * 63.75 - 10.0, over = vPW.y - ly;
+      vec4 lt = textureLod(uLamp, lu, 0.0); float ly = lt.g * 63.75 - 10.0, over = vPW.y - ly;
       float hk = over > 0.0 ? exp(-over * 1.6) * 0.35 : 1.0;      // por encima del farol casi no llega
       totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.38) * lt.r * uLampK * hk;
     }

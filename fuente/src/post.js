@@ -248,7 +248,9 @@ export class Post {
       if (tilt > 0.01) { _v.copy(o.focus).project(o.camera); U.uFocusY.value = clamp(_v.y * 0.5 + 0.5, 0.25, 0.75); U.uBand.value = lerp(0.22, 0.12, tilt); }
       this.blur(this.h, this.hb, 1.2); this.blur(this.h, this.hb, 2.4); U.tBlur.value = this.h.texture;
     } else U.tBlur.value = this.rt.texture;
-    if (this.ssr && dtex) { const H = this.mHist.uniforms; H.t.value = this.rt.texture; H.tD.value = dtex; H.uNear.value = cam.near; H.uFar.value = cam.far; this.pass(this.mHist, this.hist); this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.histOk = true; }
+    this.histOk = false;
+    if (this.ssr && dtex && o.agua !== false) {   // la copia para los reflejos solo hace falta si en este cuadro se vio agua
+      const H = this.mHist.uniforms; H.t.value = this.rt.texture; H.tD.value = dtex; H.uNear.value = cam.near; H.uFar.value = cam.far; this.pass(this.mHist, this.hist); this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.histOk = true; }
     U.tScene.value = this.rt.texture; const D = r.domElement;
     const full1 = this.rt.width === D.width && this.rt.height === D.height, fx = !this.msaa && this.gl2, F = this.mFx.uniforms;
     if (full1 && !fx) { U.uEnc.value = 0; this.pass(this.mComp, null); }

@@ -551,7 +551,8 @@ export class World {
   }
 
   // Cielo pintado de 64 bits: degradé, resplandor del sol, nubes pintadas con su panza en sombra y dos filas de cerros
-  // lejanos en el horizonte. Es una esfera que sigue a la cámara y se dibuja primero, sin escribir profundidad.
+  // lejanos en el horizonte. Es una esfera que sigue a la cámara y se dibuja al final de lo opaco, detrás de
+  // todo: así la placa solo pinta el pedazo de cielo que se ve.
   buildSkyDome() {
     const U = this.skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color() },
       uCloud: { value: new THREE.Color(1, 1, 1) }, uNight: { value: 0 }, uStorm: { value: 0 }, uTime: { value: 0 } };
@@ -588,7 +589,7 @@ export class World {
           #include <colorspace_fragment>
         }` });
     const dome = this.skyDome = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), m);
-    dome.renderOrder = -100; dome.frustumCulled = false; dome.matrixAutoUpdate = true;
+    dome.renderOrder = 3.5; dome.frustumCulled = false; dome.matrixAutoUpdate = true;
     dome.onBeforeRender = (r, sc, cam) => { dome.position.copy(cam.position); dome.updateMatrixWorld(); };
     this.scene.add(dome);
   }

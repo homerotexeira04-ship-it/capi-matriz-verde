@@ -304,7 +304,7 @@ export class Campo {
     const x = 251, z = 126, y = terrainH(x, z), d = big ? 3.1 : small ? 1.15 : 2.0, hgt = big ? 0.75 : small ? 0.16 : 0.38;
     A.g.position.set(x, y, z); A.g.rotation.set(0, -0.9, 0); A.g.visible = true; A.head.rotation.set(-0.05, 0.35, 0); A.legs.forEach((m, j) => { m.rotation.x = Math.sin(1.2 + P.gait[j]) * 0.2; });
     this.pcam.position.set(x + d * 0.35, y + hgt + d * 0.18, z + d); this.pcam.lookAt(x, y + hgt, z); this.pcam.updateMatrixWorld();
-    w.setTime(10, new THREE.Vector3(x, y, z)); r.shadowMap.autoUpdate = true;
+    w.setTime(10, new THREE.Vector3(x, y, z)); r.shadowMap.autoUpdate = true; g.world.sun.shadow.needsUpdate = true;
     const prev = r.getRenderTarget(); r.setRenderTarget(this.prt); r.clear(); r.render(g.scene, this.pcam); r.setRenderTarget(prev); r.readRenderTargetPixels(this.prt, 0, 0, 480, 300, this.pbuf);
     A.g.visible = false; this.photoEnd();
     const c = document.createElement('canvas'); c.width = 480; c.height = 300; const cx = c.getContext('2d'), im = cx.createImageData(480, 300);
@@ -332,7 +332,7 @@ export class Campo {
     this.pcam.position.set(cx, camY, cz); this.pcam.lookAt(best.ax, tgtY, best.az); this.pcam.updateMatrixWorld();
     // luz de día para la foto (la de noche se convierte después a infrarroja, como con el flash de la cámara)
     w.setTime(s.night ? 12 : s.hourNum, new THREE.Vector3(best.ax, best.ah, best.az));
-    r.shadowMap.autoUpdate = true; const prev = r.getRenderTarget(); r.setRenderTarget(this.prt); r.clear(); r.render(g.scene, this.pcam); r.setRenderTarget(prev);
+    r.shadowMap.autoUpdate = true; g.world.sun.shadow.needsUpdate = true; const prev = r.getRenderTarget(); r.setRenderTarget(this.prt); r.clear(); r.render(g.scene, this.pcam); r.setRenderTarget(prev);
     r.readRenderTargetPixels(this.prt, 0, 0, 480, 300, this.pbuf); A.g.visible = false;
     const mk = () => { const c = document.createElement('canvas'); c.width = 480; c.height = 300; return c; };
     const color = mk(), ir = mk(), gc = color.getContext('2d'), gi = ir.getContext('2d'), img = gc.createImageData(480, 300), im2 = gi.createImageData(480, 300), b = this.pbuf;

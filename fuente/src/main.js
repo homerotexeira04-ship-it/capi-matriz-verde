@@ -1,3 +1,4 @@
+import { sombrasPlaca, mapaSombra, RecorteSombra } from './sombras.js';
 import { barrancas, verBarrancas } from './barranca.js';
 import { capas } from './pelaje.js';
 // Arranque del juego: render, cámara isométrica orbital, entrada (teclado, ratón y táctil) y bucle principal.
@@ -93,7 +94,7 @@ class Game {
     // El postproceso ya suaviza los bordes en su propio búfer (MSAA x4): pedirle antialias también al lienzo solo gasta
     // memoria de video y un paso por cuadro. El lienzo lo hace solo si no hay postproceso (sin WebGL 2, o ?post=0).
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !postWillAA(), stencil: true, powerPreference: 'high-performance' });
-    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); r.shadowMap.enabled = true; r.localClippingEnabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); r.shadowMap.enabled = true; r.localClippingEnabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; sombrasPlaca(r);
     this.post = new Post(r);   // resplandor, maqueta y color por hora
     this.medidor = new Medidor(this);   // cuadros por segundo, para el personal (modo SuperCapi)
     this.scene = new THREE.Scene();
@@ -215,7 +216,7 @@ class Game {
       r.info.autoReset = false; r.info.reset();
       r.setRenderTarget(rt); if (!rt) r.setViewport(0, 0, 64, 36);
       r.autoClear = true; r.shadowMap.autoUpdate = true; r.shadowMap.needsUpdate = true; cam.layers.set(0);
-      r.render(sc, cam);
+      mapaSombra(r, this.world.sun.shadow); r.render(sc, cam);
       r.autoClear = false; r.shadowMap.autoUpdate = false; cam.layers.set(1);
       { const X = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, overrideMaterial: this.xray }); X.children[0] = this.capi.root; r.render(X, cam); }
       cam.layers.set(0); r.autoClear = true;
@@ -246,7 +247,7 @@ class Game {
     }
     cam.position.set(0, 1, 0); cam.lookAt(0, 1, 10);   // la cámara mira para el otro lado: solo se dibujan las sombras
     try {
-      r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; r.render(s, cam);   // primero, solo para que queden puestas las luces
+      mapaSombra(r, sun.shadow); r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = false; r.render(s, cam);   // primero, solo para que queden puestas las luces
       r.shadowMap.autoUpdate = true; r.shadowMap.needsUpdate = true; r.render(s, cam);
     } finally {
       r.shadowMap.autoUpdate = true; for (const o of all) if (o.isInstancedMesh) o.dispose();
@@ -552,6 +553,14 @@ class Game {
   }
   ringAt(x, z) { const w = this.world; this.ring.position.set(x, Math.max(w.groundAt(x, z), w.waterAt(x, z)) + 0.14, z); this.ring.visible = true; }
 
+  // Una vez, al empezar: los árboles se dibujan antes que el suelo (así no se pinta el suelo que queda atrás de las copas) y
+  // cada pedazo de agua avisa cuando se ve.
+  ordenDibujo() {
+    const w = this.world, hojas = new Set(Object.values(w.treeMats || {}));
+    this.scene.traverse(o => { if (o.isInstancedMesh && hojas.has(o.material) && o.renderOrder === 0) o.renderOrder = -1;
+      if (o.isMesh && o.material === w.waterMat) { const f = o.onBeforeRender; o.onBeforeRender = function (...a) { w.aguaVista = true; f.apply(this, a); }; } });
+    return this.recorte = new RecorteSombra(w.sun);
+  }
   frame(now) {
     requestAnimationFrame(t => this.frame(t)); this.kiosk(now);
     const real = (now - this.last) / 1000, cdt = Math.min(0.05, Math.max(0.001, real)), dt = this.paused ? 1e-6 : cdt; this.last = now; this.time += dt;
@@ -650,14 +659,16 @@ class Game {
     w.follaje.update(cdt, this.camera);
     this.ahorro.update(real, this.camera);
     { const P = this.post, W = w.waterMat.uniforms; W.uRef.value = P.ssr && P.histOk ? this.refN ?? 36 : 0; W.uHist.value = P.hist.texture; W.uHVP.value.copy(P.vp); W.uHSize.value.set(P.hist.width, P.hist.height); }   // el río refleja el cuadro anterior
+    const sh = w.sun.shadow, rc = this.recorte || this.ordenDibujo(); mapaSombra(r, sh); rc.mirar(this.camera); w.aguaVista = false;
+    if (Math.abs(cam.yaw - (rc.yaw ?? 9)) > 0.09 && !sh.autoUpdate) sh.needsUpdate = true; if (sh.needsUpdate) rc.yaw = cam.yaw;   // si la cámara giró, sombras al día
     this.post.begin();
-    r.render(this.scene, this.camera);
+    r.render(this.scene, this.camera); rc.on = false;
     if (play && !this.cine && chk < 0.15) {   // segunda pasada: silueta de Capi a través de los obstáculos
       const X = this.xrayS || (this.xrayS = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, overrideMaterial: this.xray }));   // una escena con Capi solo: no hace falta recorrer todo el mundo otra vez
       X.children[0] = c.root; r.autoClear = false; r.shadowMap.autoUpdate = false; this.camera.layers.set(1);
       r.render(X, this.camera); this.camera.layers.set(0);
     }
-    this.post.end({ hour: G.hour, night, storm: w.storm || 0, dist: cam.dist, focus: cam.target, camera: this.camera, title: !play, photo: this.photo ? (this.fp ? 'fp' : 1) : 0 });
+    this.post.end({ hour: G.hour, night, storm: w.storm || 0, dist: cam.dist, focus: cam.target, camera: this.camera, agua: w.aguaVista, title: !play, photo: this.photo ? (this.fp ? 'fp' : 1) : 0 });
     if (this.snapCb) { const f = this.snapCb; this.snapCb = null; try { f(r.domElement); } catch (e) { /* sin foto */ } }   // la foto del safari, en el mismo cuadro
   }
 }

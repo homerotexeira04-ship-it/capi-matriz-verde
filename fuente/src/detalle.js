@@ -2,7 +2,7 @@
 // Son decenas de miles de piezas chicas, en trozos de 48 m: solo se dibujan los trozos cerca de lo que mira la cámara.
 import * as THREE from 'three';
 import { rng, smooth, noise2 } from './util.js';
-import { B, VIEJO_N, terrainH, waterAt, newMask } from './terrain.js';
+import { B, POS, terrainH, waterAt, newMask } from './terrain.js';
 import { windSway, groundColor } from './world.js';
 
 const CH = 48;
@@ -26,9 +26,9 @@ export class Detalle {
     const tm = windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }), w.windU, 0.32, false);
     const fm = w.treeMats.fl;
     const FLOR = [0xf6f3e6, 0xf2d14b, 0xd58fd8, 0xf6f3e6, 0xffffff];
-    let cells; const cell = (x, z) => { const k = Math.floor((x - B.minX) / CH) + ',' + Math.floor((z - VIEJO_N) / CH); if (!cells.has(k)) cells.set(k, { t: [], f: [], p: [], cx: 0, cz: 0, n: 0 }); return cells.get(k); };
     const STEP = 1.2;
-    const sembrar = (X0, X1, Z0, Z1, R) => { cells = new Map(); for (let z = Z0; z < Z1; z += STEP) for (let x = X0; x < X1; x += STEP) {
+    // siembra un trozo de a una hilera por vez, para poder repartir el trabajo entre muchos cuadros
+    const sembrar = function* (X0, X1, Z0, Z1, R, C) { for (let z = Z0; z < Z1; z += STEP) { yield; for (let x = X0; x < X1; x += STEP) {
       const px = x + (R() - 0.5) * STEP * 1.2, pz = z + (R() - 0.5) * STEP * 1.2, h = terrainH(px, pz);
       if (h < waterAt(px, pz) + 0.35 || !free(px, pz)) continue;
       const nm = newMask(px, pz), dens = 0.35 + 0.45 * nm + 0.25 * smooth(0.35, 0.75, noise2(px * 0.06 + 3, pz * 0.06 - 5));
@@ -36,7 +36,7 @@ export class Detalle {
       const hx = terrainH(px + 0.8, pz) - terrainH(px - 0.8, pz), hz = terrainH(px, pz + 0.8) - terrainH(px, pz - 0.8), ny = 1.6 / Math.hypot(hx, 1.6, hz);
       groundColor(_c, px, pz, h, ny);
       const green = _c.g > _c.r * 1.03 && _c.g > _c.b * 1.12;
-      const C = cell(px, pz); C.cx += px; C.cz += pz; C.n++;
+      C.cx += px; C.cz += pz; C.n++;
       if (ny < 0.8 || !green) { if (R() < 0.08) C.p.push([px, h, pz, 0.6 + R() * 0.9, 0x8a847c]); continue; }   // en la piedra y en la arena, alguna piedrita
       const tall = 0.24 + R() * 0.24 + nm * 0.16;
       _c.offsetHSL((R() - 0.5) * 0.03, 0.05, (R() - 0.35) * 0.1);
@@ -44,7 +44,7 @@ export class Detalle {
       const fl = nm > 0.5 ? 0.004 : 0.022;
       if (R() < fl) C.f.push([px + 0.3, h + 0.13, pz, 1, FLOR[Math.floor(R() * FLOR.length)]]);
       if (R() < 0.012) C.p.push([px - 0.4, h, pz, 0.5 + R() * 0.8, R() < 0.5 ? 0x9a948a : 0x7f786e]);
-    } };
+    } } };
     const make = (geo, mat, list, kind) => {
       if (!list.length) return null; const m = new THREE.InstancedMesh(geo, mat, list.length);
       list.forEach(([x, y, z, s, c], i) => {
@@ -61,17 +61,20 @@ export class Detalle {
       if (!g.children.length) { this.w.scene.remove(g); return null; }
       this.count = (this.count || 0) + C.t.length; return { g, x: C.cx / C.n, z: C.cz / C.n };
     };
-    sembrar(B.minX + 1, B.maxX - 1, VIEJO_N + 1, B.maxZ - 1, R); for (const C of cells.values()) { const c = armar(C); if (c) this.chunks.push(c); }
-    // el norte se siembra recién cuando Capi se acerca, de a un trozo por vez: así no alarga la carga
-    this.sembrar = q => { sembrar(q.x - CH / 2, q.x + CH / 2, q.z - CH / 2, q.z + CH / 2, rng(q.s)); q.g = null; q.lista = true; let best = null; for (const C of cells.values()) { const c = armar(C); if (c) { c.x = q.x; c.z = q.z; this.chunks.push(c); best = c; } } return best; };
-    this.porSembrar = []; for (let z = VIEJO_N + 1 - CH / 2, k = 1; z > B.minZ - CH / 2; z -= CH) for (let x = B.minX + CH / 2; x < B.maxX + CH / 2; x += CH) this.porSembrar.push({ x, z, s: 9000 + k++ });
+    // El pasto se siembra recién cuando Capi se acerca, un trozo por vez y de a poquito por cuadro: así no alarga la carga
+    // ni traba. En la carga quedan listos los trozos de alrededor de donde empieza la partida.
+    this.trabajo = function* (q) { const C = { t: [], f: [], p: [], cx: 0, cz: 0, n: 0 }, x0 = Math.max(B.minX + 1, q.x - CH / 2), x1 = Math.min(B.maxX - 1, q.x + CH / 2), z0 = Math.max(B.minZ + 1, q.z - CH / 2), z1 = Math.min(B.maxZ - 1, q.z + CH / 2); yield* sembrar(x0, x1, z0, z1, rng(q.s), C); if (C.n) { const c = armar(C); if (c) { c.x = q.x; c.z = q.z; this.chunks.push(c); } } };
+    this.porSembrar = []; let k = 1; for (let z = B.maxZ - CH / 2; z > B.minZ - CH / 2; z -= CH) for (let x = B.minX + CH / 2; x < B.maxX + CH / 2; x += CH) this.porSembrar.push({ x, z, s: 9000 + k++ });
+    for (let q; (q = this.masCerca(POS.startCapi[0], POS.startCapi[1], 62 * 62));) for (const _ of this.trabajo(q)) void _;
     this.t = 0;
   }
   // cada tanto, se prenden los trozos cerca de lo que mira la cámara (y ninguno si la cámara está muy lejos)
+  // saca de la lista el trozo sin sembrar más cercano a un punto
+  masCerca(x, z, r2) { const L = this.porSembrar; let b = -1, bd = r2; for (let i = 0; i < L.length; i++) { const d = (L[i].x - x) ** 2 + (L[i].z - z) ** 2; if (d < bd) { bd = d; b = i; } } if (b < 0) return null; const q = L[b]; L[b] = L[L.length - 1]; L.pop(); return q; }
   update(dt, target, dist, inDest) {
+    if (dist <= 150 && !inDest) { if (!this.job) { const q = this.masCerca(target.x, target.z, 112 * 112); if (q) this.job = this.trabajo(q); } if (this.job) { const t0 = performance.now(); do { if (this.job.next().done) { this.job = null; break; } } while (performance.now() - t0 < 2.2); } }
     this.t -= dt; if (this.t > 0) return; this.t = 0.25;
     const far = dist > 150 || inDest, R2 = (dist < 60 ? 80 : 110) ** 2;
-    if (!far) { let b = -1, bd = R2; for (let i = 0; i < this.porSembrar.length; i++) { const q = this.porSembrar[i], d = (q.x - target.x) ** 2 + (q.z - target.z) ** 2; if (d < bd) { bd = d; b = i; } } if (b >= 0) { const q = this.porSembrar[b]; this.porSembrar[b] = this.porSembrar[this.porSembrar.length - 1]; this.porSembrar.pop(); this.sembrar(q); } }
     for (const c of this.chunks) { const dx = c.x - target.x, dz = c.z - target.z; c.g.visible = !far && dx * dx + dz * dz < R2; }
   }
 }

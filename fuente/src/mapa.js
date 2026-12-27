@@ -74,7 +74,6 @@ export class Mapa {
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { this.ptr.delete(e.pointerId); this.pinch = 0; });
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); this.zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, true, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     window.addEventListener('resize', () => { if (this.isOpen) this.fit(); });
-    setTimeout(() => this.build(), 2500);   // el mapa se dibuja de a poco, sin trabar el juego
   }
   // lugares por los que Capi ya pasó (para el filtro «Lugares nuevos»)
   track(c) { for (const p of PLACES) if (!this.visited.has(p.id) && !p.water && Math.hypot(c.x - p.x, c.z - p.z) < (p.pri > 1 ? 16 : 30)) this.visited.add(p.id); }
@@ -91,12 +90,12 @@ export class Mapa {
     const RS = 512, RH = Math.round(RS * DD / WW);
     if (!this.raster) { this.raster = document.createElement('canvas'); this.raster.width = RS; this.raster.height = RH; this.rx = this.raster.getContext('2d'); this.row = 0; }
     const img = this.rx.createImageData(RS, 1);
-    const rows = sync ? RH : 24;
+    const rows = sync ? RH : 6;
     for (let n = 0; n < rows && this.row < RH; n++, this.row++) {
       const j = this.row; for (let i = 0; i < RS; i++) { const c = mapColor(B.minX + (i + 0.5) / RS * WW, B.minZ + (j + 0.5) / RH * DD), k = i * 4; img.data[k] = c[0]; img.data[k + 1] = c[1]; img.data[k + 2] = c[2]; img.data[k + 3] = 255; }
       this.rx.putImageData(img, 0, j);
     }
-    if (this.row < RH) { if (!sync) setTimeout(() => this.build(), 30); return; }
+    if (this.row < RH) { if (!sync) setTimeout(() => { if (!this.base) this.build(); }, 40); return; }
     this.compose();
   }
   compose() {

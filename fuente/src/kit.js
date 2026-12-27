@@ -7,12 +7,22 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 
 export const C = { teal: 0x23c9b8, tealD: 0x0f8f86, crema: 0xfff4dc, arena: 0xffe6a8, sol: 0xffc62e, nar: 0xff8a2b, coral: 0xff5d5d, azul: 0x2f8df0, azulD: 0x1a4fa8, cel: 0x8fd8ff, viol: 0x8d5bd6, violD: 0x5c35a8, verde: 0x5fcf4a, verdeD: 0x2f9d3c, ok: 0x57e389, noche: 0x18305e, blanco: 0xffffff, gris: 0xc9d3e0, grisD: 0x6d7fa6, madera: 0xd9a160, maderaD: 0xb5793b, negro: 0x232a3c };
 
+// Lo que tapa a Capi se deshace: todo lo que quede entre la cámara y él se dibuja con agujeritos (se prende solo en las pistas).
+// xyz: dónde está Capi visto desde la cámara; w: 0 apagado, 1 prendido
+export const despeje = { value: new THREE.Vector4(0, 0, -1, 0) };
+const conDespeje = m => {
+  m.onBeforeCompile = s => { s.uniforms.uDesp = despeje; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform vec4 uDesp;
+void main() {
+  if (uDesp.w > 0.0) { vec3 q = -vViewPosition, c = uDesp.xyz; float t = dot(q, c) / dot(c, c); if (t < 0.88) { float d = length(q - c * t), R = mix(3.0, 1.15, smoothstep(0.15, 0.75, t)), k = smoothstep(R * 0.62, R, d) + smoothstep(0.78, 0.88, t); if (k < 0.96 && k * 0.85 + 0.1 < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard; } }`); };
+  m.customProgramCacheKey = () => 'despeje'; return m;
+};
+
 let M = null;
 export function materiales() {
   if (M) return M;
   M = {
-    plas: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0 }),        // plástico inflable
-    mate: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }),        // lomas, nubes, tierra
+    plas: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0 })),        // plástico inflable
+    mate: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 })),        // lomas, nubes, tierra
     luz: new THREE.MeshBasicMaterial({ vertexColors: true }),                                            // cosas que brillan solas
     vid: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false })   // aire, vidrio, haces de luz
   };

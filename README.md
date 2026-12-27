@@ -168,6 +168,22 @@ Cada energía tiene su **pista de obstáculos**: un lugar aparte, con Capi corri
 
 Lo inventado: los recorridos, los tamaños y los tiempos. Fuentes de los datos que se leen en las pistas: viento más fuerte en altura ([energy.gov](https://www.energy.gov/node/778521)), orientación del molino ([energy.gov](https://www.energy.gov/cmei/systems/explore-wind-turbine-text-version)), freno con viento extremo ([energy.gov](https://www.energy.gov/cmei/wind/articles/how-do-wind-turbines-survive-severe-weather-and-storms)), caudal y altura en una represa ([EIA](https://www.eia.gov/EnergyExplained/hydropower/)), polvo en los paneles ([NREL](https://www.nrel.gov/news/features/2021/scientists-studying-solar-try-solving-a-dusty-problem.html)), restos de madera y vapor ([Departamento de Energía](https://www.energy.gov/sites/prod/files/2015/12/f27/QTR2015-4B-Biopower.pdf)), equilibrio entre generación y demanda ([Despacho de Cargas de UTE, IEEE 2023](https://r9.ieee.org/uruguay-ims-pes/wp-content/uploads/sites/134/Presentacion-dcu_IEEE-2023.pdf)) y 50 Hz en Uruguay ([CEPAL](https://repositorio.cepal.org/bitstream/handle/11362/47656/9/S2100519_Uruguay_es.pdf)).
 
+El paisaje de cada pista también cuenta de qué energía se trata (molinos, la caída de agua, paneles entre palmeras yatay, troncos y silos, líneas de alta tensión, el pueblo de noche). Lo que queda entre la cámara y Capi se vuelve transparente, así nunca lo tapa.
+
+## Energía en el campo
+
+Cinco lugares lejos de la ciudad, marcados en verde en el mapa. En cada uno hay algo para poner en marcha y después queda andando: el agua sube, la bolsa se infla, la casa se ilumina de noche. Se lee en pantalla, sin voces.
+
+| Lugar | Qué se hace | Qué se aprende |
+|---|---|---|
+| **Molino de agua** | soltar el freno | el viento ya movía bombas de agua antes de la electricidad |
+| **Torre de medir el viento** | leer tres medidores y elegir la altura | se mide un año o más antes de hacer un parque ([Wind Energy Science](https://wes.copernicus.org/articles/11/661/2026/wes-11-661-2026.pdf)) |
+| **Bomba solar** | limpiar y orientar los paneles | el tanque guarda el agua como una batería; programa de bombas solares ([MIEM](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/convocatorias/programa-incorporacion-bombas-solares-sector-agropecuario)) |
+| **Biodigestor del tambo** | juntar tres montones de bosta | biogás que da electricidad, y lo que sobra va a la red ([MIEM, Rincón de Albano](https://www.gub.uy/ministerio-industria-energia-mineria/comunicacion/publicaciones/proyectos-demostrativos-biovalor-rincon-albano)) |
+| **Casa con kit solar** | pasar la noche con lo justo | UTE inauguró el kit solar número 800 ([Presidencia](https://www.gub.uy/presidencia/comunicacion/noticias/ute-inauguro-kit-solar-numero-800-obras-electrificacion-rural-rocha-lavalleja)) |
+
+Lo inventado: la ubicación de los cinco lugares y las velocidades que marca la torre.
+
 ## Lo que aprenden los visitantes
 
 Al cerrar cada misión, un personaje hace **una pregunta rápida** de tres opciones (se puede seguir sin responder). Cada opción equivocada corresponde a una confusión frecuente (por ejemplo, creer que los molinos guardan la energía, o que las baterías la fabrican), así que la respuesta muestra qué se entendió y qué no.

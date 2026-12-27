@@ -5,9 +5,9 @@ import * as THREE from 'three';
 import { FX } from './fx.js';
 import { capas } from './pelaje.js';
 import { mapaSombra } from './sombras.js';
-import { Lote, soltar } from './kit.js';
+import { Lote, soltar, despeje } from './kit.js';
 
-const nada = () => {}, HUELLAS = { step: nada, mojar: nada, land: nada, update: nada, wet: 0 };
+const _v = new THREE.Vector3(), nada = () => {}, HUELLAS = { step: nada, mojar: nada, land: nada, update: nada, wet: 0 };
 export class Escenario {
   constructor(g, o = {}) {
     this.g = g; const S = this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.3, 900); this.foco = new THREE.Vector3(); this.hora = o.hora ?? 11; this.noche = o.noche || 0;
@@ -36,7 +36,7 @@ export class Escenario {
     const paso = this.radio / 24, f = foco || this.foco; this.sun.target.position.set(Math.round(f.x / paso) * paso, Math.round(f.y / paso) * paso, Math.round(f.z / paso) * paso); this.sun.position.copy(this.sun.target.position).addScaledVector(this.solD, 62); if (this.domo) this.domo.position.copy(cam.position);
     this.fx.setScale(innerHeight * r.getPixelRatio() * (P.scale || 1) / (2 * Math.tan(cam.fov * Math.PI / 360))); this.fx.update(dt);
     const c = this.cap && this.cap.c; if (c && c.pelos) capas(c.pelos, c.root.visible ? innerHeight * (P.scale || 1) / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.position.distanceTo(c.root.position))) : 0);
-    r.autoClear = true; r.shadowMap.autoUpdate = true; r.shadowMap.needsUpdate = false; cam.layers.set(0); r.info.autoReset = false; r.info.reset(); mapaSombra(r, this.sun.shadow); cam.updateMatrixWorld();
+    r.autoClear = true; r.shadowMap.autoUpdate = true; r.shadowMap.needsUpdate = false; cam.layers.set(0); r.info.autoReset = false; r.info.reset(); mapaSombra(r, this.sun.shadow); cam.updateMatrixWorld(); { const d = this.despeja && this.despeja(); if (d) { _v.set(d.x, d.y + 1.15, d.z).applyMatrix4(cam.matrixWorldInverse); despeje.value.set(_v.x, _v.y, _v.z, 1); } else despeje.value.w = 0; }
     P.begin(); r.render(this.scene, cam); P.end({ hour: this.hora, night: this.noche, storm: 0, dist: 20, focus: f, camera: cam, agua: false, title: false, photo: 0 });
   }
   cerrar() {

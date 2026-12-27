@@ -114,7 +114,8 @@ export class Extras {
   // si el personal deshabilita los trajes especiales, Capi vuelve al atuendo clásico
   checkSpecial() { if (OUTFITS[this.outfit] && OUTFITS[this.outfit].special && !this.unlocked(OUTFITS[this.outfit])) this.setOutfit(0); if (this.aura && !this.unlocked({ special: true })) this.setAura(false); if (this.open === 'wardrobe') this.drawWardrobe(); }
   colors(i = this.outfit) { const o = OUTFITS[i], h = c => '#' + c.toString(16).padStart(6, '0'); return { helmet: h(o.helmet), vest: h(o.vest), band: h(o.band), kit: o.kit }; }
-  close() { if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
+  // Esc en una pregunta: vale como la última opción, si esa opción es irse sin elegir
+  close() { if (this.open === 'choice' && this.pick && this.pick.salir) { this.pick.go(this.pick.n - 1); return; } if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
 
   // ---- Chispas de saber ----
   fact(title, text, t = 11) { $('factT').textContent = title; $('factX').textContent = text; $('fact').classList.add('on'); this.factT = t; this.g.ui.placeFloats(); }
@@ -214,7 +215,7 @@ export class Extras {
     if (this.g.ui.saludo) this.g.ui.saludo(title, text);   // el personaje dice el saludo con su voz grabada, si la tiene
     options.forEach(([label, sub], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.innerHTML = `<kbd>${i + 1}</kbd> ${label}<small>${sub}</small>`; b.onclick = () => pick(i); box.appendChild(b); });
     { const w = Object.keys(NAMES).find(k => NAMES[k] === title || NAMES[k].startsWith(title + ',')) || /^Valeria/.test(text) && 'valeria', f = $('chFace'); f.classList.toggle('hidden', !w); this.chWho = w || null; if (w) drawFace(f.getContext('2d'), w, this.chT || 0, false, this.colors()); }   // si pregunta un vecino, se ve su cara
-    this.pick = { n: options.length, go: pick }; $('choice').classList.remove('hidden');
+    this.pick = { n: options.length, go: pick, salir: /^(Seguir sin|Ahora no|Nada más|Nada, |Volver|Salir|Cerrar|Dejar|Más tarde|Mejor después|Listo)/.test(options[options.length - 1][0]) }; $('choice').classList.remove('hidden');
   }
   key(code) {
     if (this.open === 'gira' && this.g.viajes && this.g.viajes.key(code)) return;

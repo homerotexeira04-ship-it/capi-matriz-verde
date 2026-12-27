@@ -1,6 +1,7 @@
 // Las pistas: carreras de obstáculos hechas con energías renovables. Cada una es un lugar aparte (escenario.js) con su
 // recorrido, sus aparatos que se mueven de verdad (fisica.js), vecinos que corren al lado y, al final, la maniobra de siempre
 // en 3D (maniobras.js). Nadie queda afuera: el que se cae vuelve al último punto de control.
+import { paisaje } from './paisaje.js';
 import * as THREE from 'three';
 import { clamp, lerp, damp, angDiff, rng } from './util.js';
 import { makePerson } from './actors.js';
@@ -86,7 +87,7 @@ export class Pista extends Escenario {
   cargar(dt) {
     const g = this.g, n = this.paso0++;
     if (n < 2) return;   // primero se ve la tarjeta
-    if (n === 2) { this.cielo(this.def.cielo[0], this.def.cielo[1], this.def.estrellas || 0); this.def.arma(this); this.ui.barra(0.35); return; }
+    if (n === 2) { this.cielo(this.def.cielo[0], this.def.cielo[1], this.def.estrellas || 0); this.def.arma(this); paisaje(this); this.ui.barra(0.35); return; }
     if (n === 3) {
       this.fijo.fin(); this.nuevaManiobra();
       this.solidos.push(this.muro = new Solido('caja', 7.4, 5, 0.5, this.ap.o, mover(0, 4, -0.4))); this.ui.barra(0.6); return;
@@ -242,6 +243,7 @@ export class Pista extends Escenario {
   sonido() { const d = this.def.son || {}, c = this.est === 'corre' || this.est === 'cuenta', f = c && this.yo && this.yo.s > this.ruta.L * 0.72; let w = d.viento || 0.08; if (this.def.id === 'viento') for (const z of this.aires) w = Math.max(w, z.k * 0.75); return { title: false, amb: null, windNear: w, waterNear: d.agua || 0, wind: 0.8, festSoft: 0, carnaval: false, pista: { tr: d.tr || 0, bpm: (d.bpm || 114) + (f ? 8 : 0), capa: c ? (this.est === 'cuenta' ? 2 : 3) : this.est === 'maniobra' ? 2 : 1, final: f } }; }
   get mejor() { const v = marcas().p[this.def.id]; return v ? v.t : 0; }
 
+  despeja() { return this.est === 'corre' ? this.yo.p : null; }
   ver(dt) { if (this.est === 'carga' && !this.lista) return; this.dibujar(this.quieto ? 1e-6 : dt, this.foco); }
   cerrar() { this.ui.nada(); super.cerrar(); }
 }

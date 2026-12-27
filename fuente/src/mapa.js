@@ -6,6 +6,7 @@ import { RAIL_L, railXZ } from './rail.js';
 import { mapColor } from './ui.js';
 import { INTL_STOPS } from './intl.js';
 import { MUELLES } from './norte.js';
+import { RURAL } from './rural.js';
 import { clamp } from './util.js';
 
 const $ = id => document.getElementById(id);
@@ -51,6 +52,7 @@ const PLACES = [
   { id: 'estacion', name: 'Estación del ferrocarril', short: 'Estación', x: -76, z: 112, stop: 7, pri: 1, d: 'La estación de Salto, en el barrio del puerto, junto al río: las vías llegaban hasta el muelle. La proyectó el ingeniero Arturo Rodolfo Wilkinson. El río inundaba seguido la planta baja y en la fachada quedó la marca de la creciente de 1959, la más grande. En 2010 se declaró Monumento Histórico Nacional el área ferroviaria: la estación, sus dos galpones, la chimenea y el edificio de dos plantas de al lado. De acá sale el tren de la Gira por el Uruguay, por la costa y sobre el Daymán, hacia Rincón del Bonete, Fray Bentos, el Valle del Lunarejo y Cabo Polonio.' },
   { id: 'arerungua', name: 'Potreros de Arerunguá', short: 'Pradera', x: 214, z: 150, stop: null, pri: 1, d: 'Pradera natural con venados de campo, ñandúes y mulitas, un arroyo con monte de quebrada, la Estancia La Cuchilla y Ana, la bióloga de las cámaras trampa.' },
   { id: 'haedo', name: 'Cuchilla de Haedo', short: 'Cerros chatos', x: 214, z: -86, stop: null, pri: 1, d: 'Cerros chatos de basalto, con laderas de piedra y un mirador en la cima del más alto.' },
+  ...RURAL.map(r => ({ id: 'rur-' + r.k, name: r.name, short: r.short, x: r.x, z: r.z + 5, stop: null, pri: 1, col: '#b8f07a', d: r.d })),
   { id: 'dayman', name: 'Río Daymán', x: 90, z: 318, water: true, pri: 2, river: true, d: 'Corre de este a oeste y desemboca en el río Uruguay, al sur de Salto. Lo cruza el puente de la ruta 3.' },
   { id: 'rio', name: 'Río Uruguay', x: -126, z: 112, water: true, pri: 1, river: true, d: 'Nace en Brasil y separa Uruguay de Argentina. Más abajo de la represa corre libre frente a Salto y Concordia.' }
 ].map(p => Object.assign({ col: zc(p.id).color || '#ffd166' }, p));

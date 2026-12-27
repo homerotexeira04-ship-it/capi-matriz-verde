@@ -57,6 +57,7 @@ export function buildSalto(w) {
 
 const tri = pts => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.computeVertexNormals(); return g; };
 
+const _mm = new THREE.Matrix4(), _mp = new THREE.Vector3(), _mq = new THREE.Quaternion(), _my = new THREE.Vector3(0, 1, 0), _ms = new THREE.Vector3();
 export class Vida {
   constructor(game) {
     const w = game.world, sc = game.scene, R = rng(2026); this.g = game; this.w = w; this.t = 0; this.rainbowT = 0; this.wasStorm = false; this.smogShown = -1;
@@ -114,8 +115,9 @@ export class Vida {
     const mtex = new THREE.CanvasTexture(mc); mtex.colorSpace = THREE.SRGBColorSpace;
     this.mistMats = [0.62, 0.42].map(o => new THREE.MeshBasicMaterial({ map: mtex, color: 0xf2f6f8, transparent: true, opacity: 0, depthWrite: false, fog: false, userData: { o } }));
     const pg = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), wet = (x, z) => w.terrainAt(x, z) < w.waterAt(x, z) - 0.25;
-    this.mist = []; const bank = (x, z, sx, sz, layer) => { if (!wet(x, z)) return; const m = new THREE.Mesh(pg, this.mistMats[layer]); const y = w.waterAt(x, z) + 0.45 + layer * 0.9; m.position.set(x, y, z); m.scale.set(sx, 1, sz); m.rotation.y = R() * 6.283; m.renderOrder = 8; m.visible = false; sc.add(m); this.mist.push({ m, hx: x, hz: z, ph: R() * 6.283, sp: 0.6 + R() * 0.8 }); };
+    this.mistG = pg; this.mist = []; const bank = (x, z, sx, sz, layer) => { if (!wet(x, z)) return; const y = w.waterAt(x, z) + 0.45 + layer * 0.9; this.mist.push({ layer, y, sx, sz, ry: R() * 6.283, hx: x, hz: z, ph: R() * 6.283, sp: 0.6 + R() * 0.8 }); };
     for (let i = 0; i < 26; i++) for (const L of [0, 1]) bank(lerp(-150, -96, R()), lerp(-86, 204, R()), 10 + R() * 8, 18 + R() * 16, L);   // el río Uruguay frente a la costanera
+    for (let i = 0; i < 22; i++) for (const L of [0, 1]) bank(lerp(-185, -96, R()), lerp(-400, -160, R()), 16 + R() * 12, 20 + R() * 18, L);   // el lago
     for (let s = 0; s < CHANNEL.length - 1; s++) { const [ax, az] = CHANNEL[s], [bx, bz] = CHANNEL[s + 1], n = Math.max(2, Math.round(Math.hypot(bx - ax, bz - az) / 9)); for (let k = 0; k < n; k++) { const t = (k + R() * 0.6) / n; for (const L of [0, 1]) bank(lerp(ax, bx, t) + (R() - 0.5) * 6, lerp(az, bz, t) + (R() - 0.5) * 5, 14 + R() * 10, 9 + R() * 6, L); } }
     for (let i = 0; i < 16; i++) bank(lerp(-185, -98, R()), lerp(-146, -108, R()), 16 + R() * 12, 10 + R() * 8, i % 2);   // el lago de Salto Grande
   }
@@ -127,7 +129,9 @@ export class Vida {
     const w = this.w, t = this.t += dt, night = st.night, storm = w.storm || 0;
     // Neblina: aparece al amanecer y se deshace a media mañana, empujada por el viento
     const mk = w.mist || 0; this.mistMats.forEach(m => { m.opacity = mk * m.userData.o; });
-    for (const b of this.mist) { b.m.visible = mk > 0.01; if (!b.m.visible) continue; const wd = st.grid.windDir || 0, dr = Math.sin(t * 0.05 * b.sp + b.ph) * 5; b.m.position.x = b.hx + Math.cos(wd) * dr; b.m.position.z = b.hz + Math.sin(wd) * dr * 0.5; b.m.rotation.y += dt * 0.01 * b.sp; }
+    if (!this.mistI) this.mistI = this.mistMats.map((mt, k) => { const L = this.mist.filter(b => b.layer === k), m = new THREE.InstancedMesh(this.mistG, mt, Math.max(1, L.length)); m.count = L.length; m.frustumCulled = false; m.renderOrder = 8; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); L.forEach((b, i) => { b.m = m; b.i = i; }); this.g.scene.add(m); return m; });   // un pedido por capa, no uno por jirón
+    for (const m of this.mistI) { m.visible = mk > 0.01; if (m.visible) m.instanceMatrix.needsUpdate = true; }
+    if (mk > 0.01) for (const b of this.mist) { const wd = st.grid.windDir || 0, dr = Math.sin(t * 0.05 * b.sp + b.ph) * 5; b.ry += dt * 0.01 * b.sp; b.m.setMatrixAt(b.i, _mm.compose(_mp.set(b.hx + Math.cos(wd) * dr, b.y, b.hz + Math.sin(wd) * dr * 0.5), _mq.setFromAxisAngle(_my, b.ry), _ms.set(b.sx, 1, b.sz))); }
     // Aire: velo grisáceo proporcional al respaldo fósil
     const sm = Math.round((w.smog || 0) * 50) / 50; if (sm !== this.smogShown && this.smogEl) { this.smogShown = sm; this.smogEl.style.opacity = (sm * 0.5).toFixed(3); }
     // Carpinchos

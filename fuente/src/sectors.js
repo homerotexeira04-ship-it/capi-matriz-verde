@@ -14,8 +14,8 @@ export const PAL = [C.cream, C.terra, C.ochre, C.rose, C.white, 0xa9cfe0, 0xd9c6
 export function sign(w, text, x, y, z, ry, sw = 7, sh = 1.6, o = {}) {
   const tex = textTex(text, { w: 512, h: Math.round(512 * sh / sw), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3, roughness: 0.8 }));
+  { const a = m.geometry, c = a.clone().rotateY(Math.PI); m.geometry = mergeGeometries([a, c], false); }   // las dos caras, en una sola pieza
   m.position.set(x, y + 2.4 + sh / 2, z); m.rotation.y = ry; w.scene.add(m);
-  const m2 = m.clone(); m2.rotation.y = ry + Math.PI; w.scene.add(m2);
   const s = Math.cos(ry) * (sw / 2 - 0.3), c = -Math.sin(ry) * (sw / 2 - 0.3);
   w.batch.boxB(x + s, y, z + c, 0.2, 2.5, 0.2, C.steelD); w.batch.boxB(x - s, y, z - c, 0.2, 2.5, 0.2, C.steelD);
   if (w.addCircle) { w.addCircle(x + s, z + c, 0.14); w.addCircle(x - s, z - c, 0.14); }   // los parantes del cartel

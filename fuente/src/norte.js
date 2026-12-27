@@ -27,6 +27,7 @@ export const MUELLES = [
 // Reglas para medir el nivel del lago (misión de la gran bajante)
 export const REGLAS = [{ k: 'r1', x: -103, z: -216.5, name: 'Constitución' }, { k: 'r2', x: -113, z: -339.5, name: 'la isla' }, { k: 'r3', x: -114, z: -370.5, name: 'Belén' }];
 export const PUENTE_ARAPEY = { x: -6, z0: -281, z1: -318, top: z => 6.35 + 3.1 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, (z + 318) / 37))), 0.8) };
+export const FLOTAN = [-182, -147, 7.6, 6];   // paneles flotantes: centro y medio lado (una idea, no existe)
 export const TERMAS_AR = [150, -252];
 // Recuerdos de la vieja Federación: aparecen cuando baja el lago
 export const RECUERDOS = [
@@ -211,9 +212,6 @@ export function buildNorte(w) {
     for (const [ex, ez] of [[0, 0], [1.4, 0.8], [-1.2, 1.2]]) b.cyl(RECUERDOS[3].x + ex, y - 0.3, RECUERDOS[3].z + ez, 0.3, 0.42, 0.85, 0x5a4a3a, 7);
     for (const r of RECUERDOS) w.addInter('fed:' + r.k, r.x, r.z + (r.k === 'escalon' ? 1.2 : r.k === 'aljibe' ? 1.7 : 0), { console: false, y: y + 0.1, h: 2.4, r: 2.4 });
   }
-
-  // ---------- Paneles que flotan junto a la represa: una idea para pensar, no algo que exista ----------
-  { const X = -186, Z = -142; w.flot = { x: X, z: Z }; }
 
   // ---------- Pasarela y observatorio de aves sobre el Arapey ----------
   { const x = 62, z = -279, z1 = -287; w.road([[46, -258], [54, -266], [61, -274]], 2.0, GRAVEL); const y = 6.7, g = gy(x, z + 1.5);

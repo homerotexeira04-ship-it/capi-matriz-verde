@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import { makePerson } from './actors.js';
 import { LAGO } from './terrain.js';
-import { MUELLES, REGLAS, RECUERDOS, TERMAS_AR, CUB } from './norte.js';
+import { MUELLES, REGLAS, RECUERDOS, TERMAS_AR, CUB, FLOTAN } from './norte.js';
+import { Batch, textTex } from './world.js';
 import { LanchaSolar } from './lancha.js';
 
 const L = (who, text) => ({ who, text });
@@ -40,6 +41,7 @@ const PLACAS = {
   pozo: { label: 'Mirar el pozo termal', t: ['POZO TERMAL DEL ARAPEY', 'Se perforó en la década de 1940 buscando petróleo. Salió agua a unos 39 °C del Acuífero Guaraní, que está debajo de Uruguay, Argentina, Brasil y Paraguay.', 'Es energía geotérmica: calor que viene de adentro de la Tierra.'] },
   belen: { label: 'Leer la placa de la plaza', t: ['BELÉN · 14 DE MARZO DE 1801', 'El pueblo nació a orillas del río Uruguay. Con el embalse de Salto Grande, en 1979, parte de Belén quedó bajo el agua y se construyó más arriba.', 'Está a unos 90 km al norte de la ciudad de Salto.'] },
   fede: { label: 'Leer la placa de la costa', t: ['LA CIUDAD VIEJA DE FEDERACIÓN', 'Frente a esta costa está el lugar donde vivía la gente. Casi el 70 % de la ciudad quedó bajo el lago.', 'Cuando el lago baja de unos 35 a unos 30 metros, las calles y los cimientos vuelven a verse. (Los de la maqueta son una recreación.)'] },
+  flot: { label: 'Mirar los paneles que flotan', t: ['ASÍ PODRÍA SER · PANELES FLOTANTES (una idea de esta maqueta)', 'En Salto Grande no hay paneles sobre el agua. Pero en otras represas ya se prueba, como en Itaipú, entre Brasil y Paraguay.', 'El agua los mantiene frescos, así rinden mejor; le dan sombra al lago y usan los cables que ya salen de la represa. De día trabaja el sol y se guarda el agua para la noche.'] },
   aves: { label: 'Mirar las aves del Arapey', t: ['MIRADOR DE AVES · RÍO ARAPEY', 'El monte que acompaña al río se llama monte de galería. Sujeta la barranca con las raíces, da sombra al agua y casa a las garzas, los biguás y los carpinchos.', 'Con la tecla P abrís la cámara: si te quedás quieto, se acercan.'] }
 };
 const REC = {
@@ -74,6 +76,11 @@ export class Lago {
     const P = [[[-34, -219.4], [-66, -219.4]], [[-39.6, -226], [-39.6, -249]], [[-80.4, -392], [-80.4, -362]], [[-32, -375.6], [-52, -375.6]], [[-56.6, -399], [-56.6, -381]], [[-209.4, -286], [-209.4, -322]], [[-30, -169], [-54, -170.6]]];
     const T = [[0xd9a17a, 0xe5484d, 0x2a1c12, 1, 'melena'], [0xb87a50, 0x3d8fd6, 0x1a1412, 0], [0xf0c4a0, 0xffc93c, 0x8a5a2b, 1, 'rodete'], [0xc58b62, 0x57a35a, 0x3b2314, 0], [0xe0ac86, 0x9a62c8, 0x5a4a3a, 1, 'melena'], [0xd9a17a, 0xf2efe8, 0x6a6a6a, 0], [0x9a6b4b, 0xff8f1f, 0x1a1412, 0]];
     this.gente = P.map(([a, b], i) => { const q = T[i], p = makePerson({ skin: q[0], shirt: q[1], hair: q[2], pants: [0x2e3a4a, 0x4a4038, 0x35506a][i % 3], fem: !!q[3], peinado: q[4], scale: i === 1 || i === 3 ? 0.72 : 1 }); sc.add(p.group); return { p, a, b, u: (i * 0.37) % 1, s: 1, v: 1.1 + (i % 3) * 0.2, L: Math.hypot(b[0] - a[0], b[1] - a[1]), wait: 0 }; });
+    // paneles que flotan junto a la represa: suben y bajan con el lago
+    { const b = new Batch(), [fx, fz, A, D] = FLOTAN; for (let i = -2; i <= 2; i++) for (let k = -2; k <= 1; k++) { const x = i * 2.9, z = k * 2.7 + 1.3; b.box(x, 0.52, z, 2.5, 0.07, 1.7, 0x173a78, 0, 0.2); b.box(x, 0.57, z, 0.04, 0.02, 1.68, 0xc7d0da, 0, 0.2); for (const s of [-1, 1]) b.boxB(x + s * 0.95, -0.12, z, 0.34, 0.42, 2.3, 0xf0c53a); }
+      for (const k of [-5.6, 5.4]) b.boxB(0, 0.02, k, A * 2, 0.16, 0.7, 0xd8d0bf); for (const s of [-1, 1]) { b.boxB(s * (A - 0.4), 0.02, 0, 0.7, 0.16, D * 2 - 1, 0xd8d0bf); b.boxB(s * 2.9, 0.1, 5.5, 0.1, 2.2, 0.1, 0x49505a); }
+      const f = this.flot = new THREE.Group(), m = b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55 })); m.castShadow = m.receiveShadow = true; f.add(m); const tex = textTex('ASÍ PODRÍA SER', { w: 512, h: 88, bg: '#0b4f7a', fg: '#ffffff', border: '#ffc93c', size: 60 }), mt = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3 }); for (const r of [0, Math.PI]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.1), mt); q.position.set(0, 2.4, 5.5 + (r ? -0.03 : 0.03)); q.rotation.y = r; f.add(q); }
+      f.position.set(fx, LAGO.y, fz); sc.add(f); w.addCircle(fx, fz, D); w.addInter('no:flot', fx + A - 1, fz + D - 1, { console: false, y: LAGO.y, h: 3.6, r: 7 }); }
     for (const r of REGLAS) w.addInter('reg:' + r.k, r.x, r.z, { console: false, y: LAGO.y, h: 4.6, r: 6 });
   }
   reset0() { this.medidas = new Set(); this.rec = new Set(); this.decidio = false; this.puntos = 0; this.subio = false; this.llego = null; this.fin = false; this.contado = false; this.sem = 0; }
@@ -168,6 +175,7 @@ export class Lago {
       p.armR.rotation.x = st.talking === k ? -1.2 + Math.sin(t * 7) * 0.35 : -0.25 + Math.sin(t * 1.1 + k.length) * 0.08; if (k === 'tito' && st.talking !== k) { p.armL.rotation.x = -1.1; p.armR.rotation.x = -1.2 + Math.sin(t * 0.8) * 0.04; }
       w.dynCircles.push({ x: m.x, z: m.z, r: 0.6 });
     }
+    this.flot.position.y = LAGO.y + Math.sin(t * 0.9) * 0.03; this.flot.rotation.z = Math.sin(t * 0.7) * 0.004;
     this.boya.position.y = LAGO.y + Math.sin(t * 2.1) * 0.05;
     for (const q of this.gente) {
       const x0 = q.a[0] + (q.b[0] - q.a[0]) * q.u, z0 = q.a[1] + (q.b[1] - q.a[1]) * q.u, G = q.p.group; if (!(G.visible = cerca(x0, z0, 120))) continue;

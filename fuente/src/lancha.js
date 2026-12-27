@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { Batch } from './world.js';
 import { B, LAGO, ISLAS, terrainH } from './terrain.js';
-import { MUELLES, REGLAS, PUENTE_ARAPEY } from './norte.js';
+import { MUELLES, REGLAS, PUENTE_ARAPEY, FLOTAN } from './norte.js';
 import { clamp, damp, angDiff, body as addBody } from './util.js';
 
 const $ = id => document.getElementById(id);
@@ -53,6 +53,7 @@ export class LanchaSolar {
     for (const [a, b] of m ? [[0, 0], [1.6 + m, 0], [-1.6 - m, 0], [0, 1.6 + m], [0, -1.6 - m]] : [[0, 0], [1.6, 0], [-1.6, 0], [0, 1.6], [0, -1.6]]) if (terrainH(x + a, z + b) > lim) return false;
     if (Math.hypot(x - RUINAS[0], z - RUINAS[1]) < RUINAS[2] + m) return false;
     for (const q of MUELLES) { const x0 = Math.min(q.x, q.tx), x1 = Math.max(q.x, q.tx); if (x > x0 - 1.7 - m && x < x1 + 1.7 + m && Math.abs(z - q.z) < (Math.abs(x - q.x) < 5 ? 4.2 : 2.8) + m) return false; }
+    if (Math.abs(x - FLOTAN[0]) < FLOTAN[2] + 1.8 + m && Math.abs(z - FLOTAN[1]) < FLOTAN[3] + 1.8 + m) return false;
     for (const r of REGLAS) if (Math.hypot(r.x - x, r.z - z) < 1.6 + m) return false;
     for (const p of [-289, -299.5, -310]) if (Math.abs(x - PUENTE_ARAPEY.x) < 3 && Math.abs(z - p) < 2 + m * 0.5) return false;
     const V = this.g.vida; if (V && V.boats) for (const q of V.boats) if (Math.hypot(q.g.position.x - x, q.g.position.z - z) < 4) return false;

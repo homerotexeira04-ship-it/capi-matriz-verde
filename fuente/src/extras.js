@@ -72,7 +72,7 @@ const SPARKS = [
   [-85, -118, 0, 'la orilla del lago de Salto Grande', 'Al cerrar la represa se formó el lago de Salto Grande: ocupa 783 km² y se estira unos 140 km río arriba.'],
   [33.5, 125, 0, 'los cajones del packing de citrus', 'En el litoral norte (Salto, Paysandú y Artigas) está cerca del 90 % de las plantaciones de cítricos del país, y lo que más se exporta son mandarinas sin semilla.'],
   // El norte: el lago, el Arapey y Belén
-  [-85, -179.6, 0, 'la punta del muelle del Parque del Lago', 'Un motor eléctrico en el agua no larga humo ni pierde aceite, y casi no hace ruido. Por eso en muchos lagos del mundo solo se permite navegar a vela, a remo o con motor eléctrico.'],
+  [-85, -179.6, 0, 'la punta del muelle del Parque del Lago', 'Un motor eléctrico en el agua no larga humo ni pierde aceite, y casi no hace ruido. Por eso hay lagos en el mundo donde solo se puede navegar a vela, a remo o con motor eléctrico.'],
   [-136, -345.5, 0, 'la isla del medio del lago', 'El lago funciona como una batería gigante: cuando sobra viento o sol se deja de turbinar y el agua queda guardada. Cuando faltan, se abre el paso y vuelve a generar en minutos.'],
   [-69, -246.5, 0, 'el parque de Villa Constitución', 'Constitución fue reconocida como pueblo el 11 de julio de 1852. Con el embalse de Salto Grande, una parte quedó bajo el agua y se levantaron casas nuevas más arriba.'],
   [62, -287.6, 0, 'el mirador de aves del Arapey', 'El monte de galería crece pegado al río: sus raíces sujetan la barranca y su sombra mantiene fresca el agua. Cuidarlo también es cuidar el agua que mueve las turbinas.'],

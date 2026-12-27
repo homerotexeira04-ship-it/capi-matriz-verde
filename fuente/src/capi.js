@@ -142,6 +142,12 @@ export class Capi {
       m.customProgramCacheKey = () => 'capiRim'; });
     const mP = this.mPel = mPelaje(fur, this.rimU.uRim); mP.stencilWrite = true; mP.stencilRef = 1; mP.stencilFunc = THREE.AlwaysStencilFunc; mP.stencilZPass = THREE.ReplaceStencilOp;
     this.pelos = PEL.map(([g, pa]) => { const m = pelaje(g, mP); pa.add(m); return m; }); for (const D of this.dedos) D.pelo = this.pelos[D.i]; this.applyKit();
+    // El casco era de siete piezas iguales y las bandas del chaleco, dos: van en una sola. Y lo chiquito (luces, párpados, uñas) no
+    // hace falta en la silueta ni en la sombra, porque queda adentro del contorno.
+    const una = L => { const m = new THREE.Mesh(mergeGeometries(L.map(o => { const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); if (g.attributes.uv) g.deleteAttribute('uv'); o.updateMatrix(); g.applyMatrix4(o.matrix); return g; }), false), L[0].material), o0 = L[0]; m.castShadow = o0.castShadow; m.receiveShadow = o0.receiveShadow; m.renderOrder = o0.renderOrder; m.layers.mask = o0.layers.mask; m.visible = o0.visible; o0.parent.add(m); for (const o of L) o.parent.remove(o); return m; };
+    { const H = this.helmetParts.filter(o => o !== this.lamp && o.isMesh && o.material === this.helmetParts[0].material); if (H.length > 1) this.helmetParts = [una(H), ...this.helmetParts.filter(o => !H.includes(o))]; if (this.bands.length === 2 && this.bands[0].parent === this.bands[1].parent) this.bands = [una(this.bands)]; }
+    const chico = new Set([...this.leds, ...this.rims, ...this.bands, this.emblem, this.lamp, this.beltWrench, ...this.dedos.map(D => D.unas)]), v = new THREE.Vector3(); root.updateMatrixWorld(true);
+    root.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * Math.max(...o.getWorldScale(v).toArray()); if (chico.has(o) || r < 0.17) { o.layers.disable(1); o.castShadow = false; } });
   }
   // Atuendos del vestuario: cada uno trae piezas propias, no sólo colores
   buildKits(M) {

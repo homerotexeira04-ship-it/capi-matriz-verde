@@ -5,6 +5,7 @@ import { vidaGente, QUIEN } from './figuras.js';
 import * as THREE from 'three';
 import './luz.js';
 import { Calidad } from './calidad.js';
+import { fundir } from './fundir.js';
 import { matricesLivianas } from './matrices.js';
 import { Ahorro } from './ahorro.js';
 import { clamp, lerp, damp, angDiff, smooth } from './util.js';
@@ -124,7 +125,7 @@ class Game {
     await L.step('unir', () => { w.finalize(); paintStatic(this.scene); });   // texturas pintadas de 64 bits en todo lo fijo
     await L.step('luces', () => { w.nightLights(); w.groundShadows(); w.buildPuddles(); });
     await L.step('detalle', () => { this.detalle = new Detalle(w); });
-    await L.step('capi', () => { this.capi = new Capi(this.scene, w, this.fx, this.audio); this.actors = new Actors(w, this.scene); });
+    await L.step('capi', () => { this.capi = new Capi(this.scene, w, this.fx, this.audio); this.fundidas = fundir(this.capi); this.actors = new Actors(w, this.scene); });
     await L.step('barrancas', () => { barrancas(w); });
     await L.step('caminos', () => { this.capi.nav = new NavGrid(w); });
     await L.step('viajes', () => { buildDestinos(w); });

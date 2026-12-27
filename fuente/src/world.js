@@ -247,7 +247,7 @@ export class World {
 
   // ---------- Relieve ----------
   // luz de fachada de noche: un plano de luz apoyado sobre la pared (ry = hacia dónde mira la fachada)
-  wash(x, y, z, w, h, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.mats.wash); m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.renderOrder = 6; this.scene.add(m); return m; }
+  wash(x, y, z, w, h, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.mats.wash); m.position.set(x, y + h / 2, z); m.rotation.y = ry; m.renderOrder = 6; m.visible = false; this.scene.add(m); (this.washes = this.washes || []).push(m); return m; }
   // Sombras de contacto: el suelo se oscurece suave al pie de cada edificio y bajo cada árbol (como en una maqueta bien iluminada)
   groundShadows() {
     const P = [], C = [], push = (x, z, c, gy = null) => { P.push(x, (gy == null ? this.groundAt(x, z) : gy) + 0.06, z); C.push(c, c, c); };
@@ -832,7 +832,7 @@ export class World {
     }
     this.winU.uLit.value = this.litAt(st.hour); this.winU.uTime.value = this.time;
     { const W = this.windU, G = st.grid; W.uTime.value = this.time; W.uWind.value = damp(W.uWind.value, clamp(G.wind, 0, 1.2) * (1 + 0.6 * this.storm), 1.5, dt); W.uWindDir.value.set(Math.cos(G.windDir), Math.sin(G.windDir)); this.waterMat.uniforms.uWave.value = 0.55 + W.uWind.value * 1.1; }
-    M.bulb.emissiveIntensity = n * 5 * flick; M.pool.opacity = n * 0.12 * flick; lampU.uLampK.value = n * 1.25 * flick; M.wash.opacity = smooth(0.25, 0.8, n) * 0.6;
+    M.bulb.emissiveIntensity = n * 5 * flick; M.pool.opacity = n * 0.12 * flick; lampU.uLampK.value = n * 1.25 * flick; M.wash.opacity = smooth(0.25, 0.8, n) * 0.6; for (const m of this.washes) m.visible = M.wash.opacity > 0.004;
     M.beacon.emissiveIntensity = n > 0.2 ? (Math.sin(this.time * 3.2) > 0 ? 3 : 0.1) : 0.2;
     M.screen.emissiveIntensity = 0.9 + 0.3 * Math.sin(this.time * 5);
     { const sd = this.sunDir, el = this.sunDisc.visible ? sd.y : 0, k = 0.3 * smooth(0.12, 0.4, el) * (1 - 0.85 * this.storm), U = this.cloudU;

@@ -435,7 +435,7 @@ class Polonio {
     this.t += dt; this.night = Math.min(1, this.t / 28);
     this.gust = Math.max(0, Math.sin(this.t * 0.7) * Math.sin(this.t * 1.9 + 1)) * 1.6;   // el molinito aporta cuando sopla
     const use = this.A.reduce((s, a) => s + (a.on ? a.w : 0), 0);
-    this.bat = clamp(this.bat - (use - this.gust) * 0.0022 * dt * 10, 0, 1);
+    this.bat = clamp(this.bat - (use - this.gust) * 0.0068 * (this.t < 7 ? 0.22 : 1) * dt, 0, 1);   // con lo justo prendido la batería alcanza y sobra; con la estufa y el termo dura unos segundos. Al principio gasta menos: hay que llegar a leer
     if (this.bat <= 0 && !this.done) { this.A.forEach(a => a.on = false); this.m.finish(false, 'Se terminó la batería: la heladera quedó sin energía'); }
     if (this.night >= 1 && !this.done) { const ok = this.A[0].on && this.A[1].on; this.m.finish(ok, ok ? '¡AMANECIÓ CON LA HELADERA ANDANDO!' : 'Amaneció, pero apagaste la heladera o las luces'); }
   }
@@ -525,8 +525,14 @@ export class Minigames {
     this.cv.addEventListener('pointermove', e => { if (this.active && this.active.move && !this.active.done) { const [x, y] = pt(e); this.active.move(x, y); } });
     window.addEventListener('pointerup', () => { if (this.active && this.active.up) this.active.up(); });
   }
-  has(type) { return !!GAMES[type]; }
+  has(type) { return !!GAMES[type] || !!(this.T3 && this.T3.pista(type)); }
   start(type, opts, cb) {
+    // en 3D si se puede (pista.js y maniobras.js); si algo falla, el minijuego de siempre
+    if (this.T3 && (this.T3.pista(type) || (GAMES[type] && this.T3.on && this.T3.tiene(type)))) {
+      this.cb = cb; this.type = type; this.end = 0; this.time = 0; if (this.onStart) this.onStart(type); this.audio.click();
+      try { this.active = this.T3.crear(this, type, opts || {}); return; } catch (e) { console.error(e); this.active = null; this.T3.fallo(); if (this.T3.pista(type)) { type = this.T3.pista(type).maniobra[0]; } }
+    }
+    if (!GAMES[type]) { if (cb) cb(false); return; }
     const sz = GAMES[type].size || [W, H]; $('mg').classList.toggle('big', !!GAMES[type].size); MIN = GAMES[type].size ? 15 : 12;
     const K = this.K = GAMES[type].size ? 1.5 : 2; this.lw = sz[0]; this.lh = sz[1]; this.cv.width = sz[0] * K; this.cv.height = sz[1] * K;   // más puntos que antes: no se ve borroso al agrandarlo
     this.active = new GAMES[type](this, opts || {}); this.cb = cb; this.end = 0; this.time = 0; this.type = type; this.startedAt = performance.now(); if (this.onStart) this.onStart(type); this.eased = false; this.slow = Math.min(this.base || 1, this.struggle && this.struggle[type] ? 0.8 : 1);
@@ -534,10 +540,12 @@ export class Minigames {
   }
   setHint(t) { $('mgHint').textContent = t; }
   finish(ok, msg) { if (!this.active || this.active.done) return; if (this.onEnd) this.onEnd(ok); this.active.done = true; this.msg = msg; this.end = 1.0; this.ok = ok; if (ok) this.audio.fanfare(); }
-  cancel() { if (!this.active) return; if (!this.active.done && this.onEnd) this.onEnd(false); const cb = this.cb; this.active = null; $('mg').classList.add('hidden'); if (cb) cb(false); }
+  // cierre de una pista o de una maniobra en 3D
+  fin3(ok, a) { if (!this.active || (a && a !== this.active)) return; a = this.active; if (this.onEnd) this.onEnd(ok); const cb = this.cb; this.active = null; a.cerrar(); this.audio.click(); if (cb) cb(ok); }
+  cancel() { if (!this.active) return; if (this.active.tres) return this.fin3(false); if (!this.active.done && this.onEnd) this.onEnd(false); const cb = this.cb; this.active = null; $('mg').classList.add('hidden'); if (cb) cb(false); }
   key(code, down) { if (!this.active || this.active.done) return; if (this.active.key) this.active.key(code, down); }
   update(dt) {
-    const a = this.active; if (!a) return;
+    const a = this.active; if (!a || a.tres) return;
     this.time += dt; const g = this.g;
     const w = this.lw, h = this.lh; g.setTransform(this.K, 0, 0, this.K, 0, 0); g.fillStyle = '#061226'; g.fillRect(0, 0, w, h);
     // Ayuda automática: si el minijuego se alarga, va más despacio; pasado un minuto y medio, Capi lo resuelve

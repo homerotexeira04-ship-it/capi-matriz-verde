@@ -15,7 +15,7 @@ Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha e
   - **Cabo Polonio:** la punta de granito rosado con el faro de 1881 tal como es (torre de ladrillo de unos 26 m con anillos blancos, ojos de buey y linterna de cúpula roja; su haz da un destello cada 12 segundos), las casas de los fareros, la lobería detrás de la cuerda, las islas de Torres, el pueblo sin calles ni cables (casitas blancas de azotea y ranchos de colores, con paneles solares, molinitos y tanques), botes en la playa Sur, la terminal de los camiones 4×4 y las dunas móviles con el monte de pinos detrás. Minijuego: que una casa pase la noche con su batería.
   - Como en toda maqueta, las distancias están comprimidas.
 - **Historia larga:** 8 misiones, unos 25 minutos. Suma la misión de ahorro (cambiar lamparitas por LED y cargar los ómnibus con sol), la sudestada, la segunda transición (autos que cargan de madrugada e hidrógeno verde) y una decisión de año seco.
-- 20 minijuegos, 26 "chispas de saber" escondidas con datos sobre la energía y sobre Salto, atuendos para Capi, viajes en ómnibus eléctrico y un diploma final con el nombre del visitante, un sello dorado de Energimundo y un código QR para seguir jugando en casa.
+- 20 minijuegos y 6 pistas de obstáculos, 26 "chispas de saber" escondidas con datos sobre la energía y sobre Salto, atuendos para Capi, viajes en ómnibus eléctrico y un diploma final con el nombre del visitante, un sello dorado de Energimundo y un código QR para seguir jugando en casa.
 - **Feria de minijuegos:** botón "Minijuegos" en la pantalla de inicio y puesto de feria en el bulevar, para jugar cualquier minijuego suelto sin empezar una historia. Entre ellos está **La casa eficiente**, que también se juega hablando con Pepe, el guía de Energimundo.
 - **Dos escenas grandes:** el Centro de Control, donde se maneja la red durante un día entero, y la subida por dentro de la torre de un aerogenerador. Se entra hablando con la Ing. Valeria y con Don Mateo, o desde la feria.
 - **Modo escuela** (botón en la portada): se elige una energía y se juega solo esa misión, en nivel Explorador o Ingeniero. Hay ocho: eólica, hidráulica, solar y baterías, biomasa y transporte eléctrico, ahorro y eficiencia, clima y matriz diversificada (la sudestada), segunda transición (autos eléctricos e hidrógeno verde) y la red completa (la hora pico). Al terminar hay una medalla dorada de estilo premium (cinta de raso violeta y fucsia con filetes dorados, pasador con «Salto · Uruguay», canto estriado con bisel, cordón de perlas, campo con guilloché, laureles, «ENERGIMUNDO» grabado y el isotipo de Energimundo en oro y en relieve sobre un medallón mate, más una banda de esmalte con el nombre de la energía; un destello la recorre cada tanto) con tres cosas que se aprendieron, un atuendo nuevo para Capi (eólico, hidro, solar, biomasa o guardián) y un certificado con el nombre del alumno o de la clase. Las medallas quedan guardadas en la computadora y se pueden borrar desde el mismo menú.
@@ -141,6 +141,29 @@ Mecánicas tomadas de juegos conocidos, con personajes, nombres, dibujos y músi
 - **Safari de fotos con puntaje** (como Pokémon Snap): Ana, la bióloga, presta la cámara. En el modo foto (P) se saca con Espacio, se usa el zoom con Z y X, y con F se cambia entre la vista de postal y los ojos de Capi. Cada foto de un animal recibe puntos por tamaño (entero, sin cortarlo), mirada, encuadre y pose (corriendo, comiendo, atento…), con extras por otras especies, por la luz dorada y por las rarezas; si el animal queda tapado por un árbol o una loma, no cuenta. Se guarda la mejor foto de cada especie. Con cinco especies de tres estrellas o más, Ana entrega la credencial de fotógrafo de fauna.
 - **Vitrinas de Energimundo** (como el museo de Animal Crossing): en la entrada del museo, Pepe recibe las donaciones y cuenta un dato de cada pieza. Hay tres vitrinas: hallazgos de la Expedición arqueológica, las mejores fotos del safari (dos estrellas o más) y un recuerdo de cada destino de la Gira. Completar las tres da el certificado de curador.
 
+## Pistas y maniobras en 3D
+
+Cada energía tiene su **pista de obstáculos**: un lugar aparte, con Capi corriendo al lado de Lucía, Mateo y Valeria. En todas pasa lo mismo que en la realidad: lo que al principio estorba pasa a ayudar cuando se lo maneja bien.
+
+| Pista | Qué pasa | Cómo termina |
+|---|---|---|
+| **La ráfaga** (viento) | palas bajas, ráfagas que avisa la manga, una rueda que orienta el molino para que el aire te suba, y un molino que se frena solo con temporal | acoplar las tres fases a 50 Hz |
+| **A contracorriente** (agua) | corriente en contra, compuertas, una turbina que gira y un embalse que sube y te levanta | regular la compuerta |
+| **Pisos de sol** (sol) | paneles que se apagan bajo la nube, bolas de polvo, seguidores que se inclinan y un puente hecho con la energía de la batería | limpiar y orientar el panel |
+| **Cintas y vapor** (biomasa) | cintas, martillos de la chipeadora, saltos de vapor, troncos que giran y la clasificadora | encender la caldera |
+| **El equilibrio** (red) | aisladores, el cable, y una balanza que hay que nivelar entre todos: generación de un lado, consumo del otro | armar el camino hasta el barrio |
+| **Hasta que amanezca** (ahorro) | el camino brilla con una batería que se gasta: hay que apagar lo que quedó prendido de más | pasar la noche con lo justo |
+
+- **Nadie queda afuera.** El que se cae vuelve al último punto de control. Después de tres caídas en el mismo lugar aparece un puente de luz.
+- **Modo Paseo:** más lento y sin caídas. En Explorador y en Paseo, Capi salta solo cuando llega a un borde.
+- **Solo la maniobra:** para saltearse la carrera.
+- **Tres rayos por pista:** llegar, juntar las cinco luces y hacer la maniobra sin fallar. La mejor marca del día queda como fantasma para el siguiente; se guardan solo el tiempo y el recorrido, sin nombres, y se borra al otro día.
+- **Copa Renovable:** en la feria de minijuegos, las seis pistas seguidas, sumando rayos.
+- En las historias corta y larga, la primera vez de cada energía es la pista; las reparaciones que siguen son la **maniobra en 3D**, en el lugar donde está Capi. La visita rápida, el modo escuela y las fallas de la hora pico van directo a la maniobra.
+- `?mg=2d` vuelve a los minijuegos planos de antes.
+
+Lo inventado: los recorridos, los tamaños y los tiempos. Fuentes de los datos que se leen en las pistas: viento más fuerte en altura ([energy.gov](https://www.energy.gov/node/778521)), orientación del molino ([energy.gov](https://www.energy.gov/cmei/systems/explore-wind-turbine-text-version)), freno con viento extremo ([energy.gov](https://www.energy.gov/cmei/wind/articles/how-do-wind-turbines-survive-severe-weather-and-storms)), caudal y altura en una represa ([EIA](https://www.eia.gov/EnergyExplained/hydropower/)), polvo en los paneles ([NREL](https://www.nrel.gov/news/features/2021/scientists-studying-solar-try-solving-a-dusty-problem.html)), restos de madera y vapor ([Departamento de Energía](https://www.energy.gov/sites/prod/files/2015/12/f27/QTR2015-4B-Biopower.pdf)), equilibrio entre generación y demanda ([Despacho de Cargas de UTE, IEEE 2023](https://r9.ieee.org/uruguay-ims-pes/wp-content/uploads/sites/134/Presentacion-dcu_IEEE-2023.pdf)) y 50 Hz en Uruguay ([CEPAL](https://repositorio.cepal.org/bitstream/handle/11362/47656/9/S2100519_Uruguay_es.pdf)).
+
 ## Lo que aprenden los visitantes
 
 Al cerrar cada misión, un personaje hace **una pregunta rápida** de tres opciones (se puede seguir sin responder). Cada opción equivocada corresponde a una confusión frecuente (por ejemplo, creer que los molinos guardan la energía, o que las baterías la fabrican), así que la respuesta muestra qué se entendió y qué no.
@@ -208,6 +231,7 @@ En el mirador de Energimundo, frente a la central uruguaya, hay una maqueta gran
 | Volar el dron | W A S D mover, Espacio subir, Shift bajar, ← → girar, E foto, T cámara térmica, F vista, H volver a la base (en pantallas táctiles, palanca y botones propios) |
 | Girar la cámara | Q y R, o arrastrar con el botón derecho |
 | Acercar y alejar | Rueda del mouse |
+| Correr en las pistas | W A S D o flechas, o mantener apretado hacia donde se quiere ir; Espacio o el botón SALTAR; en pantallas táctiles, un segundo dedo también salta |
 | Panel de la red eléctrica | Tab |
 | Mapa grande | N (o tocar el minimapa) |
 | Ir en la camioneta eléctrica cuando el objetivo queda lejos | T |

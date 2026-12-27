@@ -348,12 +348,15 @@ export class Missions {
       const titles = { sync: 'Sincronización de fase', crank: `Freno del aerogenerador ${i + 1}`, seq: 'Secuencia de arranque de la caldera', gates: `Control de la compuerta ${i + 1}`, helio: `Matriz solar ${i + 1}`, route: 'Enrutamiento de subestación', rhythm: 'Compás de carga rápida', led: 'Cambio a LED', solar: 'Carga con sol del mediodía', carga: 'Carga programada', h2: 'Electrolizador' };
       const opts = { title: titles[d.mg], from: k === 'bat' ? 'SOLAR' : 'CALDERA', to: k === 'bat' ? 'BATERÍAS' : 'TERMINAL' };
       if (k === 'ev') Object.assign(opts, { need: [3, 4, 5][i], who: ['el auto fucsia', 'el auto azul', 'el auto blanco'][i] });
-      return g.minigame(d.mg, opts, () => {
+      // la primera vez de cada energía es una pista entera (pista.js); las reparaciones siguen siendo la maniobra corta
+      const pista = this.pistaDe(k, s, i); if (pista) opts.maniobra = d.mg;
+      return g.minigame(pista ? 'pista:' + pista : d.mg, opts, () => {
+        if (pista) this.flags['p_' + pista] = true;
         let msg = 'Transformador reconectado.';
         if (k === 'wind') { if (s === 'tx') G.windP.txFault = false; else { G.windP.t[i].fault = false; msg = `Freno liberado: el aerogenerador ${i + 1} vuelve a girar.`; } }
         else if (k === 'gate') { G.hydro.gates[i].reg = true; if (this.short && this.key === 'rio') G.hydro.gates[1].reg = true; g.audio.gate(); msg = `Compuerta ${i + 1} regulada: el agua ahora pasa por las turbinas.`; }
         else if (k === 'turb') { G.hydro.t[i].on = true; G.hydro.t[i].fault = false; msg = `Turbina ${i + 1} acoplada a la red en 50,0 Hz.`; }
-        else if (k === 'solar') { const set = this.short && this.key === 'sol' && i < 2 ? [i, i + 2] : [i]; set.forEach(j => { G.solar.a[j].on = true; G.solar.a[j].fault = false; }); msg = set.length > 1 ? `Matrices ${i + 1} y ${i + 3} limpias y siguiendo al sol.` : `Matriz ${i + 1} limpia y siguiendo al sol.`; }
+        else if (k === 'solar') { const set = pista ? [0, 1, 2, 3] : this.short && this.key === 'sol' && i < 2 ? [i, i + 2] : [i]; set.forEach(j => { G.solar.a[j].on = true; G.solar.a[j].fault = false; }); msg = pista ? 'Las cuatro matrices quedaron limpias y siguiendo al sol.' : set.length > 1 ? `Matrices ${i + 1} y ${i + 3} limpias y siguiendo al sol.` : `Matriz ${i + 1} limpia y siguiendo al sol.`; }
         else if (k === 'bat') { G.bat.connected = true; G.bat.mode = 'auto'; msg = 'Banco de baterías conectado: los excedentes ahora se guardan.'; }
         else if (k === 'bio') { if (s === 'boiler') { G.bio.on = true; G.bio.fault = false; msg = 'Caldera encendida: la presión sube y entrega potencia firme.'; } else { G.bio.routed = true; msg = 'Potencia enrutada: los cargadores rápidos de la terminal tienen energía.'; } }
         else if (k === 'term') { if (d.mg === 'solar') { this.flags.sunCharged = true; msg = 'Ómnibus cargados con sol del mediodía: energía que sobraba y ahora mueve la ciudad.'; } else { this.flags.charged = true; msg = 'Flota cargada al compás del candombe. ¡Lista para salir!'; } }
@@ -369,6 +372,13 @@ export class Missions {
     if (id === 'wind:tx') { G.windP.tx = true; setTimeout(() => { fxOk(); if (g.world.surge) g.world.surge('eolica'); }, 900); U.note('Transformador en línea: el parque eólico inyecta energía a la red.'); }
     if (id === 'h2:fill') { this.flags.fill = true; G.h2.filling = 7; g.capi.work(1.6); setTimeout(fxOk, 1200); U.note('Camión cargado: 68 kg de hidrógeno en menos de media hora, para más de 700 km sin humo. Son los números del proyecto Kahirós, en Fray Bentos.', 7); return; }
     if (id === 'bio:chips') { G.bio.chips = true; g.fx.puff(it.x, it.y + 1, it.z, 14, 0xc9a66b, 2); U.note('Cinta cargada con chips de madera de residuos forestales.'); }
+  }
+  // Una pista por energía: viento, agua, sol, biomasa y, en la historia larga, la red. En la visita rápida, el modo escuela
+  // y las fallas de la hora pico van directo a la maniobra.
+  pistaDe(k, s, i) {
+    const K = this.key, M = this.g.mg; if (!this.active || this.school || !M.T3 || !M.T3.on || (this.mode !== 'corta' && this.mode !== 'larga')) return null;
+    const p = K === 'viento' && k === 'wind' && s !== 'tx' ? 'viento' : K === 'rio' && k === 'gate' ? 'agua' : K === 'sol' && k === 'solar' ? 'sol' : K === 'urbano' && k === 'bio' && s === 'boiler' ? 'biomasa' : K === 'urbano' && k === 'bio' && s === 'sub' && !this.short ? 'red' : null;
+    void i; return p && !this.flags['p_' + p] ? p : null;
   }
   info(id) {
     if (id.startsWith('ev:')) return 'Cargador programado: el auto carga de 0 a 7, en el horario valle de UTE, y a la mañana está listo.';

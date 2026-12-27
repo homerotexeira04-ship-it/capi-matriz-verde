@@ -21,6 +21,10 @@ import { AudioSynth } from './audio.js';
 import { UI, drawFace } from './ui.js';
 import { Retratos, usarRetratos } from './retratos.js';
 import { Charla } from './charla.js';
+import { Pista } from './pista.js';
+import { PISTAS } from './pistas.js';
+import { PiUI } from './pistaui.js';
+import { ManiobraSola, TIENE3D } from './maniobras.js';
 import { Minigames } from './minigames.js';
 import { Missions, SEQ } from './missions.js';
 import { NavGrid } from './nav.js';
@@ -168,6 +172,7 @@ class Game {
     this.lago = new Lago(this); this.mods.push(this.lago);   // el norte: vecinos, lancha solar y la gran bajante
     this.charla = new Charla(this);   // cámara cerca de las caras al hablar
     this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
+    this.mg.g = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t.startsWith('pista:') ? PISTAS[t.slice(6)] : null, crear: (m, t, o) => { const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
@@ -370,6 +375,7 @@ class Game {
       else { this.missions.forget(); this.toTitle(); }
       this.lastInput = now;
     }
+    else if (left <= K.warn && this.mg.active && this.mg.active.tres) this.piUI.nota(`¿Seguís ahí? Volvemos al inicio en ${left} s. Tocá para seguir.`, true);
     else if (left <= K.warn) this.ui.note(`¿Seguís ahí? El juego vuelve al inicio en ${left} s. Mové el mouse o tocá una tecla para seguir.`, 1.2);
   }
   // ---------- Demostración: si nadie toca nada en el título, la cámara pasea por el diorama ----------
@@ -561,12 +567,22 @@ class Game {
       if (o.isMesh && o.material === w.waterMat) { const f = o.onBeforeRender; o.onBeforeRender = function (...a) { w.aguaVista = true; f.apply(this, a); }; } });
     return this.recorte = new RecorteSombra(w.sun);
   }
+  // Pistas y maniobras en 3D: se dibuja su escena y no el mapa. En las pistas la ciudad espera; en las maniobras sueltas
+  // la red sigue andando, porque algunas misiones corren contra el reloj.
+  cuadro3(dt, real) {
+    const a = this.mg.active, play = this.mode === 'play'; try {
+      if (a.vivo) { this.grid.step(dt); if (play && !this.riding) this.missions.update(dt); }
+      if (this.mg.active !== a) return;
+      a.update(dt); this.muestras.frame(dt, null, !play, true); if (this.audSt) this.audio.update(dt, Object.assign({}, this.audSt, { windNear: 0.1, waterNear: 0, humNear: 0, deficit: false }));
+      if (this.mg.active === a) a.ver(dt);
+    } catch (e) { console.error(e); if (this.mg.active === a) this.mg.fin3(false, a); this.ui.note('La pista tuvo un problema y volvimos al mapa.', 4); }
+  }
   frame(now) {
     requestAnimationFrame(t => this.frame(t)); this.kiosk(now);
     const real = (now - this.last) / 1000, cdt = Math.min(0.05, Math.max(0.001, real)), dt = this.paused ? 1e-6 : cdt; this.last = now; this.time += dt;
     this.medidor.frame(real, now);
     if (this.mode === 'play' && !this.paused && real < 1) this.stats.play(real);
-    this.calidad.frame(real, this.mode === 'play' && !this.paused && !document.hidden);   // se adapta a la PC sin perder detalle (calidad.js)
+    this.calidad.frame(real, this.mode === 'play' && !this.paused && !document.hidden && !(this.mg.active && this.mg.active.est === 'carga'));   // se adapta a la PC sin perder detalle (calidad.js)
     const k = this.keys, cam = this.cam, c = this.capi, G = this.grid, w = this.world, play = this.mode === 'play';
     // --- Entrada ---
     const mx = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), mz = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0);
@@ -576,6 +592,7 @@ class Game {
     const inp = { mx: this.locked ? 0 : mx, mz: this.locked ? 0 : mz, yaw: cam.yaw, jump: this.jump && !this.locked, locked: this.locked, working: !!this.mg.active, talking: this.ui.talking === 'capi' && (this.cine || this.ui.hablando), face: this.cine ? 0 : (this.mg.active || this.ui.dlg || c.busy > 0) ? this.face : null };
     this.jump = false;
     this.attractStep(dt, Math.min(real, 1)); this.pad(dt);
+    if (this.mg.active && this.mg.active.tres) return this.cuadro3(dt, real);
     if (this.mode === 'title' && !this.attract) { const fc = this.tFaceCtx || (this.tFaceCtx = $('tFace') && $('tFace').getContext('2d')); if (fc) drawFace(fc, 'capi', now / 1000, (now / 1000) % 7 > 6.4, this.extras.colors()); }
     if (this.photo) { if (k.KeyQ || k.ArrowLeft) cam.yawT += 1.6 * cdt; if (k.KeyR || k.KeyE || k.ArrowRight) cam.yawT -= 1.6 * cdt; if (k.KeyW || k.ArrowUp) cam.lowP = clamp((cam.lowP || 0) + cdt * 0.7, 0, 0.92); if (k.KeyS || k.ArrowDown) cam.lowP = clamp((cam.lowP || 0) - cdt * 0.7, 0, 0.92); if (this.fp) { if (k.KeyA) cam.yawT += 1.6 * cdt; if (k.KeyD) cam.yawT -= 1.6 * cdt; } else { if (k.KeyA) cam.distT = clamp(cam.distT - 40 * cdt, 8, 195); if (k.KeyD) cam.distT = clamp(cam.distT + 40 * cdt, 8, 195); } }
     if (this.dron.flying) { this.dron.control(dt, k); inp.mx = 0; inp.mz = 0; inp.jump = false; }
@@ -651,7 +668,7 @@ class Game {
     this.muestras.frame(dt, this.audio.llamada ? this.vecinos.drumAt() : this.fiestas.cuerdaAt(), !play, this.paused);
     this.muestras.ambiente(dt, { w, hour: G.hour, storm: w.storm || 0 });   // benteveo y tero grabados
     this.audio.realDrums = this.muestras.ok; this.audio.realBirds = this.muestras.ok && !!this.muestras.buf.benteveo_a; this.audio.duck = this.muestras.level;
-    this.audio.update(dt, { pct, title: !play, amb, festSoft: this.fiestas.soft, carnaval: this.fiestas.mode === 'carnaval', wind: G.wind, windNear, waterNear, humNear: Math.max(near(POS.substation[0], POS.substation[1], 14), near(POS.windTx[0], POS.windTx[1], 14), near(POS.bioSub[0], POS.bioSub[1], 14), near(POS.batYard[0], POS.batYard[1], 16)), deficit: play && G.freq < 49.5 });
+    this.audio.update(dt, this.audSt = { pct, title: !play, amb, festSoft: this.fiestas.soft, carnaval: this.fiestas.mode === 'carnaval', wind: G.wind, windNear, waterNear, humNear: Math.max(near(POS.substation[0], POS.substation[1], 14), near(POS.windTx[0], POS.windTx[1], 14), near(POS.bioSub[0], POS.bioSub[1], 14), near(POS.batYard[0], POS.batYard[1], 16)), deficit: play && G.freq < 49.5 });
     if ((this.curT = (this.curT || 0) - dt) <= 0) { this.curT = 0.08; this.cursor(); }
     if (play) this.ui.update(dt, { capi: c.pos, heading: c.heading, yaw: cam.yaw, inter: w.interList, panel: this.panel, capiTalk: this.ui.talking === 'capi' && this.ui.hablando, colors: this.extras.colors(), buses: G.buses, sparks: this.extras.sparks.filter(q => !this.extras.got.has(q.i)) });
     const r = this.renderer;

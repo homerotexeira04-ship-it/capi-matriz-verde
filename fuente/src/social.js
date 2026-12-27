@@ -5,6 +5,7 @@ import { POS } from './terrain.js';
 import { makePerson } from './actors.js';
 import { sign } from './sectors.js';
 import { rng } from './util.js';
+import { PISTAS, ORDEN, ICONOS } from './pistas.js';
 import { NAMES } from './ui.js';
 
 const $ = id => document.getElementById(id);
@@ -203,7 +204,8 @@ export class Social {
     this.emo = [0, 1, 2, 3].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.icons.ok, depthTest: false, fog: false, transparent: true })); s.visible = false; s.renderOrder = 35; sc.add(s); return { s, t: 0, c: null }; });
     // Interfaz
     $('bAlb').onclick = () => this.openAlbum(); $('alClose').onclick = () => g.extras.close(); $('arClose').onclick = () => g.extras.close(); $('bArc').onclick = () => this.openArcade();
-    const box = $('arList'); ARCADE.forEach(([type, name, sub]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = type; b.innerHTML = `${name}<small>${sub}</small>`; b.onclick = () => this.playArcade(type, name); box.appendChild(b); });
+    const box = $('arList'), pi = $('arPis'); ORDEN.forEach(k => { const d = PISTAS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = 'pista:' + k; b.style.setProperty('--c', d.css); b.innerHTML = `<i>${ICONOS[k]}</i><span>${d.nombre}<small>${d.sub}</small></span>`; b.onclick = () => this.playArcade('pista:' + k, d.nombre); pi.appendChild(b); });
+    $('arCopa').onclick = () => this.playCopa(); ARCADE.forEach(([type, name, sub]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = type; b.innerHTML = `${name}<small>${sub}</small>`; b.onclick = () => this.playArcade(type, name); box.appendChild(b); });
     this.refresh();
   }
 
@@ -276,7 +278,12 @@ export class Social {
   openArcade() {
     const g = this.g; if (g.mode === 'play' && g.locked) return; if (g.attract) g.stopAttract();
     g.extras.open = 'arcade'; $('arcade').classList.remove('hidden'); g.audio.click();
-    $('arList').querySelectorAll('button').forEach(b => { b.classList.toggle('hidden', !g.mg.has(b.dataset.type)); });
+    $('arList').querySelectorAll('button').forEach(b => { b.classList.toggle('hidden', !g.mg.has(b.dataset.type)); }); $('arcade').querySelectorAll('.arP').forEach(e => e.classList.toggle('hidden', !(g.mg.T3 && g.mg.T3.on))); $('arcade').firstElementChild.scrollTop = 0;
+  }
+  // Copa Renovable: las seis pistas seguidas, con los rayos sumados
+  playCopa() {
+    const g = this.g, rayos = []; $('arcade').classList.add('hidden'); g.extras.open = null; g.audio.start(); g.stats.inc(g.stats.d, 'feria');
+    const va = i => g.mg.start('pista:' + ORDEN[i], { arcade: true, copa: { i, n: ORDEN.length, rayos } }, ok => { if (ok && i < ORDEN.length - 1) va(i + 1); else this.openArcade(); }); va(0);
   }
   playArcade(type, name) {
     const g = this.g; $('arcade').classList.add('hidden'); g.extras.open = null; g.audio.start(); g.stats.inc(g.stats.d, 'feria');

@@ -21,7 +21,22 @@ export function sombrasPlaca(r) {
            + ( textureLod( m, vec3( pa.x, pb.y, q.z ), 0.0 ) * wa.x + textureLod( m, vec3( pb, q.z ), 0.0 ) * wb.x ) * wb.y ) / 9.0;
   }
   ${b}`);
-  C.shadowmap_pars_fragment = s; return listo = true;
+  C.shadowmap_pars_fragment = s;
+  // La luz que no llega no se calcula: la sombra se busca solo donde la cara mira al sol, y el brillo del sol o del farol de
+  // Capi solo donde alumbran. El resultado es el mismo (ahí daba cero); la placa se ahorra la cuenta.
+  const soloStd = '#if defined( STANDARD ) && ! defined( USE_CLEARCOAT ) && ! defined( USE_SHEEN )', RE = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
+  let l = C.lights_fragment_begin; const d0 = 'getDirectionalLightInfo( directionalLight, directLight );';
+  if (l.includes(RE) && l.includes(d0)) {
+    l = l.replace(d0, d0 + `
+		${soloStd}
+		if ( dot( geometryNormal, directLight.direction ) <= 0.0 ) directLight.visible = false;
+		#endif`).replaceAll(RE, `${soloStd}
+		if ( directLight.visible && directLight.color.r + directLight.color.g + directLight.color.b > 0.0 )
+		#endif
+		${RE}`);
+    C.lights_fragment_begin = l;
+  }
+  return listo = true;
 }
 
 // Prepara el mapa de una luz (hay que llamarla antes de dibujar; si ya está, no hace nada)
@@ -48,6 +63,11 @@ export class RecorteSombra {
   mirar(cam) {   // antes de cada cuadro del juego
     this.fr.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); this.e.copy(cam.position);
     this.d.subVectors(this.sun.target.position, this.sun.position).normalize(); this.on = this.d.y < -0.02;
+  }
+  // Sombras de nubes: primero las que se ven en este cuadro, así el suelo no revisa las nueve en cada punto
+  nubes(U) {
+    const A = U.uCS.value; let n = 0; if (U.uCSk.value > 0.001) for (let i = 0; i < A.length; i++) { const v = A[i]; _s.center.set(v.x, 15, v.y); _s.radius = Math.max(v.z, v.w) + 40; if (this.fr.intersectsSphere(_s)) { const q = A[n]; A[n++] = v; A[i] = q; } }
+    U.uCSn.value = n;
   }
   ve(o) {
     if (o.boundingSphere !== undefined) { if (o.boundingSphere === null) o.computeBoundingSphere(); _s.copy(o.boundingSphere); } else { const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere(); _s.copy(g.boundingSphere); }

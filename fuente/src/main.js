@@ -659,10 +659,10 @@ class Game {
     w.follaje.update(cdt, this.camera);
     this.ahorro.update(real, this.camera);
     { const P = this.post, W = w.waterMat.uniforms; W.uRef.value = P.ssr && P.histOk ? this.refN ?? 36 : 0; W.uHist.value = P.hist.texture; W.uHVP.value.copy(P.vp); W.uHSize.value.set(P.hist.width, P.hist.height); }   // el río refleja el cuadro anterior
-    const sh = w.sun.shadow, rc = this.recorte || this.ordenDibujo(); mapaSombra(r, sh); rc.mirar(this.camera); w.aguaVista = false;
+    const sh = w.sun.shadow, rc = this.recorte || this.ordenDibujo(); mapaSombra(r, sh); rc.mirar(this.camera); rc.nubes(w.cloudU); w.aguaVista = false;
     if (Math.abs(cam.yaw - (rc.yaw ?? 9)) > 0.09 && !sh.autoUpdate) sh.needsUpdate = true; if (sh.needsUpdate) rc.yaw = cam.yaw;   // si la cámara giró, sombras al día
     this.post.begin();
-    r.render(this.scene, this.camera); rc.on = false;
+    r.render(this.scene, this.camera); rc.on = false; w.cloudU.uCSn.value = 9;
     if (play && !this.cine && chk < 0.15) {   // segunda pasada: silueta de Capi a través de los obstáculos
       const X = this.xrayS || (this.xrayS = Object.assign(new THREE.Scene(), { matrixWorldAutoUpdate: false, overrideMaterial: this.xray }));   // una escena con Capi solo: no hace falta recorrer todo el mundo otra vez
       X.children[0] = c.root; r.autoClear = false; r.shadowMap.autoUpdate = false; this.camera.layers.set(1);

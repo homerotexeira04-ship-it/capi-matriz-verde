@@ -125,6 +125,7 @@ export function paintUniforms() {
 // Partes del shader. mode: 'city' (casas y obras), 'terrain' (suelo), 'leaf' (copas de árboles)
 // Las lecturas que están adentro de un «si» llevan la pendiente calculada antes (TG): así la placa de verdad se saltea las que
 // no hacen falta. Con la lectura común hacía todas, siempre, en cada punto de la pantalla (hasta catorce) para usar una o dos.
+const HSV = `vec3 p64hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-5)), d / (q.x + 1e-5), q.x); }`;
 const FRAG_HEAD = `
 #if __VERSION__ >= 300
 #define TG(t, u, gx, gy) textureGrad(t, u, gx, gy)
@@ -132,7 +133,9 @@ const FRAG_HEAD = `
 #define TG(t, u, gx, gy) texture2D(t, u)
 #endif
 uniform sampler2D uPT0; uniform sampler2D uPT1; uniform float uPK; varying vec3 vPW; varying float vLY;
-vec3 p64hsv(vec3 c) { vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0); vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g)); vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r)); float d = q.x - min(q.w, q.y); return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + 1e-5)), d / (q.x + 1e-5), q.x); }
+#ifndef HV_VERT
+${HSV}
+#endif
 `;
 function fragBody(mode) {
   const leaf = mode === 'leaf', terr = mode === 'terrain';
@@ -144,7 +147,7 @@ function fragBody(mode) {
     if (ny > 0.92) uv = vPW.xz;
     else { vec3 tt = normalize(vec3(-pn.z, 0.0, pn.x)); vec3 bb = cross(pn, tt); if (bb.y < 0.0) bb = -bb; uv = vec2(dot(vPW, tt), -dot(vPW, bb)); }   // v crece hacia abajo, como en la imagen
     ${leaf || terr ? '' : 'vec2 uvX = dFdx(uv), uvY = dFdy(uv);'}
-    vec3 hv = p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)));
+    vec3 hv = ${leaf || terr ? 'p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)))' : 'vHV'};
     float hue = hv.x * 360.0, sat = hv.y, val = hv.z;
     bool green = hue > 62.0 && hue < 175.0 && sat > 0.2, gray = sat < 0.15;
     bool brown = hue >= 22.0 && hue < 50.0 && sat > 0.28 && val < 0.62, warm = !brown && hue > 4.0 && hue < 30.0 && sat > 0.3 && val < 0.86;   // teja y ladrillo: rojo anaranjado, no el rojo de un auto
@@ -199,6 +202,15 @@ function fragBody(mode) {
 // Agrega la pintura a un material de MeshStandard que ya pasó por su propio onBeforeCompile (sh ya modificado)
 export function paintShader(sh, mode) {
   const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; sh.uniforms.uPK = u.uPK; Object.assign(sh.uniforms, lampU);
+  if (mode === 'city') {   // tono, saturación y brillo de la pieza: es un color por cara, así que alcanza con calcularlo por vértice
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 diffuse; varying vec3 vHV;\n' + HSV).replace('#include <color_vertex>', `#include <color_vertex>
+    { vec3 k = diffuse;
+      #if defined( USE_COLOR_ALPHA ) || defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
+        k *= vColor.rgb;
+      #endif
+      vHV = p64hsv(pow(max(k, vec3(0.0)), vec3(0.4545))); }`);
+    sh.fragmentShader = '#define HV_VERT\nvarying vec3 vHV;\n' + sh.fragmentShader;
+  }
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying float vLY;').replace('#include <begin_vertex>', `#include <begin_vertex>
     vLY = transformed.y; { vec4 pw = vec4(transformed, 1.0);
       #ifdef USE_INSTANCING

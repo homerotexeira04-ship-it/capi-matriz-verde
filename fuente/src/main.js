@@ -4,6 +4,7 @@ import { capas } from './pelaje.js';
 // Arranque del juego: render, cámara isométrica orbital, entrada (teclado, ratón y táctil) y bucle principal.
 import { vidaGente, QUIEN } from './figuras.js';
 import * as THREE from 'three';
+import { trozar } from './malla.js';
 import './luz.js';
 import { Calidad } from './calidad.js';
 import { fundir } from './fundir.js';
@@ -102,6 +103,7 @@ class Game {
     // El postproceso ya suaviza los bordes en su propio búfer (MSAA x4): pedirle antialias también al lienzo solo gasta
     // memoria de video y un paso por cuadro. El lienzo lo hace solo si no hay postproceso (sin WebGL 2, o ?post=0).
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !postWillAA(), stencil: true, powerPreference: 'high-performance' });
+    { const e = r.getContext().getExtension('WEBGL_provoking_vertex'); if (e) e.provokingVertexWEBGL(e.FIRST_VERTEX_CONVENTION_WEBGL); }   // en Windows, los datos «sin mezclar» de la pintura salen gratis solo así
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); r.shadowMap.enabled = true; r.localClippingEnabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; sombrasPlaca(r);
     this.post = new Post(r);   // resplandor, maqueta y color por hora
     this.medidor = new Medidor(this);   // cuadros por segundo, para el personal (modo SuperCapi)
@@ -140,6 +142,7 @@ class Game {
     await L.step('viajes', () => { buildDestinos(w); });
     await L.step('sistemas', () => this.systems());
     await L.step('fiestas', async sub => { const ks = Object.keys(FIESTAS); for (const [i, k] of ks.entries()) { this.fiestas.prebuild(k); await sub((i + 1) / ks.length); } });
+    { const agua = []; this.scene.traverse(o => { if (o.isMesh && o.material === w.waterMat) agua.push(o); }); for (const m of agua) trozar(m, 70); }   // el río y el lago, en baldosas
     this.scene.updateMatrixWorld(true); paintStatic(this.scene, { big: true });   // lo fijo que se armó después: destinos, fiestas, ruinas
     await L.step('retratos', () => { usarRetratos(this.retratos = new Retratos(this)); this.retratos.calentar(); this.charla.calentar(); this.vecinos.cartel(); drawFace($('fadeFace').getContext('2d'), 'capi', 0, false, this.extras.colors()); });
     await L.step('mapa', () => { w.liftMarkers(); this.mapa.build(); });   // el mapa grande se termina de dibujar de a poco, mientras se juega

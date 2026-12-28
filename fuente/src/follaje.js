@@ -2,6 +2,7 @@
 // folíolos, flores de ceibo y naranjas. Lo que está cerca de la cámara usa la versión detallada; lo que está lejos, la
 // copa simple de siempre (a esa distancia no se nota y la PC trabaja menos).
 import * as THREE from 'three';
+import { soldar } from './malla.js';
 import { rng } from './util.js';
 
 const V = () => new THREE.Vector3();
@@ -98,7 +99,7 @@ export class Follaje {
     for (let i = 0; i < cm.count; i++) { const m = new THREE.Matrix4(); cm.getMatrixAt(i, m); this.items.push({ cm, i, m, x: m.elements[12], y: m.elements[13], z: m.elements[14], r: Math.max(m.elements[5], Math.hypot(m.elements[0], m.elements[2])), v: this.items.length % 3, on: false }); }
   }
   build(mat) {
-    this.near = [11, 23, 47].map(s => { const m = new THREE.InstancedMesh(copaGeo(s), mat, this.MAX); m.setColorAt(0, _col.set(0xffffff)); m.setMatrixAt(0, Z); m.count = 1; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.w.scene.add(m); return m; });
+    this.near = [11, 23, 47].map(s => { const m = new THREE.InstancedMesh(soldar(copaGeo(s)), mat, this.MAX); m.setColorAt(0, _col.set(0xffffff)); m.setMatrixAt(0, Z); m.count = 1; m.castShadow = m.receiveShadow = true; m.frustumCulled = false; this.w.scene.add(m); return m; });
   }
   update(dt, cam, force) {
     if (!this.near) return; this.t -= dt; if (this.t > 0 && !force && !this.dirty) return; this.t = 0.2;

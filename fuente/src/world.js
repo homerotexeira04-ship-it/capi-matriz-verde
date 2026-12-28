@@ -1,5 +1,6 @@
 // WorldBuilder (núcleo): relieve, agua, cielo, ciclo día/noche, lotes de geometría e instancias, colisiones.
 import * as THREE from 'three';
+import { soldar } from './malla.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly, BODIES } from './util.js';
 import { B, VIEJO_N, LAGO, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
@@ -700,7 +701,7 @@ export class World {
       if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g);
     }
     batch.list = [];
-    for (const c of cells.values()) { const m = c.mesh(mat); if (shadow) m.castShadow = m.receiveShadow = true; this.scene.add(m); if (mat === this.mats.city) (this.cityM = this.cityM || []).push(m); }
+    for (const c of cells.values()) { const m = c.mesh(mat); soldar(m.geometry); if (shadow) m.castShadow = m.receiveShadow = true; this.scene.add(m); if (mat === this.mats.city) (this.cityM = this.cityM || []).push(m); }
   }
   // ---------- Cierre: fusiona lotes y crea instancias ----------
   finalize() {
@@ -717,7 +718,7 @@ export class World {
     for (const pb of [this.pBatch, this.nBatch]) if (pb) {   // la ampliación, en trozos de 90 m: lo que queda fuera de cuadro (o de la sombra) no se dibuja
       const cells = new Map();
       for (const g of pb.list) { if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(_p), k = Math.floor(c.x / 90) + ',' + Math.floor(c.z / 90); if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g); }
-      for (const cb of cells.values()) { const pm = cb.mesh(M.solid); pm.castShadow = true; pm.receiveShadow = true; s.add(pm); }
+      for (const cb of cells.values()) { const pm = cb.mesh(M.solid); soldar(pm.geometry); pm.castShadow = true; pm.receiveShadow = true; s.add(pm); }
       pb.list = [];
     }
     this.sectors(this.cityBatch, M.city);
@@ -775,7 +776,7 @@ export class World {
       flN: windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }), this.windU, 0.4, false, 'leaf'),   // copas detalladas, de cerca
       flP: windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), this.windU, 0.4, false),              // flores y naranjas
       flF: windSway(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, side: THREE.DoubleSide }), this.windU, 0.38, true) };
-    if (!this.follaje) { this.follaje = new Follaje(this); this.follaje.build(this.treeMats.flN); this.trunkGeo = troncoGeo(); this.palmGeo = [palmaGeo(5), palmaGeo(9)]; this.florGeo = racimosGeo(3, 46, 0.135); this.frutaGeo = racimosGeo(8, 15, 0.085, 1, -0.6); }
+    if (!this.follaje) { this.follaje = new Follaje(this); this.follaje.build(this.treeMats.flN); this.trunkGeo = troncoGeo(); this.palmGeo = [palmaGeo(5), palmaGeo(9)].map(soldar); this.florGeo = soldar(racimosGeo(3, 46, 0.135)); this.frutaGeo = soldar(racimosGeo(8, 15, 0.085, 1, -0.6)); }
     const out = [], trunk = [], crown = [], frond = [[], []], flor = [], fruta = [];
     for (const t of trees) {
       const d = TREE[t.type], sc2 = t.s;

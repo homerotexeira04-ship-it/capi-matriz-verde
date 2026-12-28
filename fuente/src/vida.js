@@ -1,6 +1,7 @@
 // Paisaje y vida: guiños a Salto (naranjal, termas), central térmica de respaldo con humo,
 // familia de carpinchos, bandadas, veleros, luciérnagas, reflejos nocturnos y arcoíris.
 import * as THREE from 'three';
+import { porZonas } from './malla.js';
 import { RES, CHANNEL } from './terrain.js';
 import { rng, smooth, clamp, lerp, damp } from './util.js';
 import { sign } from './sectors.js';
@@ -62,10 +63,9 @@ export class Vida {
   constructor(game) {
     const w = game.world, sc = game.scene, R = rng(2026); this.g = game; this.w = w; this.t = 0; this.rainbowT = 0; this.wasStorm = false; this.smogShown = -1;
     // Naranjas en los árboles
-    const nar = w.trees.filter(t => t.type === 'naranjo'), im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshStandardMaterial({ color: 0xff8f1f, roughness: 0.6, emissive: 0x4a1e00 }), nar.length * 9), m4 = new THREE.Matrix4();
-    let n = 0;
-    for (const t of nar) for (let i = 0; i < 9; i++) { const a = R() * 6.283, e = 0.35 + R() * 1.25; m4.makeTranslation(t.x + Math.sin(e) * Math.cos(a) * 1.42 * t.s, t.y + 1.575 * t.s + Math.cos(e) * 1.17 * t.s, t.z + Math.sin(e) * Math.sin(a) * 1.42 * t.s); im.setMatrixAt(n++, m4); }
-    sc.add(im);
+    const nar = w.trees.filter(t => t.type === 'naranjo'), nl = [];
+    for (const t of nar) for (let i = 0; i < 9; i++) { const a = R() * 6.283, e = 0.35 + R() * 1.25; nl.push(new THREE.Matrix4().makeTranslation(t.x + Math.sin(e) * Math.cos(a) * 1.42 * t.s, t.y + 1.575 * t.s + Math.cos(e) * 1.17 * t.s, t.z + Math.sin(e) * Math.sin(a) * 1.42 * t.s)); }
+    for (const im of porZonas(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshStandardMaterial({ color: 0xff8f1f, roughness: 0.6, emissive: 0x4a1e00 }), nl)) sc.add(im);
     // ---------- Familia de carpinchos en la orilla ----------
     const capy = (s, col) => {
       const g = new THREE.Group(), M = new THREE.MeshStandardMaterial({ color: col, roughness: 0.95, flatShading: true }), D = new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.9 });

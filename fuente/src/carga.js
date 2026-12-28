@@ -5,7 +5,8 @@
 const KEY = 'capi-carga-v1';
 const $ = id => document.getElementById(id);
 const clamp01 = v => Math.max(0, Math.min(1, v));
-export const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+// si la pestaña no está a la vista el navegador no dibuja cuadros: el reloj la hace seguir igual, así no queda congelada
+export const nextFrame = () => new Promise(r => { let ya = false; const f = () => { if (!ya) { ya = true; setTimeout(r, 0); } }; requestAnimationFrame(f); setTimeout(f, document.hidden ? 0 : 400); });
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 // se leen después de "¿Sabías que…?"; los de teclado solo se muestran si hay teclado y mouse

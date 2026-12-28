@@ -168,7 +168,9 @@ body.enpista #hud,body.enpista #title,body.enpista .ov{visibility:hidden}
 #jgMed,#jgBot{display:flex;gap:10px;align-items:stretch;justify-content:center;flex-wrap:wrap} #jgMed{flex:0 1 auto} #jgBot .btn{pointer-events:auto;min-height:62px;padding:8px 22px;font-size:clamp(18px,2.6vmin,24px)} #jgBot .btn small{display:block;font:800 16px var(--body);letter-spacing:0;opacity:.85} #jgBot .btn.sel{outline:4px solid var(--sky);outline-offset:2px} #jgBot .btn:disabled{opacity:.5} #jgBot .mano{border-color:var(--sun)}
 .jgM{background:rgba(12,26,52,.92);border:3px solid var(--ink);border-radius:16px;padding:7px 14px 10px;min-width:clamp(118px,17vw,230px);display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-content:center;font-size:clamp(16px,2.2vmin,20px);font-weight:800;line-height:1.25} .jgM span{font-weight:900;color:var(--sun);white-space:nowrap} .jgM i{grid-column:1/-1;display:block;height:14px;border-radius:7px;background:#2c4373;position:relative} .jgM i.meta::after{content:"";position:absolute;left:var(--m);top:-4px;bottom:-4px;width:4px;margin-left:-2px;background:#fff;border-radius:2px} .jgM.reg{min-width:min(360px,72vw)} .jgM input{grid-column:1/-1;width:100%;height:34px;margin:0;pointer-events:auto;accent-color:var(--sun);touch-action:none}
 @media (max-width:640px){#jgBar{gap:8px} #jgMed,#jgBot{gap:8px;width:100%} .jgM{flex:1 1 0;min-width:0;padding:6px 10px 8px;border-width:2px;grid-template-columns:1fr} #jgBot .btn{flex:1 1 auto;padding:6px 12px;min-height:56px}}
-#piMani.corto p{display:none} @media (max-height:480px){.jgM{min-width:104px} #jgBar,#jgMed,#jgBot{gap:7px;flex-wrap:nowrap} #jgBot .btn{white-space:nowrap} #jgBot .btn{min-height:46px;padding:4px 12px;font-size:17px} #jgBot .btn small{display:none} .jgM{padding:4px 10px 7px;font-size:16px} .jgM i{height:10px} .jgM input{height:26px}}
+#piMani.corto p{display:none} @media (max-height:480px){.jgM{min-width:104px} #jgMed{flex:0 1 auto;min-width:0} #jgBot{flex:0 0 auto} .jgM{flex-shrink:0} .jgM.reg{flex:0 1 200px;min-width:96px} .jgM.reg input{min-width:0} .jgM b,.jgM span{white-space:nowrap} #jgBar,#jgMed,#jgBot{gap:7px;flex-wrap:nowrap} #jgBot .btn{white-space:nowrap} #jgBot .btn{min-height:46px;padding:4px 12px;font-size:17px} #jgBot .btn small{display:none} .jgM{padding:4px 10px 7px;font-size:16px} .jgM i{height:10px} .jgM input{height:26px}}
+@media (max-height:480px) and (max-width:640px){#jgMed,#jgBot{width:auto;gap:5px} #jgBot{flex:0 1 auto} .jgM{flex:0 0 auto} #jgBar .jgM{font-size:12px;padding:3px 7px 6px} #jgBar .btn{flex:0 1 auto;font-size:12px;padding:3px 6px;white-space:normal;min-width:44px} #piMani{font-size:14px}}
+@media (max-height:480px) and (max-width:760px){.jgM{grid-template-columns:1fr;font-size:14px;min-width:0;padding:4px 9px 7px} #jgBot .btn{font-size:14px;padding:4px 9px}}
 
 /* ---------- Panel de red ---------- */
 .pBox{width:min(1180px,97vw);max-height:96%;overflow:auto;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,1fr);gap:14px;background:rgba(12,26,52,.97)}
@@ -1038,7 +1040,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2494617, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2494711, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

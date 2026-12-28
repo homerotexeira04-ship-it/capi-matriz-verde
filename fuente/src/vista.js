@@ -10,7 +10,7 @@ import { clamp, damp } from './util.js';
 const $ = id => document.getElementById(id);
 // qué se arregló, qué se prende: centro y radio de las luces, desde dónde se mira y qué juegos cuentan
 const PASOS = {
-  viento: { t: 'Plantaste el parque y soltaste los frenos', s: 'El viento prende el Barrio Jardín', linea: 'eolica', luces: [[52, 0, 34], [14, -2, 27]], mira: [32, 0], D: 74, yaw: 0.5, j: ['juego:parque', 'pista:viento'] },
+  viento: { t: 'Plantaste el parque y soltaste los frenos', tc: 'Soltaste el freno y el parque volvió a girar', s: 'El viento prende el Barrio Jardín', linea: 'eolica', luces: [[52, 0, 34], [14, -2, 27]], mira: [32, 0], D: 74, yaw: 0.5, j: ['juego:parque', 'pista:viento'] },
   rio: { t: 'Le abriste camino al agua', s: 'La represa prende el Barrio Norte', linea: 'hidro', luces: [[-118, -98, 44], [-46, 4, 27]], mira: [-82, -30], D: 138, yaw: 0.16, j: ['juego:zanja', 'pista:agua'] },
   sol: { t: 'Guardaste el sol en las baterías', s: 'El mediodía ilumina Energimundo de noche', linea: 'solar', luces: [[24, -74, 34], [-44, -76, 40]], mira: [-14, -72], D: 82, yaw: -0.15, j: ['juego:techo', 'pista:sol'] },
   urbano: { t: 'Prendiste la caldera y tendiste la línea', s: 'La biomasa prende la Terminal y sus ómnibus', linea: 'biomasa', luces: [[60, 60, 30], [-14, 64, 25]], mira: [20, 60], D: 78, yaw: 0.35, j: ['juego:linea', 'juego:caldera', 'pista:biomasa'] },
@@ -25,13 +25,14 @@ export class Vista {
     this.g = g; this.done = done; const M = g.missions, G = g.grid; this.P = M.seq.filter(k => PASOS[k]).map(k => ({ k, ...PASOS[k] })); this.i = -1; this.t = 0; this.L = []; this.pos = new THREE.Vector3(POS.stage[0], 6, POS.stage[1]); this.D = 30; this.yaw = 0.2; this.pit = 0.42; this.k = 0;
     this.ant = { hour: G.hour, rate: G.clockRate, hold: G.holdAt, fw: M.fw, n: M.fwNorth }; G.hour = 21.6; G.clockRate = 0; G.holdAt = null; M.fw = 0; g.capi.dancing = false;
     for (let i = 0; i < 16; i++) lampU.uV.value[i].set(0, 0, -20); lampU.uVM.value = 1; g.cam.inspect = null;
-    const e = $('vista'); e.classList.remove('hidden'); $('viDots').innerHTML = this.P.map(() => '<i></i>').join(''); $('viT').textContent = 'La ciudad está a oscuras…'; $('viS').textContent = 'Mirá todo lo que arreglaste'; $('viR').textContent = ''; this.golpe = ev => { if (ev.type === 'keydown' && !['Space', 'Enter', 'KeyE', 'Escape'].includes(ev.code)) return; ev.preventDefault(); ev.stopPropagation(); if (this.t > 0.7) this.sigue(ev.code === 'Escape'); }; e.addEventListener('pointerdown', this.golpe); window.addEventListener('keydown', this.golpe, true);
+    const e = $('vista'); e.classList.remove('hidden'); $('viDots').innerHTML = this.P.map(() => '<i></i>').join(''); $('viT').textContent = 'La ciudad está a oscuras…'; $('viS').textContent = 'Mirá todo lo que arreglaste'; $('viR').textContent = ''; $('viFoto').classList.add('hidden'); this.golpe = ev => { if (ev.type === 'keydown' && !['Space', 'Enter', 'KeyE', 'Escape'].includes(ev.code)) return; ev.preventDefault(); ev.stopPropagation(); if (this.t > 0.7) this.sigue(ev.code === 'Escape'); }; e.addEventListener('pointerdown', this.golpe); window.addEventListener('keydown', this.golpe, true);
   }
   // el próximo arreglo: la cámara viaja, la energía corre por la línea y la luz se abre como una onda
   sigue(ya) {
     if (this.fin) return; const g = this.g; if (ya || this.i >= this.P.length - 1) { if (!ya && this.t < 1.6) return; return this.cierra(); } const p = this.P[++this.i]; this.t = 0; for (const l of this.L) l.r = l.R; this.ya = false; if (p.linea && g.world.surge) g.world.surge(p.linea);
-    [...$('viDots').children].forEach((e, i) => { e.className = i < this.i ? 'on' : i === this.i ? 'on ya' : ''; }); const b = $('viCaja'); b.classList.remove('va'); void b.offsetWidth; b.classList.add('va'); $('viT').textContent = p.t; $('viS').textContent = p.s;
+    [...$('viDots').children].forEach((e, i) => { e.className = i < this.i ? 'on' : i === this.i ? 'on ya' : ''; }); const b = $('viCaja'); b.classList.remove('va'); void b.offsetWidth; b.classList.add('va'); $('viT').textContent = g.missions.short && p.tc || p.t; $('viS').textContent = p.s;
     const R = g.missions.logros || {}, q = p.j.filter(j => R[j]).sort((a, c) => R[c] - R[a])[0]; $('viR').textContent = q ? `${nombre(q)}: ${R[q]} ${R[q] === 1 ? 'rayo' : 'rayos'} de 3` : '';
+    const O = g.obras ? g.obras.d : {}, f = O[q] ? q : p.j.find(j => O[j]), im = $('viFoto'); im.classList.toggle('hidden', !f); if (f) im.src = O[f].i;   // la foto de lo que hizo en ese lugar
   }
   get largo() { const p = this.P[this.i]; return this.i < 0 ? 2.6 : p.fin ? 6 : 3; }
   // la llama main.js en cada cuadro, después de mover su cámara. Devuelve la inclinación

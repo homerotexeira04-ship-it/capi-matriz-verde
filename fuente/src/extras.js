@@ -226,7 +226,7 @@ export class Extras {
     this.pick = { n: options.length, go: pick, salir: /^(Seguir sin|Ahora no|Nada más|Nada, |Volver|Salir|Cerrar|Dejar|Más tarde|Mejor después|Listo)/.test(options[options.length - 1][0]) }; $('choice').classList.remove('hidden');
   }
   key(code) {
-    if (this.open === 'turno') return this.g.turnos.key(code);
+    if (this.open === 'turno') return this.g.turnos.key(code); if (this.open === 'obra') { if (['Enter', 'Space', 'KeyE'].includes(code)) this.close(); return; }
     if (this.open === 'gira' && this.g.viajes && this.g.viajes.key(code)) return;
     if (this.open === 'guit' && this.g.viento) return this.g.viento.key(code);
     if (this.open === 'choice' && this.pick) { const m = /^(?:Digit|Numpad)([1-9])$/.exec(code), n = m ? +m[1] - 1 : null; if (n != null && n < this.pick.n) this.pick.go(n); return; }

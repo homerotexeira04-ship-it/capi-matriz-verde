@@ -134,7 +134,7 @@ export class Missions {
   get title() { return DEF[this.key].title; }
   lines(arr) { return arr.filter(l => l.x !== 9 && (!l.x || (!this.short && !(l.x === 3 && this.swap)))); }
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
-  forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe();
+  forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe(); if (this.g.obras) this.g.obras.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
   giraStamp(k) { this.save(); }
@@ -371,7 +371,7 @@ export class Missions {
         G.step(0); fxOk(); U.note(msg);
         const line = s === 'chips' ? null : { wind: 'eolica', gate: 'hidro', turb: 'hidro', solar: 'solar', bat: 'solar', bio: 'biomasa', h2: null }[k]; if (line && g.world.surge) g.world.surge(line);   // la energía viaja hasta la ciudad
       };
-      if (juego !== 'ya') return g.minigame(juego, opts, hecho);
+      if (juego !== 'ya') return g.minigame(juego, opts, hecho, id);
       if (this.ya) return; const run = g.runId, K0 = this.key; this.ya = true; g.capi.work(1.1); g.audio.spark(); setTimeout(() => { this.ya = false; if (g.runId === run && this.key === K0 && this.active) hecho(); }, 950); return;
     }
     // Acciones instantáneas

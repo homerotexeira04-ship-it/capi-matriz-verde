@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm ci --no-audit --no-fund
         working-directory: fuente
@@ -34,16 +34,28 @@ jobs:
       matrix:
         prueba: [1-arranque, 2-juegos, 3-historias, 4-pantallas, 5-funciones]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 22 }
       - run: npm i --no-save --no-package-lock --no-audit --no-fund --prefix /tmp/pw playwright@1.63.0 && mkdir -p fuente/node_modules && cp -r /tmp/pw/node_modules/* fuente/node_modules/
         env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
       - run: node fuente/pruebas/${{ matrix.prueba }}.mjs
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: capturas-${{ matrix.prueba }}
           path: fuente/pruebas/capturas
           if-no-files-found: ignore
           retention-days: 14
+  museo:
+    name: Paquete del museo en Windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - shell: bash
+        run: echo "LEEME de prueba" > /tmp/leeme.txt && bash fuente/tools/paquete-museo.sh /tmp/leeme.txt "/c/Capi Museo"
+      - shell: bash
+        run: node fuente/pruebas/windows.mjs 'C:\Capi Museo'

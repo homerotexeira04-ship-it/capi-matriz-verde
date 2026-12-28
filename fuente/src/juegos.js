@@ -14,7 +14,7 @@ export const JUEGOS = {
   },
   grua: {
     amb: { green: 0.5, field: 0.8 }, clase: Grua, ico: 'viento', css: '#ff8a2b', nombre: 'La grúa y la pala', sub: 'Montaje de un aerogenerador', cielo: [0x3f9fe8, 0xbfe6ff], fiesta: 'fuerza', son: { tema: 'viento', voz: 'charango', tr: 0, bpm: 92, viento: 0.3 }, luz: { radio: 24 }, maniobra: ['sync'],
-    pasos: [['Mirá el pronóstico', 'verde es calma, rojo es ráfaga'], ['Izá la pala', 'llevala con el dedo hasta el buje'], ['Dejala quieta', 'con calma se ajustan los bulones']],
+    pasos: [['Mirá el pronóstico', 'lo rayado es ráfaga: esperá'], ['Izá la pala', 'llevala con el dedo hasta el buje'], ['Dejala quieta', 'con calma se ajustan los bulones']],
     como: ['Apoyá el dedo y llevá la pala adonde quieras.', 'Llevá la pala con el mouse o con las flechas.'],
     gano: 'Las tres palas quedaron montadas y el molino ya gira.', dato: 'Las palas son enormes y livianas para su tamaño: el viento las mueve como a una vela. Por eso se izan solo cuando está calmo.',
     pregunta: { p: "¿Cuándo conviene izar la pala de un molino?", r: [{ t: "Cuando el viento está calmo, aunque haya que esperar", ok: 1, x: "Claro: la pala es enorme y con viento se mueve como una vela." }, { t: "Cuando hay mucho viento, porque ayuda a subirla", ok: 0, x: "El viento no la sube: la hamaca y puede golpear la torre." }, { t: "A cualquier hora, porque la grúa es muy pesada", ok: 0, x: "La grúa aguanta, pero la pala colgada se mueve con cada ráfaga." }] }

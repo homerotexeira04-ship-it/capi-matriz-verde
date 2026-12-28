@@ -587,7 +587,8 @@ export class Capi {
       const s = Math.sin(this.phase), k = clamp(sp / 11, 0.3, 1);
       legL = s * 1.0 * k; legR = -s * 1.0 * k; armL = -s * 0.85 * k; armR = s * 0.85 * k; lift = Math.abs(Math.cos(this.phase)) * 0.13 * k; roll = s * 0.07; tilt = 0.14 * k; headX = -0.08 + Math.sin(this.phase * 2) * 0.04;
     } else if (st === S.JUMP) {
-      legL = -0.5; legR = 0.35; armL = armR = -2.3; armLz = 0.5; armRz = -0.5; sy = 1 + clamp(this.vy * 0.018, -0.14, 0.24);   // se estira al subir y se achata al caer, bien de dibujo animado tilt = clamp(-this.vy * 0.012, -0.2, 0.25);
+      legL = -0.5; legR = 0.35; armL = armR = -2.3; armLz = 0.5; armRz = -0.5; sy = 1 + clamp(this.vy * 0.018, -0.14, 0.24);   // se estira al subir y se achata al caer, bien de dibujo animado
+      tilt = clamp(-this.vy * 0.012, -0.2, 0.25);
     } else if (st === S.SWIM) {
       tilt = 1.12; headX = -0.95; lift = 0; const s = Math.sin(t * (6 + sp * 0.5));
       legL = s * 0.7 - 0.2; legR = -s * 0.7 - 0.2; armL = -1.9 + s * 0.6; armR = -1.9 - s * 0.6; roll = Math.sin(t * 2.2) * 0.05;

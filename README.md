@@ -14,7 +14,7 @@ Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha e
   - **Valle del Lunarejo:** cerros chatos de basalto con paredones, el valle ancho de pradera con ganado, el arroyo Lunarejo con su monte de galería, un cerro aislado, pircas de piedra y, al fondo de una quebrada, una cascada que cae a un pozo. Arriba, la Ruta 30 con el Centro de Visitantes (km 237), el mirador y un sendero de escalones que baja al valle. Se toman tres muestras de agua, una al pie de la cascada.
   - **Cabo Polonio:** la punta de granito rosado con el faro de 1881 tal como es (torre de ladrillo de unos 26 m con anillos blancos, ojos de buey y linterna de cúpula roja; su haz da un destello cada 12 segundos), las casas de los fareros, la lobería detrás de la cuerda, las islas de Torres, el pueblo sin calles ni cables (casitas blancas de azotea y ranchos de colores, con paneles solares, molinitos y tanques), botes en la playa Sur, la terminal de los camiones 4×4 y las dunas móviles con el monte de pinos detrás. Minijuego: que una casa pase la noche con su batería.
   - Como en toda maqueta, las distancias están comprimidas.
-- **Historia larga:** 8 misiones, unos 50 minutos (de 39 a 67). Suma la misión de ahorro (cambiar lamparitas por LED y cargar los ómnibus con sol), la sudestada, la segunda transición (autos que cargan de madrugada e hidrógeno verde) y una decisión de año seco.
+- **Historia larga:** 8 misiones en dos capítulos que se pueden jugar seguidos o en dos visitas. «Las cuatro energías» (viento, agua, sol y biomasa) dura unos 23 minutos y cierra con una vista aérea y un certificado; «La red completa» (ahorro, sudestada, autos eléctricos y hora pico), unos 28. Entera son unos 50 (de 39 a 68). Suma la misión de ahorro (cambiar lamparitas por LED y cargar los ómnibus con sol), la sudestada, la segunda transición (autos que cargan de madrugada e hidrógeno verde) y una decisión de año seco.
 - 20 minijuegos y 6 pistas de obstáculos, 26 "chispas de saber" escondidas con datos sobre la energía y sobre Salto, atuendos para Capi, viajes en ómnibus eléctrico y un diploma final con el nombre del visitante, un sello dorado de Energimundo y un código QR para seguir jugando en casa.
 - **Feria de minijuegos:** botón "Minijuegos" en la pantalla de inicio y puesto de feria en el bulevar, para jugar cualquier minijuego suelto sin empezar una historia. Entre ellos está **La casa eficiente**, que también se juega hablando con Pepe, el guía de Energimundo.
 - **Dos escenas grandes:** el Centro de Control, donde se maneja la red durante un día entero, y la subida por dentro de la torre de un aerogenerador. Se entra hablando con la Ing. Valeria y con Don Mateo, o desde la feria.
@@ -217,6 +217,7 @@ Diez juegos cortos en 3D, de uno o dos minutos, que se ganan entendiendo y no po
 - **La mano que enseña (`mano.js`):** en vez de leer una tarjeta, se ve el gesto sobre el juego. Se corre apenas se toca algo y vuelve solo si aparece un gesto nuevo o pasa un rato sin avanzar. Los tres pasos escritos siguen en «¿Cómo se juega?».
 - **Dificultad que se acomoda (`ritmo.js`):** parte del nivel elegido y se afloja o se ajusta de a poco según caídas, errores, ayudas y rayos. En grupo, cada número tiene la suya. No se avisa.
 - **El mundo recuerda (`obras.js`):** cada pista o juego ganado deja en su lugar del mapa un cartel con la foto de cómo quedó. En la historia larga, los cinco molinos de «Plantá el parque» aparecen en la loma, en el orden en que se plantaron. La vista aérea del final muestra esas fotos. Todo queda en esa computadora y se borra con la partida nueva.
+- **No depende solo del color:** revisado con una simulación de daltonismo. Las ráfagas del pronóstico de la grúa van rayadas; el reloj de 50 Hz tiene la zona buena más ancha, con dos marcas, y dice «falta» y «sobra»; la línea recargada muestra un «!»; en el techo, los lugares con más sol tienen el cuadrado más grande; en Uruguay 2050 cada energía tiene su trama; y las cosas por arreglar llevan un «!» en los dos mapas.
 
 Las ideas de partida vienen de juegos conocidos (acomodar turbinas, máquinas de agarrar, guiar agua, encastrar piezas, cocinas a las corridas, tender redes, buscar objetos escondidos, armar el camino antes de que llegue el tren, bloques que caen y simuladores de operadores de red); los nombres, dibujos, reglas y música son propios de Capi.
 
@@ -348,7 +349,22 @@ npm install
 npm run build
 ```
 
-El resultado queda en `fuente/web/`. Para publicar una versión nueva, copiá `index.html`, `kiosco.html` y `game.js` de esa carpeta a la raíz del repositorio.
+El resultado queda en `fuente/web/`. Para publicar una versión nueva, copiá lo que hay en esa carpeta a la raíz del repositorio y subilo con `bash fuente/tools/publicar.sh "qué cambió"`: lo prueba en GitHub y lo pasa a la página recién si todo dio bien.
+
+## Pruebas automáticas
+
+En cada cambio, GitHub corre solo las pruebas de `fuente/pruebas/` ([resultados](https://github.com/homerotexeira04-ship-it/capi-matriz-verde/actions)). Un robot abre el juego sin internet y lo juega:
+
+| Prueba | Qué revisa |
+|---|---|
+| `1-arranque` | abre la página común y la del museo, están todas las voces, nada pide internet, y el kiosco vuelve solo a la portada sin guardar la partida |
+| `2-juegos` | gana los diez juegos, las seis pistas y las maniobras |
+| `3-historias` | juega enteras la visita rápida, la historia corta (también en grupo) y los dos capítulos, y mide que duren lo que dice el botón |
+| `4-pantallas` | en cinco tamaños de pantalla, que ningún botón se salga ni pise a otro |
+| `5-funciones` | capítulos, partida guardada, turnos, ayuda que se ajusta, mano que enseña y carteles |
+| `publicado` | que la página salga de esta fuente |
+
+Si algo falla, GitHub avisa por correo y guarda una captura. Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright && npm run pruebas`. Los minutos son de un jugador simulado de ritmo medio, no de visitantes: los de verdad se ven en el panel SuperCapi. Lo que las pruebas no ven es si algo se ve feo o si una pantalla táctil responde bien; eso hay que mirarlo.
 
 ## Créditos
 

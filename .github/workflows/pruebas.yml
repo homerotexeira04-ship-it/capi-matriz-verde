@@ -1,0 +1,49 @@
+# Prueba el juego sola en cada cambio. Si algo falla, GitHub le avisa por correo a quien subió el cambio.
+# Los cambios van primero a la rama «prueba» y pasan a «main» (la página) recién cuando todo dio bien: ver fuente/tools/publicar.sh
+name: Pruebas del juego
+on:
+  push:
+    branches: [main, prueba]
+    paths-ignore: ['README.md']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  fuente:
+    name: La página sale de la fuente
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+        working-directory: fuente
+      - run: node build.mjs && node pruebas/publicado.mjs
+        working-directory: fuente
+  juego:
+    name: ${{ matrix.prueba }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        prueba: [1-arranque, 2-juegos, 3-historias, 4-pantallas, 5-funciones]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-package-lock --no-audit --no-fund --prefix /tmp/pw playwright@1.63.0 && mkdir -p fuente/node_modules && cp -r /tmp/pw/node_modules/* fuente/node_modules/
+        env: { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 1 }
+      - run: node fuente/pruebas/${{ matrix.prueba }}.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.prueba }}
+          path: fuente/pruebas/capturas
+          if-no-files-found: ignore
+          retention-days: 14

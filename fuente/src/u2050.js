@@ -142,6 +142,13 @@ export function simulate(S, ctx) {
   return { yr, rain: ctx.rain, ev: ctx.evKey, E, cost, total, usd: total / E.demand, renov, co2, fallaH: Math.round(fallaH * scale), peak, week, h2t: E.h2 * 1e6 / 55 / 1000 };   // ~55 kWh por kg de H₂
 }
 // lienzo nítido al ancho real de la pantalla
+// cada fuente tiene, además del color, su trama: así se distinguen en los gráficos aunque no se vean los colores
+const TRAMA = { hidro: '~', bio: '.', eol: '/', sol: '+', bat: '=', gas: '\\', ter: 'x', imp: '|', exp: '-', h2: 'o', vert: '', falla: 'X' }, tramas = {};
+function trama(k) {
+  if (tramas[k]) return tramas[k]; const c = document.createElement('canvas'); c.width = c.height = 12; const g = c.getContext('2d'), t = TRAMA[k], l = (...p) => { g.beginPath(); for (let i = 0; i < p.length; i += 4) { g.moveTo(p[i], p[i + 1]); g.lineTo(p[i + 2], p[i + 3]); } g.stroke(); }; g.fillStyle = SRC[k][1]; g.fillRect(0, 0, 12, 12); g.strokeStyle = g.fillStyle = 'rgba(15,33,64,.5)'; g.lineWidth = 1.6;
+  if (t === '/') l(-3, 3, 3, -3, 0, 12, 12, 0, 9, 15, 15, 9); if (t === '\\') l(-3, 9, 3, 15, 0, 0, 12, 12, 9, -3, 15, 3); if (t === '|') l(3, 0, 3, 12, 9, 0, 9, 12); if (t === '-') l(0, 6, 12, 6); if (t === '=') l(0, 3, 12, 3, 0, 9, 12, 9); if (t === '+') l(6, 3, 6, 9, 3, 6, 9, 6); if (t === 'x' || t === 'X') { if (t === 'X') g.lineWidth = 3; l(0, 0, 12, 12, 12, 0, 0, 12); } if (t === '~') { g.beginPath(); g.moveTo(0, 6); g.quadraticCurveTo(3, 1.5, 6, 6); g.quadraticCurveTo(9, 10.5, 12, 6); g.stroke(); } if (t === '.') for (const [x, y] of [[3, 3], [9, 9]]) { g.beginPath(); g.arc(x, y, 1.7, 0, 7); g.fill(); } if (t === 'o') { g.beginPath(); g.arc(6, 6, 3, 0, 7); g.stroke(); }
+  return tramas[k] = { c, css: `url(${c.toDataURL()})` };
+}
 function fit(cv, h) { const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth || 600; cv.width = Math.round(W * dpr); cv.height = Math.round(h * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, W, H: h }; }
 function smoothBump(h, a, b) { if (h <= a - 2 || h >= b + 2) return 0; if (h >= a && h <= b) return 1; return h < a ? (h - a + 2) / 2 : (b + 2 - h) / 2; }
 
@@ -258,7 +265,7 @@ export class U2050 {
       <section class="u2left">
         <div class="u2kpis">${last ? this.kpis(last) : '<div class="u2k"><small>Punto de partida (2024)</small><b>99 %</b><span>renovable</span></div><div class="u2k"><small>Demanda</small><b>12,3 TWh</b><span>por año</span></div><div class="u2k"><small>Pico</small><b>2.500 MW</b><span>en 2025</span></div>'}</div>
         <h4>Potencia instalada (MW)</h4>
-        <div class="u2caps">${capRows.map(([k, v]) => `<div class="u2cap"><span>${SRC[k][0]}</span><i style="width:${(v / maxCap * 100).toFixed(1)}%;background:${SRC[k][1]}"></i>${add[k] ? `<i class="u2add" style="width:${(add[k] / maxCap * 100).toFixed(1)}%;margin-left:${(v / maxCap * 100).toFixed(1)}%;background:${SRC[k][1]}"></i>` : ''}<em>${fmt(v)}${add[k] ? ' +' + fmt(add[k]) : ''}</em></div>`).join('')}</div>
+        <div class="u2caps">${capRows.map(([k, v]) => `<div class="u2cap"><span>${SRC[k][0]}</span><i style="width:${(v / maxCap * 100).toFixed(1)}%;background:${trama(k).css}"></i>${add[k] ? `<i class="u2add" style="width:${(add[k] / maxCap * 100).toFixed(1)}%;margin-left:${(v / maxCap * 100).toFixed(1)}%;background:${trama(k).css}"></i>` : ''}<em>${fmt(v)}${add[k] ? ' +' + fmt(add[k]) : ''}</em></div>`).join('')}</div>
         <p class="u2small">Interconexión con Brasil y Argentina: ${fmt(c.ic)} MW${S.extra ? ' · Centro de datos: +' + S.extra + ' MW de demanda' : ''}</p>
         ${S.hist.length ? '<h4>Tu camino</h4><canvas id="u2Hist" width="460" height="150"></canvas>' : ''}
       </section>
@@ -292,7 +299,7 @@ export class U2050 {
       <div class="u2row"><div class="u2tag">${rainTxt}</div>${ev ? `<div class="u2tag ev"><b>${ev.t}:</b> ${ev.d}</div>` : ''}</div>
       <h4>Una semana de invierno de ${r.yr}, hora por hora</h4>
       <canvas id="u2Week" width="900" height="250"></canvas>
-      <div class="u2legend">${['hidro', 'bio', 'eol', 'sol', 'bat', 'gas', 'ter', 'imp', 'falla', 'exp', 'h2', 'vert'].map(k => `<span><i style="background:${SRC[k][1]}"></i>${SRC[k][0]}</span>`).join('')}<span><i class="u2line"></i>Demanda</span></div>
+      <div class="u2legend">${['hidro', 'bio', 'eol', 'sol', 'bat', 'gas', 'ter', 'imp', 'falla', 'exp', 'h2', 'vert'].map(k => `<span><i style="background:${trama(k).css}"></i>${SRC[k][0]}</span>`).join('')}<span><i class="u2line"></i>Demanda</span></div>
       <p class="u2tip">${this.tip(r)}</p>
       <div class="u2btns"><button class="btn" id="u2Next" type="button">${last ? 'Ver el resultado final ▶' : 'Seguir a ' + PERIODS[S.p + 1] + ' ▶'}</button></div></div>`;
     this.weekChart($('u2Week'), r);
@@ -340,11 +347,11 @@ export class U2050 {
       const v = r.week.map((h, i) => (k === 'eol' || k === 'sol') ? used[i][k] : h[k]);
       for (let i = 0; i < n; i++) g.lineTo(X(i), Y(base[i] + v[i]));
       for (let i = n - 1; i >= 0; i--) g.lineTo(X(i), Y(base[i]));
-      g.closePath(); g.fillStyle = SRC[k][1]; g.fill(); for (let i = 0; i < n; i++) base[i] += v[i];
+      g.closePath(); g.fillStyle = g.createPattern(trama(k).c, 'repeat'); g.fill(); for (let i = 0; i < n; i++) base[i] += v[i];
     }
     // lo que sobra, por encima de la demanda
     for (const k of ['ch', 'h2', 'exp', 'vert']) {
-      const col = k === 'ch' ? SRC.bat[1] : SRC[k][1]; g.beginPath(); g.moveTo(X(0), Y(base[0]));
+      const col = g.createPattern(trama(k === 'ch' ? 'bat' : k).c, 'repeat'); g.beginPath(); g.moveTo(X(0), Y(base[0]));
       for (let i = 0; i < n; i++) g.lineTo(X(i), Y(base[i] + r.week[i][k]));
       for (let i = n - 1; i >= 0; i--) g.lineTo(X(i), Y(base[i]));
       g.closePath(); g.globalAlpha = 0.55; g.fillStyle = col; g.fill(); g.globalAlpha = 1; for (let i = 0; i < n; i++) base[i] += r.week[i][k];
@@ -356,7 +363,7 @@ export class U2050 {
     g.clearRect(0, 0, W, H); g.fillStyle = '#0f2140'; g.fillRect(0, 0, W, H); g.font = '700 16px Nunito,sans-serif';
     S.hist.forEach((r, i) => {
       const x0 = Math.max(34, (W - n * (bw + 14)) / 2), x = x0 + i * (bw + 14); let y = H - 20; const tot = r.E.demand + r.E.exp + r.E.vert + r.E.h2;
-      for (const k of ['hidro', 'bio', 'eol', 'sol', 'gas', 'ter', 'imp']) { const v = r.E[k] / 22 * (H - 34); g.fillStyle = SRC[k][1]; g.fillRect(x, y - v, bw, v); y -= v; }
+      for (const k of ['hidro', 'bio', 'eol', 'sol', 'gas', 'ter', 'imp']) { const v = r.E[k] / 22 * (H - 34); g.fillStyle = g.createPattern(trama(k).c, 'repeat'); g.fillRect(x, y - v, bw, v); y -= v; }
       g.fillStyle = '#fff7e6'; g.textAlign = 'center'; g.fillText(fmt(r.renov * 100) + '%', x + bw / 2, y - 4); g.fillStyle = '#a9bbd6'; g.fillText(String(r.yr), x + bw / 2, H - 6); g.textAlign = 'left';
       void tot;
     });

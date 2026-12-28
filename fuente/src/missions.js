@@ -17,6 +17,8 @@ export const SEQ = {
   bajante: ['bajante'],   // Desafío: la gran bajante del lago
   sgrande: ['sgrande']   // Desafío: Salto Grande, lo que el agua tapó
 };
+// La historia larga va en dos capítulos: cada uno se puede jugar en una visita, con su cierre
+export const CAPS = [{ t: 'Las cuatro energías', s: 'Viento, agua, sol y biomasa', a: 0, b: 4 }, { t: 'La red completa', s: 'Ahorro, sudestada, autos eléctricos y hora pico', a: 4, b: 8 }];
 const EXT = { arqueo: 'arqueo', dron: 'dron', sgrande: 'sgrande', bajante: 'bajante' };   // modos que llevan sus propios objetivos en un módulo aparte
 const LABEL = { rapida: ['VISITA RÁPIDA', ''], gira: ['GIRA POR EL URUGUAY', 'Cuatro sellos para el pasaporte'], arqueo: ['EXPEDICIÓN ARQUEOLÓGICA', 'Siete hallazgos y un misterio'], dron: ['DRON DE INSPECCIÓN', 'Seis fallas para encontrar desde el aire'], sgrande: ['SALTO GRANDE', 'Lo que el agua tapó'], bajante: ['LA GRAN BAJANTE', 'Cuando el lago se queda sin agua'] };
 const DEF = {
@@ -131,14 +133,18 @@ export class Missions {
   }
   get key() { return this.phase < this.seq.length ? this.seq[this.phase] : 'libre'; }
   get short() { return this.mode === 'corta'; }
+  get cap() { return this.mode === 'larga' && !this.school && this.phase < 8 ? CAPS[this.phase < 4 ? 0 : 1] : null; }
+  // el número de misión que se muestra: en la larga, el del capítulo
+  get nro() { return this.phase + 1 - (this.cap ? this.cap.a : 0); }
+  get deN() { return this.cap ? this.cap.b - this.cap.a : this.seq.length; }
   get title() { return DEF[this.key].title; }
   lines(arr) { return arr.filter(l => l.x !== 9 && (!l.x || (!this.short && !(l.x === 3 && this.swap)))); }
-  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
+  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, desde: s.desde === 4 ? 4 : 0, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
   forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe(); if (this.g.obras) this.g.obras.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
   giraStamp(k) { this.save(); }
-  save() { if (this.school || this.mode === 'rapida' || this.mode === 'gira' || EXT[this.mode]) return; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 3, phase: this.phase, mode: this.mode, level: this.level, swap: !!this.swap, logros: this.logros || {}, turnos: this.g.turnos ? this.g.turnos.data() : null }, this.g.extras ? this.g.extras.data() : {}))); } catch (e) { /* sin almacenamiento */ } }
+  save() { if (this.school || this.mode === 'rapida' || this.mode === 'gira' || EXT[this.mode]) return; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 3, phase: this.phase, mode: this.mode, level: this.level, swap: !!this.swap, logros: this.logros || {}, turnos: this.g.turnos ? this.g.turnos.data() : null, desde: this.desde || 0 }, this.g.extras ? this.g.extras.data() : {}))); } catch (e) { /* sin almacenamiento */ } }
   done(k, n = this.phase) { const i = this.seq.indexOf(k); return i >= 0 ? i < n : n >= this.seq.length; }
   reached(k) { if (this.mode === 'rapida' && k === 'viento') return this.active || this.free; const i = this.seq.indexOf(k); return i < 0 ? this.free : this.phase > i || (this.phase === i && this.active); }
 
@@ -156,7 +162,8 @@ export class Missions {
   }
   scenario(key, instant) {
     const G = this.g.grid, s = DEF[key].scn;
-    G.windTarget = s.wind; G.gustiness = s.gust; G.demandExtraTarget = s.extra; G.cloudTarget = s.cloud || 0; G.demandMul = key === 'sol' && !this.done('rio') ? 0.45 : 1;   // si el sol va antes que el río, es feriado y la ciudad consume menos G.energyRate = s.energy || 1 / 20;
+    G.windTarget = s.wind; G.gustiness = s.gust; G.demandExtraTarget = s.extra; G.cloudTarget = s.cloud || 0; G.demandMul = key === 'sol' && !this.done('rio') ? 0.45 : 1;   // si el sol va antes que el río, es feriado y la ciudad consume menos
+    G.energyRate = s.energy || 1 / 20;
     if (s.hour == null) { G.clockRate = s.rate; G.holdAt = null; return; }
     if (instant) { G.hour = s.hour; G.windBase = s.wind; G.demandExtra = s.extra; G.cloud = s.cloud || 0; G.clockRate = s.rate; G.holdAt = s.hold; }
     else { this.lapse = { to: s.hour, rate: s.rate, hold: s.hold }; G.clockRate = 7; G.holdAt = s.hour; }
@@ -174,7 +181,7 @@ export class Missions {
   begin() {
     const g = this.g;
     g.ui.dialog(this.lines(INTRO[this.key]), () => {
-      this.active = true; { const lb = LABEL[this.mode]; g.ui.toast(lb ? lb[0] : 'MISIÓN ' + (this.phase + 1), lb && lb[1] ? lb[1] : this.title, 3); }
+      this.active = true; { const lb = LABEL[this.mode]; g.ui.toast(lb ? lb[0] : (this.cap ? `CAPÍTULO ${CAPS.indexOf(this.cap) + 1} · ` : '') + 'MISIÓN ' + this.nro, lb && lb[1] ? lb[1] : this.title, 3); }
       if (this.key === 'tormenta') { const G = g.grid; G.windP.t[0].fault = true; G.windP.txFault = true; G.hydro.gates[2].reg = false; g.audio.thunder(); this.fossilT = 0; g.extras.choose('Sudestada', 'Valeria: “No llegamos a todo a la vez. ¿Qué atendemos primero?”', [['El parque eólico', 'Recuperar potencia cuanto antes'], ['La compuerta de la represa', 'Cuidar el agua del embalse']], i => { this.flags.first = i ? 'dam' : 'wind'; }); }
       if (this.key === 'sol' && !this.done('rio')) g.ui.note('Hoy es feriado: la ciudad consume menos y sobra sol para estrenar las baterías.', 6);
     });
@@ -506,6 +513,14 @@ export class Missions {
   }
   // cuántos rayos sacó en cada juego de la historia: se muestran en la vista aérea del final
   logra(k, n) { if (this.mode !== 'corta' && this.mode !== 'larga') return; const L = this.logros || (this.logros = {}); L[k] = Math.max(L[k] || 0, n); }
+  // Cierre del capítulo 1: la vista aérea de lo hecho, un certificado y la pregunta de si se sigue. La partida ya queda guardada
+  // en el capítulo 2, por si la visita termina acá.
+  cierraCap() {
+    const g = this.g, run = g.runId; this.flags = {}; this.phase = CAPS[1].a; this.step = 0; this.preset(this.phase); this.save(); g.stats.llego('cap1'); g.startCine(); g.audio.fanfare(); g.capi.celebrate(3);
+    const sigue = () => { g.cineWide = false; g.endCine(); this.pending = 0; g.stats.run = { mode: 'cap2', s: 0 }; this.scenario(this.key, false); g.ui.toast('CAPÍTULO 2', CAPS[1].t, 3.5); this.begin(); };
+    g.volar(() => { if (g.runId !== run) return; g.cineWide = true; g.capi.celebrate(4); g.extras.showDiploma(() => g.extras.choose('¡Capítulo 1 completo!', g.kioskCfg ? 'El capítulo 2 se puede empezar ahora u otro día, desde la portada.' : 'Tu partida quedó guardada: podés seguir ahora u otro día, con «Continuar».', [['Seguir con el capítulo 2', `${CAPS[1].t}: ${CAPS[1].s.toLowerCase()}`], ['Volver al inicio', '']], i => { if (g.runId !== run) return; if (!i) return sigue(); g.cineWide = false; g.endCine(); g.toTitle(); }),
+      { kicker: 'CAPÍTULO 1', title: 'Las cuatro energías', desc: 'por poner en marcha el viento, el agua, el sol y la biomasa de Salto junto a Capi.', story: 'Historia larga · capítulo 1 de 2 · 4 misiones', extra: 'El capítulo 2 te espera: La red completa', cap: true }); });
+  }
   // Ceremonia: Capi en primer plano sobre el escenario de la plaza, discurso y créditos
   runCeremony() {
     const g = this.g; g.actors.celebrate = 4; this.fw = 600; this.fwNorth = true;
@@ -545,7 +560,7 @@ export class Missions {
     }
     if (g.tut && g.tut.on) { U.mission('Primeros pasos', `Tutorial · antes de la misión 1`, g.tut.items()); return; }
     const SC = this.school && g.escuela ? g.escuela.info(this.school) : null;
-    U.mission(SC ? `Modo escuela · ${SC.name}` : this.mode === 'rapida' ? `Visita rápida · ${this.title}` : this.mode === 'gira' ? 'Gira por el Uruguay' : this.mode === 'arqueo' ? 'Expedición arqueológica' : this.mode === 'dron' ? 'Dron de inspección' : this.mode === 'sgrande' ? 'Salto Grande: lo que el agua tapó' : this.mode === 'bajante' ? 'La gran bajante' : `Misión ${this.phase + 1} de ${this.seq.length} · ${this.title}${g.turnos.etiqueta()}`, this.active ? 'Objetivos' : this.schoolDone ? '¡Misión completa!' : 'Recibiendo instrucciones…', st.map((s, i) => ({ text: s.text, state: i < cur || (s.done && (this.mode === 'dron' || this.mode === 'sgrande')) ? 'done' : i === cur ? 'now' : 'next' })));   // en la inspección con dron las fallas se pueden encontrar en cualquier orden
+    U.mission(SC ? `Modo escuela · ${SC.name}` : this.mode === 'rapida' ? `Visita rápida · ${this.title}` : this.mode === 'gira' ? 'Gira por el Uruguay' : this.mode === 'arqueo' ? 'Expedición arqueológica' : this.mode === 'dron' ? 'Dron de inspección' : this.mode === 'sgrande' ? 'Salto Grande: lo que el agua tapó' : this.mode === 'bajante' ? 'La gran bajante' : `Misión ${this.nro} de ${this.deN} · ${this.title}${g.turnos.etiqueta()}`, this.active ? (this.cap ? `Capítulo ${CAPS.indexOf(this.cap) + 1} · Objetivos` : 'Objetivos') : this.schoolDone ? '¡Misión completa!' : 'Recibiendo instrucciones…', st.map((s, i) => ({ text: s.text, state: i < cur || (s.done && (this.mode === 'dron' || this.mode === 'sgrande')) ? 'done' : i === cur ? 'now' : 'next' })));   // en la inspección con dron las fallas se pueden encontrar en cualquier orden
     if (!this.active) return;
     if (G.out.pct < 97) this.flags.low = true;
     if (!this.flags.full && this.flags.low && G.out.pct >= 99.9 && !this.lapse) { this.flags.full = true; g.celebrate100(); }
@@ -599,6 +614,7 @@ export class Missions {
         if (this.mode === 'gira') { return U.dialog(this.lines(OUTRO.gira), () => { this.pending = 0; this.quietFree = true; this.start('gira', 1, false); g.viajes.openPasaporte(); }); }
         const next = () => { this.pending = 0; this.flags = {}; this.phase++; this.save(); this.step = 0; this.preset(this.phase); this.scenario(this.key, false); this.begin(); };
         const go = done !== 'viento' ? next : () => g.extras.choose('¿Por dónde seguimos?', 'Valeria: “Tenemos dos frentes abiertos. Elegí vos el orden: igual vamos a ir a los dos.”', [['A la Central Hidroeléctrica', 'El río: energía de base, firme y regulable'], ['Al Parque Solar', 'El sol del mediodía, guardado en baterías']], i => { this.swap = i === 1; this.seq = SEQ[this.mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } next(); });
+        if (done === 'urbano' && this.cap) { const o = this.lines(OUTRO[done]); return U.dialog(o, () => g.preguntas.ask(done, () => this.cierraCap())); }   // termina el capítulo 1
         const ask = () => this.short ? go() : g.preguntas.ask(done, go);   // una pregunta bisagra antes de seguir; en la corta van todas al final
         const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); if (out.length) U.dialog(out, ask); else ask();
       }, 3000);

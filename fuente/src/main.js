@@ -32,7 +32,7 @@ import { ManiobraSola, TIENE3D } from './maniobras.js';
 import { JUEGOS, esJuego, crearJuego } from './juegos.js';
 import { Podio } from './copa.js';
 import { Minigames } from './minigames.js';
-import { Missions, SEQ } from './missions.js';
+import { Missions, SEQ, CAPS } from './missions.js';
 import { NavGrid } from './nav.js';
 import { Extras } from './extras.js';
 import { Vida, buildSalto, CLEAR } from './vida.js';
@@ -80,6 +80,7 @@ import { Loader, nextFrame } from './carga.js';
 const $ = id => document.getElementById(id);
 const FOV = 40;
 
+const MINCAP = [23, 28];   // minutos medidos de cada capítulo de la historia larga
 // Tomas de la demostración: x, z, distancia, giro, cámara baja (0-1), hora, duración y recorrido de Capi
 const SHOTS = [
   { x: -44, z: 40, d: 50, yaw: -0.55, low: 0.12, h: 19.4, t: 10, capi: [-36.4, 47, -47, 37.6] },
@@ -190,9 +191,9 @@ class Game {
     matricesLivianas(this.scene); this.bind(); this.resize(); this.calidad = new Calidad(this); this.ahorro = new Ahorro(this);
     if (this.kioskCfg) this.audio.start();   // el lanzador del kiosco permite sonido sin tocar nada
     this.missions.preset(0); this.grid.step(0); this.grid.fossil = this.grid.out.demand - this.grid.out.ren; this.grid.step(0);
-    const level = (mode, grupo = 0) => this.extras.choose('¿Cómo querés jugar?', 'Podés cambiar de idea la próxima vez.', [['Explorador', 'Más tranquilo: los minijuegos van más despacio y hay más margen'], ['Ingeniero', 'El desafío completo']].concat(grupo ? [] : [['Somos un grupo', 'Juegan por turnos: un cartel avisa a quién le toca']]), i => i === 2 ? cuantos(mode) : this.play(mode, 0, null, i ? 'ingeniero' : 'explorador', { grupo }));
-    const cuantos = mode => this.extras.choose('¿Cuántos son?', 'Cada persona va a tener un número. Si son más de seis, armen equipos.', ['Al final, juega uno solo', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis'].map(t => [t, '']), i => level(mode, i ? i + 1 : 0));   // el número de la tecla es la cantidad
-    $('bShort').onclick = () => level('corta'); $('bLong').onclick = () => level('larga');
+    const level = (mode, grupo = 0, fase = 0) => this.extras.choose('¿Cómo querés jugar?', 'Podés cambiar de idea la próxima vez.', [['Explorador', 'Más tranquilo: los minijuegos van más despacio y hay más margen'], ['Ingeniero', 'El desafío completo']].concat(grupo ? [] : [['Somos un grupo', 'Juegan por turnos: un cartel avisa a quién le toca']]), i => i === 2 ? cuantos(mode, fase) : this.play(mode, fase, null, i ? 'ingeniero' : 'explorador', { grupo, tutorial: fase > 0 }));
+    const cuantos = (mode, fase) => this.extras.choose('¿Cuántos son?', 'Cada persona va a tener un número. Si son más de seis, armen equipos.', ['Al final, juega uno solo', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis'].map(t => [t, '']), i => level(mode, i ? i + 1 : 0, fase));   // el número de la tecla es la cantidad
+    $('bShort').onclick = () => level('corta'); $('bLong').onclick = () => this.extras.choose('Historia larga', 'Son dos capítulos. Se pueden jugar seguidos o en dos visitas.', CAPS.map((c, i) => [`Capítulo ${i + 1}: ${c.t}`, `${c.s} · unos ${MINCAP[i]} minutos`]), i => level('larga', 0, CAPS[i].a));
     $('bCont').onclick = () => { if (this.saved) this.play(this.saved.mode, this.saved.phase, this.saved); };
     $('bSchool').onclick = () => this.escuela.open();
     $('bQuick').onclick = () => this.play('rapida', 0, null, 'explorador');
@@ -276,7 +277,7 @@ class Game {
     const sv = this.saved = this.missions.load(), c = $('bCont');
     $('bShort').disabled = false; $('bLong').disabled = false; $('bSchool').disabled = false; $('bQuick').disabled = false; $('bGira').disabled = false; $('bArq').disabled = false; $('bDes').disabled = false;
     c.classList.toggle('hidden', !sv || (sv.phase === 0));
-    if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : `misión ${sv.phase + 1} de ${n}`) + '</small>'; }
+    if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : sv.mode === 'larga' ? `capítulo ${sv.phase < 4 ? 1 : 2} · misión ${sv.phase % 4 + 1}` : `misión ${sv.phase + 1} de ${n}`) + '</small>'; }
     $('load').textContent = 'Teclado y mouse · también funciona con pantalla táctil';
   }
   play(mode, phase, saved, level, opt = {}) {
@@ -292,6 +293,8 @@ class Game {
     this.missions.school = opt.school || null; this.escuela.cur = opt.school || null; ['escuela', 'eWin'].forEach(id => $(id).classList.add('hidden')); this.escuela.winOpen = false; if (this.extras.open === 'escuela' || this.extras.open === 'eWin') this.extras.open = null;
     const tut = !opt.school && !['rapida', 'gira', 'arqueo', 'dron', 'sgrande', 'bajante'].includes(mode) && (!!opt.tutorial || (!saved && phase === 0 && !opt.guide));
     if (!opt.guide) this.stats.startGame(opt.school ? 'escuela' : mode, this.missions.level, !saved); else this.stats.run = null;
+    if (!opt.guide && !opt.school && mode === 'larga') this.stats.run = !saved && !phase ? { mode: 'cap1', s: 0 } : phase === CAPS[1].a ? { mode: 'cap2', s: 0 } : null;   // cuánto tarda cada capítulo
+    this.missions.desde = saved ? saved.desde || 0 : !opt.guide && !opt.school && mode === 'larga' ? phase : 0;
     { const t = saved && saved.turnos; this.turnos.set(t ? t[0] : opt.grupo || 0, t ? t[1] : 0); this.ritmo.reset(this.missions.level); this.obras.reset(!!saved); }
     this.missions.start(mode, phase, true, tut);
     if (tut) this.tut.start();

@@ -422,7 +422,7 @@ export class UI {
     $('bBat').style.width = (G.bat.connected ? G.bat.soc * 100 : 0) + '%';
     $('vBat').textContent = G.bat.connected ? Math.round(G.bat.soc * 100) + '%' + (o.bat > 0.5 ? ' ▼' : o.bat < -0.5 ? ' ▲' : '') : 'sin red';
     $('vClock').textContent = fmtHour(G.hour);
-    const hz = $('vHz'); hz.textContent = G.freq.toFixed(1).replace('.', ',') + ' Hz'; hz.classList.toggle('low', G.freq < 49.85);
+    const hz = $('vHz'); hz.textContent = G.freq.toFixed(1).replace('.', ',') + ' Hz' + (G.freq < 49.85 ? ' ▼' : ''); hz.classList.toggle('low', G.freq < 49.85);
     this.etapas(); this.drawGauge(o.pct); this.drawPhase(G.hour); drawFace(this.fc, 'capi', this.t, st.capiTalk, st.colors);
     if (!this.ffc) { const fc = document.getElementById('fadeFace'); this.ffc = fc ? fc.getContext('2d') : null; this.fadeEl = document.getElementById('fade'); }
     if (this.ffc && this.fadeEl.classList.contains('on')) drawFace(this.ffc, 'capi', this.t, false, st.colors);   // la cara de Capi en el iris de las transiciones
@@ -470,16 +470,17 @@ export class UI {
     g.imageSmoothingEnabled = false; g.drawImage(this.map, B.minX, B.minZ, W, B.maxZ - B.minZ);
     g.restore();
     const P = (x, z) => { const dx = x - st.capi.x, dz = z - st.capi.z, cs = Math.cos(yaw), sn = Math.sin(yaw); return [(dx * cs - dz * sn) * k, (dx * sn + dz * cs) * k]; };
-    const mark = (x, z, col, r, ring) => {
+    const mark = (x, z, col, r, ring, sig) => {
       let [px, py] = P(x, z); const d = Math.hypot(px, py), lim = c - 16; const out = d > lim; if (out) { px *= lim / d; py *= lim / d; }
       g.beginPath(); g.arc(c + px, c + py, r, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 3; g.strokeStyle = '#0f2140'; g.stroke();
+      if (sig) { g.fillStyle = '#fff'; g.font = '900 13px Nunito,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sig, c + px, c + py + 1); }
       if (ring) { g.beginPath(); g.arc(c + px, c + py, r + 6 + (this.t * 14 % 12), 0, 7); g.strokeStyle = col; g.globalAlpha = 1 - (this.t * 14 % 12) / 12; g.stroke(); g.globalAlpha = 1; }
     };
     for (const z of ZONES) if (!z.area) mark(z.x, z.z, z.color, 8, false);
     // paradas de ómnibus (si la flota ya anda) y chispas cercanas todavía sin juntar
     if (st.buses) for (const s of POS.stops) { const [px, py] = P(s[0], s[1]); if (Math.hypot(px, py) < c - 12) { g.fillStyle = '#35b3e8'; g.strokeStyle = '#0f2140'; g.lineWidth = 2; g.fillRect(c + px - 6, c + py - 6, 12, 12); g.strokeRect(c + px - 6, c + py - 6, 12, 12); } }
     for (const s of st.sparks || []) { if (Math.hypot(s.x - st.capi.x, s.z - st.capi.z) > 42) continue; const [px, py] = P(s.x, s.z); g.save(); g.translate(c + px, c + py); g.rotate(Math.PI / 4 + this.t * 2); g.fillStyle = '#ffe066'; g.strokeStyle = '#0f2140'; g.lineWidth = 2; g.fillRect(-6, -6, 12, 12); g.strokeRect(-6, -6, 12, 12); g.restore(); }
-    for (const it of st.inter) { if (it.state === 'need' && !it.target) mark(it.x, it.z, '#ff4d4d', 6, false); }
+    for (const it of st.inter) { if (it.state === 'need' && !it.target) mark(it.x, it.z, '#ff4d4d', 8, false, '!'); }
     for (const it of st.inter) if (it.target) mark(it.x, it.z, '#ffd23f', 9, true);
     const fm = this.g.fiestas && this.g.fiestas.mark(); if (fm) mark(fm.x, fm.z, '#e6007e', 8, true);   // las llamadas, en el minimapa
     // Capi y norte

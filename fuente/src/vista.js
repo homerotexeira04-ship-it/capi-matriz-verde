@@ -22,9 +22,10 @@ const PASOS = {
 const nombre = k => k.startsWith('juego:') ? JUEGOS[k.slice(6)].nombre : PISTAS[k.slice(6)].nombre;
 export class Vista {
   constructor(g, done) {
-    this.g = g; this.done = done; const M = g.missions, G = g.grid; this.P = M.seq.filter(k => PASOS[k]).map(k => ({ k, ...PASOS[k] })); this.i = -1; this.t = 0; this.L = []; this.pos = new THREE.Vector3(POS.stage[0], 6, POS.stage[1]); this.D = 30; this.yaw = 0.2; this.pit = 0.42; this.k = 0;
+    this.g = g; this.done = done; const M = g.missions, G = g.grid; const cap1 = M.mode === 'larga' && M.phase === 4, L0 = cap1 ? M.seq.slice(0, 4) : M.seq.slice(M.desde || 0); this.P = L0.filter(k => PASOS[k]).map(k => ({ k, ...PASOS[k] }));   /* al cerrar el capítulo 1, solo lo de ese capítulo */ this.i = -1; this.t = 0; this.L = []; this.pos = new THREE.Vector3(POS.stage[0], 6, POS.stage[1]); this.D = 30; this.yaw = 0.2; this.pit = 0.42; this.k = 0;
     this.ant = { hour: G.hour, rate: G.clockRate, hold: G.holdAt, fw: M.fw, n: M.fwNorth }; G.hour = 21.6; G.clockRate = 0; G.holdAt = null; M.fw = 0; g.capi.dancing = false;
     for (let i = 0; i < 16; i++) lampU.uV.value[i].set(0, 0, -20); lampU.uVM.value = 1; g.cam.inspect = null;
+    if (!cap1) for (const k of M.seq.slice(0, M.desde || 0)) for (const [x, z, R] of (PASOS[k] || { luces: [] }).luces) this.L.push({ x, z, R, r: R, e: -1 });   // lo que otro día (u otra persona) ya prendió
     const e = $('vista'); e.classList.remove('hidden'); $('viDots').innerHTML = this.P.map(() => '<i></i>').join(''); $('viT').textContent = 'La ciudad está a oscuras…'; $('viS').textContent = 'Mirá todo lo que arreglaste'; $('viR').textContent = ''; $('viFoto').classList.add('hidden'); this.golpe = ev => { if (ev.type === 'keydown' && !['Space', 'Enter', 'KeyE', 'Escape'].includes(ev.code)) return; ev.preventDefault(); ev.stopPropagation(); if (this.t > 0.7) this.sigue(ev.code === 'Escape'); }; e.addEventListener('pointerdown', this.golpe); window.addEventListener('keydown', this.golpe, true);
   }
   // el próximo arreglo: la cámara viaja, la energía corre por la línea y la luz se abre como una onda

@@ -94,7 +94,7 @@ export class Preguntas {
   }
   // Repaso al final de la historia: dos misiones de antes, al azar
   review(cb) {
-    const g = this.g, done = (g.missions.seq || []).filter(k => PREG[k] && k !== 'pico'), pool = done.sort(() => Math.random() - 0.5).slice(0, 2);
+    const g = this.g, done = (g.missions.seq || []).slice(g.missions.desde || 0).filter(k => PREG[k] && k !== 'pico'), pool = done.sort(() => Math.random() - 0.5).slice(0, 2);
     if (!pool.length || g.missions.quizOff) { cb(); return; }
     g.ui.dialog([L('valeria', 'Antes de la fiesta, un repaso de dos preguntas de lo que hiciste hoy. ¿Te acordás?')], () => {
       this.ask(pool[0], () => (pool[1] ? this.ask(pool[1], () => this.summary(cb), 'Repaso · 2 de 2') : this.summary(cb)), pool[1] ? 'Repaso · 1 de 2' : 'Repaso');

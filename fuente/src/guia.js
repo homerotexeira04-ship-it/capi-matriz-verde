@@ -56,7 +56,7 @@ export class Stats {
     this.d.sessions++; this.d.sessionSec += s; this.d.buckets[s < 120 ? 0 : s < 300 ? 1 : s < 600 ? 2 : s < 1200 ? 3 : 4]++; this.dirty = true;
   }
   mission(key) { this.inc(this.d.missions, key); if (key === 'rapida') this.llego('rapida'); }
-  finished(mode) { this.inc(this.d.done, mode); this.llego(mode); }
+  finished(mode) { this.inc(this.d.done, mode); this.llego(mode === 'larga' ? 'cap2' : mode); }
   play(dt) { this.d.playSec += dt; if (this.run) this.run.s += dt; this.dirty = true; }
   // cuánto tarda de verdad cada historia: solo cuentan las empezadas de cero y terminadas, sin las pausas; quedan las últimas 200
   llego(mode) { const R = this.run; if (!R || R.mode !== mode) return; this.run = null; const D = this.d.dur = this.d.dur || {}, l = D[mode] = D[mode] || []; l.push(Math.round(R.s)); if (l.length > 200) l.shift(); this.dirty = true; }
@@ -82,7 +82,7 @@ export class Stats {
     L.push(`Historias terminadas: corta ${d.done.corta}, larga ${d.done.larga}`);
     L.push(`Visitas al juego: ${d.sessions} · Duración media: ${mmss(avg)} · Tiempo total jugado: ${mmss(d.playSec)}`);
     L.push('Duración de las visitas: ' + BUCKETS.map((b, i) => `${b}: ${d.buckets[i]}`).join(' · '));
-    for (const [k, t] of [['rapida', 'Visita rápida'], ['corta', 'Historia corta'], ['larga', 'Historia larga']]) { const q = this.tarda(k); if (q) L.push(`${t}, de principio a fin: lo más común ${mmss(q.med)} (casi todos entre ${mmss(q.a)} y ${mmss(q.b)}) · ${q.n} ${q.n === 1 ? 'partida' : 'partidas'}`); }
+    for (const [k, t] of [['rapida', 'Visita rápida'], ['corta', 'Historia corta'], ['cap1', 'Historia larga, capítulo 1'], ['cap2', 'Historia larga, capítulo 2']]) { const q = this.tarda(k); if (q) L.push(`${t}, de principio a fin: lo más común ${mmss(q.med)} (casi todos entre ${mmss(q.a)} y ${mmss(q.b)}) · ${q.n} ${q.n === 1 ? 'partida' : 'partidas'}`); }
     L.push(`Tutorial: empezado ${d.tut.start}, completo ${d.tut.done}, salteado ${d.tut.skip}`);
     L.push(`Chispas de saber encontradas: ${d.sparks} · Favores cumplidos: ${d.favors} · Juegos en la feria: ${d.feria}`);
     L.push('', 'Misiones completadas:'); for (const k in MIS) L.push(`  ${MIS[k]}: ${d.missions[k] || 0}`);
@@ -225,7 +225,7 @@ export class Guide {
       ['Duración media de la visita', mmss(avg), `${d.sessions} visitas`], ['Tiempo total jugado', mmss(d.playSec), `${d.cont} partidas continuadas`],
       ['Tutorial', `${d.tut.done} de ${d.tut.start}`, `completos · ${d.tut.skip} salteados`], ['Nivel elegido', `${d.level.explorador} / ${d.level.ingeniero}`, 'Explorador / Ingeniero'],
       ['Chispas encontradas', d.sparks, `${d.favors} favores cumplidos`], ['Feria de minijuegos', d.feria, 'juegos sueltos'],
-      ...[['corta', 'Lo que tarda la corta'], ['larga', 'Lo que tarda la larga']].map(([k, t]) => { const q = g.stats.tarda(k); return [t, q ? mmss(q.med) : 'sin datos', q ? `de ${Math.round(q.a / 60)} a ${Math.round(q.b / 60)} min · ${q.n} terminadas` : 'se mide al terminarla']; })];
+      ...[['rapida', 'Lo que tarda la rápida'], ['corta', 'Lo que tarda la corta'], ['cap1', 'Lo que tarda el capítulo 1'], ['cap2', 'Lo que tarda el capítulo 2']].map(([k, t]) => { const q = g.stats.tarda(k); return [t, q ? mmss(q.med) : 'sin datos', q ? `de ${Math.round(q.a / 60)} a ${Math.round(q.b / 60)} min · ${q.n} terminadas` : 'se mide al terminarla']; })];
     $('gTiles').innerHTML = tiles.map(([a, b, c]) => `<div class="gTile"><em>${a}</em><b>${b}</b><span>${c}</span></div>`).join('');
     // partidas por día (últimos 14 días)
     const cv = $('gDays'), x = cv.getContext('2d'), W = cv.width, H = cv.height, days = [];

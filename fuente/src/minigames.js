@@ -128,7 +128,7 @@ const rot = m => ((m << 1) & 15) | (m >> 3);
 class Route {
   constructor(m, o) {
     this.m = m; this.title = o.title || 'Enrutamiento de subestación'; this.from = o.from || 'FUENTE'; this.to = o.to || 'CARGA';
-    this.hint = 'Hacé clic en un tramo para girarlo (o flechas + Espacio). Conectá ' + this.from + ' con ' + this.to + ' sin energizar las celdas rojas de sobrecarga.';
+    this.hint = 'Hacé clic en un tramo para girarlo (o flechas + Espacio). Conectá ' + this.from + ' con ' + this.to + ' sin energizar las celdas con «!»: son de sobrecarga.';
     this.C = 6; this.R = 4; this.cur = { x: 0, y: 0 }; this.t = 0; this.over = 0;
     for (let tries = 0; tries < 800; tries++) if (this.gen()) break;
   }

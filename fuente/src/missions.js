@@ -10,7 +10,7 @@ const N = ' ';
 export const SEQ = {
   corta: ['viento', 'rio', 'sol', 'urbano', 'pico'],
   larga: ['viento', 'rio', 'sol', 'urbano', 'ahorro', 'tormenta', 'transicion', 'pico'],
-  rapida: ['rapida'],   // visita rápida del kiosco: unos 3 minutos
+  rapida: ['rapida'],   // visita rápida del kiosco: unos 2 minutos
   gira: ['gira'],   // Gira por el Uruguay: cuatro viajes en tren desde la estación de Salto
   arqueo: ['arqueo'],   // Expedición arqueológica: excavaciones, una piedra grabada y la luz mala
   dron: ['dron'],   // Desafío: inspección con dron y carrera
@@ -164,7 +164,7 @@ export class Missions {
   start(mode, phase, instant = true, hold = false) {
     if (!hold && this.g.tut) this.g.tut.stop();
     const g = this.g; if (g.ui.dlg) { g.ui.dlg = null; document.getElementById('dialog').classList.add('hidden'); }
-    this.schoolDone = false; this.mode = mode; this.seq = SEQ[mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } this.ev = null; this.evT = null; this.fossilT = 0; this.phase = phase; this.step = 0; this.active = false; this.flags = {}; this.pending = 0; this.m5 = null; this.ceremony = false; this.free = phase >= this.seq.length;
+    this.schoolDone = false; this.mode = mode; this.seq = SEQ[mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } this.ev = null; this.evT = null; this.fossilT = 0; this.phase = phase; this.step = 0; this.busT = 0; this.active = false; this.flags = {}; this.pending = 0; this.m5 = null; this.ceremony = false; this.free = phase >= this.seq.length;
     this.preset(phase); this.scenario(this.key, instant); g.grid.step(0); g.grid.fossil = Math.max(0, g.grid.out.demand - g.grid.out.ren); g.grid.step(0);
     g.actors.gather(false);
     if (this.free) { if (!this.quietFree) g.ui.toast('MODO LIBRE', 'Sandbox climático desbloqueado: abrí el panel de red con Tab', 4); this.quietFree = false; return; }
@@ -224,7 +224,7 @@ export class Missions {
           { text: 'Encender la caldera con su secuencia de arranque', targets: ['bio:boiler'], done: G.bio.on },
           { text: 'Enrutar la potencia hacia la Terminal del Bulevar', targets: ['bio:sub'], done: G.bio.routed }];
         if (!S) st.push({ text: 'Cargar la flota al compás en los cargadores de la Terminal', targets: ['term'], done: this.flag('charged') });
-        st.push({ text: 'Ver salir los ómnibus eléctricos: hablá con Lucía', targets: ['npc:lucia'], done: this.flag('busesSeen') });
+        st.push({ text: 'Ver salir los ómnibus eléctricos: hablá con Lucía', targets: this.busT > 0 ? [] : ['npc:lucia'], done: this.flag('busesSeen') });
         return st;
       }
       case 'ahorro': {
@@ -419,10 +419,10 @@ export class Missions {
       return g.social.menu('mateo', this.done('urbano') ? 'Los montes de eucalipto dan madera y los restos van a la caldera. Acá no se tira nada.' : 'Cuando el viento afloja, el río cubre. Y cuando sopla fuerte, se guarda agua. Así de simple es el trato.');
     }
     if (who === 'lucia') {
-      if (K === 'urbano' && this.active && G.bio.routed && (this.short || f.charged) && !f.busesSeen) return U.dialog(this.lines([
+      if (K === 'urbano' && this.active && G.bio.routed && (this.short || f.charged) && !f.busesSeen && !(this.busT > 0)) return U.dialog(this.lines([
         L('lucia', '¡Llegó la potencia a los cargadores! Cada ómnibus eléctrico que sale es gasoil que no se quema en la ciudad.', 1),
         L('lucia', 'Carga rápida al atardecer y a recorrer la ciudad. ¡Mirá cómo salen!')]), () => { G.buses = true; this.busT = 6; g.inspect('terminal'); g.audio.power(); });
-      if (K === 'urbano' && this.active && G.bio.routed && !f.charged) return U.dialog([L('lucia', 'Ya hay potencia. Ahora dale ritmo a los cargadores: es la consola del costado de la terminal, acá al lado.')]);
+      if (K === 'urbano' && this.active && G.bio.routed && !this.short && !f.charged) return U.dialog([L('lucia', 'Ya hay potencia. Ahora dale ritmo a los cargadores: es la consola del costado de la terminal, acá al lado.')]);
       return g.social.menu('lucia', G.buses ? 'La flota anda sola con energía de acá nomás. Y en silencio: los vecinos, chochos.' : 'Sin potencia en los cargadores no puedo sacar la flota. Avisame cuando la biomasa esté en línea.');
     }
     if (K === 'pico' && this.active && !this.m5 && !this.ceremony) return U.dialog(this.lines([

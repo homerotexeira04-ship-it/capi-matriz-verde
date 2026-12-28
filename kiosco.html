@@ -1029,9 +1029,9 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   <p>Llevá la red del Uruguay al 100&nbsp;% renovable antes de la hora pico.</p>
   <div class="tBtns">
     <button class="btn hidden" id="bCont" type="button">Continuar</button>
-    <button class="btn quick" id="bQuick" type="button" disabled>Visita rápida<small>3 minutos</small></button>
-    <button class="btn" id="bShort" type="button" disabled>Historia corta<small>10 minutos</small></button>
-    <button class="btn" id="bLong" type="button" disabled>Historia larga<small>25 minutos</small></button>
+    <button class="btn quick" id="bQuick" type="button" disabled>Visita rápida<small>2 minutos</small></button>
+    <button class="btn" id="bShort" type="button" disabled>Historia corta<small>unos 25 minutos</small></button>
+    <button class="btn" id="bLong" type="button" disabled>Historia larga<small>unos 50 minutos</small></button>
   </div>
   <div class="tMas">
     <button class="btn gira" id="bGira" type="button" title="4 viajes en tren, con sellos en el pasaporte" disabled>Gira por el Uruguay</button>
@@ -1060,7 +1060,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2534981, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2536106, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

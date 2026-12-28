@@ -283,7 +283,7 @@ class Game {
     this.capi.teleport(POS.startCapi[0], POS.startCapi[1]); this.capi.heading = Math.PI;
     this.missions.school = opt.school || null; this.escuela.cur = opt.school || null; ['escuela', 'eWin'].forEach(id => $(id).classList.add('hidden')); this.escuela.winOpen = false; if (this.extras.open === 'escuela' || this.extras.open === 'eWin') this.extras.open = null;
     const tut = !opt.school && !['rapida', 'gira', 'arqueo', 'dron', 'sgrande', 'bajante'].includes(mode) && (!!opt.tutorial || (!saved && phase === 0 && !opt.guide));
-    if (!opt.guide) this.stats.startGame(opt.school ? 'escuela' : mode, this.missions.level, !saved);
+    if (!opt.guide) this.stats.startGame(opt.school ? 'escuela' : mode, this.missions.level, !saved); else this.stats.run = null;
     this.missions.start(mode, phase, true, tut);
     if (tut) this.tut.start();
     if (mode === 'gira') {   // la Gira arranca en el andén de la estación, frente a la jefa

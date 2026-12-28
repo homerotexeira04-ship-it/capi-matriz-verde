@@ -177,7 +177,15 @@ export class Extras {
     if (play && M.active && !M.free && !g.locked && !this.fading && !this.open && !g.mg.active && !g.ui.dlg && !g.cine && !(g.tut && g.tut.on)) {
       const c = g.capi.pos; for (const it of g.world.interList) if (it.target) { const d = Math.hypot(it.x - c.x, it.z - c.z); if (!best || d < best.d) best = { it, d }; }
     }
+    // historia corta y larga: si lo que sigue queda lejos, la camioneta sale sola (una vez por objetivo), para que nadie se pierda en el mapa
+    if (this.autoViaje(best, play)) return;
     const show = !!best && best.d > 115 && !g.capi.bote && !/^reg:/.test(best.it.id); if (show === el.classList.contains('hidden')) el.classList.toggle('hidden', !show); this.rideTo = show ? best.it : null;
+  }
+  autoViaje(best, play) {
+    const g = this.g, M = g.missions; if (!play || !M.active || M.free || M.school || (M.mode !== 'corta' && M.mode !== 'larga') || g.locked || this.fading || this.open || g.mg.active || g.ui.dlg || g.cine || (g.tut && g.tut.on) || g.capi.bote || g.capi.swimming) { this.avT = 0; return false; }
+    let b = best; if (!b && M.key === 'pico' && M.m5 && M.m5.started) { const c = g.capi.pos; for (const it of g.world.interList) if (it.state === 'need' && /^(wind|turb|gate|bio|solar):/.test(it.id)) { const d = Math.hypot(it.x - c.x, it.z - c.z); if (!b || d < b.d) b = { it, d }; } }   // en la hora pico, hacia la falla
+    if (!b || b.d < 46 || (M.key === 'viento' && !M.flags.mateo) || (M.key === 'pico' && M.ceremony)) { this.avT = 0; return false; }
+    const k = [M.mode, M.phase, M.step, b.it.id, M.m5 ? Math.round(M.m5.t / 20) : ''].join(); if (this.avK === k) return false; if ((this.avT = (this.avT || 0) + 0.35) < 1.3) return false; this.avK = k; this.avT = 0; this.rideTo = b.it; this.ride(); return true;
   }
   rideSpot(it) {   // un lugar firme a pocos metros del objetivo, a su misma altura (sirve para el coronamiento y los techos)
     const w = this.g.world, n = this.g.capi.nav;
@@ -196,7 +204,7 @@ export class Extras {
     setTimeout(() => {
       const [x, z] = this.rideSpot(it); g.capi.teleport(x, z); g.capi.pos.y = g.world.groundAt(x, z, it.y + 2);
       g.capi.heading = Math.atan2(it.x - x, it.z - z); g.cam.target.set(x, g.capi.pos.y + 1.5, z); g.cam.inspect = null;
-      setTimeout(() => { $('fade').classList.remove('on'); this.fading = false; g.ui.note('Llegaste. La camioneta de mantenimiento anda con electricidad renovable, como los ómnibus.', 4); }, 450);
+      setTimeout(() => { $('fade').classList.remove('on'); this.fading = false; if (this.contado) return; this.contado = true; g.ui.note('Llegaste. La camioneta de mantenimiento anda con electricidad renovable, como los ómnibus.', 4); }, 450);
     }, 650);
   }
   travel(i) {

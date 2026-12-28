@@ -5,7 +5,7 @@ import { clamp, lerp, damp, smooth, rng, fbm, noise2, keyAt, distPoly, BODIES } 
 import { B, VIEJO_N, LAGO, LAND, RES, DAM_Z, POS, terrainH, waterAt, coastD, channelD, CHANNEL, westD, eastBank, westBank, newMask } from './terrain.js';
 import { RX, RZ0, railNear } from './rail.js';
 import { paintShader } from './pintura.js';
-import { lampU, bakeLamps, lampShader } from './luz.js';
+import { lampU, bakeLamps, lampShader, encender } from './luz.js';
 import { Follaje, nubeGeo, palmaGeo, troncoGeo, racimosGeo } from './follaje.js';
 const _rnC = {};
 
@@ -255,6 +255,7 @@ export class World {
         transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending
       })
     };
+    for (const m of [...this.mats.win, this.mats.bulb, this.mats.pool, this.mats.wash]) encender(m);
   }
 
   // ---------- Relieve ----------

@@ -3,6 +3,7 @@
 // roja y torre negra de puntos, marquesina, caja de vidrio con el isotipo, explanada y cancha de pedregullo, pórtico de
 // caños blancos, letras pintadas, domo de lona, Cronomundo, la Luna, semáforo solar, escenario a pedal con membrana y
 // gradas, el edificio de Relaciones Públicas de Salto Grande y el sendero con las seis estaciones de energía.
+import { encender } from './luz.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { POS, MUSEO_OFF } from './terrain.js';
@@ -195,7 +196,7 @@ const LETRAS_F = { ox: 72.8, oz: -72.4, th: 0 }, PORTAL_F = { ox: 59.0, oz: -55.
 export function buildMuseo(w) {
   const b = w.batch, gb = w.glassBatch, R = w.rand, M = w.mats, gy = (x, z) => w.terrainAt(x, z);
   const glow = new Batch(), led = new Batch(), lights = new Batch(), quads = [], lines = [];
-  M.museoWin = new THREE.MeshStandardMaterial({ color: 0x34495e, emissive: 0xfff0c8, emissiveIntensity: 0, roughness: 0.4 });
+  M.museoWin = encender(new THREE.MeshStandardMaterial({ color: 0x34495e, emissive: 0xfff0c8, emissiveIntensity: 0, roughness: 0.4 }));
   M.museoLed = new THREE.MeshBasicMaterial({ vertexColors: true });
   M.museoStage = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0x555555 });
   const quad = (cell, x, y, z, qw, qh, ry) => {

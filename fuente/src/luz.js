@@ -32,7 +32,21 @@ if (!C.lights_pars_begin.includes('capiSky')) {
 // ---- Luz de los faroles: un mapa del mundo visto de arriba con cuánta luz cae en cada lugar y a qué altura está el farol.
 // Lo leen el suelo, las paredes, los techos y los árboles (pintura.js), sin agregar ni una luz de verdad.
 const N = 1024;
-export const lampU = { uLamp: { value: null }, uLampB: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampK: { value: 0 } };
+export const lampU = { uLamp: { value: null }, uLampB: { value: new THREE.Vector4(0, 0, 1, 1) }, uLampK: { value: 0 }, uVM: { value: 0 }, uV: { value: [...Array(16)].map(() => new THREE.Vector3(0, 0, -20)) } };
+// Vista aérea del final (vista.js): con uVM en 1 solo hay luz adentro de los círculos uV (centro y radio); en el borde, la onda brilla más
+export const ENC_PARS = `uniform float uVM; uniform vec3 uV[16];
+float encendido(vec2 p) { if (uVM < 0.5) return 1.0; float m = 0.0, o = 0.0; for (int i = 0; i < 16; i++) { float d = distance(p, uV[i].xy), r = uV[i].z; if (r < 0.0) continue; m = max(m, smoothstep(r, r - 7.0, d)); float q = (d - r + 5.0) / 3.5; o = max(o, exp(-q * q) * step(d, r)); } return m * (1.0 + 1.3 * o); }
+`;
+// para las lámparas y los vidrios que no pasan por la pintura
+export function encender(m) {
+  const o = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { if (o) o.call(m, sh, r); sh.uniforms.uVM = lampU.uVM; sh.uniforms.uV = lampU.uV; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vEn;').replace('#include <project_vertex>', `#include <project_vertex>
+    { vec4 pe = vec4(transformed, 1.0);
+      #ifdef USE_INSTANCING
+        pe = instanceMatrix * pe;
+      #endif
+      vEn = (modelMatrix * pe).xz; }`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vEn;\n' + ENC_PARS).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= encendido(vEn);'); if (m.isMeshBasicMaterial) sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= min(1.6, encendido(vEn));'); };
+  const k = m.customProgramCacheKey; m.customProgramCacheKey = () => 'enc|' + (k === THREE.Material.prototype.customProgramCacheKey ? o.toString() : k.call(m)); return m;
+}
 { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; lampU.uLamp.value = t; }
 export function bakeLamps(lamps, B, R = 8.5) {
   const W = B.maxX - B.minX, D = B.maxZ - B.minZ, I = new Float32Array(N * N), Y = new Float32Array(N * N), d = new Uint8Array(N * N * 4);
@@ -49,7 +63,7 @@ export function bakeLamps(lamps, B, R = 8.5) {
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
   lampU.uLamp.value = t; lampU.uLampB.value.set(B.minX, B.minZ, W, D);
 }
-export const LAMP_PARS = '#if __VERSION__ < 300\n#define textureLod(t, u, l) texture2D(t, u)\n#endif\nuniform sampler2D uLamp; uniform vec4 uLampB; uniform float uLampK;\n';
+export const LAMP_PARS = '#if __VERSION__ < 300\n#define textureLod(t, u, l) texture2D(t, u)\n#endif\nuniform sampler2D uLamp; uniform vec4 uLampB; uniform float uLampK;\n' + ENC_PARS;
 // pw: posición en el mundo; up: cuánto mira la superficie hacia arriba (0 pared, 1 piso)
 export const LAMP_FRAG = `
   if (uLampK > 0.001) {
@@ -57,7 +71,7 @@ export const LAMP_FRAG = `
     if (lu.x > 0.0 && lu.x < 1.0 && lu.y > 0.0 && lu.y < 1.0) {
       vec4 lt = textureLod(uLamp, lu, 0.0); float ly = lt.g * 63.75 - 10.0, over = vPW.y - ly;
       float hk = over > 0.0 ? exp(-over * 1.6) * 0.35 : 1.0;      // por encima del farol casi no llega
-      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.38) * lt.r * uLampK * hk;
+      totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.38) * lt.r * uLampK * encendido(vPW.xz) * hk;
     }
   }`;
 // para materiales sin pintura (las palmeras): solo la luz de los faroles

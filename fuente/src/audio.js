@@ -1,5 +1,6 @@
 // AudioSynth: música procedural adaptativa (candombe electrónico + milonga chill) y efectos, todo con Web Audio API.
 import { clamp } from './util.js';
+import { Sones } from './sones.js';
 
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 // Progresión de 8 compases: Am7 – Dm7 – G7 – Cmaj7 – Fmaj7 – Dm7 – E7 – Am
@@ -14,7 +15,7 @@ const LEAD = [
 const CLAVE = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0], PIANO = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0], BASS = [[0, 0], [6, 7], [8, 12], [12, 7]];
 
 export class AudioSynth {
-  constructor() { this.ctx = null; this.muted = false; this.hold = false; this.step16 = 0; this.next = 0; this.pct = 0; this.alarmT = 0; this.deficit = false; this.title = true; this.soft = 0; this.realDrums = false; this.duck = 0; this.ev = { bird: 2, cric: 1, bell: 9, bus: 6, lap: 3 }; }
+  constructor() { this.ctx = null; this.so = new Sones(this); this.muted = false; this.hold = false; this.step16 = 0; this.next = 0; this.pct = 0; this.alarmT = 0; this.deficit = false; this.title = true; this.soft = 0; this.realDrums = false; this.duck = 0; this.ev = { bird: 2, cric: 1, bell: 9, bus: 6, lap: 3 }; }
   start() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     try {
@@ -118,7 +119,7 @@ export class AudioSynth {
     for (const n of notes) for (const det of [-5, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur * 1.1); }
   }
   schedule() {
-    const c = this.ctx, Q = this.pista, tr = Q ? Q.tr : 0, sd = 60 / (Q ? Q.bpm : this.title ? 74 : 92) / 4;
+    const c = this.ctx, Q = this.pista; if (Q && Q.tema) return this.so.sigue(Q, c.currentTime); this.so.tema = null; const tr = Q ? Q.tr : 0, sd = 60 / (Q ? Q.bpm : this.title ? 74 : 92) / 4;
     while (this.next < c.currentTime + 0.25) {
       const s = this.step16, bar = Math.floor(s / 16) % 8, st = s % 16, ch = tr ? { b: CH[bar].b + tr, n: CH[bar].n.map(x => x + tr) } : CH[bar], t = this.next, w = t - c.currentTime, p = this.pct;
       const layer = Q ? Q.capa : p >= 90 ? 3 : p >= 65 ? 2 : p >= 35 ? 1 : 0;
@@ -145,7 +146,7 @@ export class AudioSynth {
   }
   update(dt, st) {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    this.pct = st.pct; this.title = !!st.title; this.pista = st.pista || null;
+    this.pct = st.pct; this.title = !!st.title; this.pista = st.pista || null; this.so.prepara();
     if (this.next < this.ctx.currentTime - 1) this.next = this.ctx.currentTime + 0.1;
     this.schedule();
     const now = this.ctx.currentTime;

@@ -161,7 +161,7 @@ Cada energía tiene su **pista de obstáculos**: un lugar aparte, con Capi corri
 - **Copa Renovable:** en la feria de minijuegos, las seis pistas seguidas, sumando rayos. Termina en un podio con la copa (oro desde 15 rayos, plata desde 10) y una columna por energía.
 - **Por equipos:** también en la feria, para grupos con un guía. De dos a cuatro equipos (Viento, Agua, Sol y Biomasa) corren la misma pista, un turno cada uno. Gana el que junta más rayos y, si empatan, el de menor tiempo. Al final, una pregunta para todos.
 - **Una pregunta por pista:** en la feria, después de cada pista viene una pregunta de tres opciones, una sola vez por visita. Las respuestas se suman al informe del modo SuperCapi. En las misiones no aparece, porque ahí ya pregunta un personaje.
-- **Música propia:** el mismo tema del juego, más rápido y en otro tono en cada pista; apura en el último tramo.
+- **Música propia:** cada energía tiene su melodía y su instrumento (ver «Cómo se sienten» más abajo); en el último tramo se apura.
 - **También en 3D:** la carga del auto, la casa eficiente, la torre del aerogenerador y la excavación. El Centro de Control sigue plano porque es una pantalla de datos.
 - En las historias corta y larga, cada parada tiene un juego distinto: una pista, un juego de las misiones (sección siguiente) o una maniobra corta. La visita rápida y el modo escuela van directo a las maniobras.
 - **Cada vuelta, a otra hora:** si se repite una pista en el día, cambia la luz: mediodía, tardecita o mañana temprano. La llegada se ve en cámara lenta, y los corredores levantan polvo y se aplastan un poco al caer.
@@ -195,6 +195,19 @@ Diez juegos cortos en 3D, de uno o dos minutos, que se ganan entendiendo y no po
 - Mientras se juega, el reloj de la misión se detiene.
 - **Cada juego está en un lugar:** cuchillas hasta el horizonte, pasto que se mueve con el viento, río, pueblo y molinos a lo lejos; la planta de biomasa es una nave con ventanales y la hora pico se juega en una sala de control, con la ciudad detrás. La cámara entra baja y cerca, sube al empezar y se acerca al ganar. El cielo, el agua, el pasto y la tierra se calculan en la placa de video, sin texturas (`fuente/src/entorno.js`, `interiores.js` y `ladera.js`).
 - Sin 3D (`?mg=2d`) vuelven las maniobras planas.
+
+### Cómo se sienten
+
+- **Peso:** al encastrar una pala, clavar un poste o apagar la estufa hay una micropausa, un golpe de cámara, un rebote y un anillo de luz. Si el equipo pide menos movimiento, no se usan.
+- **Efectos propios:** unos sesenta sonidos hechos por código (`sones.js`), distintos en cada juego: chapa, tierra, agua, madera, vidrio, chispa, y otros que siguen a lo que pasa, como la turbina que se acelera o el zumbido de la red cuando se aparta de los 50 Hz.
+- **Música por energía:** ocho temas originales. Viento, milonga con quena; agua, marimba; sol, charango; biomasa, candombe con bandoneón; red, pulso eléctrico; noche, cajita de música; el día, marimba y palmas; hora pico, bandoneón y tambores. Se suman instrumentos a medida que el juego avanza.
+- **Capi actúa:** mira lo que se está tocando, se asusta con la ráfaga y el rayo, se seca la frente, dice que no y festeja distinto en cada juego.
+
+### El final y el ritmo
+
+- **Vista aérea (`vista.js`):** después del discurso, Salto aparece de noche y a oscuras, y cada misión prende su parte de la ciudad, con los rayos que sacó el jugador. Un toque pasa al siguiente.
+- **La camioneta sale sola** cuando el próximo objetivo queda lejos (historias corta y larga), y se sacaron diálogos que repetían algo ya visto.
+- **Modo guía, «Dónde se traban»:** por juego, cuántos terminan, cuántos lo dejan y en qué parte, y cuántos piden una mano. Son solo números, guardados en esa computadora.
 
 Las ideas de partida vienen de juegos conocidos (acomodar turbinas, máquinas de agarrar, guiar agua, encastrar piezas, cocinas a las corridas, tender redes, buscar objetos escondidos, armar el camino antes de que llegue el tren, bloques que caen y simuladores de operadores de red); los nombres, dibujos, reglas y música son propios de Capi.
 

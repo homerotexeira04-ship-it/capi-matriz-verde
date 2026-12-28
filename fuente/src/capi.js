@@ -461,7 +461,7 @@ export class Capi {
     for (const a of [this.armL, this.armR]) a.scale.set(k.muscle ? 1.35 : 1, k.muscle ? 1.1 : 1, k.muscle ? 1.35 : 1);
   }
   // gestos que elige el jugador (botón Gestos o tecla X): se cortan apenas Capi se mueve
-  gesture(k) { if (!this.grounded || this.swimming || this.cele > 0 || this.busy > 0) return false; this.gest = { k, t: 0, dur: { saludo: 2.8, baile: 4.6, festejo: 2.6, aplauso: 2.8 }[k] || 2.5 }; this.idleAct = null; this.idleT = 0;
+  gesture(k) { if (!this.grounded || this.swimming || this.cele > 0 || this.busy > 0) return false; this.gest = { k, t: 0, dur: { saludo: 2.8, baile: 4.6, festejo: 2.6, aplauso: 2.8, susto: 0.95, piensa: 2.4, uf: 1.5, puno: 0.75, no: 1.1 }[k] || 2.5 }; this.idleAct = null; this.idleT = 0;
     if (k === 'festejo') this.audio.cheer && this.audio.cheer(0.6); return true; }
   celebrate(t = 2.4) { this.cele = t; this.celeProp = null; this.celeKind = ((this.celeKind || 0) + 1) % 4; this.celeT = 0; }
   work(t = 1.2) { this.busy = t; }
@@ -604,6 +604,10 @@ export class Capi {
       else if (pr === 'flag') { armR = -2.7 + Math.sin(ct * 9) * 0.35; armRz = -0.3; armL = -0.4; lift = Math.abs(Math.sin(ct * 6)) * 0.3; headX = -0.2; }
       else if (pr === 'bulb') { armR = -3.05; armRz = -0.1; armL = -0.6; armLz = 0.4; headX = -0.4; lift = Math.abs(Math.sin(ct * 3)) * 0.15; }
       else if (pr === 'umbrella') { armR = -2.55; armRz = -0.15; armL = -0.4; spin = ct * 2.2; lift = Math.abs(Math.sin(ct * 4.4)) * 0.18; }
+      else if (pr === 'aspas') { const a = ct * 7; armL = armR = -Math.PI / 2; armL = -a; armR = -a - Math.PI; armLz = 0.25; armRz = -0.25; lift = Math.abs(Math.sin(ct * 5)) * 0.14; headX = -0.2; }   // los brazos giran como un molino
+      else if (pr === 'fuerza') { const u = Math.sin(ct * 3.2) > 0 ? 1 : 0; armL = u ? -1.2 : -2.9; armR = u ? -1.2 : -2.9; armLz = u ? 1.15 : 0.7; armRz = u ? -1.15 : -0.7; sy = u ? 0.95 : 1.05; lift = u ? 0 : 0.1; headX = -0.12; roll = Math.sin(ct * 1.6) * 0.07; }   // muestra los músculos
+      else if (pr === 'robot') { const q = Math.floor(ct * 5) % 4; armL = [-1.5, -1.5, -0.2, -2.7][q]; armR = [-0.2, -2.7, -1.5, -1.5][q]; armLz = 0.3; armRz = -0.3; roll = q < 2 ? 0.12 : -0.12; spin = [0, 0.35, 0, -0.35][q]; lift = q % 2 ? 0.08 : 0; if (Math.random() < 6 * dt) this.fx.sparks(this.pos.x + (Math.random() - 0.5) * 1.4, this.pos.y + 1.4 + Math.random(), this.pos.z + (Math.random() - 0.5), 2, 0x8fe3ff); }   // baile eléctrico
+      else if (pr === 'director') { armL = -1.7 + Math.sin(ct * 6.2) * 0.7; armR = -1.7 + Math.sin(ct * 6.2) * 0.7; armLz = 0.55 + Math.cos(ct * 3.1) * 0.45; armRz = -armLz; headX = -0.1 + Math.sin(ct * 6.2) * 0.1; lift = Math.max(0, Math.sin(ct * 6.2)) * 0.1; roll = Math.sin(ct * 3.1) * 0.06; }   // dirige la orquesta
       else if (ck === 1) {          // giro con los dos brazos arriba
         lift = Math.abs(Math.sin(ct * 6)) * 0.45; armL = armR = -2.8; armLz = 0.35; armRz = -0.35; spin = ct * 9; headX = -0.2;
       } else if (ck === 2) {   // bailecito: brazos alternados y balanceo
@@ -622,6 +626,11 @@ export class Capi {
         if (Math.random() < 8 * dt) this.fx.sparks(this.pos.x + (Math.random() - 0.5), this.pos.y + 2.6, this.pos.z + (Math.random() - 0.5), 3, 0xffd23f); }
       else if (G.k === 'aplauso') { const c = Math.sin(a * 13), shut = c > 0.85; armL = armR = -1.35; armLz = -0.35 + (1 - Math.abs(c)) * 0.55; armRz = -armLz; headX = -0.05 + Math.sin(a * 6.5) * 0.04; lift = Math.abs(Math.sin(a * 6.5)) * 0.05;
         if (shut && !G.clap) { G.clap = true; this.audio.noise && this.audio.noise(0.05, 0.1, 'bandpass', 1900, 1.2); } if (c < 0.5) G.clap = false; }
+      else if (G.k === 'susto') { const u = smooth(0, 0.07, a) * (1 - smooth(0.55, 0.95, a)); lift = Math.sin(clamp(a / 0.32, 0, 1) * Math.PI) * 0.55; armL = armR = -2.7 * u; armLz = 0.12 + 0.5 * u; armRz = -armLz; tilt = -0.22 * u; headX = -0.1 * u; sy = 1 + 0.12 * u; }
+      else if (G.k === 'piensa') { const u = smooth(0, 0.3, a) * (1 - smooth(2, 2.4, a)); armR = -2.2 * u; armRz = 0.42 * u; armL = -0.7 * u; armLz = 0.12 - 0.5 * u; headX = 0.06 * u + Math.sin(a * 5) * 0.03; headY = 0.25 * u; roll = 0.05 * u; }
+      else if (G.k === 'uf') { const u = smooth(0, 0.25, a) * (1 - smooth(1.15, 1.5, a)); armR = -2.55 * u; armRz = (0.5 - Math.sin(clamp((a - 0.3) / 0.6, 0, 1) * Math.PI) * 0.7) * u; armL = -0.2; headX = -0.18 * u; sy = 1 - 0.05 * u; }
+      else if (G.k === 'puno') { const u = smooth(0, 0.12, a) * (1 - smooth(0.45, 0.75, a)); armR = -2.1 * u + Math.sin(a * 24) * 0.12 * u; armRz = -0.2; armL = -0.5 * u; lift = Math.sin(clamp(a / 0.4, 0, 1) * Math.PI) * 0.28; headX = -0.12 * u; }
+      else if (G.k === 'no') { const u = 1 - smooth(0.8, 1.1, a); headY = Math.sin(a * 17) * 0.42 * u; headX = 0.12 * u; armL = armR = -0.35 * u; armLz = 0.12 + 0.4 * u; armRz = -armLz; }
       if (a > G.dur) this.gest = null;
     } else if (this.dancing) {   // baile de candombe en la ceremonia final
       const s2 = Math.sin(t * 6.1), s3 = Math.sin(t * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.5; legR = -s3 * 0.5; headX = -0.15 + Math.sin(t * 12.2) * 0.06; spin = Math.sin(t * 1.5) * 0.5;
@@ -651,6 +660,7 @@ export class Capi {
       else { this.sniff -= dt; if (this.sniff < 0.6) headX = -0.16 + Math.sin(t * 22) * 0.05; if (this.sniff < 0) this.sniff = 3 + Math.random() * 4; }
       if (!this.idleAct && A) this.idleT = Math.random() * 3;
     }
+    if (this.ojo && !this.idleAct) { headY += this.ojo.y * 0.72; headX += this.ojo.x * 0.8; }   // mira lo que está pasando
     const mt = this.idleAct === 'mate'; if (this.mate) { this.mate.visible = mt; this.termo.visible = mt; }
     this.landSq = Math.max(0, (this.landSq || 0) - dt * 3.5); if (this.landSq > 0 && this.grounded) { sy *= 1 - 0.3 * this.landSq; lift -= 0.12 * this.landSq; }
     if (this.flinch > 0 && (st === S.IDLE || st === S.RUN)) { this.flinch -= dt; armL = armR = -2.8; armLz = 0.45; armRz = -0.45; headX = 0.25; }   // se cubre de los teros
@@ -679,13 +689,14 @@ export class Capi {
     this.ears[0].rotation.z = 0.25 + ew; this.ears[1].rotation.z = -0.25 - ew;
     // párpados: parpadeo rápido, ojos achinados de contento, caídos al bostezar; la mirada salta de a poco
     this.blink -= dt; if (this.blink < 0) this.blink = Math.random() < 0.18 ? 0.34 : 2 + Math.random() * 3; const bl = this.blink < 0.15 ? Math.sin(this.blink / 0.15 * Math.PI) : 0;
-    const feliz = st === S.CELEBRATE || this.dancing || (this.gest && this.gest.k !== 'aplauso') ? 1 : this.talking ? 0.12 : 0, sue = this.idleAct === 'bostezo' ? smooth(0.2, 0.8, this.idleA) * (1 - smooth(1.9, 2.4, this.idleA)) : this.flinch > 0 ? 1 : 0;
+    const feliz = st === S.CELEBRATE || this.dancing || (this.gest && !['aplauso', 'susto', 'no', 'piensa', 'uf'].includes(this.gest.k)) ? 1 : this.talking ? 0.12 : 0, sue = this.idleAct === 'bostezo' ? smooth(0.2, 0.8, this.idleA) * (1 - smooth(1.9, 2.4, this.idleA)) : this.flinch > 0 ? 1 : 0;
     j.feliz = damp(j.feliz || 0, feliz, 8, dt); j.sue = damp(j.sue || 0, sue, 10, dt); const cierra = Math.max(bl, j.sue * 0.9);
     for (const [up, lo] of this.lids) { up.rotation.x = lerp(-0.62 + 0.10 * j.feliz, 0.92, cierra); lo.rotation.x = Math.PI + lerp(0.80, 0.18, Math.max(j.feliz * 0.62, cierra * 0.7)); }
     const G = this.mira = this.mira || { x: 0, y: 0, t: 0 }; if ((G.t -= dt) < 0) { G.t = 0.7 + Math.random() * 2.2; const q = Math.random() < 0.45; G.x = q ? 0 : (Math.random() - 0.5) * 0.5; G.y = q ? 0 : (Math.random() - 0.5) * 0.22; }
+    if (this.ojo) { G.x = this.ojo.y * 0.3; G.y = this.ojo.x * 0.35; G.t = Math.max(G.t, 0.2); }
     j.mx = damp(j.mx || 0, G.x + (headY - j.headY) * 0.5, 22, dt); j.my = damp(j.my || 0, G.y, 22, dt); for (const e of this.eyes) { e.rotation.y = j.mx; e.rotation.x = j.my; }
     // boca: sílabas al hablar, bostezo grande y sonrisa abierta al festejar
-    const sil = this.talking ? Math.max(0, 0.30 * Math.sin(t * 16.5) + 0.22 * Math.sin(t * 10.3 + 1) + 0.14) * (Math.sin(t * 2.3) > -0.82 ? 1 : 0.1) : 0; j.boca = damp(j.boca || 0, Math.max(sil * 0.85, j.sue * (this.idleAct === 'bostezo' ? 0.62 : 0), j.feliz > 0.5 && feliz === 1 ? 0.26 : 0), 26, dt); this.jaw.rotation.x = j.boca;
+    const sil = this.talking ? Math.max(0, 0.30 * Math.sin(t * 16.5) + 0.22 * Math.sin(t * 10.3 + 1) + 0.14) * (Math.sin(t * 2.3) > -0.82 ? 1 : 0.1) : 0; j.boca = damp(j.boca || 0, Math.max(sil * 0.85, j.sue * (this.idleAct === 'bostezo' ? 0.62 : 0), this.gest && this.gest.k === 'susto' ? 0.6 : 0, j.feliz > 0.5 && feliz === 1 ? 0.26 : 0), 26, dt); this.jaw.rotation.x = j.boca;
     if (this.mPel) this.mPel.userData.u.uViento.value = t;
     // atuendos con partes móviles: el molinito del casco y la capa del Guardián
     const spd = Math.hypot(this.vel.x, this.vel.z);

@@ -1,5 +1,6 @@
 // Ciudad ampliada: Barrio Norte y costanera, Teatro Larrañaga, puerto con faro y lancha sobre el río Uruguay,
 // Concordia en la otra orilla y el Barrio Jardín de casas solares. Todo se arma con lotes fusionados para no cargar la PC.
+import { encender } from './luz.js';
 import { teatro as teatroL, catedral as catedralS, museoHT as museoT } from './edificios.js';
 import * as THREE from 'three';
 import { POS, CITY_Y, B, terrainH, farD, westBank } from './terrain.js';
@@ -52,6 +53,7 @@ export function buildBarrios(w) {
   M.wallbox = new THREE.MeshStandardMaterial({ color: 0x1b3a2a, emissive: 0x4dffa0, emissiveIntensity: 0.9 });
   w.nightBatch = new Batch(); w.floodBatch = new Batch(); w.ledBatch = new Batch();
   norte(w, R); teatroL(w, plaque); museoT(w, plaque, gable); casaQuiroga(w); catedralS(rotWorld(w, POS.catedral[0], POS.catedral[1], Math.PI / 2), plaque, gable); cancha(w); puerto(w, R); orilla(w, R); jardin(w, R);
+  for (const m of [M.nightWin, M.flood, M.cross]) encender(m);
   const s = w.scene, nb = w.nightBatch.mesh(M.nightWin); if (nb) s.add(nb);
   const fl = w.floodBatch.mesh(M.flood); if (fl) s.add(fl);
   const lb = w.ledBatch.mesh(M.wallbox); if (lb) s.add(lb);

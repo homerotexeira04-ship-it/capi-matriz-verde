@@ -10,18 +10,18 @@ import { Entorno, aguaViva } from './entorno.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const PI = Math.PI, TAU = PI * 2, sen = Math.sin, cos = Math.cos, azar = Math.random;
-const _a = V(), _b = V(), _n = new THREE.Vector2(), _rc = new THREE.Raycaster(), _pl = new THREE.Plane();
+const _a = V(), _b = V(), _d = V(), _n = new THREE.Vector2(), _rc = new THREE.Raycaster(), _pl = new THREE.Plane();
 export const pct = v => Math.round(v * 100) + '\u00a0%';
 
 export class Juego3 extends Escenario {
   constructor(m, def, o) {
     super(m.juego, Object.assign({ radio: 20 }, def.luz)); Object.assign(this, { m, def, o, tres: true, juego3: true, noEase: true, title: def.nombre, ui: m.juego.piUI, au: m.juego.audio, est: 'carga', n0: 0, tj: 0, sinAv: 0, manos: 0, fallas: 0, med: [], bots: [], guia: '', dice: '', teclas: {}, dedos: new Map(), modo: 0, vivas: [] });
-    this.tomarCapi(); this.ui.cargaJ(this); this.dof = def.dof ?? 0.6; this.acerca = 0;
+    this.tomarCapi(); this.ui.cargaJ(this); this.dof = def.dof ?? 0.6; this.acerca = 0; this.mue = []; this.ani = []; this.hs = 0; this.pu = this.puV = 0; this.calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
   // ---------- carga por pasos, con la tarjeta a la vista ----------
   cargar(dt) {
     const n = this.n0++; if (n < 2) return;
-    if (n === 2) { this.cielo(...this.def.cielo, this.def.estrellas || 0); this.arma(); this.ui.barra(0.5); return; }
+    if (n === 2) { this.cielo(...this.def.cielo, this.def.estrellas || 0); this.arma(); this.anillos(); this.ui.barra(0.5); return; }
     if (n === 3) { this.fijo.fin(); this.acomoda(this.ancho = innerWidth > innerHeight * 1.15); this.inicio(); this.ui.barra(0.75); return; }
     if (n === 4) { this.encuadre(0); const r = this.g.renderer; if (r.compile) r.compile(this.scene, this.cam); this.ui.barra(0.92); return; }
     if (n === 5) { olvidarFormas(); this.lista = true; this.vive(1 / 60); this.ui.barra(1); return; }
@@ -32,22 +32,40 @@ export class Juego3 extends Escenario {
 
   // ---------- cada cuadro ----------
   update(dt) {
-    if (this.est === 'carga') return this.cargar(dt); if (dt < 1e-4) return; this.t += dt;
+    if (this.est === 'carga') return this.cargar(dt); if (dt < 1e-4) return; const rd = dt; if (this.hs > 0) { this.hs -= dt; dt *= 0.05; }   // micropausa: en el golpe, el mundo se detiene un instante
+    this.t += dt; for (const m of this.mue) m.o.scale.divide(m.f);
     if (this.est === 'juega') { this.tj += dt; this.sinAv += dt; this.juega(dt); }
-    if (!this.cap) return; if (this.est === 'gana') { this.dice = this.dFin; this.bots = []; for (const m of this.med) m.reg = null; } const an = innerWidth > innerHeight * 1.15; if (an !== this.ancho) { this.ancho = an; this.acomoda(an); } this.vive(dt); if (this.ent) this.ent.vive(dt); this.capi(dt);
+    if (!this.cap) return; if (this.est === 'gana') { this.dice = this.dFin; this.bots = []; for (const m of this.med) m.reg = null; } const an = innerWidth > innerHeight * 1.15; if (an !== this.ancho) { this.ancho = an; this.acomoda(an); } this.vive(dt); this.muelles(rd); if (this.ent) this.ent.vive(dt); this.capi(dt);
     if (this.est === 'gana' && (this.cola -= dt) <= 0) { this.est = 'fin'; this.ui.finalJ(this); }
-    this.encuadre(dt); this.ui.tic(this, dt);
+    this.encuadre(rd); this.ui.tic(this, rd);
   }
   ver(dt) { this.dibujar(dt, this.foco); }
   juega() {} vive() {} acomoda() {} toca() {} tecla() {} inicio() {}
   // hubo un avance de verdad: el reloj de la ayuda vuelve a cero
-  avanza() { this.sinAv = 0; }
+  avanza() { this.sinAv = 0; this.gesto('puno', 4); }
   get pideMano() { return this.est === 'juega' && !!this.ayuda && this.sinAv > (this.facil ? 14 : 26); }
-  mano() { if (this.est !== 'juega' || !this.ayuda) return; this.manos++; this.ayuda(); this.sinAv = this.facil ? 8 : 16; this.au.ok(); }
-  falla(t) { this.fallas++; this.au.bad(); if (t) this.ui.nota(t, true); }
+  mano() { if (this.est !== 'juega' || !this.ayuda) return; this.manos++; this.ayuda(); this.sinAv = this.facil ? 8 : 16; this.s('mano'); this.gesto('saludo', 0); }
+  falla(t, son = 'mal') { this.fallas++; this.s(son); this.gesto('no', 1); this.golpe(-0.5); if (t) this.nota(t, true); }
+  // ---------- peso: lo que hace que cada acción se sienta ----------
+  s(n, o) { if (o && o.p) { const q = this.px(o.p); o.x = clamp(q.x / innerWidth * 2 - 1, -1, 1); } this.au.so.s(n, o); }
+  lz(n, v, f) { this.au.so.lazo(n, this.est === 'juega' || this.est === 'gana' ? clamp(v, 0, 1) : clamp(v, 0, 1) * 0.35, f); }
+  para(s) { if (!this.calmo) this.hs = Math.max(this.hs, s); }
+  golpe(k) { if (!this.calmo) this.puV += k * 9; }   // la cámara se acerca de golpe y vuelve
+  // un resorte sobre un objeto: k negativo lo aplasta, positivo lo estira. y: solo a lo alto (para lo que nace del piso)
+  rebota(o, k = -0.25, y) { if (!o) return; let m = this.mue.find(q => q.o === o); if (!m) this.mue.push(m = { o, x: 0, v: 0, f: V(1, 1, 1), y }); m.x = k; m.v = 0; m.y = y; }
+  muelles(dt) { for (let i = this.mue.length - 1; i >= 0; i--) { const m = this.mue[i], h = dt / 3; for (let j = 0; j < 3; j++) { m.v += (-420 * m.x - 15 * m.v) * h; m.x += m.v * h; } if (Math.abs(m.x) < 0.004 && Math.abs(m.v) < 0.08) { this.mue.splice(i, 1); continue; } const k = clamp(1 + m.x, 0.3, 1.9), l = m.y ? 1 : 1 / Math.sqrt(k); m.f.set(l, k, l); m.o.scale.multiply(m.f); } for (const a of this.ani) if (a.k > 0) { a.k = Math.max(0, a.k - dt * 2.1); const u = 1 - a.k; a.m.visible = a.k > 0; a.m.scale.setScalar(a.r * (0.25 + 0.75 * (1 - (1 - u) * (1 - u)))); a.m.material.opacity = a.k * a.k * 0.85; if (a.c) a.m.quaternion.copy(this.cam.quaternion); } }
+  anillos() { const g = new THREE.RingGeometry(0.82, 1, 44); for (let i = 0; i < 5; i++) { const m = this.malla(g, this.brillo(0xffffff, { transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }), 0, -50, 0, null, false); m.renderOrder = 9; m.visible = false; this.ani.push({ m, k: 0, r: 1 }); } }
+  anillo(p, r = 2, col = 0xffffff, cara) { const a = this.ani.reduce((x, y) => x.k <= y.k ? x : y); a.k = 1; a.r = r; a.c = cara; a.m.position.set(p.x, p.y, p.z); if (!cara) a.m.rotation.set(-PI / 2, 0, 0); a.m.material.color.setHex(col); a.m.visible = true; }
+  // un golpe completo, de una vez: pausa, cámara, temblor, resorte, anillo y polvo
+  impacto(p, o = {}) { this.para(o.para ?? 0.05); this.golpe(o.cam ?? 0.5); if (o.t) this.tiembla(o.t); if (o.o) this.rebota(o.o, o.k, o.y); if (o.r !== 0) this.anillo({ x: p.x, y: p.y + (o.cara ? 0 : 0.12), z: p.z }, o.r || 2, o.col, o.cara); if (o.polvo) this.fx.puff(p.x, p.y + 0.15, p.z, o.polvo, o.pc || 0xd8c39a, 1.6); }
+  // ---------- Capi actúa ----------
+  // un gesto corto, si no está caminando ni trabajando. cada: segundos que tienen que pasar desde el anterior
+  gesto(k, cada = 2.5) { const c = this.cap && this.cap.c; if (!c || this.destino || this.camina || this.trabaja > 0 || c.cele > 0 || this.t - (this.gT ?? -9) < cada) return; this.gT = this.t; c.grounded = true; c.gesture(k); if (k === 'susto') this.s('susto'); else if (k === 'uf') this.s('uf'); }
+  mirada(p, s = 0.6) { (this.ojo = this.ojo || V()).copy(p); this.ojT = s; }
+  av() { return 0; }
   nota(t, f) { this.ui.nota(t, f); }
   // res: tres renglones [título, detalle, ¿rayo?]
-  gana(res, t) { if (this.est !== 'juega') return; this.res = res; this.dice = this.dFin = t || '¡Muy bien!'; this.est = 'gana'; this.cola = 2.1; this.bots = []; this.dedos.clear(); this.teclas = {}; const c = this.cap.c; c.celebrate(40); this.destino = null; this.fx.confetti(c.pos.x, c.pos.y + 4, c.pos.z, 110); this.au.fanfare(); }
+  gana(res, t) { if (this.est !== 'juega') return; this.res = res; this.dice = this.dFin = t || '¡Muy bien!'; this.est = 'gana'; this.cola = 2.1; this.bots = []; this.dedos.clear(); this.teclas = {}; const c = this.cap.c, f = this.def.fiesta; c.gest = null; c.celebrate(40); if (f === 'baile') c.celeKind = 2; else if (f === 'mortal') c.celeKind = 3; else if (f) c.celeProp = f; this.destino = null; this.fx.confetti(c.pos.x, c.pos.y + 4, c.pos.z, 110); this.s('gano'); this.para(0.12); this.golpe(1.2); this.anillo({ x: c.pos.x, y: c.pos.y + 0.15, z: c.pos.z }, 4.5, 0xffd23f); }
   resAyuda() { return ['Sin pedir una mano', this.manos ? (this.manos === 1 ? 'Capi ayudó una vez' : `Capi ayudó ${this.manos} veces`) : 'todo con tu cabeza', !this.manos]; }
 
   // ---------- Capi: camina hasta donde se le pide ----------
@@ -58,14 +76,18 @@ export class Juego3 extends Escenario {
     if (this.camina) { sp = this.camina.v; if (sp > 0.1) this.rumbo = Math.atan2(this.camina.x, this.camina.z); }
     else if (d && !this.trabaja) { const x = d.x - c.pos.x, z = d.z - c.pos.z, D = Math.hypot(x, z), p = Math.min(D, d.v * dt); if (D > 0.03) { c.pos.x += x / D * p; c.pos.z += z / D * p; this.rumbo = Math.atan2(x, z); sp = d.v; } if (D - p < 0.05) { this.destino = null; sp = 0; if (d.llega) d.llega(); } }
     if (this.suelo) { this.piso = this.suelo(c.pos.x, c.pos.z); } c.pos.y = damp(c.pos.y, this.piso, 14, dt);
-    c.heading += angDiff(c.heading, this.rumbo) * Math.min(1, dt * 11); c.state = c.cele > 0 ? 'celebrate' : this.trabaja > 0 ? 'interact' : sp > 0.3 ? 'run' : 'idle'; if (c.state === 'idle') c.idleT = 0; c.animate(dt, sp, c.pos.y, -1e4, prev); c.root.position.copy(c.pos); c.root.rotation.y = c.heading;
+    c.heading += angDiff(c.heading, this.rumbo) * Math.min(1, dt * 11); c.state = c.cele > 0 ? 'celebrate' : this.trabaja > 0 ? 'interact' : sp > 0.3 ? 'run' : 'idle'; if (this.sinAv < 10 || this.dedos.size) { c.idleT = 0; if (c.idleAct) c.idleAct = null; }   // si el jugador se toma su tiempo, Capi se ceba un mate
+    this.ojT = (this.ojT || 0) - dt; const m = this.ojT > 0 ? this.ojo : this.dT > 0 && (this.dT -= dt) > 0 ? this.dedo3() : null; if (m && c.state === 'idle') { const x = m.x - c.pos.x, y = m.y - c.pos.y - 1.9, z = m.z - c.pos.z, h = Math.hypot(x, z), a = angDiff(c.heading, Math.atan2(x, z)); c.ojo = { y: clamp(a, -1.05, 1.05), x: clamp(-Math.atan2(y, h + 0.5), -0.6, 0.5) }; if (Math.abs(a) > 1.2 && !this.quieto1) this.rumbo = c.heading + (a - Math.sign(a) * 0.8); } else c.ojo = null;
+    c.animate(dt, sp, c.pos.y, -1e4, prev); c.root.position.copy(c.pos); c.root.rotation.y = c.heading;
   }
+  // el punto del lugar que está señalando el dedo, más o menos a la distancia de Capi
+  dedo3() { const r = this.rayo(this.dX, this.dY); return _d.copy(r.origin).addScaledVector(r.direction, this.cam.position.distanceTo(this.cap.c.pos) * 0.92); }
   // teclado o palanca: camina libre dentro de un rectángulo
   libre(dt, v, r) { const k = this.teclas, x = (k.ArrowRight || k.KeyD ? 1 : 0) - (k.ArrowLeft || k.KeyA ? 1 : 0), z = (k.ArrowDown || k.KeyS ? 1 : 0) - (k.ArrowUp || k.KeyW ? 1 : 0); if (!x && !z) { this.camina = null; return false; } const L = Math.hypot(x, z), p = this.cap.c.pos; this.destino = null; p.x = clamp(p.x + x / L * v * dt, r[0], r[1]); p.z = clamp(p.z + z / L * v * dt, r[2], r[3]); this.camina = { x: x / L, z: z / L, v }; return true; }
 
   // ---------- dedo, mouse, teclado ----------
   puntero(k, x, y, id = 0) {
-    if (this.est !== 'juega') return; if (k === 'baja') this.dedos.set(id, { x, y, x0: x, y0: y, t: this.t }); const q = this.dedos.get(id); if (k !== 'baja' && k !== 'mueve' && !q) return; if (q) { q.x = x; q.y = y; if (Math.hypot(x - q.x0, y - q.y0) > 12) q.arr = true; }
+    if (this.est !== 'juega') return; this.dX = x; this.dY = y; this.dT = 2.6; if (k === 'baja') this.dedos.set(id, { x, y, x0: x, y0: y, t: this.t }); const q = this.dedos.get(id); if (k !== 'baja' && k !== 'mueve' && !q) return; if (q) { q.x = x; q.y = y; if (Math.hypot(x - q.x0, y - q.y0) > 12) q.arr = true; }
     this.toca(k === 'mueve' && !q ? 'pasa' : k, x, y, id, q); if (k === 'sube') this.dedos.delete(id);
   }
   key(c, d) { if (this.est === 'tarjeta' || this.est === 'fin') { if (d) this.ui.tecla(c); return; } if (this.est !== 'juega') return; this.teclas[c] = d; this.tecla(c, d); }
@@ -90,7 +112,7 @@ export class Juego3 extends Escenario {
     if (!this.cP || dt === 0) { this.cP = this.cT.clone(); this.cR = this.cD; this.dV = M.d.clone(); } const s = 1 - Math.exp(-5 * dt); this.cP.lerp(this.cT, s); this.cR += (this.cD - this.cR) * s; this.dV.lerp(M.d, s).normalize();
     // de cine: mientras se lee la tarjeta la cámara anda baja y cerca; al empezar sube a su lugar, y al ganar vuelve a acercarse girando
     const j = this.est === 'juega', g = this.est === 'gana' || this.est === 'fin'; this.cine = damp(this.cine ?? 1, j ? 0 : g ? 0.62 : 1, j ? 2.1 : 1.5, dt); const q = this.cine, L = this.def.paseo || {}; _a.copy(this.dV); _a.y = lerp(_a.y, Math.min(_a.y, L.y ?? 0.24), q); _a.normalize().applyAxisAngle(_b.set(0, 1, 0), sen(this.t * 0.22) * (0.012 + q * (L.a ?? 0.34)));
-    this.tem = Math.max(0, (this.tem || 0) - dt * 1.6); const te = this.tem * this.tem * 0.5; cam.position.copy(this.cP).addScaledVector(_a, this.cR * lerp(1, L.r ?? 0.78, q)); cam.position.x += sen(this.t * 47) * te; cam.position.y += sen(this.t * 53 + 1) * te; cam.lookAt(_b.copy(this.cP).setY(this.cP.y + q * (L.s ?? 0.6))); if (!this.focoFijo) this.foco.copy(this.cP).setY(0); this.enfoque = this.cP;
+    this.tem = Math.max(0, (this.tem || 0) - dt * 1.6); const te = this.tem * this.tem * 0.5; this.puV += (-150 * this.pu - 17 * this.puV) * Math.min(dt, 0.03); this.pu += this.puV * Math.min(dt, 0.03); cam.position.copy(this.cP).addScaledVector(_a, this.cR * lerp(1, L.r ?? 0.78, q) * (1 - clamp(this.pu, -1, 1) * 0.055)); cam.position.x += sen(this.t * 47) * te; cam.position.y += sen(this.t * 53 + 1) * te; cam.lookAt(_b.copy(this.cP).setY(this.cP.y + q * (L.s ?? 0.6))); if (!this.focoFijo) this.foco.copy(this.cP).setY(0); this.enfoque = this.cP;
   }
 
   // los carteles que van por encima de todo también marcan su distancia: así el desenfoque del fondo no los toca
@@ -113,6 +135,6 @@ export class Juego3 extends Escenario {
   casita(F, x, y, z, k = 1, col = C.coral, pared = C.crema, ry = 0) { const c = cos(ry), s = sen(ry), P = (a, b) => [x + (a * c + b * s) * k, z + (-a * s + b * c) * k]; F.caja(1.6 * k, 1.1 * k, 1.3 * k, pared, x, y + 0.55 * k, z, { ry, r: 0.07 * k }); F.cono(1.28 * k, 0.8 * k, col, x, y + 1.48 * k, z, { n: 4, ry: ry + PI / 4, sz: 0.88 }); let q = P(-0.38, 0.66); F.caja(0.34 * k, 0.62 * k, 0.06 * k, C.maderaD, q[0], y + 0.33 * k, q[1], { ry, r: 0.03 }); q = P(0.32, 0.66); return q; }
   // molino que gira: devuelve { G, R, w }
   molino(padre, k = 1, col = C.blanco, alto = 3.4) { const G = new THREE.Group(); (padre || this.scene).add(G); const F = new Lote(G); F.cil(0.09 * k, 0.17 * k, alto * k, col, 0, alto * k / 2, 0, { n: 18 }); F.cil(0.36 * k, 0.42 * k, 0.12 * k, C.crema, 0, 0.06 * k, 0, { n: 20 }); F.fin(); const N = new THREE.Group(); N.position.y = alto * k; G.add(N); const B = new Lote(N); B.caja(0.28 * k, 0.28 * k, 0.62 * k, C.crema, 0, 0, 0.02 * k, { r: 0.1 * k }); B.fin(); const R = new Lote(N); R.o.position.z = 0.38 * k; R.esf(0.17 * k, C.nar, 0, 0, 0, { n: 14 }); for (let i = 0; i < 3; i++) { const a = i * TAU / 3; R.pala(9, col, cos(a) * 0.1 * k, sen(a) * 0.1 * k, 0, { rz: a, s: 0.165 * k }); } R.fin(); return { G, N, R: R.o, w: 0 }; }
-  sonido() { const s = this.def.son || {}, j = this.est === 'juega'; const A = this.def.amb; return { title: false, amb: A ? Object.assign({ city: 0, night: this.noche > 0.4 ? 1 : 0, plaza: 0, hour: 11, green: 0, field: 0, water: 0 }, A) : null, windNear: this.viento ?? s.viento ?? 0.06, waterNear: s.agua || 0, wind: 0.8, festSoft: 0, carnaval: false, pista: { tr: s.tr || 0, bpm: s.bpm || 96, capa: this.est === 'gana' ? 3 : j ? (this.calor > 0.5 ? 3 : 2) : 1, final: false } }; }
-  cerrar() { this.ui.nada(); const c = this.cap && this.cap.c; if (c) c.cele = 0; super.cerrar(); }
+  sonido() { const s = this.def.son || {}, j = this.est === 'juega'; const A = this.def.amb; return { title: false, amb: A ? Object.assign({ city: 0, night: this.noche > 0.4 ? 1 : 0, plaza: 0, hour: 11, green: 0, field: 0, water: 0 }, A) : null, windNear: this.viento ?? s.viento ?? 0.06, waterNear: s.agua || 0, wind: 0.8, festSoft: 0, carnaval: false, pista: { tema: s.tema || 'viento', voz: s.voz, k: clamp(this.av() || 0, 0, 1), capa: this.est === 'gana' || this.est === 'fin' ? 2 : j ? 1 : 0 } }; }
+  cerrar() { this.ui.nada(); this.au.so.calla(); const c = this.cap && this.cap.c; if (c) { c.cele = 0; c.ojo = null; c.gest = null; c.idleAct = null; } super.cerrar(); }
 }

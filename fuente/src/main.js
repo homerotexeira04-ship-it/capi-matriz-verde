@@ -53,6 +53,7 @@ import { Limpieza, buildReel } from './limpieza.js';
 import { Safari } from './safari.js';
 import { Vitrinas } from './vitrinas.js';
 import { Preguntas } from './preguntas.js';
+import { Vista } from './vista.js';
 import { Campo } from './campo.js';
 import { buildDestinos } from './destinos.js';
 import { Viajes } from './viajes.js';
@@ -176,7 +177,7 @@ class Game {
     this.charla = new Charla(this);   // cámara cerca de las caras al hablar
     this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
     this.mg.juego = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t === 'pista:podio' ? { maniobra: ['sync'] } : t.startsWith('pista:') ? PISTAS[t.slice(6)] : esJuego(t) ? JUEGOS[t.slice(6)] || null : null, crear: (m, t, o) => { if (t === 'pista:podio') return new Podio(m, o); if (esJuego(t)) return crearJuego(m, t, o); const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
-    this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
+    this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => { const a = this.mg.active; this.stats.mgEnd(ok, a); if (ok && a && a.tres && a.def) this.missions.logra((a.juego3 ? 'juego:' : 'pista:') + a.def.id, a.juego3 ? (a.res || []).filter(r => r[2]).length : (a.rayos || []).reduce((x, y) => x + (y ? 1 : 0), 0)); };
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };
     this.ptr = new Map(); this.drag = null; this.autoQuality = false; this.quality = 0;
@@ -272,7 +273,7 @@ class Game {
   }
   play(mode, phase, saved, level, opt = {}) {
     this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
-    this.missions.level = level || (saved && saved.level) || 'ingeniero'; this.missions.swap = !!(saved && saved.swap); this.mg.base = this.missions.level === 'explorador' ? 0.75 : 1;
+    this.missions.level = level || (saved && saved.level) || 'ingeniero'; this.missions.swap = !!(saved && saved.swap); this.missions.logros = saved && saved.logros || {}; this.mg.base = this.missions.level === 'explorador' ? 0.75 : 1;
     if (saved) this.extras.restore(saved); else this.extras.reset();
     this.arqueo.reset(); this.secretos.reset(); this.viento.reset(); this.limpieza.reset(); this.safari.reset(); this.vitrinas.reset(); this.preguntas.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset(); this.lago.reset(); this.rural.reset();
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
@@ -352,6 +353,9 @@ class Game {
     setTimeout(() => { this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); if (this.mode === 'play' && this.cine) done(); }, t * 1000);
   }
   setPaused(on) { this.paused = !!on; document.body.classList.toggle('paused', this.paused); }
+  // el final con lo que hizo el jugador, visto desde el aire; al terminar vuelve a la plaza
+  volar(done) { this.vista = new Vista(this, () => { this.bajar(); done(); }); }
+  bajar() { if (!this.vista) return; this.vista.suelta(); this.vista = null; const c = this.capi.pos; this.cam.target.set(c.x, c.y + 1.95, c.z); this.cam.dist = 20; this.cam.yaw = this.cam.yawT = (this.cineYaw || 0) + 0.2; }
   // Presentación final: Capi en primer plano sobre el escenario de la plaza
   startCine() {
     const c = this.capi; this.cine = true; this.ui.hide(); document.body.classList.add('cine');
@@ -436,7 +440,7 @@ class Game {
     this.intl.cancel(); this.tut.stop(); this.setPaused(false); this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); this.clockStopped = null; this.stats.endSession(); if (this.extras.open === 'guide') this.guide.close();
     this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'equipos', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
-    this.refreshTitle(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
+    this.refreshTitle(); this.bajar(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
   }
   get locked() { return this.mode !== 'play' || !!this.riding || !!this.ui.dlg || !!this.mg.active || this.panel || this.help || !!this.cine || !!this.extras.open || this.extras.fading || !!this.photo; }
@@ -622,7 +626,7 @@ class Game {
     if (!play) { cam.yawT += cdt * 0.06; }
     const ch = this.charla.update(cdt), chk = this.charla.k;
     cam.inspectT -= cdt; if (cam.inspectT <= 0) cam.inspect = null;
-    if (this.cine) cam.yawT = this.cineYaw + Math.sin(this.time * 0.22) * 0.24;
+    if (this.cine && !this.vista) cam.yawT = this.cineYaw + Math.sin(this.time * 0.22) * 0.24;
     cam.cineK = damp(cam.cineK || 0, this.cine ? 1 : 0, 2.2, cdt);
     cam.yawA = cam.yawT;
     cam.yaw = damp(cam.yaw, cam.yawT, this.cine ? 2 : chk > 0.03 ? 3.4 : 9, cdt); cam.dist = damp(cam.dist, this.cine ? (this.cineWide ? 20 : 7.4) : cam.follow ? cam.followD : ch ? ch.D : cam.inspect ? 95 : this.charla.radio > 0 ? Math.min(cam.distT, Math.max(15, cam.distT * 0.72)) : cam.distT, this.cine ? 2.2 : chk > 0.03 ? 3 : 4, cdt);
@@ -634,7 +638,8 @@ class Game {
     cam.cut = damp(cam.cut || 0, occ ? 1 : 0, occ ? 7 : 3, cdt); w.setCutaway(cam.cut, c.pos, cam.yaw);
     cam.lowK = damp(cam.lowK || 0, this.attract ? (cam.low || 0) : this.photo ? (cam.lowP || 0) : cam.lowT > 0 ? (cam.lowF || 0) : 0, cam.lowT > 0 ? 1.5 : 3, cdt);
     cam.wideK = damp(cam.wideK || 0, this.cineWide ? 1 : 0, 2, cdt);
-    if (ch) cam.chP = ch.pt; const pitch = lerp(lerp(lerp(base, 0.16, cam.lowK), cam.chP || 0.17, chk), lerp(-0.09, 0.58, cam.wideK), cam.cineK);   // en la presentación la cámara baja y mira a Capi de frente
+    if (ch) cam.chP = ch.pt; let pitch = lerp(lerp(lerp(base, 0.16, cam.lowK), cam.chP || 0.17, chk), lerp(-0.09, 0.58, cam.wideK), cam.cineK);   // en la presentación la cámara baja y mira a Capi de frente
+    if (this.vista) pitch = this.vista.camara(cam, cdt);   // vista aérea del final (vista.js)
     this.camera.position.set(cam.target.x + Math.sin(cam.yaw) * Math.cos(pitch) * cam.dist, cam.target.y + Math.sin(pitch) * cam.dist, cam.target.z + Math.cos(cam.yaw) * Math.cos(pitch) * cam.dist);
     this.camera.lookAt(cam.target); this.camera.updateMatrixWorld();
     // modo foto con la «cámara de Capi»: se mira desde sus ojos (para el safari), sin que él tape la foto
@@ -671,7 +676,7 @@ class Game {
     this.muestras.frame(dt, this.audio.llamada ? this.vecinos.drumAt() : this.fiestas.cuerdaAt(), !play, this.paused);
     this.muestras.ambiente(dt, { w, hour: G.hour, storm: w.storm || 0 });   // benteveo y tero grabados
     this.audio.realDrums = this.muestras.ok; this.audio.realBirds = this.muestras.ok && !!this.muestras.buf.benteveo_a; this.audio.duck = this.muestras.level;
-    this.audio.update(dt, this.audSt = { pct, title: !play, amb, festSoft: this.fiestas.soft, carnaval: this.fiestas.mode === 'carnaval', wind: G.wind, windNear, waterNear, humNear: Math.max(near(POS.substation[0], POS.substation[1], 14), near(POS.windTx[0], POS.windTx[1], 14), near(POS.bioSub[0], POS.bioSub[1], 14), near(POS.batYard[0], POS.batYard[1], 16)), deficit: play && G.freq < 49.5 });
+    this.audio.update(dt, this.audSt = { pct, title: !play, amb, festSoft: this.fiestas.soft, carnaval: this.fiestas.mode === 'carnaval', wind: G.wind, windNear, waterNear, humNear: Math.max(near(POS.substation[0], POS.substation[1], 14), near(POS.windTx[0], POS.windTx[1], 14), near(POS.bioSub[0], POS.bioSub[1], 14), near(POS.batYard[0], POS.batYard[1], 16)), deficit: play && !this.vista && G.freq < 49.5, pista: this.vista ? this.vista.sonido() : null });
     if ((this.curT = (this.curT || 0) - dt) <= 0) { this.curT = 0.08; this.cursor(); }
     if (play) this.ui.update(dt, { capi: c.pos, heading: c.heading, yaw: cam.yaw, inter: w.interList, panel: this.panel, capiTalk: this.ui.talking === 'capi' && this.ui.hablando, colors: this.extras.colors(), buses: G.buses, sparks: this.extras.sparks.filter(q => !this.extras.got.has(q.i)) });
     const r = this.renderer;

@@ -3,7 +3,7 @@ import { POS } from './terrain.js';
 import { CAP } from './grid.js';
 import { hWipe } from './arqueo.js';
 
-const L = (who, text, x = 0) => ({ who, text, x });   // x = 1: línea solo de la historia larga
+const L = (who, text, x = 0) => ({ who, text, x });   // x = 1: línea solo de la historia larga; x = 9: repetía algo que el juego ya muestra (queda escrita, no se dice)
 const KEY = 'capi-matriz-verde';
 const N = ' ';
 
@@ -60,7 +60,7 @@ const INTRO = {
   viento: [
     L('valeria', `¡Capi! Acá Valeria, desde el Centro de Control. La ciudad está funcionando casi toda con respaldo térmico fósil: menos de un 20${N}% de la energía es renovable.`),
     L('valeria', 'Mirá la barra de arriba: Generación contra Demanda, en megavatios. Cuando lo renovable no alcanza, entra el respaldo fósil y la frecuencia se aparta de los 50,0 Hz.', 1),
-    L('capi', 'Entendido, ingeniera. ¿Por dónde empiezo?', 1),
+    L('capi', 'Entendido, ingeniera. ¿Por dónde empiezo?', 9),
     L('valeria', 'Entró un frente de pampero y tenemos molinos frenados. Buscá a Don Mateo en la entrada de las cuchillas, al este. La flecha amarilla del minimapa te guía.')],
   rio: [
     L('valeria', 'Llovió fuerte en la cuenca alta y el caudal del río viene creciendo. Y al mediodía las fábricas piden más energía.'),
@@ -71,7 +71,7 @@ const INTRO = {
     L('valeria', 'Limpiá y reorientá las matrices, habilitá el Banco de Baterías y cargalo antes de las 18:30, cuando se nos va el sol.')],
   urbano: [
     L('lucia', '¡Hola, Capi! Lucía, de la Terminal del Bulevar. Tengo la flota eléctrica lista para salir, pero los cargadores rápidos están sin potencia.'),
-    L('valeria', 'Y justo afloja el viento al atardecer. Necesitamos respaldo firme: la Planta de Biomasa, al este de la ciudad.'),
+    L('valeria', 'Y justo afloja el viento al atardecer. Necesitamos respaldo firme: la Planta de Biomasa, al este de la ciudad.', 1),
     L('valeria', 'Cargá chips del acopio forestal, encendé la caldera con su secuencia de arranque y enrutá la potencia hasta la terminal.')],
   tormenta: [
     L('mateo', '¡Capi, m\'hijo! Mirá el cielo del sudeste: se viene una sudestada de las bravas. Viento fuerte, lluvia y río crecido.'),
@@ -101,13 +101,13 @@ const OUTRO = {
   rapida: [L('valeria', '¡Eso es! La energía del viento ya llega a la ciudad. En Uruguay, el viento da un tercio de la electricidad: en 2025 fue el 34 %.')],
   ahorro: [L('valeria', `La demanda de la ciudad bajó un 6${N}% y los ómnibus cargaron con sol del mediodía. La energía más limpia es la que no hace falta generar.`), L('capi', 'Ahorrar también es generar. ¡Anotado!')],
   viento: [L('valeria', '¡Bien ahí! El parque eólico ya inyecta energía. El viento rinde muchísimo, pero es variable: cuando afloja, alguien tiene que cubrir.')],
-  rio: [L('valeria', 'Embalse estable y tres turbinas en línea. El agua es nuestra energía de base: constante y regulable.'), L('capi', 'Cuando sopla el viento guardamos agua, y cuando afloja la turbinamos.', 1), L('valeria', 'Exacto: viento y agua se complementan. Ahora nos falta el sol.', 3)],
+  rio: [L('valeria', 'Embalse estable y tres turbinas en línea. El agua es nuestra energía de base: constante y regulable.'), L('capi', 'Cuando sopla el viento guardamos agua, y cuando afloja la turbinamos.', 9), L('valeria', 'Exacto: viento y agua se complementan. Ahora nos falta el sol.', 9)],
   sol: [L('valeria', 'Baterías cargadas. El sol del mediodía queda guardado para la noche: eso es mover energía en el tiempo.')],
   urbano: [L('valeria', 'Biomasa firme y transporte eléctrico en marcha. Desde ahora podés tomar el ómnibus en cualquier parada para viajar rápido entre sectores.')],
   tormenta: [L('mateo', 'Pasó lo peor. Viste cómo es: cuando una fuente se cae, las otras la sostienen. Por eso conviene tener de todo un poco.'), L('valeria', 'Red estable en plena sudestada. Eso se llama una matriz diversificada, Capi.')],
   transicion: [
     L('valeria', 'Mirá la noche que pasó: los autos cargaron de madrugada con el viento que sobraba, y la hora pico quedó libre para la ciudad.'),
-    L('lucia', 'Y cargar en casa de 0 a 7, en el horario valle de UTE, sale casi cinco veces más barato que en la hora pico. Ahorra la familia y descansa la red.', 1),
+    L('lucia', 'Y cargar en casa de 0 a 7, en el horario valle de UTE, sale casi cinco veces más barato que en la hora pico. Ahorra la familia y descansa la red.', 9),
     L('valeria', 'El hidrógeno guarda ese viento para mover camiones pesados en viajes largos, donde las baterías se quedan cortas. En Fray Bentos, el proyecto Kahirós es el primero del país: hidrógeno hecho con el sol para seis camiones que llevan madera.'),
     L('capi', 'Electricidad limpia en el enchufe, en la ruta y hasta en el tanque. ¡Esa es la segunda transición!')],
   pico: []
@@ -117,10 +117,10 @@ const SPEECH = [
   L('capi', '¡Gracias! Lo logramos entre todos. Y ya que tengo el micrófono, les cuento por qué esto importa tanto en Uruguay.'),
   L('capi', 'Uruguay no produce petróleo, gas ni carbón: todo el combustible fósil hay que traerlo de afuera. El agua, el viento, el sol y la biomasa, en cambio, son de acá.'),
   L('capi', 'Por eso las renovables nos dan independencia: no quedamos atados al precio del petróleo ni a que llegue el barco.', 1),
-  L('capi', 'Además se complementan. Si un año llueve poco y los embalses bajan, el viento, el sol y la biomasa sostienen la red. Y si afloja el viento, cubre el agua.'),
+  L('capi', 'Además se complementan. Si un año llueve poco y los embalses bajan, el viento, el sol y la biomasa sostienen la red. Y si afloja el viento, cubre el agua.', 1),
   L('capi', 'También cuidan el aire: generar así la electricidad casi no emite gases que calientan el planeta.', 1),
   L('capi', `Y no es un cuento de videojuego. En 2025, el 98${N}% de la electricidad generada en Uruguay fue renovable: 46${N}% hidráulica, 34${N}% eólica, 14${N}% biomasa y 4${N}% solar, según el Ministerio de Industria, Energía y Minería.`),
-  L('capi', 'Cuando sobra, hasta se la vendemos a los países vecinos.', 1),
+  L('capi', 'Cuando sobra, hasta se la vendemos a los países vecinos.', 9),
   L('capi', 'Lo que falta nos toca a todos: usar la energía con cabeza y llevar esta electricidad limpia al transporte y a las casas. ¡Gracias por jugar, y nos vemos en Energimundo!')
 ];
 
@@ -132,13 +132,13 @@ export class Missions {
   get key() { return this.phase < this.seq.length ? this.seq[this.phase] : 'libre'; }
   get short() { return this.mode === 'corta'; }
   get title() { return DEF[this.key].title; }
-  lines(arr) { return arr.filter(l => !l.x || (!this.short && !(l.x === 3 && this.swap))); }
-  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap }; } catch (e) { return null; } }
+  lines(arr) { return arr.filter(l => l.x !== 9 && (!l.x || (!this.short && !(l.x === 3 && this.swap)))); }
+  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {} }; } catch (e) { return null; } }
   forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
   giraStamp(k) { this.save(); }
-  save() { if (this.school || this.mode === 'rapida' || this.mode === 'gira' || EXT[this.mode]) return; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 3, phase: this.phase, mode: this.mode, level: this.level, swap: !!this.swap }, this.g.extras ? this.g.extras.data() : {}))); } catch (e) { /* sin almacenamiento */ } }
+  save() { if (this.school || this.mode === 'rapida' || this.mode === 'gira' || EXT[this.mode]) return; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 3, phase: this.phase, mode: this.mode, level: this.level, swap: !!this.swap, logros: this.logros || {} }, this.g.extras ? this.g.extras.data() : {}))); } catch (e) { /* sin almacenamiento */ } }
   done(k, n = this.phase) { const i = this.seq.indexOf(k); return i >= 0 ? i < n : n >= this.seq.length; }
   reached(k) { if (this.mode === 'rapida' && k === 'viento') return this.active || this.free; const i = this.seq.indexOf(k); return i < 0 ? this.free : this.phase > i || (this.phase === i && this.active); }
 
@@ -412,7 +412,7 @@ export class Missions {
     const g = this.g, U = g.ui, G = g.grid, f = this.flags, K = this.key;
     if (who === 'mateo') {
       if (K === 'viento' && this.active && !f.mateo) return U.dialog(this.lines([
-        L('mateo', '¡Buen día, m\'hijo! Lindo pampero se largó: viento del sudoeste, fresco y parejo. Justo lo que piden los molinos.'),
+        L('mateo', '¡Buen día, m\'hijo! Lindo pampero se largó: viento del sudoeste, fresco y parejo. Justo lo que piden los molinos.', 1),
         L('mateo', 'Las cuchillas son lomas largas y suaves: el viento las peina sin tropezar con nada. Por eso los plantamos acá arriba.', 1),
         L('mateo', this.short ? 'Después del mantenimiento quedó uno con el freno puesto. Andá a su consola, soltá el freno y sincronizalo con la red. Los teros te marcan dónde hay lío.' : 'Después del mantenimiento quedaron tres con el freno puesto. Andá a la consola de cada uno y soltá el freno: algunos piden manivela y otros sincronizar con la red. Los teros te marcan dónde hay lío.')]), () => { f.mateo = true; });
       if (K === 'tormenta') return U.dialog([L('mateo', 'Con sudestada los molinos se frenan solos si el viento se pasa de fuerte. No es falla: es que se cuidan. Hay que soltarlos cuando afloja la ráfaga.')]);
@@ -420,7 +420,7 @@ export class Missions {
     }
     if (who === 'lucia') {
       if (K === 'urbano' && this.active && G.bio.routed && (this.short || f.charged) && !f.busesSeen) return U.dialog(this.lines([
-        L('lucia', '¡Llegó la potencia a los cargadores! Cada ómnibus eléctrico que sale es gasoil que no se quema en la ciudad.'),
+        L('lucia', '¡Llegó la potencia a los cargadores! Cada ómnibus eléctrico que sale es gasoil que no se quema en la ciudad.', 1),
         L('lucia', 'Carga rápida al atardecer y a recorrer la ciudad. ¡Mirá cómo salen!')]), () => { G.buses = true; this.busT = 6; g.inspect('terminal'); g.audio.power(); });
       if (K === 'urbano' && this.active && G.bio.routed && !f.charged) return U.dialog([L('lucia', 'Ya hay potencia. Ahora dale ritmo a los cargadores: es la consola del costado de la terminal, acá al lado.')]);
       return g.social.menu('lucia', G.buses ? 'La flota anda sola con energía de acá nomás. Y en silencio: los vecinos, chochos.' : 'Sin potencia en los cargadores no puedo sacar la flota. Avisame cuando la biomasa esté en línea.');
@@ -501,13 +501,15 @@ export class Missions {
     this.scenario('pico', true); g.grid.bat.soc = 0.93; g.grid.bat.mode = 'auto'; this.clearFaults();
     g.ui.dialog([L('valeria', `Entró el respaldo fósil demasiado tiempo y perdimos el 100${N}% renovable. Tranquilo: reparé las fallas y recargué las baterías.`), L('valeria', 'Un consejo: las baterías son tu margen. Arreglá cada falla antes de que se vacíen. Vení a verme cuando quieras intentarlo de nuevo.')], () => { this.active = true; });
   }
+  // cuántos rayos sacó en cada juego de la historia: se muestran en la vista aérea del final
+  logra(k, n) { if (this.mode !== 'corta' && this.mode !== 'larga') return; const L = this.logros || (this.logros = {}); L[k] = Math.max(L[k] || 0, n); }
   // Ceremonia: Capi en primer plano sobre el escenario de la plaza, discurso y créditos
   runCeremony() {
     const g = this.g; g.actors.celebrate = 4; this.fw = 600; this.fwNorth = true;
     g.startCine();
     g.ui.dialog(this.lines(SPEECH), () => {
       g.capi.celebrate(3); g.audio.fanfare(); g.actors.celebrate = 600;
-      g.dance(11, () => g.extras.showDiploma(() => g.showCredits(() => { g.endCine(); this.fwNorth = false; this.fw = 12; g.actors.celebrate = 10; this.phase = this.seq.length; this.save(); this.start(this.mode, this.phase, false); g.actors.gather(true); })));
+      g.volar(() => g.dance(9, () => g.extras.showDiploma(() => g.showCredits(() => { g.endCine(); this.fwNorth = false; this.fw = 12; g.actors.celebrate = 10; this.phase = this.seq.length; this.save(); this.start(this.mode, this.phase, false); g.actors.gather(true); }))));
     });
   }
 

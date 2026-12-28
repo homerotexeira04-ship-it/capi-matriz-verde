@@ -59,7 +59,16 @@ export class Stats {
   finished(mode) { this.inc(this.d.done, mode); }
   play(dt) { this.d.playSec += dt; this.dirty = true; }
   mgStart(type) { this.mg = { type, t0: performance.now() }; }
-  mgEnd(ok) { const m = this.mg; if (!m) return; this.mg = null; const r = this.d.mg[m.type] = this.d.mg[m.type] || { n: 0, won: 0, sec: 0 }; r.n++; if (ok) { r.won++; r.sec += (performance.now() - m.t0) / 1000; } this.dirty = true; }
+  // a: lo que se estaba jugando. Se anota si lo dejaron (y en qué momento), si pidieron una mano y si costó más de un intento: solo números
+  mgEnd(ok, a) {
+    const m = this.mg; if (!m) return; this.mg = null; const r = this.d.mg[m.type] = this.d.mg[m.type] || { n: 0, won: 0, sec: 0 }, s = (performance.now() - m.t0) / 1000; r.n++; this.dirty = true; if (ok) { r.won++; r.sec += s; }
+    if (!a || !a.tres) return; const k = (q, v = 1) => { r[q] = Math.round(((r[q] || 0) + v) * 10) / 10; }, est = a.est; r.v = (r.v || 0) + 1; if (a.manos) { k('ma'); k('mt', a.manos); } if (a.fallas > 1 || a.caidas > 2) k('co'); if (a.paseo) k('fa');
+    if (!ok) { if (est === 'carga' || est === 'tarjeta') k('qa'); else { k('qj'); k('qs', a.juego3 ? a.tj || 0 : a.tiempo || 0); if (a.niv != null) { const N = r.qn = r.qn || {}; N[a.niv] = (N[a.niv] || 0) + 1; } } }
+  }
+  // dónde se traban: un renglón por juego, del más difícil al más llevadero
+  trabas() {
+    const P = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0; return Object.keys(MG_NAMES).filter(k => /^(juego|pista):/.test(k) && this.d.mg[k] && this.d.mg[k].v).map(k => { const r = this.d.mg[k], e = r.v - (r.qa || 0), N = r.qn ? Object.keys(r.qn).sort((a, b) => r.qn[b] - r.qn[a])[0] : null; return { k, n: r.v, ter: P(e - (r.qj || 0), e), dej: P(r.qj || 0, e), qs: r.qj ? Math.round(r.qs / r.qj) : null, niv: N == null ? null : +N + 1, ma: P(r.ma || 0, e), co: P(r.co || 0, e), qa: r.qa || 0, e, d: P(r.qj || 0, e) * 2 + P(r.ma || 0, e) + P(r.co || 0, e) * 0.5 }; }).sort((a, b) => b.d - a.d);
+  }
   // resumen en texto, para copiar a un informe
   text() {
     const d = this.d, avg = d.sessions ? d.sessionSec / d.sessions : 0, L = [];
@@ -75,6 +84,7 @@ export class Stats {
     L.push('', 'Misiones completadas:'); for (const k in MIS) L.push(`  ${MIS[k]}: ${d.missions[k] || 0}`);
     L.push(...quizReport(d));
     L.push('', 'Minijuegos (jugados / completados / tiempo medio):'); for (const k in MG_NAMES) { const r = d.mg[k]; if (r) L.push(`  ${MG_NAMES[k]}: ${r.n} / ${r.won} / ${r.won ? Math.round(r.sec / r.won) + ' s' : '-'}`); }
+    { const T = this.trabas(); if (T.length) { L.push('', 'Dónde se traban (del más difícil al más llevadero):'); T.forEach(q => L.push(`  ${MG_NAMES[q.k]}: lo empezaron ${q.e}, terminan ${q.ter} %, lo dejan ${q.dej} %${q.qs != null ? ` (a los ${q.qs} s${q.niv ? `, casi siempre en la parte ${q.niv}` : ''})` : ''}, piden una mano ${q.ma} %, les cuesta más de un intento ${q.co} %${q.qa ? `, se fueron en la tarjeta ${q.qa}` : ''}`)); } }
     L.push('', 'Partidas nuevas por día:'); Object.keys(d.days).sort().forEach(k => L.push(`  ${fmtDate(k)}: ${d.days[k]}`));
     return L.join('\n');
   }
@@ -219,6 +229,7 @@ export class Guide {
     days.forEach(([k, n, t], i) => { const bw = (W - 20) / 14, bx = 10 + i * bw, bh = (H - 38) * n / mx; x.fillStyle = i === 13 ? '#ffc93c' : '#4fc3f7'; x.fillRect(bx + 3, H - 20 - bh, bw - 6, Math.max(n ? 2 : 0, bh)); x.fillStyle = '#a9bbd6'; x.fillText(String(t.getDate()), bx + bw / 2, H - 6); if (n) { x.fillStyle = '#fff7e6'; x.fillText(String(n), bx + bw / 2, H - 25 - bh); } });
     // misiones y minijuegos
     $('gMis').innerHTML = Object.keys(MIS).map(k => `<tr><td>${MIS[k]}</td><td>${d.missions[k] || 0}</td></tr>`).join('');
+    { const T = g.stats.trabas(), c = v => v >= 40 ? 'gMal' : v >= 20 ? 'gOjo' : ''; $('gTra').innerHTML = T.length ? T.map(q => `<tr><td>${MG_NAMES[q.k]}</td><td>${q.e}</td><td>${q.ter} %</td><td class="${c(q.dej)}">${q.dej} %${q.qs != null ? `<small>a los ${q.qs} s${q.niv ? ` · parte ${q.niv}` : ''}</small>` : ''}</td><td class="${c(q.ma)}">${q.ma} %</td><td class="${c(q.co)}">${q.co} %</td></tr>`).join('') : '<tr><td colspan="6">Todavía no hay datos: se anotan a medida que juegan.</td></tr>'; }
     const mgs = Object.keys(MG_NAMES).filter(k => d.mg[k]).sort((a, b) => d.mg[b].n - d.mg[a].n);
     $('gMg').innerHTML = mgs.length ? mgs.map(k => { const r = d.mg[k]; return `<tr><td>${MG_NAMES[k]}</td><td>${r.n}</td><td>${r.won}</td><td>${r.won ? Math.round(r.sec / r.won) + ' s' : '-'}</td></tr>`; }).join('') : '<tr><td colspan="4">Todavía no se jugó ningún minijuego.</td></tr>';
   }

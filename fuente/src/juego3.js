@@ -27,7 +27,7 @@ export class Juego3 extends Escenario {
     if (n === 5) { olvidarFormas(); this.lista = true; this.vive(1 / 60); this.ui.barra(1); return; }
     this.est = 'tarjeta'; this.ui.lista(this);
   }
-  empezar(m) { this.modo = m; this.paseo = !!(this.def.modos ? this.def.modos[m].paseo : m); this.facil = this.paseo || this.m.base < 1; Object.assign(this, { tj: 0, sinAv: 0, manos: 0, fallas: 0 }); this.dedos.clear(); this.est = 'juega'; if (this.sucio) this.inicio(); this.sucio = true; if (this.alEmpezar) this.alEmpezar(); this.ui.jugarJ(this); }
+  empezar(m) { this.modo = m; this.paseo = !!(this.def.modos ? this.def.modos[m].paseo : m); this.fac = this.paseo ? 1 : this.m.fac ?? (this.m.base < 1 ? 1 : 0); Object.assign(this, { tj: 0, sinAv: 0, manos: 0, fallas: 0 }); this.dedos.clear(); this.est = 'juega'; if (this.sucio) this.inicio(); this.sucio = true; if (this.alEmpezar) this.alEmpezar(); this.ui.jugarJ(this); }
   otra() { this.ui.limpio(); const c = this.cap.c; c.cele = 0; this.empezar(this.modo); }
 
   // ---------- cada cuadro ----------
@@ -42,10 +42,16 @@ export class Juego3 extends Escenario {
   ver(dt) { this.dibujar(dt, this.foco); }
   juega() {} vive() {} acomoda() {} toca() {} tecla() {} inicio() {}
   // hubo un avance de verdad: el reloj de la ayuda vuelve a cero
-  avanza() { this.sinAv = 0; this.gesto('puno', 4); }
-  get pideMano() { return this.est === 'juega' && !!this.ayuda && this.sinAv > (this.facil ? 14 : 26); }
-  mano() { if (this.est !== 'juega' || !this.ayuda) return; this.manos++; this.ayuda(); this.sinAv = this.facil ? 8 : 16; this.s('mano'); this.gesto('saludo', 0); }
-  falla(t, son = 'mal') { this.fallas++; this.s(son); this.gesto('no', 1); this.golpe(-0.5); if (t) this.nota(t, true); }
+  // cuánto se afloja: 0 es el desafío completo y 1 lo más tranquilo (ritmo.js). sua da el valor intermedio
+  get facil() { return this.fac > 0.5; }
+  sua(normal, facil) { return normal + (facil - normal) * this.fac; }
+  meta0(normal, facil) { return normal + (facil - normal) * Math.max(0, this.fac); }   // para lo que hay que alcanzar: nunca más que lo normal
+  afloja(k) { this.fac = Math.min(1, Math.max(this.fac, 0) + k); }
+  muestra() { return null; }   // qué gesto enseña la mano ahora (mano.js)
+  avanza() { this.sinAv = 0; this.ui.mano.bien(); this.gesto('puno', 4); }
+  get pideMano() { return this.est === 'juega' && !!this.ayuda && this.sinAv > this.sua(26, 14); }
+  mano() { if (this.est !== 'juega' || !this.ayuda) return; this.manos++; this.ayuda(); this.sinAv = this.sua(16, 8); this.afloja(0.12); this.s('mano'); this.gesto('saludo', 0); }
+  falla(t, son = 'mal') { this.fallas++; this.afloja(0.07); this.s(son); this.gesto('no', 1); this.golpe(-0.5); if (t) this.nota(t, true); }
   // ---------- peso: lo que hace que cada acción se sienta ----------
   s(n, o) { if (o && o.p) { const q = this.px(o.p); o.x = clamp(q.x / innerWidth * 2 - 1, -1, 1); } this.au.so.s(n, o); }
   lz(n, v, f) { this.au.so.lazo(n, this.est === 'juega' || this.est === 'gana' ? clamp(v, 0, 1) : clamp(v, 0, 1) * 0.35, f); }
@@ -87,10 +93,10 @@ export class Juego3 extends Escenario {
 
   // ---------- dedo, mouse, teclado ----------
   puntero(k, x, y, id = 0) {
-    if (this.est !== 'juega') return; this.dX = x; this.dY = y; this.dT = 2.6; if (k === 'baja') this.dedos.set(id, { x, y, x0: x, y0: y, t: this.t }); const q = this.dedos.get(id); if (k !== 'baja' && k !== 'mueve' && !q) return; if (q) { q.x = x; q.y = y; if (Math.hypot(x - q.x0, y - q.y0) > 12) q.arr = true; }
+    if (this.est !== 'juega') return; if (k === 'baja') this.ui.mano.toco(); this.dX = x; this.dY = y; this.dT = 2.6; if (k === 'baja') this.dedos.set(id, { x, y, x0: x, y0: y, t: this.t }); const q = this.dedos.get(id); if (k !== 'baja' && k !== 'mueve' && !q) return; if (q) { q.x = x; q.y = y; if (Math.hypot(x - q.x0, y - q.y0) > 12) q.arr = true; }
     this.toca(k === 'mueve' && !q ? 'pasa' : k, x, y, id, q); if (k === 'sube') this.dedos.delete(id);
   }
-  key(c, d) { if (this.est === 'tarjeta' || this.est === 'fin') { if (d) this.ui.tecla(c); return; } if (this.est !== 'juega') return; this.teclas[c] = d; this.tecla(c, d); }
+  key(c, d) { if (this.est === 'tarjeta' || this.est === 'fin') { if (d) this.ui.tecla(c); return; } if (this.est !== 'juega') return; if (d) this.ui.mano.toco(); this.teclas[c] = d; this.tecla(c, d); }
   rayo(x, y) { _n.set(x / innerWidth * 2 - 1, 1 - y / innerHeight * 2); _rc.setFromCamera(_n, this.cam); return _rc.ray; }
   piso3(x, y, h = 0) { _pl.normal.set(0, 1, 0); _pl.constant = -h; return this.rayo(x, y).intersectPlane(_pl, V()); }
   frente(x, y, z = 0) { _pl.normal.set(0, 0, 1); _pl.constant = -z; return this.rayo(x, y).intersectPlane(_pl, V()); }

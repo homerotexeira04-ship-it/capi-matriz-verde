@@ -112,7 +112,7 @@ export class Pista extends Escenario {
   vuelo(dt) { const R = this.ruta; this.vs = ((this.vs || 0) + dt * 9) % (R.L + 14); const s = Math.max(0, this.vs - 14), p = R.en(s, V()), q = R.en(Math.min(R.L, s + 16), V()); if (dt === 0 || this.vs < dt * 9.5) { this.vp = p.clone(); this.vq = q.clone(); } this.vp.lerp(p, 1 - Math.exp(-2 * dt)); this.vq.lerp(q, 1 - Math.exp(-2 * dt)); this.cam.position.set(this.vp.x + 8, this.vp.y + 11, this.vp.z + 17); this.cam.lookAt(this.vq.x, this.vq.y + 1, this.vq.z); this.foco.copy(this.vq); for (const a of this.todos) this.pinta(a, dt); }
   largada() { const s = this.ruta.n[0]; this.todos.forEach((a, i) => { a.nada(); a.golpes = 0; a.p.set(s.x + [-1.5, -4.5, 1.5, 4.5][i], s.y + 0.02, s.z); a.k = 0; a.s = 0; a.smax = 0; a.ni = 1; a.cp = s; a.burb = null; a.fin = 0; a.cd = 0; a.saluda = false; a.ign = null; a.jug = 0; }); this.yo.cam = 0; this.tiempo = 0; this.caidas = 0; this.puente = null; this.repe = {}; this.llegaron = 0; this.grab = []; this.sec = -1; for (const l of this.luces) { l.on = true; l.G.visible = true; } for (const c of this.cps) c.m.color.setHex(0xb8c4d8); for (const z of this.zonas) { z.v = 0; z.on = 0; } this.nl = 0; if (this.def.inicio) this.def.inicio(this); const d = this.ruta.dir(0, V()); this.yaw = Math.atan2(-d.x, -d.z); this.cy = s.y; }
 
-  empezar(paseo) { this.paseo = !!paseo; this.esc = paseo ? 0.6 : this.m.base < 1 ? 0.8 : 1; this.largada(); this.yo.suave = paseo ? 0.45 : 0; this.est = 'cuenta'; this.ct = 3.2; this.ui.jugar(this); this.camara(0); this.verPuente(); }
+  empezar(paseo) { this.paseo = !!paseo; this.fac = this.m.fac ?? (this.m.base < 1 ? 1 : 0); this.esc = paseo ? 0.6 : 1 - 0.2 * this.fac; this.largada(); this.yo.suave = paseo ? 0.45 : 0; this.est = 'cuenta'; this.ct = 3.2; this.ui.jugar(this); this.camara(0); this.verPuente(); }
   aManiobra() { this.solo = true; this.largada(); const f = this.ruta.n[this.ruta.n.length - 1]; this.yo.p.set(f.x, f.y, f.z); this.ri.forEach((a, i) => { a.p.set(f.x + [-6.5, 6.4, 5][i], f.y, f.z + [1, 1.4, 3.4][i]); a.fin = i + 1; }); this.ui.jugar(this); this.empiezaManiobra(); }
   empiezaManiobra() { this.est = 'maniobra'; this.lugar = V(); this.rum = this.ap.lugar(this.lugar); this.lugar.y = this.ap.o.position.y; this.muro.on = false; this.marca.visible = false; this.ui.enManiobra(this); }
 
@@ -160,7 +160,7 @@ export class Pista extends Escenario {
       if (a.p.y < Math.min(a.ry, a.cp.y) - 8 || a.p.y < this.def.fondo) this.cae(a);
       if (!a.fin && a.k >= N.length - 2 && Math.hypot(a.p.x - N[N.length - 1].x, a.p.z - N[N.length - 1].z) < 3.4 && a.suelo) { a.fin = ++this.llegaron; if (a.yo) return this.llega(); this.ui.nota(a.d.n + (a.d.n === 'Mateo' ? ' llegó primero' : ' llegó primera'), a.fin === 1); }
     }
-    for (const a of this.ri) { if (a.burb) continue; if (a.fin) { a.wx = a.wz = 0; const i = this.ri.indexOf(a), f = N[N.length - 1], tx = f.x + [-6.5, 6.4, 5][i], tz = f.z + [1, 1.4, 3.4][i], d = Math.hypot(tx - a.p.x, tz - a.p.z); if (d > 0.5) { a.wx = (tx - a.p.x) / d * 0.6; a.wz = (tz - a.p.z) / d * 0.6; } continue; } const dif = a.s - yo.s; a.ritmo = a.d.r * (this.paseo ? 0.6 : this.m.base < 1 ? 0.82 : 1) * (dif > 12 ? 0.86 : dif < -30 ? 1.12 : 1); this.guiar(a, dt); }
+    for (const a of this.ri) { if (a.burb) continue; if (a.fin) { a.wx = a.wz = 0; const i = this.ri.indexOf(a), f = N[N.length - 1], tx = f.x + [-6.5, 6.4, 5][i], tz = f.z + [1, 1.4, 3.4][i], d = Math.hypot(tx - a.p.x, tz - a.p.z); if (d > 0.5) { a.wx = (tx - a.p.x) / d * 0.6; a.wz = (tz - a.p.z) / d * 0.6; } continue; } const dif = a.s - yo.s; a.ritmo = a.d.r * (this.paseo ? 0.6 : 1 - 0.18 * this.fac) * (dif > 12 ? 0.86 : dif < -30 ? 1.12 : 1); this.guiar(a, dt); }
     // no se pisan: el vecino se corre, a Capi nadie lo empuja
     for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const a = this.todos[i], b = this.todos[j]; if (a.burb || b.burb) continue; const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, d = Math.hypot(dx, dz); if (d < 1.15 && Math.abs(a.p.y - b.p.y) < 1.7) { const k = (1.15 - d) / (d || 1), q = a.yo ? 1 : 0.5; b.p.x += dx * k * q; b.p.z += dz * k * q; if (!a.yo) { a.p.x -= dx * k * 0.5; a.p.z -= dz * k * 0.5; } } }
     for (const l of this.luces) if (l.on && !yo.burb && Math.hypot(l.G.position.x - yo.p.x, l.G.position.y - yo.p.y - 1, l.G.position.z - yo.p.z) < 1.75) { l.on = false; l.G.visible = false; this.nl++; this.au.tone(660 + this.nl * 110, 0.14, 'triangle', 0.13, 0, 990 + this.nl * 110); this.fx.sparks(l.G.position.x, l.G.position.y, l.G.position.z, 22); }
@@ -169,7 +169,7 @@ export class Pista extends Escenario {
     if ((this.gt = (this.gt || 0) - dt) <= 0) { this.gt = 0.1; this.grab.push(Math.round(yo.p.x * 20), Math.round(yo.p.y * 20), Math.round(yo.p.z * 20)); }
   }
   cae(a) {
-    if (a.yo) { this.caidas++; this.au.splash(0.6); const k = a.cp.i, r = this.repe[k] = (this.repe[k] || 0) + 1; this.ui.nota(r === 3 ? 'Va una ayuda: seguí el puente de luz' : '¡Casi! Volvés al último punto', true); if (r === 3) { let j = k + 1; while (j < this.ruta.n.length - 1 && !this.ruta.n[j].cp) j++; this.puente = [k, j]; this.verPuente(); } }
+    if (a.yo) { this.caidas++; if (!this.paseo) { this.fac = Math.min(1, Math.max(this.fac, 0) + 0.1); this.esc = 1 - 0.2 * this.fac; }   /* cada caída afloja apenas la pista */ this.au.splash(0.6); const k = a.cp.i, r = this.repe[k] = (this.repe[k] || 0) + 1; this.ui.nota(r === 3 ? 'Va una ayuda: seguí el puente de luz' : '¡Casi! Volvés al último punto', true); if (r === 3) { let j = k + 1; while (j < this.ruta.n.length - 1 && !this.ruta.n[j].cp) j++; this.puente = [k, j]; this.verPuente(); } }
     const c = a.cp; a.burb = { t: 0, a: a.p.clone(), b: V(c.x + (a.yo ? 0 : a.car * 2), c.y + 0.1, c.z) }; a.nada(); a.suelo = null; if (this.def.vuelve && a.yo) this.def.vuelve(this, a);
   }
   flota(a, h) { const b = a.burb; b.t += h / (a.yo ? 1.0 : 1.6); const k = clamp(b.t, 0, 1), e = k * k * (3 - 2 * k); a.p.lerpVectors(b.a, b.b, e); a.p.y += Math.sin(k * Math.PI) * 5; if (k >= 1) { a.burb = null; a.p.copy(b.b); a.inmune = 1; a.vy = 0; a.k = Math.min(a.cp.i, this.ruta.n.length - 2); a.s = a.cp.s; a.ry = a.cp.y; a.ni = a.cp.i + 1; a.ign = null; const d = this.ruta.dir(a.s, V()); a.rumbo = Math.atan2(d.x, d.z); } }
@@ -186,9 +186,9 @@ export class Pista extends Escenario {
     if (p) { _a.copy(a.p); _a.y += 0.4; _a.project(this.cam); const dx = p.x - (_a.x * 0.5 + 0.5) * innerWidth, dy = -(p.y - (-_a.y * 0.5 + 0.5) * innerHeight) * 1.75, l = Math.hypot(dx, dy), q = Math.min(innerWidth, innerHeight) * 0.09; if (l > q * 0.25) { const f = Math.min(1, l / q) / l; mx = dx * f; mz = dy * f; } }
     const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; } const fx = -Math.sin(c), fz = -Math.cos(c); a.wx = fx * mz - fz * mx; a.wz = fz * mz + fx * mx; if (k.KeyQ) { this.giro += 1.8 * dt; this.giroT = 2; } if (k.KeyR) { this.giro -= 1.8 * dt; this.giroT = 2; }
     // si se queda contra un escalón queriendo avanzar, también salta solo
-    if (this.paseo || this.m.base < 1) { this.tope = l > 0.5 && a.suelo && a.sp < 1.6 && a.tumba <= 0 ? (this.tope || 0) + dt : 0; if (this.tope > 0.35) { this.tope = 0; a.buf = 0.12; } }
+    if (this.paseo || this.fac > 0.45) { this.tope = l > 0.5 && a.suelo && a.sp < 1.6 && a.tumba <= 0 ? (this.tope || 0) + dt : 0; if (this.tope > 0.35) { this.tope = 0; a.buf = 0.12; } }
     // con Explorador o Paseo, Capi salta solo en el borde si va para adelante
-    if ((this.paseo || this.m.base < 1) && a.suelo) { const n = this.ruta.n[a.k + 1]; if (n && n.salta && !this.paseo && Math.hypot(n.x - a.p.x, n.z - a.p.z) < 0.9 + n.w * 0.4 && a.wx * (n.x - this.ruta.n[a.k].x) + a.wz * (n.z - this.ruta.n[a.k].z) > 0 && a.s > n.s - 1) a.buf = 0.1; }
+    if ((this.paseo || this.fac > 0.6) && a.suelo) { const n = this.ruta.n[a.k + 1]; if (n && n.salta && !this.paseo && Math.hypot(n.x - a.p.x, n.z - a.p.z) < 0.9 + n.w * 0.4 && a.wx * (n.x - this.ruta.n[a.k].x) + a.wz * (n.z - this.ruta.n[a.k].z) > 0 && a.s > n.s - 1) a.buf = 0.1; }
   }
   // así corren los vecinos (y el robot que prueba las pistas)
   guiar(a, dt) {
@@ -204,10 +204,12 @@ export class Pista extends Escenario {
   }
   key(c, d) {
     if (this.est === 'carga' || this.est === 'fin') { if (d) this.ui.tecla(c); return; }
-    if (this.est === 'maniobra') { this.ap.key(c, d); return; } this.ent.k[c] = d; if (d && c === 'Space') this.saltar();
+    if (this.est === 'maniobra') { this.ap.key(c, d); return; } this.ent.k[c] = d; if (d && this.est === 'corre' && /^(Arrow|Key[WASD])/.test(c)) { this.corrio = true; this.ui.mano.toco(); } if (d && c === 'Space') this.saltar();
   }
-  saltar() { if (this.est === 'corre') this.yo.buf = 0.13; }
-  puntero(q, x, y, e) { if (this.est === 'maniobra') { this.ap[q === 'baja' ? 'down' : q === 'mueve' ? 'move' : 'up'](x, y); return; } if (q === 'gira') { this.giro = clamp(this.giro - x * 0.006, -2.6, 2.6); this.giroT = 2; return; } this.ent.p = q === 'sube' ? null : { x, y }; }
+  // la mano muestra cómo se corre (el dedo adelante de Capi) y, más adelante, el botón de saltar
+  muestra() { if (!this.corrio) return { id: 'corre', k: 'arr', scr: [[0.5, 0.8], [0.5, 0.56], [0.62, 0.52]] }; return this.est === 'corre' && !this.salto && this.tiempo > 5 && this.tiempo < 16 ? { id: 'salto', k: 'toca', el: '#piSalto' } : null; }
+  saltar() { if (this.est === 'corre') { this.yo.buf = 0.13; this.salto = true; this.ui.mano.toco(); } }
+  puntero(q, x, y, e) { if (this.est === 'maniobra') { this.ap[q === 'baja' ? 'down' : q === 'mueve' ? 'move' : 'up'](x, y); return; } if (q === 'gira') { this.giro = clamp(this.giro - x * 0.006, -2.6, 2.6); this.giroT = 2; return; } this.ent.p = q === 'sube' ? null : { x, y }; if (q === 'baja' && this.est === 'corre') { this.corrio = true; this.ui.mano.toco(); } }
 
   // ---------- cámara y dibujo de los corredores ----------
   camara(dt) {

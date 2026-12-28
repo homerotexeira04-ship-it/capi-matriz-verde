@@ -3,6 +3,7 @@ import { reloj } from './pista.js';
 import { clamp } from './util.js';
 import { ICONOS, PISTAS } from './pistas.js';
 import { EQUIPOS } from './copa.js';
+import { Mano } from './mano.js';
 
 const $ = id => document.getElementById(id), ver = (id, on) => $(id).classList.toggle('hidden', !on), txt = (id, s) => { const e = $(id); if (e._s !== s) { e._s = s; e.textContent = s; } };
 const RAYO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1 4 14h6.5L9 23l11-14h-7z"/></svg>';
@@ -16,25 +17,27 @@ export class PiUI {
     $('piSalto').addEventListener('pointerdown', e => { e.preventDefault(); const a = jug(); if (a && a.saltar) a.saltar(); $('piSalto').classList.add('ya'); setTimeout(() => $('piSalto').classList.remove('ya'), 130); });
     const b = (id, f) => $(id).addEventListener('click', e => { e.currentTarget.blur(); const a = jug(); if (a) { g.audio.click(); f(a); } });
     b('piIr', a => a.lista && a.empezar(a.juego3 ? 0 : false)); b('piPaseo', a => a.lista && a.empezar(a.juego3 ? 1 : true)); b('piMan', a => a.lista && (a.juego3 ? a.empezar(2) : a.aManiobra())); b('piNo', () => g.mg.cancel()); b('piSalir', () => g.mg.cancel()); b('piOtra', a => { this.limpio(); a.otra(a.paseo); }); b('piSeguir', a => this.seguir(a)); b('prSeguir', a => g.mg.fin3(true, a));
-    this.dots = [...$('piVec').children];
+    this.dots = [...$('piVec').children]; this.mano = new Mano(); b('piQue', () => this.que($('piAyu').classList.contains('hidden')));
   }
   limpio() { for (const i of ['piCard', 'piFin', 'piPreg', 'piHud', 'piSec', 'piSalto', 'piAv', 'piNota', 'piNum', 'piMani', 'piExtra', 'piSalir', 'jgBar']) ver(i, false); this.notaT = 0; this.secT = 0; this.avT = 0; this.sel = 0; }
-  nada() { this.a = null; this.limpio(); ver('pista', false); document.body.classList.remove('enpista'); }
-  abre(a) { this.a = a; this.limpio(); $('pista').classList.toggle('juego', !!a.juego3); ver('pista', true); document.body.classList.add('enpista'); }
+  // la explicación en tres pasos queda a mano, pero no es obligación: el gesto lo muestra la mano (mano.js)
+  que(on) { ver('piAyu', on); $('piQue').setAttribute('aria-expanded', on ? 'true' : 'false'); txt('piQue', on ? 'Menos' : '¿Cómo se juega?'); }
+  nada() { this.mano.limpia(null); this.a = null; this.limpio(); ver('pista', false); document.body.classList.remove('enpista'); }
+  abre(a) { this.a = a; this.limpio(); this.que(false); this.mano.limpia(a); $('pista').classList.toggle('juego', !!a.juego3); ver('pista', true); document.body.classList.add('enpista'); }
 
   // ---------- tarjeta de entrada ----------
   carga(a) {
     this.abre(a); this.rotulos([['¡A correr!'], ['Modo Paseo', 'más lento y sin caídas'], ['Solo la maniobra', 'sin la carrera']]); const d = a.def, o = a.o; $('piCard').style.setProperty('--c', d.css); $('pista').classList.add('tapa'); txt('piNom', d.nombre); txt('piSub', o.copa ? `Copa Renovable · pista ${o.copa.i + 1} de ${o.copa.n}` : o.equipo ? `Turno del equipo ${EQUIPOS[o.equipo.i].n} · ${o.equipo.i + 1} de ${o.equipo.n}` : d.sub); $('piSub').style.color = o.equipo ? EQUIPOS[o.equipo.i].css : ''; $('piIco').innerHTML = ICONOS[d.id];
     $('piPasos').innerHTML = ''; d.pasos.forEach((p, i) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = p[0]; s.textContent = p[1]; li.append(b, s); li.dataset.n = i + 1; $('piPasos').append(li); });
     const t = matchMedia('(pointer:coarse)').matches || document.body.classList.contains('kiosco'); txt('piComo', t ? 'Tocá hacia donde querés correr. Para saltar, el botón grande.' : 'Flechas o WASD para correr, Espacio para saltar. También podés tocar o hacer clic hacia donde querés ir.');
-    this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); for (const i of ['piIr', 'piPaseo', 'piMan']) $(i).disabled = true; ver('piMan', !o.copa && !o.equipo); this.btns = o.copa || o.equipo ? ['piIr', 'piPaseo', 'piNo'] : ['piIr', 'piPaseo', 'piMan', 'piNo'];
+    this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); for (const i of ['piIr', 'piPaseo', 'piMan']) $(i).disabled = true; ver('piMan', !o.copa && !o.equipo); this.btns = o.copa || o.equipo ? ['piIr', 'piPaseo', 'piQue', 'piNo'] : ['piIr', 'piPaseo', 'piMan', 'piQue', 'piNo'];
   }
   rotulos(L) { ['piIr', 'piPaseo', 'piMan'].forEach((id, i) => { const e = $(id), t = L[i]; e.textContent = t ? t[0] : ''; if (t && t[1]) { const q = document.createElement('small'); q.textContent = t[1]; e.append(q); } }); }
   // la misma tarjeta para los juegos de las misiones (juego3.js)
   pasos(d) { $('piPasos').innerHTML = ''; d.pasos.forEach((p, i) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = p[0]; s.textContent = p[1]; li.append(b, s); li.dataset.n = i + 1; $('piPasos').append(li); }); }
   cargaJ(a) {
     this.abre(a); const d = a.def, M = d.modos || [['¡A jugar!'], ['Sin apuro', 'más tiempo y más ayuda']]; $('piCard').style.setProperty('--c', d.css); $('pista').classList.add('tapa'); txt('piNom', d.nombre); txt('piSub', d.sub); $('piSub').style.color = ''; $('piIco').innerHTML = ICONOS[d.ico]; this.pasos(d);
-    const t = matchMedia('(pointer:coarse)').matches || document.body.classList.contains('kiosco'); txt('piComo', t ? d.como[0] : d.como[1]); this.rotulos(M); this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); const B = ['piIr', 'piPaseo', 'piMan']; for (const i of B) $(i).disabled = true; ver('piMan', M.length > 2); this.btns = B.slice(0, M.length).concat('piNo');
+    const t = matchMedia('(pointer:coarse)').matches || document.body.classList.contains('kiosco'); txt('piComo', t ? d.como[0] : d.como[1]); this.rotulos(M); this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); const B = ['piIr', 'piPaseo', 'piMan']; for (const i of B) $(i).disabled = true; ver('piMan', M.length > 2); this.btns = B.slice(0, M.length).concat('piQue', 'piNo');
   }
   jugarJ(a) { this.limpio(); this.gu = null; this.btns = null; this.jgF = null; txt('piManT', a.def.nombre); $('piMani').classList.remove('bien', 'corto'); ver('piMani', true); ver('piSalir', true); ver('jgBar', true); this.barraJ(a); }
   // cuánto lugar tapan los carteles de arriba y de abajo (en partes del alto)
@@ -71,6 +74,7 @@ export class PiUI {
   maniobra(a, sigue) { if (!sigue) this.abre(a); $('pista').classList.remove('tapa'); this.btns = null; $('piMani').classList.remove('corto'); txt('piManT', a.ap.L.title); ver('piMani', true); ver('piSalir', true); }
   tic(a, dt) {
     if (this.a !== a) return; if (this.notaT > 0 && (this.notaT -= dt) <= 0) ver('piNota', false); if (this.secT > 0 && (this.secT -= dt) <= 0) ver('piSec', false); if (this.avT > 0 && (this.avT -= dt) <= 0) ver('piAv', false);
+    this.mano.tic(a, dt, a.juego3 ? a.est === 'juega' : a.est === 'cuenta' || a.est === 'corre');
     if (a.juego3) { if (a.est !== 'juega' && a.est !== 'gana') return; txt('piManH', a.guia); if (this.gu !== a.guia) { this.gu = a.guia; this.guT = 0; } this.guT += dt; $('piMani').classList.toggle('corto', innerHeight <= 480 && this.guT > 7); txt('piManE', a.dice); ver('piManE', !!a.dice); $('piMani').classList.toggle('bien', a.est === 'gana'); this.barraJ(a); return; }
     if (a.ap && (a.est === 'maniobra' || !a.def)) { txt('piManH', a.ap.ayudaTxt); const e = a.ap.estado() || ''; txt('piManE', e); ver('piManE', !!e); $('piMani').classList.toggle('bien', !!a.ap.fin); return; }
     if (a.est !== 'corre' && a.est !== 'cuenta') return; txt('piPos', a.paseo ? 'Paseo' : (a.puesto || 1) + '.º'); txt('piDe', a.paseo ? 'sin apuro' : 'de 4'); txt('piT', reloj(a.tiempo)); const L = a.ruta.L; if ((this.dt = (this.dt || 0) - dt) <= 0) { this.dt = 0.1; this.dots.forEach((d, i) => { const q = i ? a.ri[i - 1] : a.yo; d.style.left = Math.min(100, Math.max(0, q.s / L * 100)) + '%'; }); }

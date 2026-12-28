@@ -1,4 +1,5 @@
 // Modo SuperCapi para el personal (se abre escribiendo "energimundo"), contador de visitas y ajustes de pantalla.
+import { vozId } from './vozid.js';
 import { drawFace } from './ui.js';
 import { quizReport } from './preguntas.js';
 import { SEQ } from './missions.js';
@@ -16,8 +17,11 @@ export function drawSuperFace(g, t, col, scan) {
   g.restore(); g.save(); g.shadowColor = '#2ee6ff'; g.shadowBlur = 6 * u; g.fillStyle = 'rgba(235,252,255,.95)'; g.fillRect(49.5 * u, 0, 1 * u, S); g.restore();   // costura luminosa
 }
 const OJO = [63, 47];
-const SKEY = 'capi-estadisticas', AKEY = 'capi-ajustes', WORD = 'energimundo';
-const PIN = '2025', HOLD = 3000;   // pantallas táctiles: mantener apretado el logo de Energimundo y escribir el PIN (año en que abrió Energimundo)
+const SKEY = 'capi-estadisticas', AKEY = 'capi-ajustes';
+// Entrada del personal: con teclado, una palabra; en la pantalla táctil, el logo apretado 3 segundos y un PIN de cuatro números.
+// Acá solo están sus huellas. El paquete del museo puede traer las suyas (CAPI_KIOSCO.pin y .clave, ver tools/paquete-museo.sh).
+// El panel no guarda datos personales: esto evita que un visitante lo abra jugando, no es una cerradura.
+const KC = window.CAPI_KIOSCO || {}, CLAVE = KC.clave || 'k-ieho9r8pds', LARGO = +KC.largo || 11, PIN = KC.pin || 'k-v2fmt55p2e', huella = s => vozId('k', s), HOLD = 3000;
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fmtDate = k => { const [y, m, d] = k.split('-'); return `${+d}/${+m}/${y}`; };
 const mmss = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(r).padStart(2, '0')} s`; };
@@ -28,12 +32,14 @@ const BUCKETS = ['menos de 2 min', '2 a 5 min', '5 a 10 min', '10 a 20 min', 'm�
 // ---------- Ajustes que valen para todos los visitantes (letra grande) ----------
 export const Settings = {
   d: (() => { try { return JSON.parse(localStorage.getItem(AKEY) || '{}') || {}; } catch (e) { return {}; } })(),
-  get big() { return !!this.d.big; },
+  get big() { return this.vis ?? !!this.d.big; },
   get fest() { return this.d.fest || null; },
   get especiales() { return !!this.d.especiales; },
   setEspeciales(on) { this.d.especiales = !!on; try { localStorage.setItem(AKEY, JSON.stringify(this.d)); } catch (e) { /* sin almacenamiento */ } this.apply(); },
   setFest(k) { this.d.fest = k || null; try { localStorage.setItem(AKEY, JSON.stringify(this.d)); } catch (e) { /* sin almacenamiento */ } if (this.onFest) this.onFest(this.fest); },
-  setBig(on) { this.d.big = !!on; try { localStorage.setItem(AKEY, JSON.stringify(this.d)); } catch (e) { /* sin almacenamiento */ } this.apply(); },
+  // en el kiosco, lo que elige un visitante vale solo para él; lo que se elige en el panel del personal queda guardado
+  vuelve() { this.vis = null; this.apply(); },
+  setBig(on, personal) { if (window.CAPI_KIOSCO && !personal) { this.vis = !!on; this.apply(); return; } this.vis = null; this.d.big = !!on; try { localStorage.setItem(AKEY, JSON.stringify(this.d)); } catch (e) { /* sin almacenamiento */ } this.apply(); },
   apply() { document.body.classList.toggle('bigText', this.big); document.querySelectorAll('.bigToggle').forEach(b => { b.textContent = 'Letra grande: ' + (this.big ? 'sí' : 'no'); b.setAttribute('aria-pressed', this.big ? 'true' : 'false'); }); document.querySelectorAll('.espToggle').forEach(b => { b.textContent = 'Trajes especiales: ' + (this.especiales ? 'sí' : 'no'); b.setAttribute('aria-pressed', this.especiales ? 'true' : 'false'); }); }
 };
 
@@ -102,8 +108,8 @@ export class Guide {
     window.addEventListener('keydown', e => {
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       const ch = (e.key || '').toLowerCase(); if (ch.length !== 1) return;
-      const now = performance.now(); this.keys.push([ch, now]); while (this.keys.length > WORD.length) this.keys.shift();
-      if (this.keys.map(k => k[0]).join('') === WORD && now - this.keys[0][1] < 15000) { const t0 = this.keys[0][1]; this.keys = []; e.preventDefault(); e.stopImmediatePropagation(); this.secret(t0); }
+      const now = performance.now(); this.keys.push([ch, now]); while (this.keys.length > LARGO) this.keys.shift();
+      if (this.keys.length === LARGO && huella(this.keys.map(k => k[0]).join('')) === CLAVE && now - this.keys[0][1] < 15000) { const t0 = this.keys[0][1]; this.keys = []; e.preventDefault(); e.stopImmediatePropagation(); this.secret(t0); }
     }, { capture: true });
     $('gClose').onclick = () => this.close();
     $('gRec').onclick = () => { if (Date.now() - (this.confirmR || 0) < 4000) { try { localStorage.removeItem('capi-records'); } catch (e) { /* sin almacenamiento */ } this.confirmR = 0; $('gRec').textContent = 'Récords borrados'; } else { this.confirmR = Date.now(); $('gRec').textContent = '¿Seguro? Tocá de nuevo'; } };
@@ -140,9 +146,9 @@ export class Guide {
       if (k === 'x') { this.pin = this.pin.slice(0, -1); show(); return; }
       if (this.pin.length >= 4) return; this.pin += k; show(); this.g.audio.click();
       if (this.pin.length < 4) return;
-      if (this.pin === PIN) { this.closePin(); this.pinBad = 0; this.secret(performance.now() + 1e9); return; }
+      if (huella(this.pin) === PIN) { this.closePin(); this.pinBad = 0; this.secret(performance.now() + 1e9); return; }
       this.pinBad = (this.pinBad || 0) + 1; pad.classList.remove('bad'); void pad.offsetWidth; pad.classList.add('bad'); this.g.audio.bad();
-      if (this.pinBad >= 3) $('pinMsg').textContent = 'Pista: el año en que abrió Energimundo';   // después de tres intentos
+      if (this.pinBad >= 3) $('pinMsg').textContent = 'El PIN está en la hoja LEEME del museo';   // después de tres intentos
       this.pin = ''; show();   // se vacía enseguida: se puede volver a escribir sin esperar
     };
     pad.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => press(b.dataset.k); });
@@ -204,7 +210,7 @@ export class Guide {
       this.btn('Tormenta', () => { G.cloudTarget = 0.95; G.cloud = 0.95; G.windTarget = 1; }), this.btn('Despejar', () => { G.cloudTarget = 0; G.cloud = Math.min(G.cloud, 0.3); }),
       this.btn('', () => { if (g.clockStopped != null) { G.clockRate = g.clockStopped; g.clockStopped = null; } else { g.clockStopped = G.clockRate; G.clockRate = 0; } }, 'gClock'));
     sec('Red eléctrica', this.btn('Provocar una avería', () => { if (g.mode === 'play') M.randomFault(); }), this.btn('Reparar todo', () => M.clearFaults()), this.btn('', () => g.setPaused(!g.paused), 'gPause'));
-    sec('Pantalla', Object.assign(this.btn('', () => window.__capiSettings.setBig(!window.__capiSettings.big), 'bigToggle'), {}), this.btn('', () => g.medidor.toggle(), 'gFps'), this.btn('', () => { g.campo.cycleSeason(); this.render(); }, 'gSeason'));
+    sec('Pantalla', Object.assign(this.btn('', () => window.__capiSettings.setBig(!window.__capiSettings.big, true), 'bigToggle'), {}), this.btn('', () => g.medidor.toggle(), 'gFps'), this.btn('', () => { g.campo.cycleSeason(); this.render(); }, 'gSeason'));
     sec('Trajes especiales (vestuario de Capi)', this.btn('', () => { window.__capiSettings.setEspeciales(!window.__capiSettings.especiales); if (g.extras) g.extras.checkSpecial(); }, 'espToggle'));
     const S = window.__capiSettings, mark = () => { box.querySelectorAll('.gFest').forEach(b => { const on = (S.fest || '') === b.dataset.fest; b.classList.toggle('gSel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); const kb = box.querySelector('.gKick'); if (kb) { kb.disabled = !S.fest; kb.title = { carnaval: 'Pone el atardecer y trae las llamadas a la rambla', patrimonio: 'Pone la mañana y arranca la visita guiada en la plaza', fiestas: 'Cuenta regresiva y fuegos de Año Nuevo', criolla: 'Pone la tarde y arranca el desfile de tropillas en el ruedo', museos: 'Pone la noche y arranca la proyección en la torre', reyes: 'Pone la noche y llegan los Reyes Magos con sus camellos a la plaza', patrias: 'Pone la mañana y arranca el desfile escolar con banda por el bulevar', ciencia: 'Pone la mañana y arranca la carrera de autitos solares en la feria de ciencia' }[S.fest] || 'Primero elegí una fiesta'; } };
     const kick = this.btn('¡Empezar la fiesta ahora!', () => { this.close(); g.fiestas.kick(); }, 'gKick');

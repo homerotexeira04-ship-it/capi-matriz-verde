@@ -5,7 +5,7 @@
 // Constitución (reconocida como pueblo en 1852) y Federación; el pozo de Arapey se perforó buscando petróleo (1941, son las
 // termas más viejas del país, ~39 °C); Federación queda bajo el agua en un 70 % y asoma cuando el lago baja de 35 a 30 m.
 import * as THREE from 'three';
-import { rng, lerp, smooth, distPoly } from './util.js';
+import { rng, lerp, smooth, distPoly, noise2 } from './util.js';
 import { ARAPEY, ISLAS, PUEBLO, MESAS, terrainH, coastD, westD, eastBank, westBank } from './terrain.js';
 import { C, Batch } from './world.js';
 import { sign } from './sectors.js';
@@ -234,6 +234,9 @@ export function buildNorte(w) {
   for (let i = 0; i < 210; i++) { const x = lerp(-70, 286, R()), z = lerp(-406, -152, R()); if (coastD(x, z) < 16 || distPoly(x, z, ARAPEY) < 28 || MESAS.some(([mx, mz, r]) => Math.hypot(x - mx, z - mz) < r + 7)) continue; const q = R(); pon(q < 0.12 ? 'ombu' : q < 0.5 ? 'native' : q < 0.62 ? 'ceibo' : q < 0.74 ? 'euca' : 'bush', x, z, 0.8 + R() * 0.45); }
   for (const [x0, z0, n] of [[34, -200, 14], [70, -340, 16], [20, -372, 12]]) for (let i = 0; i < n; i++) pon('euca', x0 + i * 2.7, z0 + (R() - 0.5), 0.85 + R() * 0.25);
   for (const [t, x, z, s] of planta) if (terrainH(x, z) > 5.4) w.tree(t, x, z, s);
+  // cortinas de monte al fondo de Belén y de Federación: los pueblos quedan contra el borde de la maqueta y se veía el vacío atrás
+  const cortina = (n, f) => { for (let i = 0; i < n; i++) for (const q of [0, 1, 2]) { const [x, z] = f(i, q), a = noise2(i * 3.7 + q * 9, n), c = noise2(i * 5.1, q * 7 + n); if (terrainH(x, z) < 5.55 || w.nearRoad(x, z, q === 2 ? 1.6 : 2.4)) continue; w.tree(q === 0 ? 'euca' : q === 1 ? (a > 0.55 ? 'ceibo' : 'native') : 'bush', x + (a - 0.5) * 1.6, z + (c - 0.5) * 1.6, (q === 0 ? 0.95 : 0.8) + c * 0.4); } };
+  cortina(26, (i, q) => [-84 + i * 3.6 + q * 1.3, -407.4 + q * 3.1]); cortina(24, (i, q) => [-228 + q * 3.1, -338 + i * 3.6 + q * 1.3]);
   w.treesNew = (w.treesNew || []).concat(w.trees.splice(t0));
   // piedras de basalto al pie de los cerros chatos del norte
   for (const [mx, mz, r] of MESAS) { if (mz > -160) continue; for (let i = 0, n = Math.round(r * 2); i < n; i++) { const an = R() * 6.283, d = r + 1 + R() * 6, x = mx + Math.cos(an) * d, z = mz + Math.sin(an) * d, s = 0.5 + R() * 1.4, sy = 0.65 + R() * 0.5, g0 = terrainH(x, z); if (g0 < 5.5) continue; b.add(new THREE.DodecahedronGeometry(s, 0), [0x5c4a3e, 0x6b5444, 0x4f4038, 0x76604d][i % 4], x, g0 + s * 0.3, z, 1, sy, 1, R(), R() * 6, R()); w.circles.push({ x, z, r: s * 0.82, y: g0, h: s * (0.3 + sy) + 0.3 }); } }

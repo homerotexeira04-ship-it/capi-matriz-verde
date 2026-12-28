@@ -4,8 +4,9 @@ import { clamp } from './util.js';
 import { ICONOS, PISTAS } from './pistas.js';
 import { EQUIPOS } from './copa.js';
 import { Mano } from './mano.js';
+import { T, tac } from './tactil.js';
 
-const $ = id => document.getElementById(id), ver = (id, on) => $(id).classList.toggle('hidden', !on), txt = (id, s) => { const e = $(id); if (e._s !== s) { e._s = s; e.textContent = s; } };
+const $ = id => document.getElementById(id), ver = (id, on) => $(id).classList.toggle('hidden', !on), txt = (id, s) => { const e = $(id); s = T(s); if (e._s !== s) { e._s = s; e.textContent = s; } };
 const RAYO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1 4 14h6.5L9 23l11-14h-7z"/></svg>';
 export class PiUI {
   constructor(g) {
@@ -29,7 +30,7 @@ export class PiUI {
   carga(a) {
     this.abre(a); this.rotulos([['¡A correr!'], ['Modo Paseo', 'más lento y sin caídas'], ['Solo la maniobra', 'sin la carrera']]); const d = a.def, o = a.o; $('piCard').style.setProperty('--c', d.css); $('pista').classList.add('tapa'); txt('piNom', d.nombre); txt('piSub', o.copa ? `Copa Renovable · pista ${o.copa.i + 1} de ${o.copa.n}` : o.equipo ? `Turno del equipo ${EQUIPOS[o.equipo.i].n} · ${o.equipo.i + 1} de ${o.equipo.n}` : d.sub); $('piSub').style.color = o.equipo ? EQUIPOS[o.equipo.i].css : ''; $('piIco').innerHTML = ICONOS[d.id];
     $('piPasos').innerHTML = ''; d.pasos.forEach((p, i) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = p[0]; s.textContent = p[1]; li.append(b, s); li.dataset.n = i + 1; $('piPasos').append(li); });
-    const t = matchMedia('(pointer:coarse)').matches || document.body.classList.contains('kiosco'); txt('piComo', t ? 'Tocá hacia donde querés correr. Para saltar, el botón grande.' : 'Flechas o WASD para correr, Espacio para saltar. También podés tocar o hacer clic hacia donde querés ir.');
+    const t = tac.on || matchMedia('(pointer:coarse)').matches; txt('piComo', t ? 'Tocá hacia donde querés correr. Para saltar, el botón grande.' : 'Flechas o WASD para correr, Espacio para saltar. También podés tocar o hacer clic hacia donde querés ir.');
     this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); for (const i of ['piIr', 'piPaseo', 'piMan']) $(i).disabled = true; ver('piMan', !o.copa && !o.equipo); this.btns = o.copa || o.equipo ? ['piIr', 'piPaseo', 'piQue', 'piNo'] : ['piIr', 'piPaseo', 'piMan', 'piQue', 'piNo'];
   }
   rotulos(L) { ['piIr', 'piPaseo', 'piMan'].forEach((id, i) => { const e = $(id), t = L[i]; e.textContent = t ? t[0] : ''; if (t && t[1]) { const q = document.createElement('small'); q.textContent = t[1]; e.append(q); } }); }
@@ -37,7 +38,7 @@ export class PiUI {
   pasos(d) { $('piPasos').innerHTML = ''; d.pasos.forEach((p, i) => { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = p[0]; s.textContent = p[1]; li.append(b, s); li.dataset.n = i + 1; $('piPasos').append(li); }); }
   cargaJ(a) {
     this.abre(a); const d = a.def, M = d.modos || [['¡A jugar!'], ['Sin apuro', 'más tiempo y más ayuda']]; $('piCard').style.setProperty('--c', d.css); $('pista').classList.add('tapa'); txt('piNom', d.nombre); txt('piSub', d.sub); $('piSub').style.color = ''; $('piIco').innerHTML = ICONOS[d.ico]; this.pasos(d);
-    const t = matchMedia('(pointer:coarse)').matches || document.body.classList.contains('kiosco'); txt('piComo', t ? d.como[0] : d.como[1]); this.rotulos(M); this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); const B = ['piIr', 'piPaseo', 'piMan']; for (const i of B) $(i).disabled = true; ver('piMan', M.length > 2); this.btns = B.slice(0, M.length).concat('piQue', 'piNo');
+    const t = tac.on || matchMedia('(pointer:coarse)').matches; txt('piComo', t ? d.como[0] : d.como[1]); this.rotulos(M); this.barra(0.08); ver('piCard', true); $('piCard').classList.remove('lista'); const B = ['piIr', 'piPaseo', 'piMan']; for (const i of B) $(i).disabled = true; ver('piMan', M.length > 2); this.btns = B.slice(0, M.length).concat('piQue', 'piNo');
   }
   jugarJ(a) { this.limpio(); this.gu = null; this.btns = null; this.jgF = null; txt('piManT', a.def.nombre); $('piMani').classList.remove('bien', 'corto'); ver('piMani', true); ver('piSalir', true); ver('jgBar', true); this.barraJ(a); }
   // cuánto lugar tapan los carteles de arriba y de abajo (en partes del alto)

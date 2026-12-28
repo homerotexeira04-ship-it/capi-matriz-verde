@@ -301,11 +301,11 @@ function plaza(w) {
   b.cyl(cx + 0.5, 3.0, 33.7, 0.03, 0.03, 1.2, C.steelD, 5); b.sph(cx + 0.5, 4.25, 33.7, 0.1, 0x22252a); b.cyl(cx + 0.5, 3.0, 33.7, 0.22, 0.26, 0.05, C.steelD, 8);
   for (const sx of [-1, 1]) { b.boxB(cx + sx * 5.6, 3.0, 31.0, 0.5, 0.9, 0.5, 0x22252a); b.boxB(cx + sx * 5.6, 3.9, 31.0, 0.7, 0.5, 0.6, 0x33383f); }
   logoSign(w, cx, Y, 29.9, 0, 15, 3.2);
-  flag(w, -41.6, 3.0, 30.9, 3.6, 2.4, 5.2);
+  flag(w, -35.7, Y, 29.9, 3.6, 2.4, 8.6); w.addCircle(-35.7, 29.9, 0.3);   // al costado del cartel y en su misma línea: así no lo tapa desde ningún lado
   flag(w, -55.2, Y, 31.4, 8.4, 5.6, 16);
   b.cyl(-55.2, Y, 31.4, 1.0, 1.2, 0.6, C.concrete, 10); w.addCircle(-55.2, 31.4, 1.2);
   // Palmeras Butiá, jacarandás, bancos y farolas
-  for (const x of [-57.3, -30.7]) for (const z of [36.2, 41.6, 47, 52.2]) w.tree('butia', x, z, 1 + R() * 0.25, Y);
+  for (const [x, Z] of [[-57.3, [36.2, 41.6, 47, 52.2]], [-30.7, [39.5, 43.6, 47.8, 52.2]]]) for (const z of Z) w.tree('butia', x, z, 1 + R() * 0.25, Y);   // del lado este arrancan más al sur: ahí empieza la partida y tapaban a Capi
   for (const sx of [-1, 1]) { w.tree('jaca', cx + sx * 10.5, 39.2, 0.85, Y); w.tree('jaca', cx + sx * 10.5, 48.8, 0.85, Y); w.tree('butia', cx + sx * 6.2, 50.6, 0.9, Y); }
   for (const sx of [-1, 1]) for (const z of [38.4, 44, 49.4]) { b.boxB(cx + sx * 4.6, Y, z, 0.6, 0.45, 2.2, C.wood); w.addPlatform(cx + sx * 4.6 - 0.3, cx + sx * 4.6 + 0.3, z - 1.1, z + 1.1, Y + 0.45); }   // los bancos: Capi se sube, no los atraviesa
   for (const [x, z, a] of [[-57.6, 29.4, 0.8], [-30.4, 29.4, -0.8], [-57.6, 52.6, 2.3], [-30.4, 52.6, -2.3], [-57.6, 41, 1.57], [-30.4, 41, -1.57], [-51, 52.6, 3.14], [-37, 29.4, 0]]) w.lamp(x, z, a, Y);

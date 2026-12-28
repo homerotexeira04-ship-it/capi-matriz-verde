@@ -8,6 +8,7 @@ const $ = id => document.getElementById(id);
 import { vozId } from './vozid.js';
 import { VOCES } from './voces-lista.js';
 import { dicho } from './dichos.js';
+import { T } from './tactil.js';
 // Las voces grabadas de los personajes suenan solas (si el sonido del juego está prendido)
 const VOZ_AUTO = true;
 // Además de las que conoce el juego, valen las de voces/lista.js: alcanza con copiar la carpeta «voces» nueva, sin rearmar nada
@@ -190,6 +191,7 @@ export class UI {
     { const mb = $('bMoch'), mo = $('mochila'), set = on => { mo.classList.toggle('hidden', !on); mb.setAttribute('aria-expanded', on ? 'true' : 'false'); };
       mb.onclick = () => set(mo.classList.contains('hidden')); mo.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => set(false), 0); }); this.mochila = set; }
     // Gestos: el botón abre un menú con saludar, bailar, festejar y aplaudir
+    this.cierraMenus = () => { $('mochila').classList.add('hidden'); $('bMoch').setAttribute('aria-expanded', 'false'); if (this.gestMenu) this.gestMenu(false); };
     { const gb = $('bGest'), gm = $('gestMenu');
       this.gestMenu = on => { on = on == null ? gm.classList.contains('hidden') : on; gm.classList.toggle('hidden', !on); gb.setAttribute('aria-expanded', on ? 'true' : 'false'); };
       this.gestPick = k => { this.gestMenu(false); if (game.capi.gesture(k)) game.audio.click && game.audio.click(); };
@@ -247,7 +249,7 @@ export class UI {
     if (this.cardT > 0 && !busy && !this.cardHover) { this.cardT -= dt; if (this.cardT <= 0) $('card').classList.add('quiet'); }
   }
   hide() { $('hud').classList.add('hidden'); this.prompt(null); this.timer(null); $('toast').classList.remove('on'); $('note').classList.remove('on'); }
-  toast(title, sub = '', t = 3.2) { const el = $('toast'); el.querySelector('h2').textContent = title; el.querySelector('p').textContent = sub; el.classList.add('on'); this.toastT = t; this.placeToast(); }
+  toast(title, sub = '', t = 3.2) { sub = T(sub); const el = $('toast'); el.querySelector('h2').textContent = title; el.querySelector('p').textContent = sub; el.classList.add('on'); this.toastT = t; this.placeToast(); }
   // Fila de arriba: tarjeta de misión a la izquierda, tablero de la red (más chico) en el medio y botones a la derecha,
   // los tres en la misma fila para que se vea más mapa y más juego. Si la pantalla es muy angosta, queda como antes.
   layoutTop() {
@@ -297,14 +299,14 @@ export class UI {
     }
     if (hideIfFull) st.visibility = 'hidden'; else placed.push(r0);   // sin lugar: la nota espera; lo demás queda en su lugar de siempre
   }
-  note(text, t = 3.5) { const el = $('note'); el.textContent = text; el.classList.add('on'); this.noteT = t; this.placeFloats(); }
+  note(text, t = 3.5) { const el = $('note'); el.textContent = T(text); el.classList.add('on'); this.noteT = t; this.placeFloats(); }
   prompt(text) { const el = $('prompt'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); if (this._p !== text) { el.innerHTML = '<kbd>E</kbd> ' + text; this._p = text; } }
   timer(text, warn) { const el = $('timer'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); el.textContent = text; el.classList.toggle('warn', !!warn); }
   mission(title, sub, items) {
-    $('mTitle').textContent = title; $('mSub').textContent = sub;
+    $('mTitle').textContent = title; $('mSub').textContent = T(sub);
     const key = items.map(i => i.text + i.state).join('|'); if (key === this._mk) return; this._mk = key;
     const ul = $('mList'); ul.textContent = '';
-    for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = it.text; ul.appendChild(li); }
+    for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = T(it.text); ul.appendChild(li); }
   }
 
   // ---- Flecha al objetivo: cuando la misión queda fuera de la pantalla, una flecha en el borde apunta hacia ella ----
@@ -383,7 +385,8 @@ export class UI {
   vozBtn() { const b = $('dVoz'); if (b) b.classList.toggle('hidden', !this.voz() && !(VOCES.size && !VOZ_AUTO)); }
   // Voz grabada del personaje (siempre la misma, en cualquier computadora). Si la frase no tiene audio grabado,
   // solo se lee con la voz de la computadora cuando el visitante apretó «Leer».
-  grabada(who, text) { const id = vozId(who, dicho(who, text)); return tiene(id) ? id : null; }
+  idVoz(who, text) { return vozId(who, dicho(who, text)); }
+  grabada(who, text) { const id = this.idVoz(who, text); return tiene(id) ? id : null; }
   sonar(id) {
     this.callar(); if (this.g.audio.muted) return false;
     try { const a = this._aud || (this._aud = new Audio()); a.src = 'voces/' + id + '.mp3'; a.volume = 1; a.onended = a.onerror = () => { if (this._audId === id) this.speaking = false; }; this._audId = id; this.speaking = true; const p = a.play(); if (p && p.catch) p.catch(() => { this.speaking = false; }); return true; } catch (e) { this.speaking = false; return false; }
@@ -394,7 +397,7 @@ export class UI {
     if (!rec && globalThis.__vozFalta) globalThis.__vozFalta.add(L0.who + '|' + L0.text);   // solo para la auditoría del guion
     if (rec && (VOZ_AUTO || this.readOn || force)) { this.sonar(rec); return; }
     const v = this.voz(); if (!v || (!this.readOn && !force)) { this.callar(); return; } const S = window.speechSynthesis;
-    try { S.cancel(); const L = d.lines[d.i], u = new SpeechSynthesisUtterance(L.text.replace(/[«»“”"]/g, '')); u.voice = v; u.lang = v.lang; u.rate = 0.98; u.pitch = L.who === 'capi' ? 1.25 : 1; u.onend = u.onerror = () => { if (this._utt === u) this.speaking = false; }; this._utt = u; this.speaking = true; S.speak(u); } catch (e) { this.speaking = false; }
+    try { S.cancel(); const L = d.lines[d.i], u = new SpeechSynthesisUtterance(L.text.replace(/[«»«»"]/g, '')); u.voice = v; u.lang = v.lang; u.rate = 0.98; u.pitch = L.who === 'capi' ? 1.25 : 1; u.onend = u.onerror = () => { if (this._utt === u) this.speaking = false; }; this._utt = u; this.speaking = true; S.speak(u); } catch (e) { this.speaking = false; }
   }
   callar() { this.speaking = false; this._utt = null; this._audId = null; if (this._aud) { try { this._aud.pause(); } catch (e) { /* nada */ } } try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* nada */ } }
   wipeSeen() { this.zoneSeen.clear(); this.readOn = false; const b = $('dVoz'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } for (const it of (this.g.world && this.g.world.interList) || []) { it.seen = false; it.seenLabel = null; } if (this.g.mapa && this.g.mapa.visited) this.g.mapa.visited.clear(); }
@@ -420,7 +423,7 @@ export class UI {
     $('bGen').style.width = (ren / max * 100) + '%'; $('bFos').style.width = (o.fossil / max * 100) + '%'; $('bDem').style.width = (o.demand / max * 100) + '%';
     $('vGen').textContent = Math.round(o.gen) + ' MW'; $('vDem').textContent = Math.round(o.demand) + ' MW';
     $('bBat').style.width = (G.bat.connected ? G.bat.soc * 100 : 0) + '%';
-    $('vBat').textContent = G.bat.connected ? Math.round(G.bat.soc * 100) + '%' + (o.bat > 0.5 ? ' ▼' : o.bat < -0.5 ? ' ▲' : '') : 'sin red';
+    $('vBat').textContent = G.bat.connected ? Math.round(G.bat.soc * 100) + '\u00a0%' + (o.bat > 0.5 ? ' ▼' : o.bat < -0.5 ? ' ▲' : '') : 'sin red';
     $('vClock').textContent = fmtHour(G.hour);
     const hz = $('vHz'); hz.textContent = G.freq.toFixed(1).replace('.', ',') + ' Hz' + (G.freq < 49.85 ? ' ▼' : ''); hz.classList.toggle('low', G.freq < 49.85);
     this.etapas(); this.drawGauge(o.pct); this.drawPhase(G.hour); drawFace(this.fc, 'capi', this.t, st.capiTalk, st.colors);
@@ -453,7 +456,7 @@ export class UI {
     g.lineWidth = 18; g.lineCap = 'round'; g.strokeStyle = '#07142b'; g.beginPath(); g.arc(c, c, r, 0, 7); g.stroke();
     const t = clamp(pct / 100, 0, 1), col = pct >= 100 ? '#2fe38a' : `rgb(${Math.round(lerp(255, 120, t * t))},${Math.round(lerp(150, 215, t))},${Math.round(lerp(40, 90, t))})`;
     g.strokeStyle = col; g.beginPath(); g.arc(c, c, r, -Math.PI / 2, -Math.PI / 2 + Math.max(0.02, t) * Math.PI * 2); g.stroke();
-    g.fillStyle = '#fff7e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (pct >= 99.5 ? 50 : 58) + 'px "Lilita One","Arial Black",sans-serif'; g.fillText(Math.round(pct) + '%', c, c + 3);
+    g.fillStyle = '#fff7e6'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = (pct >= 99.5 ? 50 : 58) + 'px "Lilita One","Arial Black",sans-serif'; g.fillText(Math.round(pct) + '\u2009%', c, c + 3);
   }
   drawPhase(h) {
     const g = this.pc; g.clearRect(0, 0, 68, 68); const day = h > 6 && h < 19;
@@ -490,19 +493,19 @@ export class UI {
   }
 
   // ---- Panel de red (Tab) ----
-  sandboxOut() { const G = this.g.grid; $('oWind').textContent = Math.round(G.windTarget * 100) + '%'; $('oCloud').textContent = Math.round(G.cloudTarget * 100) + '%'; $('oHour').textContent = fmtHour(G.hour); $('oDem').textContent = Math.round(G.demandMul * 100) + '%'; $('oRate').textContent = ['pausa', '×1', '×2.5', '×7', '×20'][+$('sRate').value]; }
+  sandboxOut() { const G = this.g.grid; $('oWind').textContent = Math.round(G.windTarget * 100) + '\u00a0%'; $('oCloud').textContent = Math.round(G.cloudTarget * 100) + '\u00a0%'; $('oHour').textContent = fmtHour(G.hour); $('oDem').textContent = Math.round(G.demandMul * 100) + '\u00a0%'; $('oRate').textContent = ['pausa', '×1', '×2.5', '×7', '×20'][+$('sRate').value]; }
   openPanel(free) { $('panel').classList.remove('hidden'); $('sandbox').classList.toggle('hidden', !free); if (free) { const G = this.g.grid; $('sWind').value = Math.round(G.windTarget * 100); $('sCloud').value = Math.round(G.cloudTarget * 100); $('sHour').value = Math.round(G.hour * 4); this.sandboxOut(); } this.panelDom(); this.drawPanel(); }
   closePanel() { $('panel').classList.add('hidden'); }
   panelDom() {
     const G = this.g.grid, o = G.out;
     $('batMode').querySelectorAll('button').forEach(b => { b.classList.toggle('on', G.bat.connected && G.bat.mode === b.dataset.m); b.disabled = !G.bat.connected; });
-    $('batInfo').textContent = !G.bat.connected ? 'El banco todavía no está conectado a la red. Se habilita en el Parque Solar.' : `Carga ${Math.round(G.bat.soc * 100)}% (${Math.round(G.bat.soc * CAP.batE)} MWh). ` + (o.bat > 0.5 ? `Descargando ${Math.round(o.bat)} MW hacia la ciudad.` : o.bat < -0.5 ? `Cargando ${Math.round(-o.bat)} MW con excedentes.` : G.bat.mode === 'hold' ? 'En reserva: no entrega energía aunque falte.' : 'En espera.');
+    $('batInfo').textContent = !G.bat.connected ? 'El banco todavía no está conectado a la red. Se habilita en el Parque Solar.' : `Carga ${Math.round(G.bat.soc * 100)}\u00a0% (${Math.round(G.bat.soc * CAP.batE)} MWh). ` + (o.bat > 0.5 ? `Descargando ${Math.round(o.bat)} MW hacia la ciudad.` : o.bat < -0.5 ? `Cargando ${Math.round(-o.bat)} MW con excedentes.` : G.bat.mode === 'hold' ? 'En reserva: no entrega energía aunque falte.' : 'En espera.');
     const cnt = (arr) => arr.filter(u => u.on && !u.fault).length, bad = (arr) => arr.some(u => u.fault);
     const rows = [
-      ['hidro', 'Central Hidroeléctrica', o.hydro, `${cnt(G.hydro.t)}/4 turbinas · salto ${Math.round(G.head() * 100)}%`, bad(G.hydro.t) ? 'bad' : cnt(G.hydro.t) ? 'ok' : 'off'],
-      ['eolica', 'Parque Eólico', o.wind, `${cnt(G.windP.t)}/5 molinos · viento ${Math.round(G.wind * 100)}%`, bad(G.windP.t) || G.windP.txFault ? 'bad' : G.windP.tx ? 'ok' : 'off'],
-      ['solar', 'Parque Solar', o.solar, `${cnt(G.solar.a)}/4 matrices · sol ${Math.round(G.sun() * (1 - 0.65 * G.cloud) * 100)}%`, bad(G.solar.a) ? 'bad' : cnt(G.solar.a) ? 'ok' : 'off'],
-      ['biomasa', 'Planta de Biomasa', o.bio, `caldera ${Math.round(G.bio.pressure * 100)}%`, G.bio.fault ? 'bad' : G.bio.on ? 'ok' : 'off']
+      ['hidro', 'Central Hidroeléctrica', o.hydro, `${cnt(G.hydro.t)}/4 turbinas · salto ${Math.round(G.head() * 100)}\u00a0%`, bad(G.hydro.t) ? 'bad' : cnt(G.hydro.t) ? 'ok' : 'off'],
+      ['eolica', 'Parque Eólico', o.wind, `${cnt(G.windP.t)}/5 molinos · viento ${Math.round(G.wind * 100)}\u00a0%`, bad(G.windP.t) || G.windP.txFault ? 'bad' : G.windP.tx ? 'ok' : 'off'],
+      ['solar', 'Parque Solar', o.solar, `${cnt(G.solar.a)}/4 matrices · sol ${Math.round(G.sun() * (1 - 0.65 * G.cloud) * 100)}\u00a0%`, bad(G.solar.a) ? 'bad' : cnt(G.solar.a) ? 'ok' : 'off'],
+      ['biomasa', 'Planta de Biomasa', o.bio, `caldera ${Math.round(G.bio.pressure * 100)}\u00a0%`, G.bio.fault ? 'bad' : G.bio.on ? 'ok' : 'off']
     ];
     const key = rows.map(r => Math.round(r[2]) + r[3] + r[4]).join('|'); if (key === this._pk) return; this._pk = key;
     const box = $('plantList'); box.textContent = '';
@@ -539,7 +542,7 @@ export class UI {
       g.fillStyle = '#fff7e6'; g.font = `900 ${r > 60 ? 27 : 21}px Nunito,sans-serif`; g.fillText(val, x, y - (sub ? 10 : 0));
       if (sub) { g.font = '800 17px Nunito,sans-serif'; g.fillStyle = '#c0cfe4'; g.fillText(sub, x, y + 14); }
     };
-    for (const n of N) node(n.x, n.y, 53, n.col, n.name, (n.bat && !G.bat.connected) ? '—' : Math.round(n.h2 ? -n.mw : n.mw) + ' MW', n.bat ? (G.bat.connected ? Math.round(G.bat.soc * 100) + '% carga' : 'sin red') : n.h2 ? Math.round(G.h2.kg) + ' kg' : Math.round(clamp(Math.abs(n.mw) / n.cap, 0, 1) * 100) + '%');
+    for (const n of N) node(n.x, n.y, 53, n.col, n.name, (n.bat && !G.bat.connected) ? '—' : Math.round(n.h2 ? -n.mw : n.mw) + ' MW', n.bat ? (G.bat.connected ? Math.round(G.bat.soc * 100) + '\u00a0% carga' : 'sin red') : n.h2 ? Math.round(G.h2.kg) + ' kg' : Math.round(clamp(Math.abs(n.mw) / n.cap, 0, 1) * 100) + '\u00a0%');
     const ok = o.pct >= 100;
     node(city.x, city.y, 74, ok ? '#57e389' : '#ffc93c', 'CIUDAD · DEMANDA', Math.round(o.demand) + ' MW', G.freq.toFixed(1).replace('.', ',') + ' Hz · ' + Math.round(o.pct) + ' %');
     if (G.ev.on) { g.textAlign = 'center'; g.font = '800 17px Nunito,sans-serif'; g.fillStyle = '#c0cfe4'; g.fillText(`incluye autos eléctricos: ${Math.round(o.ev)} MW`, city.x, city.y + 112); }

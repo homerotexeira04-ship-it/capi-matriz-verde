@@ -185,7 +185,7 @@ export class Arqueo {
   startNight() {
     const g = this.g, G = g.grid, M = g.missions; this.luzOn = true;
     if (!(G.hour > 20.4 || G.hour < 5)) { M.lapse = { to: 20.8, rate: 1 / 90, hold: 23.6 }; G.clockRate = 7; G.holdAt = 20.8; }
-    setTimeout(() => g.ui.note('Laura: “Se hace de noche. En el campo del sur los paisanos ven una luz que se mueve… ¿Vamos a ver?”', 7), 2500);
+    setTimeout(() => g.ui.note('Laura: «Se hace de noche. En el campo del sur los paisanos ven una luz que se mueve… ¿Vamos a ver?»', 7), 2500);
   }
   // ---------- vitrina ----------
   openVitrina() {
@@ -196,7 +196,7 @@ export class Arqueo {
       const cv = document.createElement('canvas'); cv.width = 160; cv.height = 120; const cg = cv.getContext('2d'); cg.fillStyle = got ? '#e8dcc0' : '#2a3a55'; cg.fillRect(0, 0, 160, 120);
       if (got) D[f.k](cg, 80, 60, 0.62); else { cg.globalAlpha = 0.35; D[f.k](cg, 80, 60, 0.62); cg.globalAlpha = 1; cg.fillStyle = 'rgba(17,25,43,.75)'; cg.fillRect(0, 0, 160, 120); cg.fillStyle = '#ffd23f'; cg.font = '900 44px "Lilita One",sans-serif'; cg.textAlign = 'center'; cg.fillText('?', 80, 76); }
       card.appendChild(cv); const t = document.createElement('div');
-      t.innerHTML = got ? `<b>${f.name}</b><small>${f.age} · ${f.place}</small><p>${f.t[0]}</p>` : `<b>?</b><small>Pista: ${f.place}</small><p>${f.luz ? 'Dicen que una luz de noche marca dónde está.' : 'En la Expedición arqueológica, con el pincel.'}</p>`;
+      t.innerHTML = got ? `<b>${f.name}</b><small>${f.age} · ${f.place}</small><p>${f.t[0]}</p>` : `<b>Sin encontrar</b><small>Pista: ${f.place}</small><p>${f.luz ? 'Dicen que una luz de noche marca dónde está.' : 'En la Expedición arqueológica, con el pincel.'}</p>`;
       card.appendChild(t); box.appendChild(card);
     }
     $('viCount').textContent = `${FINDS.filter(f => this.ever.has(f.k)).length} de ${FINDS.length}`;

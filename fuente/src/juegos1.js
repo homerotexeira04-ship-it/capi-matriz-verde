@@ -155,6 +155,7 @@ const NIVEL = [
   { n: 'Guardar para la noche', t: 'De día alcanza con el sol. Dejá listo el camino y abrí la compuerta recién cuando sea de noche.', meta: 0.62, lago: [4, 30, 24, 42], boca: [64, 13], roca: [[40, 20, 7, 9, 0.5], [54, 36, 5, 4, 0]], hueco: [[24, 32, 29, 31]], comp: [25, 28, 26, 36], sale: null, camino: [[29, 31], [36, 32.5], [48, 29], [56, 21], [63, 13.5]], noche: 15 }
 ];
 export class Zanja extends Juego3 {
+  cerrar() { super.cerrar(); this.tex.dispose(); this.lleno3.dispose(); }   // las texturas de datos no las encuentra el barrido de la escena
   arma() {
     const F = this.fijo, W = ZW * ZE, H = ZH * ZE; this.g3 = new Uint8Array(ZW * ZH); this.vis = new Float32Array(ZW * ZH); this.dirA = new Int8Array(ZW * ZH); this.dat = new Uint8Array(ZW * ZH * 4); const T = this.tex = new THREE.DataTexture(this.dat, ZW, ZH); T.minFilter = T.magFilter = THREE.LinearFilter; T.needsUpdate = true;
     this.corte = this.malla(new THREE.PlaneGeometry(W, H).translate(0, H / 2, 0), new THREE.ShaderMaterial({ transparent: true, uniforms: { m: { value: T }, px: { value: new THREE.Vector2(1 / ZW, 1 / ZH) }, t: { value: 0 }, noche: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `

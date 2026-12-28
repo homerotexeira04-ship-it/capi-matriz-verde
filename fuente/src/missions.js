@@ -20,6 +20,12 @@ export const SEQ = {
 // La historia larga va en dos capítulos: cada uno se puede jugar en una visita, con su cierre
 export const CAPS = [{ t: 'Las cuatro energías', s: 'Viento, agua, sol y biomasa', a: 0, b: 4 }, { t: 'La red completa', s: 'Ahorro, sudestada, autos eléctricos y hora pico', a: 4, b: 8 }];
 const EXT = { arqueo: 'arqueo', dron: 'dron', sgrande: 'sgrande', bajante: 'bajante' };   // modos que llevan sus propios objetivos en un módulo aparte
+// Modo escuela: en cada energía, uno de los juegos grandes; lo demás, con las maniobras cortas
+const ESC = {
+  viento: (k, s) => k === 'wind' && s === 'tx' ? 'juego:parque' : null, rio: (k, s, va) => k === 'turb' ? va('turb', ['juego:zanja']) : null, sol: k => k === 'bat' ? 'juego:techo' : null,
+  urbano: (k, s) => k === 'bio' && s !== 'chips' && s !== 'boiler' ? 'juego:linea' : null, ahorro: (k, s, va) => k === 'led' ? va('led', ['juego:escondidos', 'led', 'ya']) : null, tormenta: (k, s) => k === 'wind' && s === 'tx' ? 'juego:poste' : null,
+  transicion: (k, s, va) => k === 'ev' ? va('ev', ['juego:dia', 'ya']) : null, pico: (k, s, va) => k === 'turb' ? va('turb', ['juego:frecuencia']) : null
+};
 const LABEL = { rapida: ['VISITA RÁPIDA', ''], gira: ['GIRA POR EL URUGUAY', 'Cuatro sellos para el pasaporte'], arqueo: ['EXPEDICIÓN ARQUEOLÓGICA', 'Siete hallazgos y un misterio'], dron: ['DRON DE INSPECCIÓN', 'Seis fallas para encontrar desde el aire'], sgrande: ['SALTO GRANDE', 'Lo que el agua tapó'], bajante: ['LA GRAN BAJANTE', 'Cuando el lago se queda sin agua'] };
 const DEF = {
   dron: { title: 'Dron de inspección', scn: { hour: 11, rate: 1 / 90, hold: 16.5, wind: 0.55, gust: 0.12, extra: 0 } },
@@ -48,7 +54,7 @@ const INTRO = {
   arqueo: [L('laura', '¡Hola, Capi! Soy Laura, arqueóloga. Este campamento está en la orilla del lago de Salto Grande.'),
     L('laura', 'Cuando se construyó la represa, el agua iba a tapar muchos sitios arqueológicos. Entre 1976 y 1978 hubo una misión de rescate de la UNESCO para estudiarlos antes de que se llenara el lago.'),
     L('laura', 'Hoy vamos a excavar en varios lugares del departamento. Con el pincel, despacio, capa por capa: cuanto más abajo, más antiguo.'),
-    L('laura', 'Empecemos acá, junto al lago. Los otros sitios están marcados en el mapa (tecla N). Y si ves algo raro… avisame.')],
+    L('laura', 'Empecemos acá, junto al lago. Los otros sitios están marcados en el mapa. Y si ves algo raro… avisame.')],
   gira: [L('jefa', '¡Bienvenido a la estación de Salto, Capi! Hoy sale el tren de la Gira por el Uruguay.'),
     L('jefa', 'Vamos a recorrer cuatro lugares donde el país produce, cuida y ahorra energía: la represa de Rincón del Bonete, Fray Bentos, el Valle del Lunarejo y Cabo Polonio.'),
     L('jefa', 'En cada uno te espera alguien con una tarea. Al terminarla, te ponen un sello en el pasaporte. Subí al tren desde el andén: te marqué el lugar con la flecha amarilla.')],
@@ -80,12 +86,12 @@ const INTRO = {
     L('valeria', 'Ya la tenemos encima. Con ráfagas tan fuertes un molino se frenó solo para protegerse, y un rayo hizo saltar el transformador del parque.'),
     L('valeria', 'Además las nubes taparon el sol y el embalse sube rápido: hay que volver a regular la compuerta 3. Las baterías aguantan mientras tanto, pero no para siempre.'),
     L('capi', 'Voy saliendo. ¡Que no me vuele el casco!')],
-  // Datos: MIEM (segunda transición: movilidad eléctrica e hidrógeno verde); ACAU (2025: 14.443 eléctricos, uno de cada
-  // cinco 0 km); UTE (horario valle de 0 a 7, casi cinco veces más barato que la punta); Kahirós (Fray Bentos).
+  // Datos: MIEM (segunda transición: movilidad eléctrica e hidrógeno verde); ACAU (enero a noviembre de 2026: 28.088 eléctricos,
+  // 41 de cada 100 autos, SUV y utilitarios 0 km; en 2025 había sido uno de cada cinco); UTE (horario valle de 0 a 7, casi cinco veces más barato que la punta); Kahirós (Fray Bentos).
   transicion: [
     L('valeria', 'Capi, casi toda la electricidad de Uruguay ya sale del agua, el viento, el sol y la biomasa. Pero los autos, los camiones y muchas fábricas todavía queman combustible traído de afuera.'),
     L('valeria', 'Cambiar eso es lo que en Uruguay llaman la segunda transición energética. Se apoya en dos patas: la movilidad eléctrica y el hidrógeno verde.', 1),
-    L('lucia', 'Y va rápido: en 2025, uno de cada cinco autos 0 km que se vendieron en Uruguay fue eléctrico. El tema es que casi todos enchufan al llegar a casa, justo en la hora pico.'),
+    L('lucia', 'Y va rápido: en 2026, cuatro de cada diez autos 0 km que se vendieron en Uruguay fueron eléctricos. El tema es que casi todos enchufan al llegar a casa, justo en la hora pico.'),
     L('valeria', 'Andá al Barrio Sur y programá tres cargadores para que carguen de madrugada. Después, a la planta de hidrógeno verde, al sur de la biomasa: hay que aprovechar el viento que sobra de noche.')],
   pico: [
     L('valeria', 'Queda la prueba grande: la hora pico nocturna, sin sol. Cuando estés listo, vení a verme al Centro de Control, en la subestación de la ciudad.')]
@@ -182,7 +188,7 @@ export class Missions {
     const g = this.g;
     g.ui.dialog(this.lines(INTRO[this.key]), () => {
       this.active = true; { const lb = LABEL[this.mode]; g.ui.toast(lb ? lb[0] : (this.cap ? `CAPÍTULO ${CAPS.indexOf(this.cap) + 1} · ` : '') + 'MISIÓN ' + this.nro, lb && lb[1] ? lb[1] : this.title, 3); }
-      if (this.key === 'tormenta') { const G = g.grid; G.windP.t[0].fault = true; G.windP.txFault = true; G.hydro.gates[2].reg = false; g.audio.thunder(); this.fossilT = 0; g.extras.choose('Sudestada', 'Valeria: “No llegamos a todo a la vez. ¿Qué atendemos primero?”', [['El parque eólico', 'Recuperar potencia cuanto antes'], ['La compuerta de la represa', 'Cuidar el agua del embalse']], i => { this.flags.first = i ? 'dam' : 'wind'; }); }
+      if (this.key === 'tormenta') { const G = g.grid; G.windP.t[0].fault = true; G.windP.txFault = true; G.hydro.gates[2].reg = false; g.audio.thunder(); this.fossilT = 0; g.extras.choose('Sudestada', 'Valeria: «No llegamos a todo a la vez. ¿Qué atendemos primero?»', [['El parque eólico', 'Recuperar potencia cuanto antes'], ['La compuerta de la represa', 'Cuidar el agua del embalse']], i => { this.flags.first = i ? 'dam' : 'wind'; }); }
       if (this.key === 'sol' && !this.done('rio')) g.ui.note('Hoy es feriado: la ciudad consume menos y sobra sol para estrenar las baterías.', 6);
     });
   }
@@ -391,8 +397,9 @@ export class Missions {
   // modo escuela, partida libre o sin 3D). En la historia corta hay UNA actividad por energía (una pista, un juego, una pista…) y las
   // otras paradas se resuelven con un toque ('ya'), para que un grupo la termine en una visita.
   plan(k, s, i) {
-    const K = this.key, M = this.g.mg, f = this.flags, L = !this.short; if (!this.active || this.school || !M.T3 || !M.T3.on || (this.mode !== 'corta' && this.mode !== 'larga')) return null;
+    const K = this.key, M = this.g.mg, f = this.flags, L = !this.short; if (!this.active || !M.T3 || !M.T3.on || (this.mode !== 'corta' && this.mode !== 'larga')) return null;
     const va = (n, l) => l[f['n_' + n] || 0] || null; void i;
+    if (this.school) return ESC[K] ? ESC[K](k, s, va) : null;
     if (K === 'viento' && k === 'wind') return s === 'tx' ? (L ? 'juego:parque' : null) : va('wind', L ? ['pista:viento', 'torre', 'crank'] : ['pista:viento']);
     if (K === 'rio') return k === 'gate' ? (L ? va('gate', ['pista:agua', 'gates']) : 'ya') : k === 'turb' ? 'juego:zanja' : null;
     if (K === 'sol') return k === 'solar' ? va('solar', ['pista:sol']) : k === 'bat' ? (L ? 'juego:techo' : 'ya') : null;
@@ -438,7 +445,7 @@ export class Missions {
     if (K === 'pico' && this.active && !this.m5 && !this.ceremony) return U.dialog(this.lines([
       L('valeria', 'Es la noche del festival en el bulevar: demanda máxima histórica y cero megavatios solares.'),
       L('valeria', 'Terminó el mantenimiento de la Turbina 4, así que la represa va a pleno. Tenés agua, biomasa, baterías y las ráfagas de la noche.', 1),
-      L('valeria', `Abrí el panel de red con Tab y pasá las baterías a Automático. Después aguantá ${this.short ? 'un minuto y medio' : 'dos minutos'} al 100${N}% renovable: si algo falla, las baterías te dan margen mientras lo arreglás.`),
+      L('valeria', `Abrí el panel de red y pasá las baterías a Automático. Después aguantá ${this.short || this.school ? 'un minuto y medio' : 'dos minutos'} al 100${N}% renovable: si algo falla, las baterías te dan margen mientras lo arreglás.`),
       L('valeria', '¿Listo? ¡Arranca la hora pico!')]), () => (this.short ? this.startM5() : this.dryYear()));
     g.social.menu('valeria', G.out.pct >= 100 ? 'Equilibrio óptimo: toda la demanda cubierta con renovables y la frecuencia clavada en 50,0 Hz.' : `Estamos en ${Math.round(G.out.pct)}${N}% renovable. Lo que falta lo cubre el respaldo fósil: ${Math.round(G.out.fossil)} MW.`);
   }
@@ -483,10 +490,10 @@ export class Missions {
 
   // ---- Final: hora pico nocturna ----
   startM5() {
-    const G = this.g.grid, S = this.short;
+    const G = this.g.grid, S = this.short || !!this.school;
     G.hydro.t[3].on = true; G.hydro.t.forEach(u => { u.fault = false; }); G.hydro.gates.forEach(g => { g.reg = true; }); G.bat.soc = Math.max(G.bat.soc, 0.93); G.bat.mode = 'hold';
     G.hour = 20; G.clockRate = 0; G.holdAt = S ? 21.5 : 22; G.energyRate = 1 / 60; G.windTarget = 0.85; G.windBase = 0.85; G.gustiness = 0.2; G.demandExtraTarget = 0;
-    this.m5 = { t: S ? 90 : 120, total: S ? 90 : 120, grace: this.level === 'explorador' ? 22 : 12, events: S ? [[68, 'wind'], [36, 'hydro']] : [[98, 'wind2'], [64, 'bio'], [30, 'hydro']] };
+    this.m5 = { t: S ? 90 : 120, total: S ? 90 : 120, grace: this.level === 'explorador' ? 22 : 12, events: this.school ? [[72, 'hydro'], [36, 'wind']] : S ? [[68, 'wind'], [36, 'hydro']] : [[98, 'wind2'], [64, 'bio'], [30, 'hydro']] };
     this.g.ui.toast('¡HORA PICO!', `Mantené el 100${N}% renovable durante ${S ? '90 segundos' : '2 minutos'}`, 3);
   }
   fault(kind) {
@@ -613,7 +620,7 @@ export class Missions {
         if (this.mode === 'sgrande') { return g.sgrande.finale(() => { this.pending = 0; this.quietFree = true; this.start('sgrande', 1, false); }); }
         if (this.mode === 'gira') { return U.dialog(this.lines(OUTRO.gira), () => { this.pending = 0; this.quietFree = true; this.start('gira', 1, false); g.viajes.openPasaporte(); }); }
         const next = () => { this.pending = 0; this.flags = {}; this.phase++; this.save(); this.step = 0; this.preset(this.phase); this.scenario(this.key, false); this.begin(); };
-        const go = done !== 'viento' ? next : () => g.extras.choose('¿Por dónde seguimos?', 'Valeria: “Tenemos dos frentes abiertos. Elegí vos el orden: igual vamos a ir a los dos.”', [['A la Central Hidroeléctrica', 'El río: energía de base, firme y regulable'], ['Al Parque Solar', 'El sol del mediodía, guardado en baterías']], i => { this.swap = i === 1; this.seq = SEQ[this.mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } next(); });
+        const go = done !== 'viento' ? next : () => g.extras.choose('¿Por dónde seguimos?', 'Valeria: «Tenemos dos frentes abiertos. Elegí vos el orden: igual vamos a ir a los dos.»', [['A la Central Hidroeléctrica', 'El río: energía de base, firme y regulable'], ['Al Parque Solar', 'El sol del mediodía, guardado en baterías']], i => { this.swap = i === 1; this.seq = SEQ[this.mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } next(); });
         if (done === 'urbano' && this.cap) { const o = this.lines(OUTRO[done]); return U.dialog(o, () => g.preguntas.ask(done, () => this.cierraCap())); }   // termina el capítulo 1
         const ask = () => this.short ? go() : g.preguntas.ask(done, go);   // una pregunta bisagra antes de seguir; en la corta van todas al final
         const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); if (out.length) U.dialog(out, ask); else ask();

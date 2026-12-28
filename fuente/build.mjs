@@ -19,10 +19,11 @@ const bytes = fs.statSync('dist/game.js').size;   // para la barra de descarga
 if (!html.includes('__GAME_BYTES__')) throw new Error('falta __GAME_BYTES__ en index.html');
 html = html.replace('__GAME_BYTES__', String(bytes));
 const web = html.replace(links, () => `<style>\n${faces}\n</style>`);
-fs.writeFileSync('dist/index.html', web);   // el artefacto también lleva las tipografías incluidas
+fs.writeFileSync('dist/index.html', web.replace(/<link rel="(?:canonical|apple-touch-icon)"[^>]*>\n?/g, '').replace(/<title>[^<]*<\/title>/, '<title>Capi Guardián de la Matriz Verde</title>'));   // el artefacto también lleva las tipografías incluidas
 fs.mkdirSync('web', { recursive: true });
 fs.writeFileSync('web/index.html', web); fs.copyFileSync('dist/game.js', 'web/game.js');
 for (const d of ['web/voces', 'dist/voces']) { fs.rmSync(d, { recursive: true, force: true }); if (VIDS.length) { fs.mkdirSync(d, { recursive: true }); for (const v of VIDS) fs.copyFileSync(`${VDIR}/${v}.mp3`, `${d}/${v}.mp3`); fs.writeFileSync(`${d}/hechas.json`, JSON.stringify(VIDS)); fs.writeFileSync(`${d}/lista.js`, 'window.CAPI_VOCES=' + JSON.stringify(VIDS) + ';\n'); } }
+for (const f of fs.readdirSync('publico')) fs.copyFileSync('publico/' + f, 'web/' + f);   // tarjeta para compartir, ícono y licencias
 if (!web.includes('<script id="cgBoot">')) throw new Error('falta el cargador en index.html');
-fs.writeFileSync('web/kiosco.html', web.replace('<script id="cgBoot">', () => '<script>window.CAPI_KIOSCO={idle:150,warn:30};</script>\n<script id="cgBoot">'));
+fs.writeFileSync('web/kiosco.html', web.replace(/<link rel="(?:canonical|apple-touch-icon)"[^>]*>\n?|<meta (?:property="og|name="twitter)[^\n]*\n/g, '').replace('<script id="cgBoot">', () => '<script>window.CAPI_KIOSCO={idle:150,warn:30};</script>\n<script id="cgBoot">'));
 console.log('built', (fs.statSync('dist/game.js').size / 1024).toFixed(0) + ' KB js,', (html.length / 1024).toFixed(0) + ' KB html,', VIDS.length + ' voces');

@@ -1,10 +1,11 @@
 // Minijuegos técnicos estilo arcade (10–15 s): sincronización de fase, alineación heliotrópica, compuertas y enrutamiento.
 import { clamp, lerp, rng } from './util.js';
+import { T } from './tactil.js';
 
 const $ = id => document.getElementById(id);
 export const W = 560, H = 300, FONT = '"Lilita One","Arial Black",sans-serif';
 let MIN = 12;   // letra mínima según el tamaño del juego: en pantalla queda en 16 px o más
-export const txt = (g, s, x, y, size, col, align = 'center', font = FONT) => { size = Math.max(size, MIN); g.font = `${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
+export const txt = (g, s, x, y, size, col, align = 'center', font = FONT) => { s = T(s); size = Math.max(size, MIN); g.font = `${size}px ${font}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 export const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
 
 // 1) Sincronización de fase: detener el indicador dentro de la ventana verde de 50.0 Hz
@@ -31,7 +32,7 @@ class Sync {
   }
 }
 
-// 2) Alineación heliotrópica: limpiar el polvo y orientar inclinación + azimut hasta 100% de irradiancia
+// 2) Alineación heliotrópica: limpiar el polvo y orientar inclinación + azimut hasta 100 % de irradiancia
 class Helio {
   constructor(m, o) {
     this.m = m; this.title = o.title || 'Alineación heliotrópica'; const r = rng(Math.floor(Math.random() * 1e6));
@@ -80,7 +81,7 @@ class Helio {
     // medidor
     rr(g, 500, 40, 30, 220, 8); g.fillStyle = '#0f2140'; g.fill(); g.strokeStyle = '#2a4374'; g.lineWidth = 3; g.stroke();
     const v = this.phase ? irr : (1 - this.dirt()) * 100; g.fillStyle = this.phase ? (irr > 97 ? '#ffd23f' : '#5ad1ff') : '#b89c6a'; g.fillRect(504, 256 - v * 2.12, 22, v * 2.12);
-    txt(g, this.phase ? 'IRRADIANCIA' : 'LIMPIEZA', 515, 24, 12, '#a9bbd6', 'center', 'Nunito,sans-serif'); txt(g, Math.round(v) + '%', 515, 278, 18, '#fff7e6');
+    txt(g, this.phase ? 'IRRADIANCIA' : 'LIMPIEZA', 515, 24, 12, '#a9bbd6', 'center', 'Nunito,sans-serif'); txt(g, Math.round(v) + '\u00a0%', 515, 278, 18, '#fff7e6');
     if (this.phase) { txt(g, 'Azimut ' + Math.round(this.az) + '°', 20, 270, 15, '#a9bbd6', 'left', 'Nunito,sans-serif'); txt(g, 'Inclinación ' + Math.round(this.tilt) + '°', 20, 290, 15, '#a9bbd6', 'left', 'Nunito,sans-serif'); }
   }
 }
@@ -116,7 +117,7 @@ class Gates {
     g.fillStyle = '#2f6f9f'; g.fillRect(258, 94, 44, (1 - this.u) * 150 + 6); g.strokeStyle = '#ffc93c'; g.lineWidth = 3; g.strokeRect(258, 94, 44, (1 - this.u) * 150 + 6);
     for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(255,255,255,.75)'; const px = 312 + ((this.t * 90 + i * 37) % 60), py = base - 6 - ((i * 13) % 20) * this.u; g.fillRect(px, py, 6 + this.u * 8, 3); }
     g.fillStyle = '#3b2a20'; g.fillRect(0, base, W, H - base);
-    txt(g, 'Apertura ' + Math.round(this.u * 100) + '%', 280, 76, 15, '#fff7e6'); txt(g, Math.round(this.mw) + ' MW', 135, 284, 18, this.ok ? '#57e389' : '#ffc93c');
+    txt(g, 'Apertura ' + Math.round(this.u * 100) + '\u00a0%', 280, 76, 15, '#fff7e6'); txt(g, Math.round(this.mw) + ' MW', 135, 284, 18, this.ok ? '#57e389' : '#ffc93c');
     rr(g, 330, 276, 200, 14, 7); g.fillStyle = '#0f2140'; g.fill(); g.fillStyle = '#57e389'; g.fillRect(332, 278, 196 * this.prog, 10);
     txt(g, this.dn >= 0.8 ? '¡Desborde aguas abajo!' : this.L >= 0.7 ? 'Embalse muy alto' : this.L <= 0.5 ? 'Embalse bajo: se pierde salto' : 'Estable', 430, 40, 15, this.ok ? '#57e389' : '#ff6b4a', 'center', 'Nunito,sans-serif');
   }
@@ -209,7 +210,7 @@ class Crank {
     txt(g, this.side === 0 ? 'Empezá con cualquiera' : 'Ahora la otra', 405, 190, 15, '#a9bbd6', 'center', 'Nunito,sans-serif');
     rr(g, 60, 258, 440, 20, 10); g.fillStyle = '#0f2140'; g.fill(); g.strokeStyle = '#2a4374'; g.lineWidth = 3; g.stroke();
     g.fillStyle = '#57e389'; rr(g, 63, 261, Math.max(8, 434 * this.prog), 14, 7); g.fill();
-    txt(g, 'FRENO ' + Math.round((1 - this.prog) * 100) + '%', W / 2, 238, 16, '#fff7e6');
+    txt(g, 'FRENO ' + Math.round((1 - this.prog) * 100) + '\u00a0%', W / 2, 238, 16, '#fff7e6');
   }
 }
 
@@ -370,7 +371,7 @@ class SunCharge {
     g.strokeStyle = this.hold ? (sun ? '#57e389' : '#ff5a4a') : '#6f84a8'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(260, 192); g.bezierCurveTo(300, 236, 320, 146, 356, 186); g.stroke();
     rr(g, 356, 150, 150, 68, 10); g.fillStyle = '#0f2140'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#8fa3c8'; g.stroke();
     g.fillStyle = this.fossil > 0 ? '#ff5a4a' : '#57e389'; rr(g, 362, 156, Math.max(6, 138 * this.prog), 56, 7); g.fill();
-    txt(g, Math.round(this.prog * 100) + '%', 431, 185, 26, '#fff7e6');
+    txt(g, Math.round(this.prog * 100) + '\u00a0%', 431, 185, 26, '#fff7e6');
     txt(g, this.hold ? (sun ? 'Cargando con sol' : '¡Nube! Soltá: esa carga sería fósil') : (sun ? 'Mantené apretado ESPACIO' : 'Esperá a que pase la nube'), W / 2, 266, 17, this.hold && !sun ? '#ff8f7a' : '#fff7e6', 'center', 'Nunito,sans-serif');
   }
 }
@@ -538,7 +539,7 @@ export class Minigames {
     this.active = new GAMES[type](this, opts || {}); this.cb = cb; this.end = 0; this.time = 0; this.type = type; this.startedAt = performance.now(); if (this.onStart) this.onStart(type); this.eased = false; this.slow = Math.min(this.base || 1, this.struggle && this.struggle[type] ? 0.8 : 1);
     $('mgTitle').textContent = this.active.title; this.setHint(this.active.hint); $('mg').classList.remove('hidden'); this.audio.click();
   }
-  setHint(t) { $('mgHint').textContent = t; }
+  setHint(t) { $('mgHint').textContent = T(t); }
   finish(ok, msg) { if (!this.active || this.active.done) return; if (this.onEnd) this.onEnd(ok); this.active.done = true; this.msg = msg; this.end = 1.0; this.ok = ok; if (ok) this.audio.fanfare(); }
   // cierre de una pista o de una maniobra en 3D
   fin3(ok, a) { if (!this.active || (a && a !== this.active)) return; a = this.active; if (this.onEnd) this.onEnd(ok); const cb = this.cb; this.active = null; a.cerrar(); this.audio.click(); if (cb) cb(ok); }

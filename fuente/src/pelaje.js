@@ -1,5 +1,5 @@
 // Pelo de verdad para Capi: varias capas finas apenas más afuera que la piel, cada una con los mechones más angostos.
-// Es una sola malla repetida (un dibujo por parte del cuerpo) y sólo se usa de cerca; de lejos alcanza con la textura.
+// Es una sola malla repetida (un dibujo por parte del cuerpo) y solo se usa de cerca; de lejos alcanza con la textura.
 import * as THREE from 'three';
 const N = 12;
 export function mPelaje(mapa, rim) {

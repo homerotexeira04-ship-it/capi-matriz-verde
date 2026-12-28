@@ -141,11 +141,18 @@ class Tower {
   lad(i) { return i % 2 ? 600 : 360; }
   bx(i) { return i % 2 ? 380 : 580; }
   act() { const i = this.fl; if (this.cl > 0 || i > 4 || this.bolt[i] >= 1) return; if (Math.abs(this.x - this.bx(i)) < 34) this.work = 0.25; else this.msgT = 1.6; }
-  key(c, d) { this.k[c] = d; if (d && (c === 'Space' || c === 'KeyE' || c === 'Enter')) this.act(); }
-  down(x, y) { this.pk = y < 190 ? 'ArrowUp' : x < 380 ? 'ArrowLeft' : x > 580 ? 'ArrowRight' : null; if (this.pk) this.k[this.pk] = true; else this.act(); }
-  up() { if (this.pk) this.k[this.pk] = false; this.pk = null; }
+  key(c, d) { if (this.va) { this.va = null; this.k = {}; } this.k[c] = d; if (d && (c === 'Space' || c === 'KeyE' || c === 'Enter')) this.act(); }
+  // con el dedo: se toca el bulón o la escalera (lo que quede más cerca) y Capi va, lo ajusta o sube
+  down(x) { const i = this.fl; if (this.cl > 0 || i > 4) return; this.va = Math.abs(x - this.bx(i)) < Math.abs(x - this.lad(i)) ? 'bulon' : 'escalera'; this.k = {}; }
+  up() {}
+  solo() {
+    const i = this.fl, k = this.k; if (!this.va || i > 4) return; const lista = this.bolt[i] >= 1, m = this.va === 'bulon' ? this.bx(i) : this.lad(i), d = m - this.x; k.ArrowLeft = k.ArrowRight = k.ArrowUp = false;
+    if (this.cl > 0) { k.ArrowUp = true; this.sube = i; return; } if (this.va === 'escalera' && this.sube != null && this.sube !== i) { this.sube = null; this.va = null; return; }
+    if (this.work > 0) { k.Space = true; return; } k.Space = false; if (Math.abs(d) > (this.va === 'bulon' ? 26 : 12)) { k[d > 0 ? 'ArrowRight' : 'ArrowLeft'] = true; return; }
+    if (this.va === 'bulon') { if (lista) this.va = null; else this.act(); } else if (lista) k.ArrowUp = true; else { this.msgT = 1.6; this.va = null; }
+  }
   update(dt) {
-    this.t += dt; this.msgT = Math.max(0, this.msgT - dt); const k = this.k, i = this.fl, L = k.ArrowLeft || k.KeyA, R = k.ArrowRight || k.KeyD, U = k.ArrowUp || k.KeyW, D = k.ArrowDown || k.KeyS;
+    this.t += dt; this.msgT = Math.max(0, this.msgT - dt); this.solo(); const k = this.k, i = this.fl, L = k.ArrowLeft || k.KeyA, R = k.ArrowRight || k.KeyD, U = k.ArrowUp || k.KeyW, D = k.ArrowDown || k.KeyS;
     if (this.work > 0 && i < 5) { this.work -= dt; this.bolt[i] = Math.min(1, this.bolt[i] + dt * 2.2); if (this.bolt[i] >= 1) { this.work = 0; this.m.audio.ok(); } else if (this.work <= 0 && (k.Space || k.KeyE)) this.work = 0.25; }
     if (this.cl > 0 || (U && i < 5 && this.bolt[i] >= 1 && Math.abs(this.x - this.lad(i)) < 26)) {
       this.x = this.lad(i); this.cl += (D && !U ? -1 : U || this.cl > 0.05 ? 1 : 0) * dt * 1.15; if (D && !U && this.cl <= 0) this.cl = 0;

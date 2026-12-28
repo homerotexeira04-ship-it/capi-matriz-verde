@@ -2,9 +2,10 @@
 import * as THREE from 'three';
 
 const VS = `
-attribute vec4 aColor; attribute float aSize; varying vec4 vColor; uniform float uScale;
+attribute vec4 aColor; attribute float aSize; varying vec4 vColor; uniform float uScale, uTope;
 void main(){ vColor=aColor; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
-  gl_PointSize=clamp(aSize*uScale/max(0.1,-mv.z),1.0,300.0); }`;
+  float px=aSize*uScale/max(0.1,-mv.z), tope=uScale*uTope; if(px>tope){ vColor.a*=tope/px; px=tope; }   // pegado a la cámara no se agranda sin fin: se queda chico y se va apagando
+  gl_PointSize=clamp(px,1.0,300.0); }`;
 const FS = soft => `
 varying vec4 vColor; uniform float uLight;
 void main(){ float d=length(gl_PointCoord-0.5);
@@ -27,7 +28,7 @@ class Layer {
     g.setAttribute('aColor', new THREE.BufferAttribute(this.bc, 4).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('aSize', new THREE.BufferAttribute(this.bs, 1).setUsage(THREE.DynamicDrawUsage));
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { uScale: { value: 600 }, uLight: { value: 1 } }, vertexShader: VS, fragmentShader: FS(additive),
+      uniforms: { uScale: { value: 600 }, uTope: { value: 9 }, uLight: { value: 1 } }, vertexShader: VS, fragmentShader: FS(additive),
       transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
     });
     this.mesh = new THREE.Points(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = additive ? 12 : 11;

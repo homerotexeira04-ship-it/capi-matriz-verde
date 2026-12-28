@@ -129,7 +129,7 @@ export function simulate(S, ctx) {
   for (const k in E) E[k] *= scale / 1e6;   // TWh por año
   // ---- costos (millones de USD por año) ----
   const vint = S.p, eNew = (S.cap.eol > 0 ? S.cap.eol / (S.cap.eol + S.cap.eolOld) : 0), sNew = solCap > 0 ? c.sol / solCap : 0;
-  const eolAvail = E.eol + E.vert * (eolCap / Math.max(1, eolCap + solCap)), solAvail = E.sol + E.vert * (solCap / Math.max(1, eolCap + solCap));   // lo vertido también se paga (contratos “tomá o pagá”)
+  const eolAvail = E.eol + E.vert * (eolCap / Math.max(1, eolCap + solCap)), solAvail = E.sol + E.vert * (solCap / Math.max(1, eolCap + solCap));   // lo vertido también se paga (contratos «tomá o pagá»)
   const pEolNew = [42, 38, 35, 33, 32][vint], pSolNew = [34, 28, 24, 22, 20][vint];   // licitaciones nuevas: mucho más baratas que los primeros contratos
   const cost = {
     hidro: E.hidro * 6, bio: E.bio * 92, eol: eolAvail * ((1 - eNew) * 80 + eNew * pEolNew), sol: solAvail * ((1 - sNew) * 104 + sNew * pSolNew),
@@ -263,7 +263,7 @@ export class U2050 {
     const maxCap = Math.max(...capRows.map(r => r[1] + (add[r[0]] || 0)), 1) * 1.02;
     $('u2Body').innerHTML = `<div class="u2grid">
       <section class="u2left">
-        <div class="u2kpis">${last ? this.kpis(last) : '<div class="u2k"><small>Punto de partida (2024)</small><b>99 %</b><span>renovable</span></div><div class="u2k"><small>Demanda</small><b>12,3 TWh</b><span>por año</span></div><div class="u2k"><small>Pico</small><b>2.500 MW</b><span>en 2025</span></div>'}</div>
+        <div class="u2kpis">${last ? this.kpis(last) : '<div class="u2k"><small>Renovable</small><b>99 %</b><span>en 2024</span></div><div class="u2k"><small>Demanda</small><b>12,3 TWh</b><span>por año</span></div><div class="u2k"><small>Pico</small><b>2.470 MW</b><span>récord de 2025</span></div>'}</div>
         <h4>Potencia instalada (MW)</h4>
         <div class="u2caps">${capRows.map(([k, v]) => `<div class="u2cap"><span>${SRC[k][0]}</span><i style="width:${(v / maxCap * 100).toFixed(1)}%;background:${trama(k).css}"></i>${add[k] ? `<i class="u2add" style="width:${(add[k] / maxCap * 100).toFixed(1)}%;margin-left:${(v / maxCap * 100).toFixed(1)}%;background:${trama(k).css}"></i>` : ''}<em>${fmt(v)}${add[k] ? ' +' + fmt(add[k]) : ''}</em></div>`).join('')}</div>
         <p class="u2small">Interconexión con Brasil y Argentina: ${fmt(c.ic)} MW${S.extra ? ' · Centro de datos: +' + S.extra + ' MW de demanda' : ''}</p>
@@ -320,14 +320,14 @@ export class U2050 {
   }
   tip(r) {
     const E = r.E, c = this.S.cap;
-    if (r.fallaH > 0) return 'Valeria: “Hubo horas sin luz. Faltó potencia firme en la hora pico: baterías, biomasa, gas o más interconexión ayudan.”';
-    if (r.rain === 'seco' && r.renov < 0.95) return 'Valeria: “Con poca agua, el hueco lo llenaron la importación y la térmica. Para los años secos sirve tener más viento y sol de los que hacen falta en un año normal, y baterías para la noche.”';
-    if (E.imp > 1) return `Valeria: “Compramos ${fmt(E.imp, 1)} TWh afuera. Sirve, pero dependemos de que los vecinos tengan para vender: no siempre pueden.”`;
-    if (r.renov < 0.95) return 'Valeria: “La demanda crece más rápido que lo que construimos. Si no sumamos generación, el combustible tapa la diferencia.”';
-    if (E.vert > 0.8 && c.bat < 600) return 'Valeria: “Se tiró mucha energía de madrugada y al mediodía. Baterías, hidrógeno o una red inteligente la aprovecharían… y ojo: lo vertido igual se paga.”';
-    if (E.ter + E.gas > 1) return 'Valeria: “La térmica trabajó mucho: cara y con CO₂. Fijate qué horas quedan cubiertas con combustible en el gráfico.”';
-    if (r.usd > 70) return 'Valeria: “Funciona, pero es cara. Lo más barato hoy es la eólica y la solar nueva; lo vertido y la térmica encarecen todo.”';
-    return 'Valeria: “Bien balanceado. Pensá en lo que viene: la demanda sigue creciendo y los parques viejos se retiran.”';
+    if (r.fallaH > 0) return 'Valeria: «Hubo horas sin luz. Faltó potencia firme en la hora pico: baterías, biomasa, gas o más interconexión ayudan.»';
+    if (r.rain === 'seco' && r.renov < 0.95) return 'Valeria: «Con poca agua, el hueco lo llenaron la importación y la térmica. Para los años secos sirve tener más viento y sol de los que hacen falta en un año normal, y baterías para la noche.»';
+    if (E.imp > 1) return `Valeria: «Compramos ${fmt(E.imp, 1)} TWh afuera. Sirve, pero dependemos de que los vecinos tengan para vender: no siempre pueden.»`;
+    if (r.renov < 0.95) return 'Valeria: «La demanda crece más rápido que lo que construimos. Si no sumamos generación, el combustible tapa la diferencia.»';
+    if (E.vert > 0.8 && c.bat < 600) return 'Valeria: «Se tiró mucha energía de madrugada y al mediodía. Baterías, hidrógeno o una red inteligente la aprovecharían… y ojo: lo vertido igual se paga.»';
+    if (E.ter + E.gas > 1) return 'Valeria: «La térmica trabajó mucho: cara y con CO₂. Fijate qué horas quedan cubiertas con combustible en el gráfico.»';
+    if (r.usd > 70) return 'Valeria: «Funciona, pero es cara. Lo más barato hoy es la eólica y la solar nueva; lo vertido y la térmica encarecen todo.»';
+    return 'Valeria: «Bien balanceado. Pensá en lo que viene: la demanda sigue creciendo y los parques viejos se retiran.»';
   }
   // ---- gráficos ----
   weekChart(cv, r) {

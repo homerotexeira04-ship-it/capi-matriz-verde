@@ -186,7 +186,7 @@ function cabeza(m, o, R) {
   const lab = fem ? 0xb8433f : tono(o.skin, 0.62).lerp(new THREE.Color(0xa03a34), 0.35);
   for (const a of !D || o.bigote || o.beard ? [1] : [0, 1]) m.add(loft(arco(a ? -0.010 : 0.007, a ? 0.0125 : 0.0085, a ? 0.004 : 0), { seg: D ? 5 : 3 }), lab, 0, 0, 0, 1, 1, 1, 0, 0, 0, a ? [3, by] : null);
   if (D) for (const s of [-1, 1]) m.add(bola(1, 5, 4), tono(o.skin, 0.72), s * (an + 0.008), by + 0.034, SZ(an + 0.008, by + 0.034) - 0.004, 0.008, 0.012, 0.008);
-  if (o.anteojos) {   // armazón redondo con patillas; el vidrio es oscuro sólo en los de sol
+  if (o.anteojos) {   // armazón redondo con patillas; el vidrio es oscuro solo en los de sol
     const C = o.anteojos === 'sol' ? 0x20242c : o.anteojos === true ? 0x3a3a3a : o.anteojos; for (const s of [-1, 1]) { m.add(new THREE.TorusGeometry(0.072, 0.010, 5, D ? 18 : 10), C, s * 0.115, 0.024, 0.312, 1.08, 0.95, 1, 0, s * 0.24, 0); if (o.anteojos === 'sol') m.add(new THREE.CircleGeometry(0.070, 16), 0x2a2f3a, s * 0.115, 0.024, 0.311, 1.08, 0.95, 1, 0, s * 0.24, 0); m.add(loft([[s * 0.185, 0.035, 0.29, 0.007, 0.010], [s * 0.30, 0.04, 0.12, 0.006, 0.009], [s * 0.325, 0.03, -0.03, 0.006, 0.009]], { seg: 4, sub: 2 }), C); }
     m.add(loft([[-0.042, 0.032, 0.325, 0.008, 0.008], [0, 0.044, 0.342, 0.008, 0.008], [0.042, 0.032, 0.325, 0.008, 0.008]], { seg: 5, sub: 2 }), C);
   }

@@ -2,6 +2,7 @@
 // (↓ → ↑), Capi cambia de dónde sopla el viento. Los molinos se dan vuelta solos para quedar de frente al viento
 // (sistema de orientación): mientras giran producen menos, y en el panel se ve cómo se recuperan.
 // Las nubes, el humo, las ráfagas y el dron siguen la nueva dirección.
+import { T } from './tactil.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
 import { angDiff } from './util.js';
@@ -49,7 +50,7 @@ export class Viento {
   describe(id) { return id === 'viento:piedra' ? { state: 'ok', label: this.learned ? 'Mirar la piedra del viento' : 'Leer la piedra del viento' } : null; }
   interact(id) {
     if (id !== 'viento:piedra') return false; const g = this.g;
-    if (this.learned) { g.ui.dialog([L('capi', 'Las tres flechas de la piedra: abajo, derecha, arriba. Ya me la sé: con la tecla G (o el botón Guitarra) toco la Melodía del viento.')]); return true; }
+    if (this.learned) { g.ui.dialog([L('capi', 'Las tres flechas de la piedra: abajo, derecha, arriba. Ya me la sé: con la guitarra toco la Melodía del viento.')]); return true; }
     g.ui.dialog([L('capi', 'Una piedra con tres flechas talladas: abajo, derecha, arriba. Arriba tiene una línea, como un pentagrama… ¡es una melodía!'),
       L('capi', 'Voy a probarla con la guitarra. Si es lo que creo, el viento me va a hacer caso.')], () => this.open(true));
     return true;
@@ -58,7 +59,7 @@ export class Viento {
     const g = this.g; if (!learn && (!this.learned || g.locked)) return;
     this.mode = learn ? 'learn' : 'play'; this.seq = []; this.fails = 0;
     $('guTitle').textContent = learn ? 'La piedra del viento' : 'Melodía del viento';
-    $('guSub').innerHTML = learn ? `Tocá las flechas de la piedra en orden: <b class="guSong">${SONG.map(k => ARROW[k]).join(' ')}</b>` : 'Tocá la melodía con las flechas (o con W A S D).';
+    $('guSub').innerHTML = learn ? `Tocá las flechas de la piedra en orden: <b class="guSong">${SONG.map(k => ARROW[k]).join(' ')}</b>` : T('Tocá la melodía con las flechas (o con W A S D).');
     $('guRosaBox').classList.add('hidden'); $('guPadBox').classList.remove('hidden'); this.slots();
     if (g.extras.open) $(g.extras.open).classList.add('hidden'); g.extras.open = 'guit'; $('guit').classList.remove('hidden'); g.audio.click();
   }

@@ -6,6 +6,8 @@ let pw; for (const d of [import.meta.url, '/opt/npm-tools/node_modules/']) try {
 if (!pw) throw new Error('Falta Playwright: npm i --no-save playwright');
 export const leer = f => fs.readFileSync(path.join(AQUI, f), 'utf8');
 export const DIR = path.resolve(process.env.CAPI_DIR || (fs.existsSync(path.join(AQUI, '../web/game.js')) ? path.join(AQUI, '../web') : path.join(AQUI, '../..')));
+const FG = path.join(AQUI, '../voces/guion.json'), GUION = fs.existsSync(FG) ? JSON.parse(fs.readFileSync(FG, 'utf8')).map(x => x.id) : null;
+export async function enGuion(p, de) { if (!GUION) return; const L = await p.evaluate(() => [...(window.SINGUION || [])]); ok(`${de}: toda frase hablada está en el guion de voces`, !L.length, L.slice(0, 4).join(' | ')); }
 const CAPT = path.resolve(process.env.CAPTURAS || path.join(AQUI, 'capturas')); fs.mkdirSync(CAPT, { recursive: true });
 const TIPO = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg' };
 const srv = http.createServer((q, r) => { const f = path.join(DIR, path.normalize(decodeURIComponent(q.url.split('?')[0]))); if (!f.startsWith(DIR) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': TIPO[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
@@ -24,6 +26,8 @@ export async function abre(w = 1280, h = 720, o = {}) {
   await p.goto(URL0 + (o.pagina || 'index.html'), { waitUntil: 'commit' }); await p.waitForFunction(() => window.__game && window.__game.loaded, null, { timeout: 420000, polling: 500 });
   if (o.vivo) return p;
   await p.evaluate(leer('robots.js')); await p.evaluate(() => { window.requestAnimationFrame = () => 0; const g = __game; window.TT = g.last; window.CUADROS = (n, dt = 1000 / 60, dibuja) => { const r = g.renderer.render, c = g.renderer.compile; if (!dibuja) { g.renderer.render = () => {}; g.renderer.compile = () => {}; } for (let i = 0; i < n; i++) { TT = Math.max(TT, g.last) + dt; g.frame(TT); } g.renderer.render = r; g.renderer.compile = c; }; window.CHARLA = () => { let n = 0; while (g.ui.dlg && n++ < 80) { g.ui.dlg.n = 1e4; g.ui.advance(); } }; });
+  // cada frase que un personaje dice tiene que estar en el guion de voces: si no, nunca va a tener grabación
+  if (GUION) await p.evaluate(ids => { const S = new Set(ids), U = __game.ui, d = U.dialog.bind(U); window.SINGUION = new Set(); U.dialog = (L, ...a) => { for (const l of L || []) if (l && l.who && l.text && !S.has(U.idVoz(l.who, l.text))) SINGUION.add(l.who + ': ' + l.text.slice(0, 90)); return d(L, ...a); }; }, GUION);
   if (!o.titulo) await p.evaluate(() => { const g = __game; g.play('corta', 0, null, 'ingeniero'); if (g.tut.on) g.tut.skip(); CHARLA(); g.cine = null; CUADROS(3); });
   return p;
 }

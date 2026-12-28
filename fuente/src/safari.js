@@ -43,6 +43,7 @@ export class Safari {
     for (const [id, k] of [['bZin', -1], ['bZout', 1]]) { const b = $(id); if (!b) continue; const on = e => { e.preventDefault(); g.zoomHold = k; }, off = () => { g.zoomHold = 0; }; b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); }
     const sc = $('sfClose'); if (sc) sc.onclick = () => g.extras.close();
     const bv = $('bView'); if (bv) bv.onclick = () => g.setFp(!g.fp);
+    $('bPhNo').onclick = () => { if (g.photo) g.togglePhoto(); }; $('bFoto').onclick = () => { if (!g.locked) { g.ui.cierraMenus(); g.togglePhoto(); } };
   }
   save() { if (this.g.kioskCfg) return; try { localStorage.setItem(KEY, JSON.stringify({ best: this.best, started: this.started, cert: this.cert })); } catch (e) { /* sin almacenamiento: queda en la partida */ } }
   reset() { if (this.g.kioskCfg) { this.best = {}; this.started = false; this.cert = false; } }
@@ -52,7 +53,7 @@ export class Safari {
     const g = this.g;
     if (!this.started) {
       g.ui.dialog([L('biologa', '¡Claro! Te propongo un safari de fotos. Las fotos también sirven para estudiar la fauna, si están bien sacadas.'),
-        L('biologa', 'Entrá al modo foto con la tecla P y sacá con Espacio. Con Z y X acercás y alejás el zoom.'),
+        L('biologa', 'Entrá al modo foto desde la mochila. Buscá al animal, acercá el zoom y sacá la foto.'),
         L('biologa', 'Le pongo puntos a cada foto: que el animal se vea grande y entero, que mire hacia la cámara, que esté centrado y que esté haciendo algo. Con la luz dorada del amanecer o del atardecer, mejor.'),
         L('biologa', 'Traeme cinco especies con fotos de tres estrellas o más. Y acercate despacio, que se asustan.')], () => { this.started = true; this.save(); g.ui.note('Safari de fotos: modo foto con P, Espacio para sacar, Z y X para el zoom.', 6); });
       return;

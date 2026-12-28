@@ -2,6 +2,7 @@
 // Junto al inversor hay una manguera: Capi la agarra, apunta y riega (Espacio, o el botón Rociar). Cada mancha que
 // limpia devuelve un poco de producción, y el panel de red lo muestra. La lluvia limpia en parte.
 // Las manchas son una sola malla con instancias que siguen la inclinación de cada fila (los seguidores giran).
+import { tac } from './tactil.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
 import { clamp, angDiff } from './util.js';
@@ -55,7 +56,7 @@ export class Limpieza {
     if (this.on) { this.drop(); return true; }
     const g = this.g, pct = Math.round(this.clean() * 100);
     this.on = true; this.hose.visible = this.nozzle.visible = true; document.body.classList.add('hoseOn'); g.audio.click();
-    if (!this.told) { this.told = true; g.ui.dialog([L('capi', `Los paneles están limpios en un ${pct} %. El polvo tapa la luz: con menos sol en las celdas, producen menos.`), L('capi', 'Apunto caminando y riego con Espacio (o con el botón Rociar). La manguera llega hasta todas las filas.')]); }
+    if (!this.told) { this.told = true; g.ui.dialog([L('capi', `Los paneles están limpios en un ${pct} %. El polvo tapa la luz: con menos sol en las celdas, producen menos.`), L('capi', 'Camino para apuntar y tiro el agua en chorros cortos. La manguera llega hasta todas las filas.')]); }
     return true;
   }
   drop(quiet) {
@@ -107,7 +108,7 @@ export class Limpieza {
       }
     }
     const now = this.clean(), h = $('hoseHud');
-    if (h) { h.innerHTML = `<b>Manguera · paneles limpios: ${Math.round(now * 100)} %</b><span>Solar: ${G.out.solar.toFixed(1)} MW · <kbd>Espacio</kbd> regar · <kbd>E</kbd> en el carretel la deja</span>`; h.classList.remove('hidden'); }
+    if (h) { h.innerHTML = `<b>Manguera · paneles limpios: ${Math.round(now * 100)} %</b><span>Solar: ${G.out.solar.toFixed(1)} MW · ${tac.on ? 'caminá y tocá Rociar · en el carretel la dejás' : '<kbd>Espacio</kbd> regar · <kbd>E</kbd> en el carretel la deja'}</span>`; h.classList.remove('hidden'); }
     if (before < 0.995 && now >= 0.995) { g.audio.fanfare(); g.ui.toast('¡PANELES LIMPIOS!', 'Las cuatro matrices reciben todo el sol', 3); g.capi.celebrate && g.capi.celebrate(1.2);
       g.extras.fact('Polvo en los paneles', 'En el mundo, la suciedad se lleva en promedio entre un 4 y un 7 % de la energía solar. Donde llueve seguido, como acá, mucho menos: la lluvia lava los paneles. En el juego lo exageramos para que se note.', 12); }
   }

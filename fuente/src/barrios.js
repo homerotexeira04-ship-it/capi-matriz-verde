@@ -322,7 +322,7 @@ function puerto(w, R) {
   });
   w.updaters.push((dt) => w.dyn.boats.forEach((g, i) => { g.position.y = Math.sin(w.time * 1.3 + i) * 0.12 - 0.05; g.rotation.z = Math.sin(w.time * 1.1 + i * 2) * 0.05; }));
   plaque(w, 'PUERTO DEPORTIVO', -82.7, gy + 2.4, 73.3, Math.PI / 2, 3.6, 0.5, { bg: '#0b4f7a', fg: '#ffffff', border: '#9be7ff' });
-  // feria del puerto (sólo de mañana), sobre la explanada
+  // feria del puerto (solo de mañana), sobre la explanada
   const fb = new Batch(), stalls = [], cols = [[0xe5484d, 0xffffff], [0x2a9d8f, 0xffffff], [0xffc420, 0xe5484d], [0x6a2c91, 0xffffff]];
   [-94.2, -91, -87.8, -84.6].forEach((x, i) => {
     const z = 57.4, y = gy;

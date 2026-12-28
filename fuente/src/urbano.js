@@ -204,7 +204,7 @@ export class Urbano {
     const p = this.at(c.rt, c.s, { x: 0, z: 0 }), a = this.at(c.rt, c.s - 1.6, { x: 0, z: 0 }), b = this.at(c.rt, c.s + 1.6, { x: 0, z: 0 });
     c.x = p.x; c.z = p.z; c.h = Math.atan2(b.x - a.x, b.z - a.z);
   }
-  green(grp, dist) {   // ¿puede pasar? En amarillo sólo sigue el que ya está encima del cruce
+  green(grp, dist) {   // ¿puede pasar? En amarillo solo sigue el que ya está encima del cruce
     const p = this.phase, ns = p < 7 ? 'g' : p < 8.5 ? 'y' : 'r', ew = p >= 9 && p < 16 ? 'g' : p >= 16 && p < 17.5 ? 'y' : 'r', s = grp === 0 ? ns : ew;
     return s === 'g' || (s === 'y' && dist < 3.4);
   }

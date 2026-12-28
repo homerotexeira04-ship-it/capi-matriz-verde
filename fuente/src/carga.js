@@ -20,7 +20,7 @@ const TIPS = [
   'de noche, mirando al sur, se ve la Cruz del Sur con sus dos estrellas punteras?',
   { k: 'con la tecla P entrás al modo foto, y con la C le ponés el marco de postal?' },
   'cada vecino de la maqueta te cuenta algo distinto sobre la energía de Salto?',
-  'alejando la cámara (con la rueda del mouse o pellizcando la pantalla) se ve la maqueta entera?'
+  'alejando la cámara se ve la maqueta entera, desde la ciudad hasta el lago?'
 ];
 
 export class Loader {

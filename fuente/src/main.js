@@ -76,6 +76,7 @@ import { Muestras } from './muestras.js';
 import { Post } from './post.js';
 import { buildCorte, Corte } from './corte.js';
 import { Loader, nextFrame } from './carga.js';
+import { iniciaTactil, tac } from './tactil.js';
 
 const $ = id => document.getElementById(id);
 const FOV = 40;
@@ -113,7 +114,7 @@ class Game {
     this.medidor = new Medidor(this);   // cuadros por segundo, para el personal (modo SuperCapi)
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 1, 2200);
-    this.grid = new EnergyGrid(); this.audio = new AudioSynth(); this.fx = new FX(this.scene);
+    this.grid = new EnergyGrid(); this.audio = new AudioSynth(); this.fx = new FX(this.scene); this.fx.glow.mat.uniforms.uTope.value = 0.055;
     // un toque durante la carga ya habilita el sonido (los navegadores lo piden), pero queda en silencio hasta terminar
     this.audio.hold = true;
     for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, () => this.audio.start(), { capture: true, passive: true });
@@ -278,7 +279,7 @@ class Game {
     $('bShort').disabled = false; $('bLong').disabled = false; $('bSchool').disabled = false; $('bQuick').disabled = false; $('bGira').disabled = false; $('bArq').disabled = false; $('bDes').disabled = false;
     c.classList.toggle('hidden', !sv || (sv.phase === 0));
     if (sv) { const n = (SEQ[sv.mode] || SEQ.larga).length; c.innerHTML = 'Continuar<small>' + (sv.phase >= n ? 'modo libre' : sv.mode === 'larga' ? `capítulo ${sv.phase < 4 ? 1 : 2} · misión ${sv.phase % 4 + 1}` : `misión ${sv.phase + 1} de ${n}`) + '</small>'; }
-    $('load').textContent = 'Teclado y mouse · también funciona con pantalla táctil';
+    $('load').textContent = this.leyenda();
   }
   play(mode, phase, saved, level, opt = {}) {
     this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
@@ -330,8 +331,8 @@ class Game {
     this.extras.choose('Desafíos para grandes', 'Más difíciles, para adolescentes y adultos. ¿Cuál elegís?', [
       ['Uruguay 2050', 'Estrategia: armá la matriz eléctrica del país hasta 2050, con sequías, petróleo caro y vecinos'],
       ['Dron de inspección', 'Volá un dron, encontrá fallas con cámara térmica y corré contra el reloj'],
-      ['Salto Grande: lo que el agua tapó', 'Historia y dilemas: la represa, los pueblos bajo el lago y tus decisiones'],
-      ['La gran bajante', 'Navegá el lago en una lancha solar, sostené la red en plena sequía y caminá una ciudad que sale del agua'],
+      ['Salto Grande: lo que el agua tapó', 'Historia y dilemas: la represa, los pueblos bajo el lago y tus decisiones · unos 11 minutos'],
+      ['La gran bajante', 'Navegá el lago en una lancha solar, sostené la red en plena sequía y caminá una ciudad que sale del agua · unos 8 minutos'],
       ['Volver', '']], i => {
       if (i === 0) this.u2050.open();
       else if (i === 1 && this.dron) this.play('dron', 0, null, 'ingeniero');
@@ -387,23 +388,32 @@ class Game {
   }
   // Vuelve a la pantalla de título (útil entre visitantes del museo); el progreso guardado se conserva
   kiosk(now) {
-    const K = this.kioskCfg, busy = this.mode === 'title' && (!!this.mg.active || !!this.extras.open);
-    if (!K || (this.mode === 'title' && !busy)) { this.lastInput = now; return; }
+    const K = this.kioskCfg, cr = !$('credits').classList.contains('hidden'), busy = this.mode === 'title' && (!!this.mg.active || !!this.extras.open || cr);
+    if (!K) return; if (this.mode === 'title' && !busy) { this.lastInput = now; this.renueva(now); return; }
     const idle = (now - this.lastInput) / 1000, left = Math.ceil(K.idle - idle);
     if (left <= 0) {
-      if (busy) { if (this.mg.active) this.mg.cancel(); const o = this.extras.open; if (o) { $(o).classList.add('hidden'); this.extras.open = null; } }
-      else { this.missions.forget(); this.toTitle(); }
+      if (busy) { if (this.mg.active) this.mg.cancel(); const o = this.extras.open; if (o) { $(o).classList.add('hidden'); this.extras.open = null; } $('credits').classList.add('hidden'); this.limpiaVisita(); }
+      else { this.missions.forget(); this.toTitle(); this.limpiaVisita(); }
       this.lastInput = now;
     }
     else if (left <= K.warn && this.mg.active && this.mg.active.tres) this.piUI.nota(`¿Seguís ahí? Volvemos al inicio en ${left} s. Tocá para seguir.`, true);
-    else if (left <= K.warn) this.ui.note(`¿Seguís ahí? El juego vuelve al inicio en ${left} s. Mové el mouse o tocá una tecla para seguir.`, 1.2);
+    else if (left <= K.warn) this.ui.note(`¿Seguís ahí? El juego vuelve al inicio en ${left} s. Tocá la pantalla para seguir.`, 1.2);
+  }
+  // Lo que un visitante tocó no le queda al siguiente. La letra grande y las fiestas que se eligen en el panel del personal sí se conservan
+  limpiaVisita() {
+    if (!this.kioskCfg) return; if (this.audio.muted) this.toggleMute(); const S = window.__capiSettings; if (S && S.vuelve) S.vuelve();
+    if (this.ui.cierraMenus) this.ui.cierraMenus(); if (tac.cierra) tac.cierra(); this.postalOff = false; this.fp = false; document.body.classList.remove('postal', 'fp');
+  }
+  // El kiosco queda prendido días enteros: cada tantas horas, si nadie lo está usando, se recarga y arranca de cero
+  renueva(now) {
+    if (this.titleIdle < 240 || now < 5 * 3600e3) return; if (this.recarga) return; this.recarga = true; this.stats.flush(); setTimeout(() => location.reload(), 400);
   }
   // ---------- Demostración: si nadie toca nada en el título, la cámara pasea por el diorama ----------
   attractStep(dt, real) {
     document.body.classList.toggle('arc', this.mode === 'title' && (!!this.mg.active || !!this.extras.open));
     if (this.mode !== 'title' || !$('credits').classList.contains('hidden') || this.mg.active || this.extras.open) { this.titleIdle = 0; if (this.attract) this.stopAttract(); return; }
     this.titleIdle = (this.titleIdle || 0) + real;
-    if (!this.attract) { if (this.titleIdle > (this.kioskCfg ? 12 : 25)) { this.attract = { t: 0, next: 0, i: -1, hour0: this.grid.hour }; document.body.classList.add('attract'); } return; }
+    if (!this.attract) { if (this.titleIdle > (this.kioskCfg ? 12 : 25)) { this.attract = { t: 0, next: 0, i: -1, hour0: this.grid.hour }; document.body.classList.add('attract'); this.limpiaVisita(); } return; }
     const A = this.attract, cam = this.cam; A.t += real;
     if (A.t >= A.next) {
       if (!A.fading) { A.fading = true; $('fadeTxt').textContent = ''; $('fade').classList.add('on'); A.next = A.t + 0.5; return; }
@@ -455,7 +465,9 @@ class Game {
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
     this.refreshTitle(); this.bajar(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
+    if (this.ui.cierraMenus) this.ui.cierraMenus(); if (tac.cierra) tac.cierra(); $('load').textContent = this.leyenda();
   }
+  leyenda() { return this.kioskCfg ? 'Tocá la pantalla para jugar' : tac.on ? 'Tocá para jugar · también con teclado, mouse o joystick' : 'Teclado y mouse · también funciona con pantalla táctil'; }
   get locked() { return this.mode !== 'play' || !!this.riding || !!this.ui.dlg || !!this.mg.active || this.panel || this.help || !!this.cine || !!this.extras.open || this.extras.fading || !!this.photo; }
   togglePanel(on) { if (this.mode !== 'play' || this.mg.active || this.ui.dlg) return; this.panel = on == null ? !this.panel : on; if (this.panel) this.ui.openPanel(this.missions.free); else this.ui.closePanel(); this.audio.click(); }
   toggleHelp(on) { if (this.help && !on) this.ui.keysFor(20); this.help = on; $('help').classList.toggle('hidden', !on); }
@@ -476,6 +488,7 @@ class Game {
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, e => { this.titleIdle = 0; if (this.attract) { this.stopAttract(); if (ev === 'keydown') { e.stopPropagation(); e.preventDefault(); } } }, { capture: true });
     const K = window.CAPI_KIOSCO; this.kioskCfg = K ? { idle: Math.max(30, +K.idle || 150), warn: Math.max(5, +K.warn || 30) } : null; this.lastInput = performance.now();
     document.addEventListener('visibilitychange', () => { const c = this.audio.ctx; if (!c) return; if (document.hidden) { if (c.state === 'running') c.suspend(); } else if (c.state === 'suspended') c.resume(); });   // pestaña oculta: el juego se congela y el sonido también
+    iniciaTactil(!!this.kioskCfg);
     if (this.kioskCfg) { document.body.classList.add('kiosco'); this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
     window.addEventListener('pointermove', e => { this.mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
     window.addEventListener('resize', () => this.resize());
@@ -488,7 +501,7 @@ class Game {
         if (c === 'Escape') { if (this.mg.active) this.mg.cancel(); else this.extras.close(); } else if (!e.repeat) { if (this.mg.active) this.mg.key(c, true); else this.extras.key(c); }
         return;
       }
-      if (this.mode === 'title') { if (c === 'KeyM' && !e.repeat) this.toggleMute(); if (c === 'Enter' && !$('bLong').disabled && $('credits').classList.contains('hidden')) { if (this.saved && this.saved.phase > 0) this.play(this.saved.mode, this.saved.phase, this.saved); else this.play('larga', 0); } return; }
+      if (this.mode === 'title') { const cr = !$('credits').classList.contains('hidden'); if (c === 'KeyM' && !e.repeat) this.toggleMute(); if (cr) { if (c === 'Escape' && !e.repeat) $('crClose').click(); return; } if (c === 'Enter' && !e.repeat && !$('bLong').disabled && !(e.target && e.target.tagName === 'BUTTON')) { if (this.saved && this.saved.phase > 0) $('bCont').click(); else $('bShort').click(); } return; }
       if (c === 'KeyP' && !e.repeat && this.mode === 'play' && (this.photo || !this.locked)) { this.togglePhoto(); return; }
       if (this.photo) { if ((c === 'Space' || c === 'Enter') && !e.repeat) { this.safari.shoot(); return; } if (c === 'KeyF' && !e.repeat) { this.setFp(!this.fp); return; } if (c === 'Escape') this.togglePhoto(); else if (c === 'KeyC' && !e.repeat) { this.postalOff = !this.postalOff; this.postal(); this.audio.click(); } else this.keys[c] = true; return; }
       if (this.riding) { if (!e.repeat && ['KeyE', 'Space', 'Enter', 'Escape', 'KeyF'].includes(c)) this.intl.skip(); if (c === 'KeyM' && !e.repeat) this.toggleMute(); return; }
@@ -523,11 +536,11 @@ class Game {
       this.drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, right: e.button === 2, touch: e.pointerType === 'touch', pinch: this.ptr.size > 1 ? this.pinchDist() : 0 };
     });
     cv.addEventListener('pointermove', e => {
-      if (!this.ptr.has(e.pointerId) || !this.drag) return; const d = this.drag, p = this.ptr.get(e.pointerId), dx = e.clientX - p.x;
+      if (!this.ptr.has(e.pointerId) || !this.drag) return; const d = this.drag, p = this.ptr.get(e.pointerId), dx = e.clientX - p.x, dy = e.clientY - p.y;
       p.x = e.clientX; p.y = e.clientY; d.moved = Math.max(d.moved, Math.hypot(e.clientX - d.sx, e.clientY - d.sy));
       if (this.mode !== 'play') return;
       if (this.ptr.size > 1) { const pd = this.pinchDist(); if (d.pinch > 0) this.cam.distT = clamp(this.cam.distT * d.pinch / pd, 12, 195); d.pinch = pd; d.moved = 99; }
-      else if (d.right || (d.touch && d.moved > 12)) this.cam.yawT -= dx * 0.007;
+      else if (d.right || (d.touch && d.moved > 12)) { this.cam.yawT -= dx * 0.007; if (this.photo) this.cam.lowP = clamp((this.cam.lowP || 0) + dy * 0.003, 0, 0.92); }
     });
     const up = e => { const d = this.drag; this.ptr.delete(e.pointerId); if (!d) return; if (this.ptr.size === 0) { if (!d.right && d.moved < 7 && e.type === 'pointerup') this.click(e.clientX, e.clientY); this.drag = null; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);

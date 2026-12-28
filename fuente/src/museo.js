@@ -583,8 +583,8 @@ const SCENES = [
   { t: 'Si toda la historia del universo entrara en un año, ¿qué pasaría cada mes? Mirá para arriba…' },
   { t: '1 de enero: el Big Bang. Todo lo que existe empieza a expandirse.' },
   { t: 'En los primeros meses se forman las galaxias, como nuestra Vía Láctea, con miles de millones de estrellas.' },
-  { t: 'Entre fines de agosto y principios de septiembre nacen el Sol y la Tierra.' },
-  { t: 'A fines de septiembre aparecen los primeros seres vivos, diminutos, en el mar.' },
+  { t: 'Entre fines de agosto y principios de setiembre nacen el Sol y la Tierra.' },
+  { t: 'A fines de setiembre aparecen los primeros seres vivos, diminutos, en el mar.' },
   { t: 'El 25 de diciembre llegan los dinosaurios. El 30 se extinguen.' },
   { t: 'El 31 de diciembre, en los últimos minutos del año, aparecemos los seres humanos.' },
   { t: 'Y en el último segundo empezamos a quemar petróleo y carbón: el aire se calienta y el clima cambia.' },
@@ -638,7 +638,7 @@ export class Museo {
     if (night) return g.ui.dialog([L('capi', 'De noche no hay sombra, así que el semáforo solar descansa. De día, la punta de la sombra avisa cuánto daña el sol a la piel.')]);
     const z = el > 45 ? ['ROJO', 'radiación altamente perjudicial: buscá la sombra, gorro y protector'] : el > 30 ? ['AMARILLO', 'radiación potencialmente perjudicial: cuidate igual'] : ['VERDE', 'radiación no perjudicial'];
     g.ui.dialog([L('capi', `Ahora la punta de la sombra cae en el ${z[0]}: ${z[1]}.`),
-      L('capi', 'Una regla práctica: cuando tu sombra es más corta que vos, el sol está alto y quema más. El semáforo solar es de la campaña "Evitemos melanomas ahora", de la Sociedad de Dermatología del Uruguay.')]);
+      L('capi', 'Una regla práctica: cuando tu sombra es más corta que vos, el sol está alto y quema más. El semáforo solar es de la campaña «Evitemos melanomas ahora», de la Sociedad de Dermatología del Uruguay.')]);
     g.audio.ok();
   }
   // Edificio de Relaciones Públicas de Salto Grande, del lado uruguayo

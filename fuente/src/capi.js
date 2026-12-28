@@ -149,7 +149,7 @@ export class Capi {
     const chico = new Set([...this.leds, ...this.rims, ...this.bands, this.emblem, this.lamp, this.beltWrench, ...this.dedos.map(D => D.unas)]), v = new THREE.Vector3(); root.updateMatrixWorld(true);
     root.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * Math.max(...o.getWorldScale(v).toArray()); if (chico.has(o) || r < 0.17) { o.layers.disable(1); o.castShadow = false; } });
   }
-  // Atuendos del vestuario: cada uno trae piezas propias, no sólo colores
+  // Atuendos del vestuario: cada uno trae piezas propias, no solo colores
   buildKits(M) {
     const VCm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7 });
     const K = this.kits = {}, P = { rig: this.rig, head: this.head, helm: this.helm, armL: this.armL, armR: this.armR, legL: this.legL, legR: this.legR };

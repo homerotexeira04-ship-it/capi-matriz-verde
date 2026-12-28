@@ -194,7 +194,7 @@ function buildTermas(w, R) {
   w.road([[6.6, AV_Z], [40, AV_Z], [98, AV_Z]], 3.4, 0x4b5058);
   // --- Complejo Termal Municipal: piso, muro bajo y entrada (boletería y vestuarios) ---
   const X0 = 12, X1 = 50, Z0 = 270.6, Z1 = 300, PX0 = 29.6, PX1 = 32.4, ZE = 274.4;
-  // el piso del complejo queda más alto que la vereda: el pasaje de la entrada es una rampa (si no, sólo se entraba saltando)
+  // el piso del complejo queda más alto que la vereda: el pasaje de la entrada es una rampa (si no, solo se entraba saltando)
   let lo = 1e9, hi = -1e9;
   for (let x = X0; x <= X1; x += 1.5) for (let z = Z0; z <= Z1; z += 1.5) { const h = w.terrainAt(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   const ty = hi + 0.12, deck = (x0, x1, z0, z1) => { b.boxB((x0 + x1) / 2, lo - 0.6, (z0 + z1) / 2, x1 - x0, ty - lo + 0.6, z1 - z0, DECK); w.addPlatform(x0, x1, z0, z1, ty); };

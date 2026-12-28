@@ -4,7 +4,7 @@
 // de hoy, una pila de orujo y un biodigestor (los restos de la vendimia y de la poda también son biomasa).
 // En el packing de citrus se suma la cámara de frío con paneles solares en el techo.
 import * as THREE from 'three';
-import { rng } from './util.js';
+import { rng, noise2 } from './util.js';
 import { C, textTex } from './world.js';
 import { sign } from './sectors.js';
 
@@ -67,7 +67,12 @@ export function buildBodega(w) {
   b.boxB(dx, dy, dz, 5.2, 0.4, 5.2, 0x9a9a92);
   b.cyl(dx + 2.6, dy + 0.4, dz + 1.8, 0.09, 0.09, 1.6, 0xd9d9d9, 6); b.cyl(dx + 3.6, dy, dz + 2.4, 0.14, 0.18, 4.2, 0x9aa0a6, 8);
   w.addCircle(dx, dz, 2.6); w.addCircle(dx + 3.6, dz + 2.4, 0.4);
-  for (let k = 0; k < 7; k++) b.add(new THREE.IcosahedronGeometry(0.9 + R() * 0.5, 0), [0x4a2a2e, 0x5a3434, 0x3e2228][k % 3], dx - 6 + (R() - 0.5) * 2.4, dy + 0.2, dz + (R() - 0.5) * 2.4, 1, 0.45, 1);
+  // el orujo: hollejos y semillas de uva amontonados, con restos de poda y la horquilla clavada
+  { for (let k = 0; k < 21; k++) R(); const q = i => noise2(i * 7.31 + 3, i * 2.17), M = [[0, 0, 1.75, 0.95], [-1.15, 0.7, 1.15, 0.6], [1.1, -0.75, 1.05, 0.52]];
+    for (const [mx, mz, r, h] of M) b.add(new THREE.SphereGeometry(1, 18, 8, 0, 6.2832, 0, 1.5708), 0x4d2430, dx - 6 + mx, dy - 0.02, dz + mz, r, h, r);
+    for (let i = 0; i < 150; i++) { const [mx, mz, r, h] = M[i % 5 < 3 ? 0 : i % 5 - 2], a = q(i) * 40, d = Math.sqrt(q(i + 400)) * 0.98, s = 0.08 + q(i + 200) * 0.09; b.add(new THREE.IcosahedronGeometry(s, 0), [0x5e2a3c, 0x6f3148, 0x3f1c28, 0x7d3a4c, 0x8a6a4a][i % 5], dx - 6 + mx + Math.cos(a) * r * d, dy - 0.02 + h * Math.sqrt(1 - d * d) + s * 0.2, dz + mz + Math.sin(a) * r * d, 1, 0.8, 1); }
+    for (let i = 0; i < 9; i++) { const a = i * 2.4, d = 1.9 + q(i) * 0.5; b.box(dx - 6 + Math.cos(a) * d, dy + 0.06, dz + Math.sin(a) * d, 0.7, 0.05, 0.05, 0x8a6a3a, a * 1.7); }
+    b.cyl(dx - 5.7, dy + 0.75, dz + 0.1, 0.035, 0.035, 1.7, 0xb98a50, 6); b.box(dx - 5.7, dy + 0.78, dz + 0.1, 0.44, 0.05, 0.05, 0x55606e); for (const s of [-0.19, 0, 0.19]) b.box(dx - 5.7 + s, dy + 0.62, dz + 0.1, 0.035, 0.34, 0.035, 0x55606e); }
   w.addCircle(dx - 6, dz, 2.0);
   sign(w, 'ORUJO Y PODA: BIOMASA', dx + 1, w.groundAt(dx + 1, dz + 4.5), dz + 4.5, 0, 6.2, 1.0, { bg: '#3d5a2a', border: '#c9e08a' });
   sign(w, 'RUTA DEL VINO · TANNAT', x1 + 7.5, w.groundAt(x1 + 7.5, z0 - 4), z0 - 4, Math.PI / 2, 6.4, 1.0, { bg: '#5a1f2a', border: '#e8c06a' });

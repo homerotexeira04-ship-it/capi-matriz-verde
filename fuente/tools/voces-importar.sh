@@ -7,7 +7,12 @@ set -e
 zip="$1"; [ -f "$zip" ] || { echo "falta el zip"; exit 1; }
 tmp=$(mktemp -d); unzip -q -o "$zip" -d "$tmp"
 mkdir -p voces/audio
-n=0; for m in "$tmp"/voces/*.mp3; do [ -f "$m" ] || continue; id=$(basename "$m" .mp3); [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || continue; cp "$m" voces/audio/; n=$((n+1)); done
+# frases que cambiaron solo de ortografía (sólo/solo, comillas): la grabación vale igual y se guarda con el nombre nuevo
+alias() { local v; v=$(sed -n "s/^ *\"$1\": *\"\([^\"]*\)\".*/\1/p" tools/voces-alias.json 2>/dev/null); echo "${v:-$1}"; }
+# pausas de más de un segundo adentro de una frase: se dejan en medio segundo
+recorta() { local s; s=$(ffmpeg -nostdin -hide_banner -i "$1" -af silencedetect=n=-42dB:d=1.0 -f null - 2>&1 | grep -c silence_end) || true; [ "$s" -gt 0 ] || return 0
+  ffmpeg -nostdin -hide_banner -loglevel error -y -i "$1" -af "silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-42dB:stop_silence=0.25" -ac 1 -c:a libmp3lame -b:a 48k "$1.tmp.mp3" && mv "$1.tmp.mp3" "$1"; echo "  pausa larga recortada: $(basename "$1")"; }
+n=0; for m in "$tmp"/voces/*.mp3; do [ -f "$m" ] || continue; id=$(basename "$m" .mp3); [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || continue; al=$(alias "$id"); grep -q "\"$al\"" voces/guion.json || continue; cp "$m" "voces/audio/$al.mp3"; recorta "voces/audio/$al.mp3"; n=$((n+1)); done
 for w in "$tmp"/voces/*.wav; do
   [ -f "$w" ] || continue; id=$(basename "$w" .wav)
   [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || { echo "nombre raro, lo salteo: $id"; continue; }

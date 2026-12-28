@@ -1,5 +1,7 @@
 // Modo escuela: se elige una energía en la portada, se juega solo esa misión y al final hay medalla, atuendo y certificado.
+// min: minutos medidos con el jugador simulado (pruebas/6-modos.mjs), con las dos preguntas incluidas.
 // Las medallas quedan guardadas en esta computadora (se pueden borrar desde el mismo menú).
+import { T } from './tactil.js';
 import { SEQ, missionTitle } from './missions.js';
 import { OUTFITS } from './extras.js';
 import { PREG } from './preguntas.js';
@@ -8,28 +10,28 @@ const $ = id => document.getElementById(id);
 const KEY = 'capi-escuela';
 
 export const ESCUELA = [
-  { key: 'viento', name: 'Energía eólica', icon: 'viento', color: '#3aa6c9', min: 3, outfit: 1,
-    sub: 'Destrabar los molinos del parque eólico',
+  { key: 'viento', name: 'Energía eólica', icon: 'viento', color: '#3aa6c9', min: '5 a 6', outfit: 1,
+    sub: 'Destrabar los molinos y ampliar el parque',
     learn: ['El viento hace girar las palas, y un generador convierte ese giro en electricidad.', 'El viento es variable: cuando afloja, otras fuentes tienen que cubrir.', 'El transformador del parque sube la tensión para mandar la energía lejos con menos pérdidas.'] },
-  { key: 'rio', name: 'Energía hidráulica', icon: 'rio', color: '#2f6fe4', min: 3, outfit: 2,
-    sub: 'Regular las compuertas y poner en línea una turbina',
+  { key: 'rio', name: 'Energía hidráulica', icon: 'rio', color: '#2f6fe4', min: 5, outfit: 2,
+    sub: 'Regular las compuertas y llevar el agua a la turbina',
     learn: ['El agua del embalse baja con fuerza, mueve las turbinas y estas hacen girar los generadores.', 'Si se abren compuertas de más, se tira agua sin generar energía.', 'El agua es energía de base, firme y regulable, y se complementa con el viento.'] },
-  { key: 'sol', name: 'Energía solar y baterías', icon: 'sol', color: '#f2a71b', min: 4, outfit: 3,
-    sub: 'Limpiar los paneles y cargar las baterías antes del atardecer',
+  { key: 'sol', name: 'Energía solar y baterías', icon: 'sol', color: '#f2a71b', min: '5 a 6', outfit: 3,
+    sub: 'Orientar los paneles, armar un techo solar y cargar las baterías',
     learn: ['Los paneles solares transforman la luz del sol en electricidad.', 'Un panel con seguidor gira para mirar al sol y produce más que uno fijo.', 'Las baterías guardan la energía del mediodía para usarla de noche.'] },
-  { key: 'urbano', name: 'Biomasa y transporte eléctrico', icon: 'urbano', color: '#4f9a3f', min: 4, outfit: 4,
+  { key: 'urbano', name: 'Biomasa y transporte eléctrico', icon: 'urbano', color: '#4f9a3f', min: 6, outfit: 4,
     sub: 'Encender la caldera y cargar los ómnibus eléctricos',
     learn: ['La biomasa usa restos de madera para generar energía firme, aunque no haya viento ni sol.', 'En la caldera, el calor hace vapor, y el vapor mueve una turbina.', 'Los ómnibus eléctricos se cargan con energía renovable y no echan humo.'] },
-  { key: 'ahorro', name: 'Ahorro y eficiencia', icon: 'ahorro', color: '#e6b800', min: 3, outfit: null,
-    sub: 'Cambiar lamparitas por LED y cargar los ómnibus con sol',
+  { key: 'ahorro', name: 'Ahorro y eficiencia', icon: 'ahorro', color: '#e6b800', min: 6, outfit: null,
+    sub: 'Encontrar los consumos escondidos y cambiar a LED',
     learn: ['Una lamparita LED da la misma luz gastando mucha menos energía.', 'Cargar los ómnibus al mediodía aprovecha el sol que sobra.', 'La energía más limpia es la que no hace falta generar.'] },
-  { key: 'tormenta', name: 'Clima y matriz diversificada', icon: 'tormenta', color: '#6a7fa8', min: 4, outfit: null,
+  { key: 'tormenta', name: 'Clima y matriz diversificada', icon: 'tormenta', color: '#6a7fa8', min: 6, outfit: null,
     sub: 'Sostener la red en plena sudestada',
     learn: ['Con ráfagas muy fuertes, un molino se frena solo para protegerse.', 'Las baterías sostienen la red mientras se reparan las fallas.', 'Con varias fuentes distintas, si una se cae, las otras la sostienen.'] },
-  { key: 'transicion', name: 'Segunda transición', icon: 'transicion', color: '#1f9e74', min: 4, outfit: null,
+  { key: 'transicion', name: 'Segunda transición', icon: 'transicion', color: '#1f9e74', min: 6, outfit: null,
     sub: 'Autos que cargan de madrugada e hidrógeno verde',
     learn: ['Los autos eléctricos conviene cargarlos de madrugada, de 0 a 7: sobra energía y la luz es más barata.', 'El hidrógeno verde se hace separando el agua con electricidad renovable que sobra.', 'Llevar la energía renovable al transporte es la segunda transición energética de Uruguay.'] },
-  { key: 'pico', name: 'La red completa', icon: 'pico', color: '#e6007e', min: 5, outfit: 5,
+  { key: 'pico', name: 'La red completa', icon: 'pico', color: '#e6007e', min: '5 a 6', outfit: 5,
     sub: 'Pasar la hora pico nocturna 100 % renovable',
     learn: ['La hora pico es cuando la ciudad pide más energía: a la noche y sin sol.', 'Hay que arreglar cada falla rápido y usar bien las baterías.', 'En 2025, el 98 % de la electricidad generada en Uruguay fue renovable.'] }
 ];
@@ -279,7 +281,7 @@ export class Escuela {
     const ul = $('eLearn'); ul.textContent = ''; for (const t of E.learn) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
     { const c = this.cambio(k); if (c) { const li = document.createElement('li'); li.className = 'cambio'; li.textContent = c; ul.prepend(li); } }
     if (this.count() === ESCUELA.length) prize += ' ¡Y juntaste todas las medallas: sos Guardián de la Matriz Verde!';
-    $('ePrize').textContent = prize; this.shine(drawMedal($('eMedal'), E, true));
+    $('ePrize').textContent = T(prize); this.shine(drawMedal($('eMedal'), E, true));
     g.extras.open = 'eWin'; $('eWin').classList.remove('hidden'); this.winOpen = true; g.audio.fanfare(); g.confetti(80); g.capi.celebrate && g.capi.celebrate(3);
     setTimeout(() => { try { $('eCert').focus({ preventScroll: true }); } catch (e) { /* sin foco */ } }, 40);
   }

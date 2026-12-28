@@ -273,7 +273,7 @@ export class Social {
     if (k === 'mon') { if (!PLACAS[s]) return false; g.ui.dialog(PLACAS[s].t.map(t => L(s === 'artigas' ? 'placa' : 'placa2', t))); return true; }
     if (k === 'npc' && SOCIAL_NAMES[s]) { this.menu(s); return true; }
     if (k === 'met') { g.capi.work(0.8); g.ui.note(`Medidor de ${METERS[i][2]}: ${Math.round(g.grid.out.demand * METERS[i][3])} MW en este momento.`, 4); this.step(i); return true; }
-    if (k === 'pas') { g.ui.note('“¡Gracias, Capi! Me tomo el próximo ómnibus eléctrico.”', 4); this.step(i); return true; }
+    if (k === 'pas') { g.ui.note('«¡Gracias, Capi! Me tomo el próximo ómnibus eléctrico.»', 4); this.step(i); return true; }
     return false;
   }
 

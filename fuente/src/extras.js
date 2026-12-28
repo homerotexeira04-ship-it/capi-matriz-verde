@@ -1,4 +1,5 @@
 // Extras: chispas de saber coleccionables, vestuario de Capi, viaje rápido en ómnibus y diploma final.
+import { T } from './tactil.js';
 import { ACCS, FIESTAS } from './fiestas.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -55,7 +56,7 @@ const SPARKS = [
   // Ciudad ampliada
   [-20, 55.4, 0, 'la vereda de la terminal de bóvedas', 'Eladio Dieste fue un ingeniero uruguayo que inventó la cerámica armada: bóvedas finísimas de ladrillo. En Salto hizo la Terminal de Ómnibus de 1974, con bóvedas de ladrillo de 14 metros de luz, y la de la empresa Turlit, de 1980.'],
   [-68, 39.6, 0, 'las escalinatas del Teatro Larrañaga', 'El Teatro Larrañaga de Salto se inauguró el 6 de octubre de 1882 y lleva el nombre de Dámaso Antonio Larrañaga. Hoy es Monumento Histórico Nacional.'],
-  [-116.2, 47.5, 0, 'la punta del muelle de pasajeros', 'Entre Salto y Concordia, en Argentina, cruza una lancha de pasajeros: el viaje por el río Uruguay dura unos 15 o 20 minutos. El servicio volvió en 2025.'],
+  [-116.2, 47.5, 0, 'la punta del muelle de pasajeros', 'Entre Salto y Concordia, en Argentina, cruza una lancha de pasajeros: el viaje por el río Uruguay dura unos 15 o 20 minutos. El servicio volvió en 2025, después de varios años, y con alguna pausa sigue en 2026.'],
   [24.5, -2.1, 0, 'la calle del Barrio Jardín', 'Desde 2010 una casa uruguaya puede poner paneles solares, conectarse a la red de UTE y venderle la energía que le sobra. Se llama microgeneración.'],
   [-46.8, 9.4, 0, 'el patio de la escuela', 'En 2007 Uruguay empezó el Plan Ceibal: una computadora portátil para cada niño y cada maestro de las escuelas públicas del país.'],
   [-68, -3.1, 0, 'la puerta de emergencias del hospital', 'Un hospital no se puede quedar sin luz: tiene generadores y baterías que arrancan solos si se corta la red. Por eso la ciudad pide energía aun de madrugada.'],
@@ -68,7 +69,7 @@ const SPARKS = [
   [-53.4, -86.5, 0, 'el escenario a pedal', 'En el escenario a pedal de Energimundo el público pedalea bicicletas generadoras: con las piernas se produce la electricidad del espectáculo.'],
   [-19, -71.6, 0, 'el sendero de las estaciones', 'El sendero de Energimundo muestra seis energías renovables: solar, eólica, hidráulica, biomasa, mareomotriz y geotérmica. En Uruguay las dos últimas no se usan para generar electricidad.'],
   // Geografía nueva: plaza, lago y naranjales
-  [-40.2, 47.2, 0, 'el monumento de la Plaza Artigas', 'El monumento a Artigas de la plaza que lleva su nombre, en Salto, es obra del escultor Edmundo Prati y se inauguró el 29 de septiembre de 1940.'],
+  [-40.2, 47.2, 0, 'el monumento de la Plaza Artigas', 'El monumento a Artigas de la plaza que lleva su nombre, en Salto, es obra del escultor Edmundo Prati y se inauguró el 29 de setiembre de 1940.'],
   [-85, -118, 0, 'la orilla del lago de Salto Grande', 'Al cerrar la represa se formó el lago de Salto Grande: ocupa 783 km² y se estira unos 140 km río arriba.'],
   [33.5, 125, 0, 'los cajones del packing de citrus', 'En el litoral norte (Salto, Paysandú y Artigas) está cerca del 90 % de las plantaciones de cítricos del país, y lo que más se exporta son mandarinas sin semilla.'],
   // El norte: el lago, el Arapey y Belén
@@ -118,7 +119,7 @@ export class Extras {
   close() { if (this.open === 'turno') this.g.turnos.sig = null; if (this.open === 'choice' && this.pick && this.pick.salir) { this.pick.go(this.pick.n - 1); return; } if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
 
   // ---- Chispas de saber ----
-  fact(title, text, t = 11) { $('factT').textContent = title; $('factX').textContent = text; $('fact').classList.add('on'); this.factT = t; this.g.ui.placeFloats(); }
+  fact(title, text, t = 11) { $('factT').textContent = title; $('factX').textContent = T(text); $('fact').classList.add('on'); this.factT = t; this.g.ui.placeFloats(); }
   collect(s) {
     const g = this.g; this.got.add(s.i); s.group.visible = false; g.stats.inc(g.stats.d, 'sparks'); const n = this.got.size;
     g.fx.sparks(s.x, s.y, s.z, 34, 0xffe066); g.audio.ok(); [84, 88, 91, 96].forEach((m, k) => g.audio.tone(440 * Math.pow(2, (m - 69) / 12), 0.14, 'triangle', 0.08, 0.08 + k * 0.07));
@@ -160,7 +161,7 @@ export class Extras {
       b.onclick = () => { this.setAcc(on ? null : k); this.g.audio.ok(); this.g.missions.save(); this.drawWardrobe(); };
       box.appendChild(b);
     }
-    $('wHint').textContent = `Tenés ${this.got.size} de ${SPARKS.length} chispas. ` + this.hint();
+    $('hChis').textContent = SPARKS.length; $('wHint').textContent = `Tenés ${this.got.size} de ${SPARKS.length} chispas. ` + this.hint();
   }
 
   // ---- Viaje rápido en ómnibus eléctrico ----

@@ -1,13 +1,14 @@
 // Dron de inspección: Martín, piloto de drones, enseña las reglas (DINACIA, Res. 291/2014: hasta 120 m de altura,
 // siempre a la vista, lejos de aeródromos y de la gente) y Capi vuela un dron de verdad por el parque eólico y el
 // solar buscando fallas: un rayo en una pala, erosión en el borde de ataque, una góndola recalentada, celdas con puntos
-// calientes y un conector flojo (estas últimas sólo se ven con la cámara térmica). Después, carrera contrarreloj con aros.
+// calientes y un conector flojo (estas últimas solo se ven con la cámara térmica). Después, carrera contrarreloj con aros.
 import * as THREE from 'three';
 import { Batch } from './world.js';
 import { body as addBody } from './util.js';
 import { makePerson } from './actors.js';
 import { POS } from './terrain.js';
 import { loadRecords, saveRecord } from './u2050.js';
+import { T } from './tactil.js';
 
 const $ = id => document.getElementById(id);
 const L = (who, text) => ({ who, text });
@@ -24,7 +25,7 @@ const FAULTS = [
   { k: 'rayo', turb: 0, blade: 0.88, name: 'Impacto de rayo en la punta de una pala', zone: 'Molino A', thermal: false,
     t: ['Las puntas de las palas son lo más alto del parque y atraen los rayos. Por eso llevan un receptor metálico y un cable por dentro que lleva la descarga a tierra.', 'Si el rayo quema la punta, hay que repararla antes de que el agua entre en la fibra.'] },
   { k: 'erosion', turb: 1, blade: 0.62, name: 'Erosión del borde de ataque', zone: 'Molino B', thermal: false,
-    t: ['La punta de una pala gira a más de 250 km/h: la lluvia, el polvo y los bichos la van “lijando”.', 'Con la erosión la pala pierde forma y el molino genera menos. Se repara con resinas y cintas protectoras.'] },
+    t: ['La punta de una pala gira a más de 250 km/h: la lluvia, el polvo y los bichos la van «lijando».', 'Con la erosión la pala pierde forma y el molino genera menos. Se repara con resinas y cintas protectoras.'] },
   { k: 'gondola', turb: 2, name: 'Góndola recalentada', zone: 'Molino C', thermal: true,
     t: ['En la góndola están la multiplicadora y el generador. Si un rodamiento se gasta, roza y calienta: la cámara térmica lo ve antes de que se rompa.', 'Eso es mantenimiento predictivo: arreglar antes de que falle.'] },
   { k: 'celda1', solar: [25.3, -65], name: 'Panel con punto caliente', zone: 'Parque solar', thermal: true,
@@ -159,7 +160,7 @@ export class Dron {
     this.thermal = on; document.getElementById('gl').classList.toggle('thermal', on); if (this.flying) $('drMode').textContent = on ? 'Cámara térmica' : 'Cámara normal';
     if (this.flying) { this.g.audio.click(); if (on) this.msg('Cámara térmica: lo caliente brilla. Lo frío se ve oscuro.', 2.5); }
   }
-  msg(t, s = 3) { const m = $('drMsg'); if (!m) return; m.textContent = t; m.classList.add('on'); this.msgT = s; }
+  msg(t, s = 3) { const m = $('drMsg'); if (!m) return; m.textContent = T(t); m.classList.add('on'); this.msgT = s; }
   // ---- física del vuelo ----
   control(dt, k) {
     const g = this.g, w = g.world, p = this.pos, v = this.vel, T = this.touch;
@@ -298,7 +299,7 @@ export class Dron {
     if (i === 0 && !this.quizSaid) { this.quizSaid = true; return U.dialog([L('martin', '¡Hola, Capi! Soy Martín, piloto de drones. Inspeccionamos el parque eólico y el solar desde el aire: lo que antes llevaba horas colgado de una cuerda, con el dron se hace en minutos.'), L('martin', 'Pero antes de volar, tres preguntas. Las reglas las pone la DINACIA, la Dirección Nacional de Aviación Civil.')], () => this.quiz(0)); }
     if (i >= QUIZ.length) {
       this.quizOk = true;
-      return U.dialog([L('martin', '¡Perfecto! Ya sabés las reglas. Frené los molinos A, B y C para la inspección: nunca se vuela cerca de un molino que gira.'), L('martin', 'Las fallas que buscamos están marcadas en tu pantalla. Algunas sólo se ven con la cámara térmica (T). Para sacar la foto, acercate y apretá E.'), L('martin', 'El dron tiene 5 minutos de batería. Si se agota, vuelve solo. ¡Despegá desde la base!')]);
+      return U.dialog([L('martin', '¡Perfecto! Ya sabés las reglas. Frené los molinos A, B y C para la inspección: nunca se vuela cerca de un molino que gira.'), L('martin', 'Las fallas que buscamos están marcadas en tu pantalla. Algunas solo se ven con la cámara térmica. Para sacar la foto, acercate despacio a cada una.'), L('martin', 'El dron tiene 5 minutos de batería. Si se agota, vuelve solo. ¡Despegá desde la base!')]);
     }
     const [q, opts, why] = QUIZ[i], order = opts.map((o, k) => [o, Math.sin(k * 7 + i * 3)]).sort((a, b) => a[1] - b[1]).map(o => o[0]);
     g.extras.choose(`Reglas de vuelo · ${i + 1} de 3`, q, order.map(o => [o[0], '']), k => {

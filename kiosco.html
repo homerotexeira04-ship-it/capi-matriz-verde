@@ -330,6 +330,11 @@ body.bigText .eTxt b{font-size:21px} body.bigText .eTxt small{font-size:19px} bo
 #bFauna small,#bVit small{color:var(--leaf);margin-left:3px;font-size:16px} #bWard,#bFauna,#bVit{white-space:nowrap;flex:none;border:2px solid #2a4374;background:var(--navy-2);border-radius:9px;padding:2px 8px;font-size:16px;font-weight:900}
 #bWard:hover,#bFauna:hover,#bVit:hover{border-color:var(--sun)}
 #bView{font-size:16px}
+#turno .oBox{width:min(560px,94vw);align-items:center;text-align:center;gap:10px} .tuK{font-weight:900;letter-spacing:.14em;font-size:17px;color:var(--dim)} #turno h2{margin:2px 0;font-size:34px;color:var(--sun)} #turno p{margin:0 0 4px}
+.tuN{display:grid;place-items:center;width:clamp(104px,24vh,168px);aspect-ratio:1;border-radius:50%;background:var(--tc);color:#14223c;border:6px solid var(--ink);box-shadow:0 0 0 6px var(--tc),0 12px 0 6px rgba(0,0,0,.28);font:400 clamp(58px,14vh,100px)/1 var(--display);margin:12px 0 16px;animation:tuCae .5s cubic-bezier(.2,1.5,.4,1)} .tuN.todos{width:auto;aspect-ratio:auto;padding:14px 34px;border-radius:999px;font-size:clamp(38px,9vh,62px)}
+@keyframes tuCae{from{transform:translateY(-40px) scale(.6);opacity:0}} @media (prefers-reduced-motion:reduce){.tuN{animation:none}}
+.tuF{display:flex;gap:9px;margin:2px 0 8px} .tuF i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 18px/1 var(--display);color:#14223c;background:var(--tc);border:3px solid var(--ink);opacity:.38} .tuF i.on{opacity:1;transform:scale(1.22)} #tuYa{min-width:min(300px,80%);font-size:24px}
+@media (max-height:520px){#turno .oBox{gap:4px;padding-top:10px;padding-bottom:10px} .tuN{width:78px;font-size:46px;margin:8px 0 10px} #turno h2{font-size:26px} .tuF{display:none}}
 #choice button.qSkip{opacity:.72;background:transparent;box-shadow:none}
 #vitrinas .oBox{width:min(980px,96vw)} #vtFact{min-height:44px;margin:8px 0;padding:8px 12px;border-radius:10px;background:#0f1f3d;font-size:16px;text-align:left} #vtFact b{color:var(--sun)} #vtList{display:grid;gap:12px;width:100%;max-height:min(54vh,560px);overflow:auto;padding-right:4px;box-sizing:border-box} .vtCase{width:100%;box-sizing:border-box}
 .vtCase{border:3px solid #8fd3ff55;border-radius:14px;padding:8px 10px;background:linear-gradient(180deg,#1b3560,#102347);box-shadow:inset 0 0 24px #8fd3ff22} .vtCase h3{margin:0 0 6px;font:20px 'Lilita One','Arial Black',sans-serif;color:var(--sun)} .vtCase h3 small{font-size:16px;color:#cfe3ff}
@@ -509,6 +514,7 @@ body.bigText .tBox p{font-size:clamp(20px,calc(min(1.4vw,2.7vh) + 4px),29px)} bo
   #piHud{grid-template-columns:auto auto;justify-content:start;padding-right:220px} #piVec{grid-row:2;grid-column:1/-1;max-width:none;height:22px;width:calc(100vw - 2*var(--p))} #piVec i{width:28px;height:28px;margin:-14px 0 0 -14px} #piVec i:first-child{width:46px;height:46px;margin:-23px 0 0 -23px} #piPos{font-size:62px} #piDe{font-size:25px} #piT{font-size:42px} #piLuz{font-size:46px;grid-row:3;justify-self:start;padding:12px 20px;gap:10px} #piSec b{font-size:60px} #piSec span{font-size:34px} #piSec{max-width:92vw} #piAv,#piExtra{font-size:33px;width:min(700px,84vw)} #piSalto{width:236px;font-size:42px}
   .tBrand img{height:104px} .tBrand span{font-size:24px} .tBox .eyebrow{font-size:27px} #tFace{width:220px} .tBox h1{font-size:232px} .tBox h2{font-size:74px} .tBox p{font-size:34px} .tBtns{flex-direction:column;gap:22px;margin-top:34px;align-items:center} .tBtns .btn{font-size:56px;width:min(760px,84vw);padding:.42em .8em} .tBtns .btn small{font-size:30px} .tMas{margin-top:34px;gap:18px} .tMas .btn{font-size:35px;padding:.6em .9em} .tBtns2{margin-top:22px;gap:16px} .tBtns2 .btn{font-size:31px;padding:.55em .95em}
   .oBox:not(.gBox):not(.u2){padding:34px 38px;gap:20px;width:min(980px,94vw)} #choice .oBox{width:min(980px,94vw)} .oBox:not(.gBox) h2{font-size:52px} .oBox:not(.gBox):not(.u2) p{font-size:32px} #chList .btn,#tvList .btn{font-size:37px;padding:20px 26px} #chList .btn small{font-size:28px} #chText{font-size:31px!important} .btn kbd{font-size:.72em} #chFace{width:210px}
+  #turno .oBox{width:min(900px,92vw)} .tuK{font-size:30px} #turno h2{font-size:64px!important} .tuN{width:300px;font-size:170px} .tuN.todos{font-size:104px} .tuF{gap:18px} .tuF i{width:66px;height:66px;font-size:36px} #tuYa{font-size:46px;min-height:110px}
   #dialog{max-width:94vw;width:94vw;bottom:40px;padding:24px 30px 20px 24px;column-gap:30px} #dName{font-size:42px} #dText{font-size:39px} #dNext{font-size:27px} #dFace{width:236px;height:236px}
   #card{max-width:560px;padding:14px 20px 16px 14px} #mTitle{font-size:34px} #mSub{font-size:25px} #mList{font-size:28px} #capiFace{width:124px;height:124px} #card.quiet #capiFace{width:100px;height:100px} #mExtra,#mExtra button,#favLine,#ride{font-size:24px!important} #tr .btn,#cam .btn,#bMap{font-size:27px} #prompt{font-size:36px;padding:16px 30px;bottom:120px} #note{font-size:30px;max-width:88vw;padding:14px 26px;bottom:330px} #toast{top:52%} #toast p{font-size:34px} .tLbl,#vHz,.row{font-size:27px} .clock b{font-size:38px} .row{grid-template-columns:150px 180px 130px} #tele .row{grid-template-columns:auto auto} #tele .bar{display:none} #mini{width:280px;height:280px} #zone{font-size:29px} #timer{font-size:34px} #fact b,#tutT{font-size:38px} #fact span,#tutX,#zBan span{font-size:30px} #zBan b{font-size:36px} #tut{width:94vw} #tutCaps,#zBan small,#tut .tKick,.tutFoot .btn{font-size:26px} #keys{display:none}
   #viT{font-size:66px} #viS{font-size:42px} #viR{font-size:32px} #viDots i{width:24px;height:24px} .viTap{font-size:27px} #fadeTxt{font-size:40px}
@@ -887,6 +893,15 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   <div id="chList"></div>
 </div></div>
 
+<div id="turno" class="ov hidden"><div class="oBox pane">
+  <div class="tuK" id="tuK"></div>
+  <div class="tuN" id="tuN"></div>
+  <h2 id="tuT" aria-live="polite"></h2>
+  <p id="tuP"></p>
+  <div class="tuF" id="tuF" aria-hidden="true"></div>
+  <button class="btn" id="tuYa" type="button">¡Listo!</button>
+</div></div>
+
 <div id="bigmap" class="ov hidden"><div class="bmBox pane">
   <div class="bmHead"><h2>Mapa de la maqueta</h2><div class="bmZoom"><button class="btn ghost" id="bmOut" type="button" aria-label="Alejar">−</button><button class="btn ghost" id="bmIn" type="button" aria-label="Acercar">+</button></div><button class="btn" id="bmClose" type="button">Cerrar <kbd>N</kbd></button></div>
   <div class="bmBody">
@@ -931,7 +946,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <div id="diploma" class="ov hidden">
   <div class="oBox pane" id="dAsk">
     <h2 id="dAskT">¡Te ganaste un diploma!</h2>
-    <label for="dpName">Escribí tu nombre para ponerlo en el diploma</label>
+    <label for="dpName" id="dAskL">Escribí tu nombre para ponerlo en el diploma</label>
     <input id="dpName" type="text" maxlength="40" autocomplete="off" placeholder="Tu nombre">
     <button class="btn" id="dGo" type="button">Ver mi diploma</button>
   </div>
@@ -1060,7 +1075,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2540232, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2543489, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

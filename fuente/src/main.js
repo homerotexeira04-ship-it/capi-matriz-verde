@@ -4,6 +4,7 @@ import { capas } from './pelaje.js';
 // Arranque del juego: render, cámara isométrica orbital, entrada (teclado, ratón y táctil) y bucle principal.
 import { vidaGente, QUIEN } from './figuras.js';
 import * as THREE from 'three';
+import { Turnos } from './turnos.js';
 import { trozar } from './malla.js';
 import './luz.js';
 import { Calidad } from './calidad.js';
@@ -178,7 +179,7 @@ class Game {
     this.campo = new Campo(this); this.safari = new Safari(this); this.viajes = new Viajes(this); this.arqueo = new Arqueo(this); this.secretos = new Secretos(this); this.u2050 = new U2050(this); this.dron = new Dron(this); this.sgrande = new SGrande(this);
     this.lago = new Lago(this); this.mods.push(this.lago); this.rural = new Rural(this); this.mods.push(this.rural);   // el norte: vecinos, lancha solar y la gran bajante
     this.charla = new Charla(this);   // cámara cerca de las caras al hablar
-    this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
+    this.turnos = new Turnos(this); this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
     this.mg.juego = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t === 'pista:podio' ? { maniobra: ['sync'] } : t.startsWith('pista:') ? PISTAS[t.slice(6)] : esJuego(t) ? JUEGOS[t.slice(6)] || null : null, crear: (m, t, o) => { if (t === 'pista:podio') return new Podio(m, o); if (esJuego(t)) return crearJuego(m, t, o); const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => { const a = this.mg.active; this.stats.mgEnd(ok, a); if (ok && a && a.tres && a.def) this.missions.logra((a.juego3 ? 'juego:' : 'pista:') + a.def.id, a.juego3 ? (a.res || []).filter(r => r[2]).length : (a.rayos || []).reduce((x, y) => x + (y ? 1 : 0), 0)); };
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
@@ -187,7 +188,8 @@ class Game {
     matricesLivianas(this.scene); this.bind(); this.resize(); this.calidad = new Calidad(this); this.ahorro = new Ahorro(this);
     if (this.kioskCfg) this.audio.start();   // el lanzador del kiosco permite sonido sin tocar nada
     this.missions.preset(0); this.grid.step(0); this.grid.fossil = this.grid.out.demand - this.grid.out.ren; this.grid.step(0);
-    const level = mode => this.extras.choose('¿Cómo querés jugar?', 'Podés cambiar de idea la próxima vez.', [['Explorador', 'Más tranquilo: los minijuegos van más despacio y hay más margen'], ['Ingeniero', 'El desafío completo']], i => this.play(mode, 0, null, i ? 'ingeniero' : 'explorador'));
+    const level = (mode, grupo = 0) => this.extras.choose('¿Cómo querés jugar?', 'Podés cambiar de idea la próxima vez.', [['Explorador', 'Más tranquilo: los minijuegos van más despacio y hay más margen'], ['Ingeniero', 'El desafío completo']].concat(grupo ? [] : [['Somos un grupo', 'Juegan por turnos: un cartel avisa a quién le toca']]), i => i === 2 ? cuantos(mode) : this.play(mode, 0, null, i ? 'ingeniero' : 'explorador', { grupo }));
+    const cuantos = mode => this.extras.choose('¿Cuántos son?', 'Cada persona va a tener un número. Si son más de seis, armen equipos.', ['Al final, juega uno solo', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis'].map(t => [t, '']), i => level(mode, i ? i + 1 : 0));   // el número de la tecla es la cantidad
     $('bShort').onclick = () => level('corta'); $('bLong').onclick = () => level('larga');
     $('bCont').onclick = () => { if (this.saved) this.play(this.saved.mode, this.saved.phase, this.saved); };
     $('bSchool').onclick = () => this.escuela.open();
@@ -288,8 +290,10 @@ class Game {
     this.missions.school = opt.school || null; this.escuela.cur = opt.school || null; ['escuela', 'eWin'].forEach(id => $(id).classList.add('hidden')); this.escuela.winOpen = false; if (this.extras.open === 'escuela' || this.extras.open === 'eWin') this.extras.open = null;
     const tut = !opt.school && !['rapida', 'gira', 'arqueo', 'dron', 'sgrande', 'bajante'].includes(mode) && (!!opt.tutorial || (!saved && phase === 0 && !opt.guide));
     if (!opt.guide) this.stats.startGame(opt.school ? 'escuela' : mode, this.missions.level, !saved); else this.stats.run = null;
+    { const t = saved && saved.turnos; this.turnos.set(t ? t[0] : opt.grupo || 0, t ? t[1] : 0); }
     this.missions.start(mode, phase, true, tut);
     if (tut) this.tut.start();
+    if (opt.grupo) this.turnos.empieza(() => {});
     if (mode === 'gira') {   // la Gira arranca en el andén de la estación, frente a la jefa
       const [sx, sz] = ESTACION, x = sx + 0.4, z = sz + 3; this.capi.teleport(x, z); this.capi.heading = Math.PI;   // mirando a lo largo del andén, con el tren a la izquierda
       this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.6; this.cam.distT = this.cam.dist = this.cerca(29);
@@ -442,7 +446,7 @@ class Game {
   toTitle() { this.piUI.hechas = null;
     if (this.photo) this.togglePhoto();
     this.intl.cancel(); this.tut.stop(); this.setPaused(false); this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); this.clockStopped = null; this.stats.endSession(); if (this.extras.open === 'guide') this.guide.close();
-    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'equipos', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
+    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'equipos', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin', 'turno'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
     this.refreshTitle(); this.bajar(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
@@ -451,7 +455,10 @@ class Game {
   togglePanel(on) { if (this.mode !== 'play' || this.mg.active || this.ui.dlg) return; this.panel = on == null ? !this.panel : on; if (this.panel) this.ui.openPanel(this.missions.free); else this.ui.closePanel(); this.audio.click(); }
   toggleHelp(on) { if (this.help && !on) this.ui.keysFor(20); this.help = on; $('help').classList.toggle('hidden', !on); }
   toggleMute() { this.muteAt = performance.now(); this.audio.setMuted(!this.audio.muted); $('bMute').textContent = 'Sonido: ' + (this.audio.muted ? 'no' : 'sí'); }
-  minigame(type, opts, onWin) { this.capi.goto = null; this.mg.start(type, opts, ok => { if (ok) onWin(); }); }
+  minigame(type, opts, onWin) {
+    this.capi.goto = null; const T = this.turnos, run = this.runId, va = () => { if (this.runId === run) this.mg.start(type, opts, ok => { if (ok) { if (T.cuenta(type)) T.gano(); onWin(); } }); };
+    if (T.toca(type)) T.antes(type, va); else va();   // en grupo, primero se avisa a quién le toca
+  }
   inspect(id) {
     const z = id === 'terminal' ? { x: POS.terminal[0], z: POS.terminal[1] + 6 } : ZONES.find(q => q.id === id); if (!z) return;
     if (this.panel) this.togglePanel(false);

@@ -133,12 +133,12 @@ export class Missions {
   get short() { return this.mode === 'corta'; }
   get title() { return DEF[this.key].title; }
   lines(arr) { return arr.filter(l => l.x !== 9 && (!l.x || (!this.short && !(l.x === 3 && this.swap)))); }
-  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {} }; } catch (e) { return null; } }
+  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
   forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
   giraStamp(k) { this.save(); }
-  save() { if (this.school || this.mode === 'rapida' || this.mode === 'gira' || EXT[this.mode]) return; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 3, phase: this.phase, mode: this.mode, level: this.level, swap: !!this.swap, logros: this.logros || {} }, this.g.extras ? this.g.extras.data() : {}))); } catch (e) { /* sin almacenamiento */ } }
+  save() { if (this.school || this.mode === 'rapida' || this.mode === 'gira' || EXT[this.mode]) return; try { localStorage.setItem(KEY, JSON.stringify(Object.assign({ v: 3, phase: this.phase, mode: this.mode, level: this.level, swap: !!this.swap, logros: this.logros || {}, turnos: this.g.turnos ? this.g.turnos.data() : null }, this.g.extras ? this.g.extras.data() : {}))); } catch (e) { /* sin almacenamiento */ } }
   done(k, n = this.phase) { const i = this.seq.indexOf(k); return i >= 0 ? i < n : n >= this.seq.length; }
   reached(k) { if (this.mode === 'rapida' && k === 'viento') return this.active || this.free; const i = this.seq.indexOf(k); return i < 0 ? this.free : this.phase > i || (this.phase === i && this.active); }
 
@@ -545,7 +545,7 @@ export class Missions {
     }
     if (g.tut && g.tut.on) { U.mission('Primeros pasos', `Tutorial · antes de la misión 1`, g.tut.items()); return; }
     const SC = this.school && g.escuela ? g.escuela.info(this.school) : null;
-    U.mission(SC ? `Modo escuela · ${SC.name}` : this.mode === 'rapida' ? `Visita rápida · ${this.title}` : this.mode === 'gira' ? 'Gira por el Uruguay' : this.mode === 'arqueo' ? 'Expedición arqueológica' : this.mode === 'dron' ? 'Dron de inspección' : this.mode === 'sgrande' ? 'Salto Grande: lo que el agua tapó' : this.mode === 'bajante' ? 'La gran bajante' : `Misión ${this.phase + 1} de ${this.seq.length} · ${this.title}`, this.active ? 'Objetivos' : this.schoolDone ? '¡Misión completa!' : 'Recibiendo instrucciones…', st.map((s, i) => ({ text: s.text, state: i < cur || (s.done && (this.mode === 'dron' || this.mode === 'sgrande')) ? 'done' : i === cur ? 'now' : 'next' })));   // en la inspección con dron las fallas se pueden encontrar en cualquier orden
+    U.mission(SC ? `Modo escuela · ${SC.name}` : this.mode === 'rapida' ? `Visita rápida · ${this.title}` : this.mode === 'gira' ? 'Gira por el Uruguay' : this.mode === 'arqueo' ? 'Expedición arqueológica' : this.mode === 'dron' ? 'Dron de inspección' : this.mode === 'sgrande' ? 'Salto Grande: lo que el agua tapó' : this.mode === 'bajante' ? 'La gran bajante' : `Misión ${this.phase + 1} de ${this.seq.length} · ${this.title}${g.turnos.etiqueta()}`, this.active ? 'Objetivos' : this.schoolDone ? '¡Misión completa!' : 'Recibiendo instrucciones…', st.map((s, i) => ({ text: s.text, state: i < cur || (s.done && (this.mode === 'dron' || this.mode === 'sgrande')) ? 'done' : i === cur ? 'now' : 'next' })));   // en la inspección con dron las fallas se pueden encontrar en cualquier orden
     if (!this.active) return;
     if (G.out.pct < 97) this.flags.low = true;
     if (!this.flags.full && this.flags.low && G.out.pct >= 99.9 && !this.lapse) { this.flags.full = true; g.celebrate100(); }
@@ -567,6 +567,7 @@ export class Missions {
     if (K === 'pico' && this.m5 && !this.flags.m5won) {
       const m = this.m5;
       if (!m.started) { if (G.bat.mode !== 'auto') { U.timer('Pasá las baterías a Automático (Tab)', true); return; } m.started = true; G.clockRate = 1 / 60; }
+      if (g.extras.open === 'turno') return;   // mientras se cambia de turno, la hora pico espera
       m.t -= dt;
       while (m.events.length && m.t <= m.events[0][0]) this.fault(m.events.shift()[1]);
       if (G.out.pct < 99.9) m.grace -= dt;

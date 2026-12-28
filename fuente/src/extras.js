@@ -115,7 +115,7 @@ export class Extras {
   checkSpecial() { if (OUTFITS[this.outfit] && OUTFITS[this.outfit].special && !this.unlocked(OUTFITS[this.outfit])) this.setOutfit(0); if (this.aura && !this.unlocked({ special: true })) this.setAura(false); if (this.open === 'wardrobe') this.drawWardrobe(); }
   colors(i = this.outfit) { const o = OUTFITS[i], h = c => '#' + c.toString(16).padStart(6, '0'); return { helmet: h(o.helmet), vest: h(o.vest), band: h(o.band), kit: o.kit }; }
   // Esc en una pregunta: vale como la última opción, si esa opción es irse sin elegir
-  close() { if (this.open === 'choice' && this.pick && this.pick.salir) { this.pick.go(this.pick.n - 1); return; } if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
+  close() { if (this.open === 'turno') this.g.turnos.sig = null; if (this.open === 'choice' && this.pick && this.pick.salir) { this.pick.go(this.pick.n - 1); return; } if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
 
   // ---- Chispas de saber ----
   fact(title, text, t = 11) { $('factT').textContent = title; $('factX').textContent = text; $('fact').classList.add('on'); this.factT = t; this.g.ui.placeFloats(); }
@@ -226,6 +226,7 @@ export class Extras {
     this.pick = { n: options.length, go: pick, salir: /^(Seguir sin|Ahora no|Nada más|Nada, |Volver|Salir|Cerrar|Dejar|Más tarde|Mejor después|Listo)/.test(options[options.length - 1][0]) }; $('choice').classList.remove('hidden');
   }
   key(code) {
+    if (this.open === 'turno') return this.g.turnos.key(code);
     if (this.open === 'gira' && this.g.viajes && this.g.viajes.key(code)) return;
     if (this.open === 'guit' && this.g.viento) return this.g.viento.key(code);
     if (this.open === 'choice' && this.pick) { const m = /^(?:Digit|Numpad)([1-9])$/.exec(code), n = m ? +m[1] - 1 : null; if (n != null && n < this.pick.n) this.pick.go(n); return; }
@@ -239,9 +240,10 @@ export class Extras {
     $('dKick').textContent = o.kicker || 'DIPLOMA'; $('dTit').textContent = o.title || 'Guardián de la Matriz Verde'; $('dDesc').textContent = o.desc || 'por llevar la red eléctrica al 100\u00a0% renovable junto a Capi, con agua, viento, sol y biomasa del Uruguay.';
     $('dComo').textContent = o.kicker ? 'con la' : 'como'; $('dWhat').textContent = o.kicker ? 'certificado' : 'diploma'; $('dAskT').textContent = o.kicker ? '¡Te ganaste un certificado!' : '¡Te ganaste un diploma!'; $('dGo').textContent = o.kicker ? 'Ver mi certificado' : 'Ver mi diploma';
     this.open = 'diploma'; const el = $('diploma'); el.classList.remove('hidden'); $('dAsk').classList.remove('hidden'); $('dCard').classList.add('hidden');
-    const inp = $('dpName'); inp.value = ''; setTimeout(() => { try { inp.focus(); } catch (e) { /* sin foco */ } }, 50);
+    const gr = !o.kicker && this.g.turnos.on; if (gr) $('dAskT').textContent = '¡Se ganaron un diploma!'; $('dAskL').textContent = gr ? 'Escriban el nombre del grupo para ponerlo en el diploma' : 'Escribí tu nombre para ponerlo en el diploma';
+    const inp = $('dpName'); inp.placeholder = gr ? 'El nombre del grupo' : 'Tu nombre'; inp.value = ''; setTimeout(() => { try { inp.focus(); } catch (e) { /* sin foco */ } }, 50);
     $('dGo').onclick = () => {
-      const name = inp.value.trim().replace(/\s+/g, ' ').slice(0, 40) || 'Visitante', m = this.g.missions;
+      const name = inp.value.trim().replace(/\s+/g, ' ').slice(0, 40) || (gr ? 'Nuestro grupo' : 'Visitante'), m = this.g.missions;
       if (!o.story) this.g.stats.finished(m.mode); $('dWho').textContent = name; $('dWho').classList.toggle('long', name.length > 24); $('dStory').textContent = o.story || (m.short ? 'Historia corta' : 'Historia larga') + ` · ${m.seq.length} misiones`; $('dSparks').textContent = o.extra || `${this.got.size} de ${SPARKS.length} chispas de saber`;
       $('dDate').textContent = new Date().toLocaleDateString('es-UY', { day: 'numeric', month: 'long', year: 'numeric' });
       const c = this.colors(); drawFace($('dCapi').getContext('2d'), 'capi', 1, false, c);

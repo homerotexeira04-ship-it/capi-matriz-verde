@@ -25,7 +25,7 @@ export function materiales() {
   if (M) return M;
   M = {
     plas: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0 })),        // plástico inflable
-    mate: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), true),        // lomas, nubes, tierra
+    mate: conDespeje(new THREE.MeshLambertMaterial({ vertexColors: true }), true),        // lomas, nubes, tierra
     luz: new THREE.MeshBasicMaterial({ vertexColors: true }),                                            // cosas que brillan solas
     vid: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false })   // aire, vidrio, haces de luz
   };

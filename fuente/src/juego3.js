@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { Escenario } from './escenario.js';
 import { Lote, C, olvidarFormas, soltar } from './kit.js';
-import { clamp, damp, angDiff } from './util.js';
+import { clamp, damp, lerp, angDiff } from './util.js';
+import { Entorno, aguaViva } from './entorno.js';
 
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 export const PI = Math.PI, TAU = PI * 2, sen = Math.sin, cos = Math.cos, azar = Math.random;
@@ -15,7 +16,7 @@ export const pct = v => Math.round(v * 100) + '\u00a0%';
 export class Juego3 extends Escenario {
   constructor(m, def, o) {
     super(m.juego, Object.assign({ radio: 20 }, def.luz)); Object.assign(this, { m, def, o, tres: true, juego3: true, noEase: true, title: def.nombre, ui: m.juego.piUI, au: m.juego.audio, est: 'carga', n0: 0, tj: 0, sinAv: 0, manos: 0, fallas: 0, med: [], bots: [], guia: '', dice: '', teclas: {}, dedos: new Map(), modo: 0, vivas: [] });
-    this.tomarCapi(); this.ui.cargaJ(this);
+    this.tomarCapi(); this.ui.cargaJ(this); this.dof = def.dof ?? 0.6; this.acerca = 0;
   }
   // ---------- carga por pasos, con la tarjeta a la vista ----------
   cargar(dt) {
@@ -33,7 +34,7 @@ export class Juego3 extends Escenario {
   update(dt) {
     if (this.est === 'carga') return this.cargar(dt); if (dt < 1e-4) return; this.t += dt;
     if (this.est === 'juega') { this.tj += dt; this.sinAv += dt; this.juega(dt); }
-    if (!this.cap) return; if (this.est === 'gana') { this.dice = this.dFin; this.bots = []; for (const m of this.med) m.reg = null; } const an = innerWidth > innerHeight * 1.15; if (an !== this.ancho) { this.ancho = an; this.acomoda(an); } this.vive(dt); this.capi(dt);
+    if (!this.cap) return; if (this.est === 'gana') { this.dice = this.dFin; this.bots = []; for (const m of this.med) m.reg = null; } const an = innerWidth > innerHeight * 1.15; if (an !== this.ancho) { this.ancho = an; this.acomoda(an); } this.vive(dt); if (this.ent) this.ent.vive(dt); this.capi(dt);
     if (this.est === 'gana' && (this.cola -= dt) <= 0) { this.est = 'fin'; this.ui.finalJ(this); }
     this.encuadre(dt); this.ui.tic(this, dt);
   }
@@ -87,9 +88,13 @@ export class Juego3 extends Escenario {
       this.cT = T; this.cD = D; cam.quaternion.copy(q0); cam.position.copy(p0);
     }
     if (!this.cP || dt === 0) { this.cP = this.cT.clone(); this.cR = this.cD; this.dV = M.d.clone(); } const s = 1 - Math.exp(-5 * dt); this.cP.lerp(this.cT, s); this.cR += (this.cD - this.cR) * s; this.dV.lerp(M.d, s).normalize();
-    const w = this.est === 'juega' || this.est === 'gana' ? 0 : 0.16; this.vaiv = damp(this.vaiv || 0, w, 2, dt); _a.copy(this.dV).applyAxisAngle(_b.set(0, 1, 0), sen(this.t * 0.35) * this.vaiv); cam.position.copy(this.cP).addScaledVector(_a, this.cR); cam.lookAt(this.cP); if (!this.focoFijo) this.foco.copy(this.cP).setY(0);
+    // de cine: mientras se lee la tarjeta la cámara anda baja y cerca; al empezar sube a su lugar, y al ganar vuelve a acercarse girando
+    const j = this.est === 'juega', g = this.est === 'gana' || this.est === 'fin'; this.cine = damp(this.cine ?? 1, j ? 0 : g ? 0.62 : 1, j ? 2.1 : 1.5, dt); const q = this.cine, L = this.def.paseo || {}; _a.copy(this.dV); _a.y = lerp(_a.y, Math.min(_a.y, L.y ?? 0.24), q); _a.normalize().applyAxisAngle(_b.set(0, 1, 0), sen(this.t * 0.22) * (0.012 + q * (L.a ?? 0.34)));
+    this.tem = Math.max(0, (this.tem || 0) - dt * 1.6); const te = this.tem * this.tem * 0.5; cam.position.copy(this.cP).addScaledVector(_a, this.cR * lerp(1, L.r ?? 0.78, q)); cam.position.x += sen(this.t * 47) * te; cam.position.y += sen(this.t * 53 + 1) * te; cam.lookAt(_b.copy(this.cP).setY(this.cP.y + q * (L.s ?? 0.6))); if (!this.focoFijo) this.foco.copy(this.cP).setY(0); this.enfoque = this.cP;
   }
 
+  // los carteles que van por encima de todo también marcan su distancia: así el desenfoque del fondo no los toca
+  encima(m, n = 8) { Object.assign(m.material, { depthTest: true, depthFunc: THREE.AlwaysDepth, depthWrite: true, alphaTest: 0.35, fog: false }); m.renderOrder = n; return m; }
   // un cartelito que mira a la cámara y se ve siempre del mismo tamaño (alto en píxeles)
   cara(o, h, px) { o.quaternion.copy(this.cam.quaternion); const d = this.cam.position.distanceTo(o.position), q = clamp(Math.min(innerHeight / 720, innerWidth / 640), 0.62, 1.5) * px; o.scale.setScalar(q / innerHeight * 2 * Math.tan(this.cam.fov * PI / 360) * d / h); }
 
@@ -100,11 +105,14 @@ export class Juego3 extends Escenario {
   mat(col, o = {}) { return new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: 0.45 }, o)); }
   brillo(col, o = {}) { return new THREE.MeshBasicMaterial(Object.assign({ color: col }, o)); }
   malla(geo, mat, x = 0, y = 0, z = 0, padre, cs = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cs; m.receiveShadow = cs; (padre || this.scene).add(m); return m; }
+  lugar(o) { this.ent = new Entorno(this, o); return this.ent; }
+  agua(o) { return aguaViva(this, o); }
+  tiembla(k) { this.tem = Math.max(this.tem || 0, k); }
   suelta(o) { if (!o) return; if (o.parent) o.parent.remove(o); soltar(o); }
   arbol(F, x, y, z, k = 1, t = 0) { F.cil(0.12 * k, 0.17 * k, 0.8 * k, C.maderaD, x, y + 0.4 * k, z, { n: 8 }); if (t === 1) { F.cono(0.75 * k, 1.5 * k, C.verdeD, x, y + 1.35 * k, z, { n: 9, m: 'mate' }); F.cono(0.58 * k, 1.2 * k, 0x3bb04a, x, y + 2.05 * k, z, { n: 9, m: 'mate' }); } else { F.esf(0.72 * k, 0x3fa648, x, y + 1.25 * k, z, { n: 10, m: 'mate' }); F.esf(0.5 * k, 0x59bf55, x + 0.34 * k, y + 1.62 * k, z + 0.16 * k, { n: 9, m: 'mate' }); F.esf(0.45 * k, 0x4db350, x - 0.38 * k, y + 1.5 * k, z - 0.1 * k, { n: 9, m: 'mate' }); } }
   casita(F, x, y, z, k = 1, col = C.coral, pared = C.crema, ry = 0) { const c = cos(ry), s = sen(ry), P = (a, b) => [x + (a * c + b * s) * k, z + (-a * s + b * c) * k]; F.caja(1.6 * k, 1.1 * k, 1.3 * k, pared, x, y + 0.55 * k, z, { ry, r: 0.07 * k }); F.cono(1.28 * k, 0.8 * k, col, x, y + 1.48 * k, z, { n: 4, ry: ry + PI / 4, sz: 0.88 }); let q = P(-0.38, 0.66); F.caja(0.34 * k, 0.62 * k, 0.06 * k, C.maderaD, q[0], y + 0.33 * k, q[1], { ry, r: 0.03 }); q = P(0.32, 0.66); return q; }
   // molino que gira: devuelve { G, R, w }
   molino(padre, k = 1, col = C.blanco, alto = 3.4) { const G = new THREE.Group(); (padre || this.scene).add(G); const F = new Lote(G); F.cil(0.09 * k, 0.17 * k, alto * k, col, 0, alto * k / 2, 0, { n: 18 }); F.cil(0.36 * k, 0.42 * k, 0.12 * k, C.crema, 0, 0.06 * k, 0, { n: 20 }); F.fin(); const N = new THREE.Group(); N.position.y = alto * k; G.add(N); const B = new Lote(N); B.caja(0.28 * k, 0.28 * k, 0.62 * k, C.crema, 0, 0, 0.02 * k, { r: 0.1 * k }); B.fin(); const R = new Lote(N); R.o.position.z = 0.38 * k; R.esf(0.17 * k, C.nar, 0, 0, 0, { n: 14 }); for (let i = 0; i < 3; i++) { const a = i * TAU / 3; R.pala(9, col, cos(a) * 0.1 * k, sen(a) * 0.1 * k, 0, { rz: a, s: 0.165 * k }); } R.fin(); return { G, N, R: R.o, w: 0 }; }
-  sonido() { const s = this.def.son || {}, j = this.est === 'juega'; return { title: false, amb: null, windNear: this.viento ?? s.viento ?? 0.06, waterNear: s.agua || 0, wind: 0.8, festSoft: 0, carnaval: false, pista: { tr: s.tr || 0, bpm: s.bpm || 96, capa: this.est === 'gana' ? 3 : j ? (this.calor > 0.5 ? 3 : 2) : 1, final: false } }; }
+  sonido() { const s = this.def.son || {}, j = this.est === 'juega'; const A = this.def.amb; return { title: false, amb: A ? Object.assign({ city: 0, night: this.noche > 0.4 ? 1 : 0, plaza: 0, hour: 11, green: 0, field: 0, water: 0 }, A) : null, windNear: this.viento ?? s.viento ?? 0.06, waterNear: s.agua || 0, wind: 0.8, festSoft: 0, carnaval: false, pista: { tr: s.tr || 0, bpm: s.bpm || 96, capa: this.est === 'gana' ? 3 : j ? (this.calor > 0.5 ? 3 : 2) : 1, final: false } }; }
   cerrar() { this.ui.nada(); const c = this.cap && this.cap.c; if (c) c.cele = 0; super.cerrar(); }
 }

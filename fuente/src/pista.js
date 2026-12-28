@@ -38,7 +38,7 @@ class Ruta {
 
 export class Pista extends Escenario {
   constructor(m, def, o = {}) {
-    super(m.juego, def.luz || {}); this.m = m; this.tres = true; this.def = def; this.o = o; this.title = def.nombre; this.noEase = true; this.est = 'carga'; this.paso0 = 0; this.ui = m.juego.piUI; this.au = m.audio;
+    super(m.juego, def.luz || {}); this.m = m; this.tres = true; this.mar = !def.estrellas; this.def = def; this.o = o; this.title = def.nombre; this.noEase = true; this.est = 'carga'; this.paso0 = 0; this.ui = m.juego.piUI; this.au = m.audio;
     this.ruta = new Ruta(); this.mov = []; this.din = []; this.aires = []; this.zonas = []; this.luces = []; this.cps = []; this.rand = rng(def.semilla || 7); this.nivel = m.base < 1 ? 'explorador' : 'ingeniero'; this.esc = m.base < 1 ? 0.8 : 1; this.rayos = [0, 0, 0]; this.tiempo = 0; this.caidas = 0; this.giro = 0; this.giroT = 0; this.ent = { mx: 0, mz: 0, k: {}, p: null };
     this.W = { solidos: this.solidos, viento: a => this.aire(a), ev: (n, a, d) => this.evento(n, a, d) }; this.vv = V(); this.foco.set(0, 0, 0); this.ui.carga(this);
   }
@@ -215,7 +215,7 @@ export class Pista extends Escenario {
     const s = Math.sin(this.yaw), c = Math.cos(this.yaw); this.cam.position.set(p.x + s * D, this.cy + H, p.z + c * D); this.cam.lookAt(p.x - s * 4.6, this.cy + 1.1, p.z - c * 4.6); this.foco.set(p.x - s * 8, this.cy, p.z - c * 8);
   }
   pinta(a, dt) {
-    a.apl = Math.max(0, (a.apl || 0) - dt * 5); const ap = Math.sin(Math.min(1, a.apl) * Math.PI), ob = a.yo ? this.cap.c.root : a.pr.group, es = a.yo ? 1 : 1.08; ob.scale.set(es * (1 + ap * 0.11), es * (1 - ap * 0.17), es * (1 + ap * 0.11)); if (a.suelo && !a.burb && a.sp > 5.5 && this.est === 'corre' && (a.pol = (a.pol || 0) - dt) <= 0) { a.pol = 0.17 + Math.random() * 0.08; this.fx.puff(a.p.x, a.p.y + 0.1, a.p.z, 1, 0xffffff, 0.5); }
+    a.apl = Math.max(0, (a.apl || 0) - dt * 5); const ap = Math.sin(Math.min(1, a.apl) * Math.PI), ob = a.yo ? this.cap.c.root : a.pr.group, es = a.yo ? 1 : 1.08; ob.scale.set(es * (1 + ap * 0.11), es * (1 - ap * 0.17), es * (1 + ap * 0.11)); if (a.suelo && !a.burb && a.sp > 5.5 && this.est === 'corre' && (a.pol = (a.pol || 0) - dt) <= 0) { a.pol = 0.17 + Math.random() * 0.08; this.fx.soft.emit(a.p.x, a.p.y + 0.08, a.p.z, (Math.random() - 0.5) * 0.8, 0.5, (Math.random() - 0.5) * 0.8, 0.45, 0.16, 0.42, 0xffffff, 0.3, 0.4, 1.5); }
     if (a.yo) {
       const c = this.cap.c, M = this.marca; c.t += dt; c.cele = Math.max(0, c.cele - dt); const prev = c.state; c.pos.copy(a.p); c.vel.set(a.v.x, 0, a.v.z); c.vy = a.vy; c.heading = a.rumbo; this.piso = a.suelo ? a.p.y : a.p.y - 1; c.state = c.cele > 0 ? 'celebrate' : a.trab ? 'interact' : a.suelo && !a.burb ? (a.sp > 1 ? 'run' : 'idle') : 'jump'; c.grounded = !!a.suelo;
       c.animate(dt, a.sp, this.piso, -1e4, prev); c.root.position.copy(a.p); const tu = a.tumba > 0 ? Math.sin(a.tumba / 0.62 * Math.PI) : 0; c.root.rotation.set(-tu * 1.1, a.rumbo, 0, 'YXZ'); if (this.est === 'corre') a.trab = false;

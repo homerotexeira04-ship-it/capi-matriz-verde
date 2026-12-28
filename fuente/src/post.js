@@ -241,7 +241,7 @@ export class Post {
       const a = this.mAO.uniforms; a.tD.value = dtex; a.uP.value = cam.projectionMatrix.elements[5]; a.uAsp.value = this.hgt / this.w;
       this.pass(this.mAO, this.hc); this.blur(this.hc, this.hb, 1); U.tAO.value = this.hc.texture; U.uAO.value = lerp(0.55, 0.3, n) * (1 - 0.3 * st);
     }
-    U.uDof.value = full && dtex && o.photo ? 1 : 0;
+    U.uDof.value = full && dtex && o.photo ? o.dof || 1 : 0;
     U.uFz.value = o.photo && o.photo !== 'fp' ? -_v.copy(o.focus).applyMatrix4(cam.matrixWorldInverse).z : 0;
     // ---- maqueta: desenfoque arriba y abajo, más fuerte cuanto más lejos está la cámara
     const tilt = full ? clamp((o.dist - 40) / 120, 0, 1) * (o.title ? 1 : 0.45) : 0;   // jugando, poco desenfoque de maqueta: el mundo se ve entero, como en los 64 bits

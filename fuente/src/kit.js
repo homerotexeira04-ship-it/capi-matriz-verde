@@ -10,11 +10,14 @@ export const C = { teal: 0x23c9b8, tealD: 0x0f8f86, crema: 0xfff4dc, arena: 0xff
 // Lo que tapa a Capi se deshace: todo lo que quede entre la cámara y él se dibuja con agujeritos (se prende solo en las pistas).
 // xyz: dónde está Capi visto desde la cámara; w: 0 apagado, 1 prendido
 export const despeje = { value: new THREE.Vector4(0, 0, -1, 0) };
-const conDespeje = m => {
-  m.onBeforeCompile = s => { s.uniforms.uDesp = despeje; s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform vec4 uDesp;
+const RU = `varying vec3 vWp; float hK(vec3 p){ p = fract(p * 0.3183 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float nK(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hK(i), hK(i + vec3(1, 0, 0)), f.x), mix(hK(i + vec3(0, 1, 0)), hK(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hK(i + vec3(0, 0, 1)), hK(i + vec3(1, 0, 1)), f.x), mix(hK(i + vec3(0, 1, 1)), hK(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+`;
+const conDespeje = (m, det) => {
+  m.onBeforeCompile = s => { s.uniforms.uDesp = despeje; if (det) { s.vertexShader = 'varying vec3 vWp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vec4 wq = vec4(transformed, 1.0);\n  #ifdef USE_INSTANCING\n  wq = instanceMatrix * wq;\n  #endif\n  vWp = (modelMatrix * wq).xyz;'); s.fragmentShader = RU + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  float ve = smoothstep(0.02, 0.16, diffuseColor.g - max(diffuseColor.r, diffuseColor.b)), ce = 1.0 - smoothstep(30.0, 110.0, length(vViewPosition)); diffuseColor.rgb *= 1.0 + (nK(vWp * 0.55) - 0.5) * mix(0.1, 0.42, ve) + ce * ve * (nK(vWp * 3.1) - 0.5) * 0.42; diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 1.12, 0.7), ve * smoothstep(0.45, 0.8, nK(vWp * 0.17 + 7.0)) * 0.6);'); } s.fragmentShader = s.fragmentShader.replace('void main() {', `uniform vec4 uDesp;
 void main() {
   if (uDesp.w > 0.0) { vec3 q = -vViewPosition, c = uDesp.xyz; float t = dot(q, c) / dot(c, c); if (t < 0.88) { float d = length(q - c * t), R = mix(3.0, 1.15, smoothstep(0.15, 0.75, t)), k = smoothstep(R * 0.62, R, d) + smoothstep(0.78, 0.88, t); if (k < 0.96 && k * 0.85 + 0.1 < fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))))) discard; } }`); };
-  m.customProgramCacheKey = () => 'despeje'; return m;
+  m.customProgramCacheKey = () => 'despeje' + (det ? 1 : 0); return m;
 };
 
 let M = null;
@@ -22,7 +25,7 @@ export function materiales() {
   if (M) return M;
   M = {
     plas: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0 })),        // plástico inflable
-    mate: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 })),        // lomas, nubes, tierra
+    mate: conDespeje(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }), true),        // lomas, nubes, tierra
     luz: new THREE.MeshBasicMaterial({ vertexColors: true }),                                            // cosas que brillan solas
     vid: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.24, depthWrite: false })   // aire, vidrio, haces de luz
   };

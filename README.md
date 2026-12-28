@@ -193,6 +193,7 @@ Diez juegos cortos en 3D, de uno o dos minutos, que se ganan entendiendo y no po
 - **Con lo que haya:** dedo, mouse, teclado o joystick. «50 Hz entre todos» usa varios dedos a la vez; si la pantalla toma uno solo, se juega de a uno.
 - **En la feria de minijuegos** están los diez, y cada uno cierra con una pregunta de tres opciones que se suma al informe del modo SuperCapi.
 - Mientras se juega, el reloj de la misión se detiene.
+- **Cada juego está en un lugar:** cuchillas hasta el horizonte, pasto que se mueve con el viento, río, pueblo y molinos a lo lejos; la planta de biomasa es una nave con ventanales y la hora pico se juega en una sala de control, con la ciudad detrás. La cámara entra baja y cerca, sube al empezar y se acerca al ganar. El cielo, el agua, el pasto y la tierra se calculan en la placa de video, sin texturas (`fuente/src/entorno.js`, `interiores.js` y `ladera.js`).
 - Sin 3D (`?mg=2d`) vuelven las maniobras planas.
 
 Las ideas de partida vienen de juegos conocidos (acomodar turbinas, máquinas de agarrar, guiar agua, encastrar piezas, cocinas a las corridas, tender redes, buscar objetos escondidos, armar el camino antes de que llegue el tren, bloques que caen y simuladores de operadores de red); los nombres, dibujos, reglas y música son propios de Capi.

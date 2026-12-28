@@ -6,6 +6,7 @@ import { FX } from './fx.js';
 import { capas } from './pelaje.js';
 import { mapaSombra } from './sombras.js';
 import { Lote, soltar, despeje } from './kit.js';
+import { cieloVivo } from './entorno.js';
 
 const _v = new THREE.Vector3(), nada = () => {}, HUELLAS = { step: nada, mojar: nada, land: nada, update: nada, wet: 0 };
 export class Escenario {
@@ -17,10 +18,7 @@ export class Escenario {
   }
   // cielo en degradé: arriba, horizonte y (de noche) estrellas
   cielo(arriba, hor, estrellas = 0) {
-    const c = document.createElement('canvas'); c.width = 4; c.height = 256; const g = c.getContext('2d'), d = g.createLinearGradient(0, 0, 0, 256), h = x => '#' + x.toString(16).padStart(6, '0'); d.addColorStop(0, h(arriba)); d.addColorStop(0.4, h(arriba)); d.addColorStop(0.53, h(hor)); d.addColorStop(1, h(hor)); g.fillStyle = d; g.fillRect(0, 0, 4, 256);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = this.domo = new THREE.Mesh(new THREE.SphereGeometry(500, 24, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, depthWrite: false, fog: false })); m.renderOrder = 3; m.frustumCulled = false; this.scene.add(m);
-    if (estrellas) { const p = new Float32Array(estrellas * 3); let s = 9; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < estrellas; i++) { const a = r() * 6.28, b = 0.06 + r() * 1.3; p[i * 3] = Math.cos(a) * Math.cos(b) * 460; p[i * 3 + 1] = Math.sin(b) * 460; p[i * 3 + 2] = Math.sin(a) * Math.cos(b) * 460; } const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.BufferAttribute(p, 3)); const e = new THREE.Points(g2, new THREE.PointsMaterial({ color: 0xffffff, size: 2.4, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.9, depthWrite: false })); e.frustumCulled = false; m.add(e); }
-    this.scene.fog = new THREE.Fog(hor, this.nieblaA || 80, this.nieblaB || 330);
+    const m = this.domo = cieloVivo(arriba, hor, { nubes: estrellas ? 0.22 : 0.5, noche: estrellas ? 1 : 0, mar: this.mar, solC: this.sun.color.getHex() }); this.scene.add(m); this.scene.fog = new THREE.Fog(hor, this.nieblaA || 80, this.nieblaB || 330);
   }
   tomarCapi() {
     const c = this.g.capi; if (c.bote) c.bote.soltar();
@@ -33,11 +31,12 @@ export class Escenario {
   // la sombra sigue a lo que se mira
   dibujar(dt, foco, o = {}) {
     const g = this.g, r = g.renderer, cam = this.cam, P = g.post; if (cam.aspect !== innerWidth / innerHeight) { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
-    const paso = this.radio / 24, f = foco || this.foco; this.sun.target.position.set(Math.round(f.x / paso) * paso, Math.round(f.y / paso) * paso, Math.round(f.z / paso) * paso); this.sun.position.copy(this.sun.target.position).addScaledVector(this.solD, 62); if (this.domo) this.domo.position.copy(cam.position);
+    const paso = this.radio / 24, f = foco || this.foco; this.sun.target.position.set(Math.round(f.x / paso) * paso, Math.round(f.y / paso) * paso, Math.round(f.z / paso) * paso); this.sun.position.copy(this.sun.target.position).addScaledVector(this.solD, 62); if (this.domo) { this.domo.position.copy(cam.position); const u = this.domo.u; if (u) { u.t.value = this.tc = (this.tc || 0) + dt; u.s.value.copy(this.solD); } }
     this.fx.setScale(innerHeight * r.getPixelRatio() * (P.scale || 1) / (2 * Math.tan(cam.fov * Math.PI / 360))); this.fx.update(dt);
     const c = this.cap && this.cap.c; if (c && c.pelos) capas(c.pelos, c.root.visible ? innerHeight * (P.scale || 1) / (2 * Math.tan(cam.fov * Math.PI / 360) * Math.max(1, cam.position.distanceTo(c.root.position))) : 0);
+    if (this.aguas) for (const a of this.aguas) { a.t.value += dt; a.si.value = Math.min(1, Math.max(0.12, this.sun.intensity / 3)); if (this.scene.fog) { a.fc.value.copy(this.scene.fog.color); a.fa.value = this.scene.fog.near; a.fb.value = this.scene.fog.far; } }
     r.autoClear = true; r.shadowMap.autoUpdate = true; r.shadowMap.needsUpdate = false; cam.layers.set(0); r.info.autoReset = false; r.info.reset(); mapaSombra(r, this.sun.shadow); cam.updateMatrixWorld(); { const d = this.despeja && this.despeja(); if (d) { _v.set(d.x, d.y + 1.15, d.z).applyMatrix4(cam.matrixWorldInverse); despeje.value.set(_v.x, _v.y, _v.z, 1); } else despeje.value.w = 0; }
-    P.begin(); r.render(this.scene, cam); P.end({ hour: this.hora, night: this.noche, storm: 0, dist: 20, focus: f, camera: cam, agua: false, title: false, photo: 0 });
+    P.begin(); r.render(this.scene, cam); P.end({ hour: this.hora, night: this.noche, storm: 0, dist: 20, focus: this.enfoque || f, camera: cam, agua: false, title: false, photo: this.dof ? 'juego' : 0, dof: this.dof || 0 });
   }
   cerrar() {
     this.devolverCapi(); const r = this.g.renderer; this.scene.traverse(o => { if (o.isLight && o.shadow && o.shadow.map) { o.shadow.map.dispose(); o.shadow.map = null; } }); soltar(this.scene); this.scene.clear(); if (r.renderLists) r.renderLists.dispose(); this.g.post.histOk = false;

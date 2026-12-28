@@ -37,8 +37,10 @@ void toma(inout vec3 ac, inout float aw, vec2 o, vec2 dir, vec2 l2, float lob, f
   float wB = 0.4 * d2 - 1.0, wA = lob * d2 - 1.0; wB *= wB; wA *= wA; wB = 1.5625 * wB - 0.5625; float w = wB * wA; ac += c * w; aw += w; }
 void main(){
   vec2 pp = vUv * uSrc - 0.5, fp = floor(pp); pp -= fp; fp += 0.5;
-  vec3 b = T(fp + vec2(0,-1)), c = T(fp + vec2(1,-1)), e = T(fp + vec2(-1,0)), f = T(fp), g = T(fp + vec2(1,0)), h = T(fp + vec2(2,0)),
-       i = T(fp + vec2(-1,1)), j = T(fp + vec2(0,1)), k = T(fp + vec2(1,1)), l = T(fp + vec2(2,1)), n = T(fp + vec2(0,2)), o = T(fp + vec2(1,2));
+  vec3 f = T(fp), g = T(fp + vec2(1,0)), j = T(fp + vec2(0,1)), k = T(fp + vec2(1,1)), r = max(max(f, g), max(j, k)) - min(min(f, g), min(j, k));
+  if (max(r.r, max(r.g, r.b)) < 0.08) { gl_FragColor = vec4(mix(mix(f, g, pp.x), mix(j, k, pp.x), pp.y), 1.0); return; }   // zona pareja: no hay borde que seguir (la mitad del tiempo, mismo resultado)
+  vec3 b = T(fp + vec2(0,-1)), c = T(fp + vec2(1,-1)), e = T(fp + vec2(-1,0)), h = T(fp + vec2(2,0)),
+       i = T(fp + vec2(-1,1)), l = T(fp + vec2(2,1)), n = T(fp + vec2(0,2)), o = T(fp + vec2(1,2));
   float bL = L(b), cL = L(c), eL = L(e), fL = L(f), gL = L(g), hL = L(h), iL = L(i), jL = L(j), kL = L(k), lL = L(l), nL = L(n), oL = L(o);
   vec2 dir = vec2(0.0); float len = 0.0;
   borde(dir, len, (1.0 - pp.x) * (1.0 - pp.y), bL, eL, fL, gL, jL); borde(dir, len, pp.x * (1.0 - pp.y), cL, fL, gL, hL, kL);

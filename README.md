@@ -186,6 +186,8 @@ Lo inventado: la ubicación de los cinco lugares y las velocidades que marca la 
 
 ## Lo que aprenden los visitantes
 
+**Antes y después (Modo escuela):** la misma pregunta aparece antes de jugar y al terminar la misión. La primera vez no se dice si está bien, para no regalar la respuesta. En la ventana de la medalla, quien cambió de idea lo ve escrito, y el informe del modo SuperCapi muestra el porcentaje de aciertos antes y después de cada energía. La sudestada no lleva pregunta previa, porque habla de algo que pasa en la misión.
+
 Al cerrar cada misión, un personaje hace **una pregunta rápida** de tres opciones (se puede seguir sin responder). Cada opción equivocada corresponde a una confusión frecuente (por ejemplo, creer que los molinos guardan la energía, o que las baterías la fabrican), así que la respuesta muestra qué se entendió y qué no.
 
 - Si acierta, recibe una explicación corta. Con 3 respuestas acertadas (se cuentan entre partidas en la misma PC) gana el traje de liniero para el vestuario.

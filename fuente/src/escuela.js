@@ -2,6 +2,7 @@
 // Las medallas quedan guardadas en esta computadora (se pueden borrar desde el mismo menú).
 import { SEQ, missionTitle } from './missions.js';
 import { OUTFITS } from './extras.js';
+import { PREG } from './preguntas.js';
 
 const $ = id => document.getElementById(id);
 const KEY = 'capi-escuela';
@@ -245,8 +246,24 @@ export class Escuela {
     $('eCount').textContent = `Medallas: ${this.count()} de ${ESCUELA.length}`; $('eReset').textContent = 'Borrar medallas'; $('eReset').disabled = !this.count();
   }
   key(code) { const m = /^(?:Digit|Numpad)([1-8])$/.exec(code); if (m) this.start(ESCUELA[+m[1] - 1].key); }
+  // La misma pregunta antes y después de jugar: así se ve qué cambió. Antes no se dice si está bien, para no regalar la respuesta
   start(k) {
-    const g = this.g; $('escuela').classList.add('hidden'); if (g.extras.open === 'escuela') g.extras.open = null;
+    const g = this.g, P = PREG[k]; $('escuela').classList.add('hidden'); if (g.extras.open === 'escuela') g.extras.open = null; this.pre = null; this.post = null;
+    if (!P || P.sinAntes) return this.empieza(k);
+    const o = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+    g.extras.choose('Antes de jugar: ¿qué te parece?', P.q, o.map(i => [P.ops[i][0], '']).concat([['Seguir sin responder', '']]), i => { if (i < 4) this.pre = { k, i: o[i], ok: !P.ops[o[i]][1] }; this.empieza(k); });
+    const bs = document.querySelectorAll('#choice button'); if (bs.length) bs[bs.length - 1].classList.add('qSkip');
+  }
+  // la llama preguntas.js cuando se responde al final de la misión
+  despues(k, i, ok) {
+    const p = this.pre; if (!p || p.k !== k || this.post) return; this.post = { i, ok }; const S = this.g.stats, d = S.d.antes || (S.d.antes = {}), r = d[k] || (d[k] = { n: 0, a: 0, d: 0 }); r.n++; if (p.ok) r.a++; if (ok) r.d++; S.dirty = true;
+  }
+  cambio(k) {
+    const p = this.pre, q = this.post; if (!p || !q || p.k !== k) return ''; const t = PREG[k].ops[p.i][0];
+    return !p.ok && q.ok ? `Antes de jugar pensabas: «${t}». Ahora respondiste bien: ¡aprendiste algo nuevo!` : p.ok && q.ok ? 'La pregunta del principio ya la sabías, y ahora la viste funcionando.' : '';
+  }
+  empieza(k) {
+    const g = this.g;
     this.cur = k; g.play('larga', SEQ.larga.indexOf(k), null, this.level, { school: k });
     setTimeout(() => g.ui.note('Modo escuela: ' + BY[k].name + '. Moverse con W A S D o las flechas, usar con E. La flecha amarilla del minimapa te guía.', 7), 400);
   }
@@ -260,6 +277,7 @@ export class Escuela {
     else prize = 'Tu premio: la medalla queda guardada en el Modo escuela de esta computadora.';
     $('eWinT').textContent = `¡Medalla de ${E.name}!`; $('eWinS').textContent = (first ? '' : 'Otra vez, ¡y con todo! ') + `Medallas: ${this.count()} de ${ESCUELA.length}. Lo que aprendiste:`;
     const ul = $('eLearn'); ul.textContent = ''; for (const t of E.learn) { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); }
+    { const c = this.cambio(k); if (c) { const li = document.createElement('li'); li.className = 'cambio'; li.textContent = c; ul.prepend(li); } }
     if (this.count() === ESCUELA.length) prize += ' ¡Y juntaste todas las medallas: sos Guardián de la Matriz Verde!';
     $('ePrize').textContent = prize; this.shine(drawMedal($('eMedal'), E, true));
     g.extras.open = 'eWin'; $('eWin').classList.remove('hidden'); this.winOpen = true; g.audio.fanfare(); g.confetti(80); g.capi.celebrate && g.capi.celebrate(3);
@@ -283,7 +301,7 @@ export class Escuela {
   cert() {
     const g = this.g, E = BY[this.cur], M = g.missions; $('eWin').classList.add('hidden'); this.winOpen = false; g.extras.open = null;
     g.extras.showDiploma(() => { this.winOpen = true; g.extras.open = 'eWin'; $('eWin').classList.remove('hidden'); }, {
-      kicker: 'CERTIFICADO', title: this.count() === ESCUELA.length ? 'Las siete medallas de Energimundo' : 'Medalla de ' + E.name, desc: `por completar la misión «${missionTitle(this.cur) || M.title}» junto a Capi, en el Modo escuela de Energimundo.`,
+      kicker: 'CERTIFICADO', title: this.count() === ESCUELA.length ? `Las ${ESCUELA.length === 8 ? 'ocho' : ESCUELA.length} medallas de Energimundo` : 'Medalla de ' + E.name, desc: `por completar la misión «${missionTitle(this.cur) || M.title}» junto a Capi, en el Modo escuela de Energimundo.`,
       story: 'Modo escuela · ' + E.name, extra: `Medallas: ${this.count()} de ${ESCUELA.length}`, medal: E
     });
   }

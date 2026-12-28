@@ -40,7 +40,7 @@ export const PREG = {
     ['La misma luz, gastando mucha menos energía', null, ''],
     ['Que se gaste lo mismo, pero la lamparita dure más años', 'cree que el LED solo dura más', 'Además de durar más, el LED gasta mucha menos energía para dar la misma luz.']],
     why: 'La energía más limpia es la que no hace falta generar: el LED da la misma luz con mucho menos.' },
-  tormenta: { who: 'valeria', q: 'En la sudestada se frenaron molinos y hubo fallas. ¿Por qué la ciudad no se quedó sin luz?', ops: [
+  tormenta: { sinAntes: true, who: 'valeria', q: 'En la sudestada se frenaron molinos y hubo fallas. ¿Por qué la ciudad no se quedó sin luz?', ops: [
     ['Porque con viento muy fuerte los molinos generan más que nunca', 'cree que los molinos aguantan cualquier viento', 'Con ráfagas muy fuertes, el molino se frena solo para protegerse.'],
     ['Porque con tormenta la ciudad casi no usa energía', 'cree que la demanda baja con la tormenta', 'La ciudad siguió pidiendo energía: las luces, las heladeras y el hospital no se apagan.'],
     ['Porque la represa puede generar sin agua en una emergencia', 'cree que se puede generar sin la fuente', 'Sin agua no hay hidráulica: siempre hace falta algo que mueva la turbina.'],
@@ -75,7 +75,7 @@ export class Preguntas {
     const opts = order.map(i => [P.ops[i][0], '']).concat([['Seguir sin responder', '']]);
     g.extras.choose(kicker, P.q, opts, pick => {
       if (pick >= 4) { const S = g.stats, d = S.d.q || (S.d.q = {}), r = d[key] || (d[key] = { n: 0, ok: 0, pick: {} }); S.inc(r, 'skip'); cb(); return; }
-      const i = order[pick], op = P.ops[i], right = !op[1];
+      const i = order[pick], op = P.ops[i], right = !op[1]; if (g.missions.school && g.escuela) g.escuela.despues(key, i, right);
       this.asked.push(key); this.n++; if (right) this.ok++;
       const S = g.stats, d = S.d.q || (S.d.q = {}), r = d[key] || (d[key] = { n: 0, ok: 0, pick: {} }); r.n++; if (right) r.ok++; else S.inc(r.pick, i); S.dirty = true;
       if (right) {
@@ -119,5 +119,7 @@ export function quizReport(d) {
     out.push(`  Pista ${PISTAS[k].nombre}: ${r.n} respuestas, ${Math.round(r.ok / r.n * 100)} % bien` + (top ? ` · más elegida entre las equivocadas: «${P.r[top[0]].t}» (${top[1]})` : ''));
   }
   if (!any) out.push('  Todavía sin respuestas.');
+  const A = d.antes || {}, ks = Object.keys(A).filter(k => A[k].n);
+  if (ks.length) { out.push('', 'Modo escuela, la misma pregunta antes y después de jugar:'); for (const k of ks) { const r = A[k]; out.push(`  ${NAME[k]}: ${r.n} ${r.n === 1 ? 'partida' : 'partidas'} · antes ${Math.round(r.a / r.n * 100)} % bien, después ${Math.round(r.d / r.n * 100)} % bien`); } }
   return out;
 }

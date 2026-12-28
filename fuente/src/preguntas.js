@@ -4,6 +4,7 @@
 // de misiones anteriores (recordar después de un rato ayuda a fijar). Siempre se puede seguir sin responder.
 // Para el personal del museo, el modo SuperCapi cuenta cuántos aciertan a la primera y qué error es el más común.
 
+import { JUEGOS, ORDENJ } from './juegos.js';
 import { PISTAS, ORDEN } from './pistas.js';
 
 const L = (who, text) => ({ who, text });
@@ -117,6 +118,10 @@ export function quizReport(d) {
   for (const k of ORDEN) {
     const r = q['pista:' + k]; if (!r || !r.n) continue; any = true; const P = PISTAS[k].pregunta, top = Object.entries(r.pick || {}).sort((a, b) => b[1] - a[1])[0];
     out.push(`  Pista ${PISTAS[k].nombre}: ${r.n} respuestas, ${Math.round(r.ok / r.n * 100)} % bien` + (top ? ` · más elegida entre las equivocadas: «${P.r[top[0]].t}» (${top[1]})` : ''));
+  }
+  for (const k of ORDENJ) {
+    const r = q['juego:' + k]; if (!r || !r.n) continue; any = true; const P = JUEGOS[k].pregunta, top = Object.entries(r.pick || {}).sort((a, b) => b[1] - a[1])[0];
+    out.push(`  ${JUEGOS[k].nombre}: ${r.n} respuestas, ${Math.round(r.ok / r.n * 100)} % bien` + (top ? ` · más elegida entre las equivocadas: «${P.r[top[0]].t}» (${top[1]})` : ''));
   }
   if (!any) out.push('  Todavía sin respuestas.');
   const A = d.antes || {}, ks = Object.keys(A).filter(k => A[k].n);

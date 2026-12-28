@@ -230,12 +230,12 @@ export class Missions {
       case 'ahorro': {
         const left = [0, 1, 2].filter(i => !this.flags['led' + i]);
         return [
-          { text: `Cambiar las lamparitas por LED en 3 casas del barrio (${3 - left.length}/3)`, targets: left.map(i => 'led:' + i), done: !left.length },
+          { text: `Bajar el consumo en 3 casas del barrio (${3 - left.length}/3)`, targets: left.map(i => 'led:' + i), done: !left.length },
           { text: 'Cargar los ómnibus con el sol del mediodía en la Terminal', targets: ['term'], done: this.flag('sunCharged') }];
       }
       case 'tormenta': {
         const w = [0].filter(i => G.windP.t[i].fault);
-        const wind = [{ text: 'Liberar el aerogenerador frenado por las ráfagas', targets: w.map(i => 'wind:' + i), done: !w.length }, { text: 'Reconectar el transformador alcanzado por el rayo', targets: ['wind:tx'], done: !G.windP.txFault }];
+        const wind = [{ text: 'Poner en marcha el aerogenerador golpeado por las ráfagas', targets: w.map(i => 'wind:' + i), done: !w.length }, { text: 'Reconectar el transformador alcanzado por el rayo', targets: ['wind:tx'], done: !G.windP.txFault }];
         const dam = [{ text: 'Regular la compuerta 3: el río viene crecido', targets: ['gate:2'], done: G.hydro.gates[2].reg }];
         return (this.flags.first === 'dam' ? dam.concat(wind) : wind.concat(dam)).concat([{ text: `Recuperar el 100${N}% renovable en plena sudestada`, targets: [], done: o.pct >= 100 && !w.length && !G.windP.txFault && G.hydro.gates[2].reg }]);
       }
@@ -262,7 +262,12 @@ export class Missions {
   event() { /* reservado para eventos de UI */ }
 
   // ---- Estados de consolas e interacción ----
+  // el cartel de cada parada dice qué se va a hacer ahí
   describe(id) {
+    const d = this.describe0(id); if (d.state !== 'need') return d; const [k, s] = id.split(':'), i = +s, p = this.plan(k, s, i); if (!p) return d; const n = i + 1, t = { 'juego:parque': 'Ampliar el parque y conectarlo a la red', 'juego:zanja': `Llevar el agua hasta la turbina ${n}`, 'juego:techo': 'Sumar paneles y conectar las baterías', 'juego:caldera': 'Cargar los chips y poner en marcha la planta', 'juego:linea': 'Tender la línea hasta la Terminal', 'juego:escondidos': 'Buscar consumos escondidos en las casas', 'pista:noche': 'Apagar lo que sobra en el barrio', 'juego:grua': `Cambiar la pala dañada del aerogenerador ${n}`, 'juego:poste': 'Arreglar la línea que cortó el rayo', 'pista:red': `Equilibrar la red con la compuerta ${n}`, 'juego:dia': 'Acomodar las horas de toda la cuadra', 'juego:frecuencia': `Resincronizar la turbina ${n} entre todos`, torre: `Subir al aerogenerador ${n} y soltar el freno`, route: `Buscarle otro camino a la energía del aerogenerador ${n}` }[p];
+    return t ? { state: d.state, label: t, mg: d.mg } : d;
+  }
+  describe0(id) {
     if (id === 'npc:lucia' && this.g.vecinos && this.g.vecinos.luciaAway) return { state: 'hidden' };
     const sd = this.g.social && this.g.social.describe(id); if (sd) return sd;
     const ud = this.g.urbano && this.g.urbano.describe(id); if (ud) return ud;
@@ -344,27 +349,27 @@ export class Missions {
     if (k === 'stop') return d.state === 'ok' ? g.extras.openTravel(i) : U.note(d.label);
     if (d.state === 'off') return U.note(d.label);
     if (d.state === 'ok' && !d.replay) return U.note(this.info(id));
-    if (d.mg) {
-      const titles = { sync: 'Sincronización de fase', crank: `Freno del aerogenerador ${i + 1}`, seq: 'Secuencia de arranque de la caldera', gates: `Control de la compuerta ${i + 1}`, helio: `Matriz solar ${i + 1}`, route: 'Enrutamiento de subestación', rhythm: 'Compás de carga rápida', led: 'Cambio a LED', solar: 'Carga con sol del mediodía', carga: 'Carga programada', h2: 'Electrolizador' };
+    const plan = d.state === 'need' ? this.plan(k, s, i) : null; if (d.mg || plan) {
+      const titles = { torre: 'Torre del aerogenerador', sync: 'Sincronización de fase', crank: `Freno del aerogenerador ${i + 1}`, seq: 'Secuencia de arranque de la caldera', gates: `Control de la compuerta ${i + 1}`, helio: `Matriz solar ${i + 1}`, route: 'Enrutamiento de subestación', rhythm: 'Compás de carga rápida', led: 'Cambio a LED', solar: 'Carga con sol del mediodía', carga: 'Carga programada', h2: 'Electrolizador' };
       const opts = { title: titles[d.mg], from: k === 'bat' ? 'SOLAR' : 'CALDERA', to: k === 'bat' ? 'BATERÍAS' : 'TERMINAL' };
       if (k === 'ev') Object.assign(opts, { need: [3, 4, 5][i], who: ['el auto fucsia', 'el auto azul', 'el auto blanco'][i] });
-      // la primera vez de cada energía es una pista entera (pista.js); las reparaciones siguen siendo la maniobra corta
-      const pista = this.pistaDe(k, s, i); if (pista) opts.maniobra = d.mg;
-      return g.minigame(pista ? 'pista:' + pista : d.mg, opts, () => {
-        if (pista) this.flags['p_' + pista] = true;
+      // qué se juega en esta parada: una pista (pista.js), un juego de misión (juego3.js) o la maniobra corta
+      const juego = plan || d.mg, pista = juego.startsWith('pista:'); if (juego === 'route' && k === 'wind') { opts.from = 'PARQUE'; opts.to = 'CIUDAD'; } if (titles[juego]) opts.title = titles[juego];
+      return g.minigame(juego, opts, () => {
+        const FL = this.flags; FL['n_' + k] = (FL['n_' + k] || 0) + 1;
         let msg = 'Transformador reconectado.';
-        if (k === 'wind') { if (s === 'tx') G.windP.txFault = false; else { G.windP.t[i].fault = false; msg = `Freno liberado: el aerogenerador ${i + 1} vuelve a girar.`; } }
+        if (k === 'wind') { if (s === 'tx') { if (!G.windP.tx) { G.windP.tx = true; msg = 'El parque creció y el transformador ya inyecta energía a la red.'; } else if (juego === 'juego:poste') msg = 'Línea reparada: el transformador vuelve a entregar energía.'; G.windP.txFault = false; } else { G.windP.t[i].fault = false; msg = `Freno liberado: el aerogenerador ${i + 1} vuelve a girar.`; } }
         else if (k === 'gate') { G.hydro.gates[i].reg = true; if (this.short && this.key === 'rio') G.hydro.gates[1].reg = true; g.audio.gate(); msg = `Compuerta ${i + 1} regulada: el agua ahora pasa por las turbinas.`; }
         else if (k === 'turb') { G.hydro.t[i].on = true; G.hydro.t[i].fault = false; msg = `Turbina ${i + 1} acoplada a la red en 50,0 Hz.`; }
         else if (k === 'solar') { const set = pista ? [0, 1, 2, 3] : this.short && this.key === 'sol' && i < 2 ? [i, i + 2] : [i]; set.forEach(j => { G.solar.a[j].on = true; G.solar.a[j].fault = false; }); msg = pista ? 'Las cuatro matrices quedaron limpias y siguiendo al sol.' : set.length > 1 ? `Matrices ${i + 1} y ${i + 3} limpias y siguiendo al sol.` : `Matriz ${i + 1} limpia y siguiendo al sol.`; }
         else if (k === 'bat') { G.bat.connected = true; G.bat.mode = 'auto'; msg = 'Banco de baterías conectado: los excedentes ahora se guardan.'; }
-        else if (k === 'bio') { if (s === 'boiler') { G.bio.on = true; G.bio.fault = false; msg = 'Caldera encendida: la presión sube y entrega potencia firme.'; } else { G.bio.routed = true; msg = 'Potencia enrutada: los cargadores rápidos de la terminal tienen energía.'; } }
+        else if (k === 'bio') { if (s === 'chips') { G.bio.chips = true; msg = 'La planta ya sabe trabajar: cinta cargada con chips de residuos forestales.'; } else if (s === 'boiler') { G.bio.on = true; G.bio.fault = false; msg = 'Caldera encendida: la presión sube y entrega potencia firme.'; } else { G.bio.routed = true; msg = 'Potencia enrutada: los cargadores rápidos de la terminal tienen energía.'; } }
         else if (k === 'term') { if (d.mg === 'solar') { this.flags.sunCharged = true; msg = 'Ómnibus cargados con sol del mediodía: energía que sobraba y ahora mueve la ciudad.'; } else { this.flags.charged = true; msg = 'Flota cargada al compás del candombe. ¡Lista para salir!'; } }
-        else if (k === 'ev') { this.flags['ev' + i] = true; const n = [0, 1, 2].filter(j => this.flags['ev' + j]).length; G.ev.smart = n / 3; msg = n < 3 ? 'Cargador programado: el auto carga de 0 a 7, cuando sobra energía y la luz cuesta casi cinco veces menos.' : 'Los tres autos cargan de madrugada: la hora pico quedó más liviana.'; }
+        else if (k === 'ev') { this.flags['ev' + i] = true; if (juego === 'juego:dia') { const o = [0, 1, 2].find(j => !this.flags['ev' + j]); if (o != null) this.flags['ev' + o] = true; } const n = [0, 1, 2].filter(j => this.flags['ev' + j]).length; G.ev.smart = n / 3; msg = n < 3 ? 'Cargador programado: el auto carga de 0 a 7, cuando sobra energía y la luz cuesta casi cinco veces menos.' : 'Los tres autos cargan de madrugada: la hora pico quedó más liviana.'; }
         else if (k === 'h2') { G.h2.on = true; msg = 'Electrolizador en marcha: separa el agua en hidrógeno y oxígeno usando solo la energía renovable que sobra.'; }
-        else if (k === 'led') { this.flags['led' + i] = true; G.eff = 0.02 * [0, 1, 2].filter(j => this.flags['led' + j]).length; msg = G.eff > 0.05 ? `Tres casas con LED y el barrio se contagia: la demanda de la ciudad baja un 6${N}%.` : 'Casa con luces LED: la misma luz gastando unas seis veces menos.'; }
+        else if (k === 'led') { this.flags['led' + i] = true; const sinLed = juego !== 'led'; G.eff = 0.02 * [0, 1, 2].filter(j => this.flags['led' + j]).length; msg = G.eff > 0.05 ? `Tres casas que ahorran y el barrio se contagia: la demanda de la ciudad baja un 6${N}%.` : sinLed ? 'Casa sin gastos escondidos: menos demanda, sin perder comodidad.' : 'Casa con luces LED: la misma luz gastando unas seis veces menos.'; }
         G.step(0); fxOk(); U.note(msg);
-        const line = { wind: 'eolica', gate: 'hidro', turb: 'hidro', solar: 'solar', bat: 'solar', bio: 'biomasa', h2: null }[k]; if (line && g.world.surge) g.world.surge(line);   // la energía viaja hasta la ciudad
+        const line = s === 'chips' ? null : { wind: 'eolica', gate: 'hidro', turb: 'hidro', solar: 'solar', bat: 'solar', bio: 'biomasa', h2: null }[k]; if (line && g.world.surge) g.world.surge(line);   // la energía viaja hasta la ciudad
       });
     }
     // Acciones instantáneas
@@ -373,12 +378,20 @@ export class Missions {
     if (id === 'h2:fill') { this.flags.fill = true; G.h2.filling = 7; g.capi.work(1.6); setTimeout(fxOk, 1200); U.note('Camión cargado: 68 kg de hidrógeno en menos de media hora, para más de 700 km sin humo. Son los números del proyecto Kahirós, en Fray Bentos.', 7); return; }
     if (id === 'bio:chips') { G.bio.chips = true; g.fx.puff(it.x, it.y + 1, it.z, 14, 0xc9a66b, 2); U.note('Cinta cargada con chips de madera de residuos forestales.'); }
   }
-  // Una pista por energía: viento, agua, sol, biomasa y, en la historia larga, la red. En la visita rápida, el modo escuela
-  // y las fallas de la hora pico van directo a la maniobra.
-  pistaDe(k, s, i) {
-    const K = this.key, M = this.g.mg; if (!this.active || this.school || !M.T3 || !M.T3.on || (this.mode !== 'corta' && this.mode !== 'larga')) return null;
-    const p = K === 'viento' && k === 'wind' && s !== 'tx' ? 'viento' : K === 'rio' && k === 'gate' ? 'agua' : K === 'sol' && k === 'solar' ? 'sol' : K === 'urbano' && k === 'bio' && s === 'boiler' ? 'biomasa' : K === 'urbano' && k === 'bio' && s === 'sub' && !this.short ? 'red' : null;
-    void i; return p && !this.flags['p_' + p] ? p : null;
+  // Qué juego va en cada parada de la historia: ninguno se repite. Devuelve null cuando va la maniobra de siempre (visita rápida,
+  // modo escuela, partida libre o sin 3D).
+  plan(k, s, i) {
+    const K = this.key, M = this.g.mg, f = this.flags, L = !this.short; if (!this.active || this.school || !M.T3 || !M.T3.on || (this.mode !== 'corta' && this.mode !== 'larga')) return null;
+    const va = (n, l) => l[f['n_' + n] || 0] || null; void i;
+    if (K === 'viento' && k === 'wind') return s === 'tx' ? 'juego:parque' : va('wind', L ? ['pista:viento', 'torre', 'crank'] : ['pista:viento']);
+    if (K === 'rio') return k === 'gate' ? va('gate', ['pista:agua', 'gates']) : k === 'turb' ? 'juego:zanja' : null;
+    if (K === 'sol') return k === 'solar' ? va('solar', ['pista:sol']) : k === 'bat' ? 'juego:techo' : null;
+    if (K === 'urbano' && k === 'bio') return s === 'chips' ? (L ? 'juego:caldera' : null) : s === 'boiler' ? 'pista:biomasa' : 'juego:linea';
+    if (K === 'ahorro' && k === 'led') return va('led', ['juego:escondidos', 'led', 'pista:noche']);
+    if (K === 'tormenta') return k === 'wind' ? (s === 'tx' ? 'juego:poste' : 'juego:grua') : k === 'gate' ? 'pista:red' : null;
+    if (K === 'transicion' && k === 'ev') return va('ev', ['juego:dia', 'carga']);
+    if (K === 'pico') return k === 'turb' ? va('turb', ['juego:frecuencia']) : k === 'wind' && s !== 'tx' ? va('wind', L ? ['sync', 'route'] : ['sync', 'crank']) : null;
+    return null;
   }
   info(id) {
     if (id.startsWith('ev:')) return 'Cargador programado: el auto carga de 0 a 7, en el horario valle de UTE, y a la mañana está listo.';

@@ -163,12 +163,41 @@ Cada energía tiene su **pista de obstáculos**: un lugar aparte, con Capi corri
 - **Una pregunta por pista:** en la feria, después de cada pista viene una pregunta de tres opciones, una sola vez por visita. Las respuestas se suman al informe del modo SuperCapi. En las misiones no aparece, porque ahí ya pregunta un personaje.
 - **Música propia:** el mismo tema del juego, más rápido y en otro tono en cada pista; apura en el último tramo.
 - **También en 3D:** la carga del auto, la casa eficiente, la torre del aerogenerador y la excavación. El Centro de Control sigue plano porque es una pantalla de datos.
-- En las historias corta y larga, la primera vez de cada energía es la pista; las reparaciones que siguen son la **maniobra en 3D**, en el lugar donde está Capi. La visita rápida, el modo escuela y las fallas de la hora pico van directo a la maniobra.
+- En las historias corta y larga, cada parada tiene un juego distinto: una pista, un juego de las misiones (sección siguiente) o una maniobra corta. La visita rápida y el modo escuela van directo a las maniobras.
+- **Cada vuelta, a otra hora:** si se repite una pista en el día, cambia la luz: mediodía, tardecita o mañana temprano. La llegada se ve en cámara lenta, y los corredores levantan polvo y se aplastan un poco al caer.
 - `?mg=2d` vuelve a los minijuegos planos de antes.
 
 Lo inventado: los recorridos, los tamaños y los tiempos. Fuentes de los datos que se leen en las pistas: viento más fuerte en altura ([energy.gov](https://www.energy.gov/node/778521)), orientación del molino ([energy.gov](https://www.energy.gov/cmei/systems/explore-wind-turbine-text-version)), freno con viento extremo ([energy.gov](https://www.energy.gov/cmei/wind/articles/how-do-wind-turbines-survive-severe-weather-and-storms)), caudal y altura en una represa ([EIA](https://www.eia.gov/EnergyExplained/hydropower/)), polvo en los paneles ([NREL](https://www.nrel.gov/news/features/2021/scientists-studying-solar-try-solving-a-dusty-problem.html)), restos de madera y vapor ([Departamento de Energía](https://www.energy.gov/sites/prod/files/2015/12/f27/QTR2015-4B-Biopower.pdf)), equilibrio entre generación y demanda ([Despacho de Cargas de UTE, IEEE 2023](https://r9.ieee.org/uruguay-ims-pes/wp-content/uploads/sites/134/Presentacion-dcu_IEEE-2023.pdf)) y 50 Hz en Uruguay ([CEPAL](https://repositorio.cepal.org/bitstream/handle/11362/47656/9/S2100519_Uruguay_es.pdf)).
 
 El paisaje de cada pista también cuenta de qué energía se trata (molinos, la caída de agua, paneles entre palmeras yatay, troncos y silos, líneas de alta tensión, el pueblo de noche). Lo que queda entre la cámara y Capi se vuelve transparente, así nunca lo tapa.
+
+## Juegos de las misiones
+
+Diez juegos cortos en 3D, de uno o dos minutos, que se ganan entendiendo y no por reflejos. En la historia larga ninguna parada repite juego; en la corta tampoco.
+
+| Juego | Qué se hace | Qué se aprende | Dónde aparece |
+|---|---|---|---|
+| **Plantá el parque** | acomodar cinco molinos en una cuchilla, primero con un viento y después con dos | por qué los molinos van separados | viento |
+| **La grúa y la pala** | izar tres palas entre ráfaga y ráfaga, mirando el pronóstico | cómo se arma un molino | sudestada |
+| **Abrile camino al agua** | excavar con el dedo para que el agua pase por la turbina; el último tramo hay que guardarlo para la noche | que el agua del vertedero no genera, y para qué sirve el lago | agua |
+| **El techo justo** | poner paneles de distintas medidas mientras se mueven las sombras | orientación al norte y sombras | sol |
+| **La caldera no espera** | llevar chips y agua, sacar ceniza y mandar vapor al barrio que pide | los pasos de una planta de biomasa | biomasa (historia larga) |
+| **Tendé la línea** | unir centrales y barrios con cable justo; al final, una tormenta corta las líneas de a una | para qué la red tiene más de un camino | biomasa y red |
+| **Consumos escondidos** | tres casas de noche, con linterna y probador | qué gasta en espera y que lo que da calor gasta mucho más | ahorro |
+| **Que no se corte** | reparar la línea antes de que llegue la luz: despejar, cortar la corriente, poste y cable | cómo se recupera la red, y que un cable caído no se toca | sudestada |
+| **Acomodá el día** | poner cada consumo en su hora, sin pasarse de la línea | por qué conviene la madrugada | segunda transición |
+| **50 Hz entre todos** | de una a cuatro personas, cada una con una energía, mantienen la aguja en el verde | el equilibrio entre lo que se genera y lo que se usa | hora pico |
+
+- **Nadie queda trabado:** si pasa un rato sin avances aparece «Una mano, Capi», que resuelve un paso. Con «Sin apuro» hay más tiempo y la ayuda llega antes.
+- **Tres rayos:** uno por terminar y dos por jugar bien (cuidar el agua, no izar con ráfaga, empezar por lo que más gasta…).
+- **Con lo que haya:** dedo, mouse, teclado o joystick. «50 Hz entre todos» usa varios dedos a la vez; si la pantalla toma uno solo, se juega de a uno.
+- **En la feria de minijuegos** están los diez, y cada uno cierra con una pregunta de tres opciones que se suma al informe del modo SuperCapi.
+- Mientras se juega, el reloj de la misión se detiene.
+- Sin 3D (`?mg=2d`) vuelven las maniobras planas.
+
+Las ideas de partida vienen de juegos conocidos (acomodar turbinas, máquinas de agarrar, guiar agua, encastrar piezas, cocinas a las corridas, tender redes, buscar objetos escondidos, armar el camino antes de que llegue el tren, bloques que caen y simuladores de operadores de red); los nombres, dibujos, reglas y música son propios de Capi.
+
+Lo simplificado: tamaños, tiempos, potencias y metros de cable. Los porcentajes de cada juego se comparan con la mejor solución posible de ese tablero. Fuentes: la estela le quita fuerza al viento y se recupera con la distancia ([NREL y OSTI](https://www.osti.gov/servlets/purl/5999280)); las palas se izan con poco viento ([TU Delft](https://repository.tudelft.nl/record/uuid:cd4ce7a8-9d0e-4425-b36f-7709fda2d38f)); paneles hacia el norte en Uruguay ([Facultad de Ingeniería, Udelar](https://eva.fing.edu.uy/mod/resource/view.php?id=203538)); el recorrido del sol se calcula para la latitud de Salto en un día de equinoccio; consumos en espera ([mediciones del Laboratorio Lawrence Berkeley](https://corpora.tika.apache.org/base/docs/govdocs1/582/582934.html), de aparatos de Estados Unidos y de hace varios años: los nuevos suelen gastar menos); los demás consumos son valores típicos de referencia; cables caídos y teléfono de UTE ([gub.uy](https://www.gub.uy/tramites/consultas-yo-reclamos-cortes-servicio-energia-electrica-ute)); horarios y precios de la tarifa triple horario 2026 ([decreto](https://medios.presidencia.gub.uy/legal/2026/decretos/01/miem_113.pdf), [El Observador](https://www.elobservador.com.uy/llega-el-calor-la-tarifa-ute-ahorrar-el-aire-acondicionado-y-la-carga-autos-electricos-n6058352)). En «Acomodá el día» la hora pico va de 18 a 22; en la realidad son cuatro horas seguidas que cada cliente elige entre las 17 y las 23. Los precios cambian cada año: están en `TURNOS` y `PREC`, en `fuente/src/juegos3.js`.
 
 ## Energía en el campo
 

@@ -25,6 +25,7 @@ import { Pista } from './pista.js';
 import { PISTAS } from './pistas.js';
 import { PiUI } from './pistaui.js';
 import { ManiobraSola, TIENE3D } from './maniobras.js';
+import { JUEGOS, esJuego, crearJuego } from './juegos.js';
 import { Podio } from './copa.js';
 import { Minigames } from './minigames.js';
 import { Missions, SEQ } from './missions.js';
@@ -174,7 +175,7 @@ class Game {
     this.lago = new Lago(this); this.mods.push(this.lago); this.rural = new Rural(this); this.mods.push(this.rural);   // el norte: vecinos, lancha solar y la gran bajante
     this.charla = new Charla(this);   // cámara cerca de las caras al hablar
     this.vitrinas = new Vitrinas(this); this.preguntas = new Preguntas(this);
-    this.mg.juego = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t === 'pista:podio' ? { maniobra: ['sync'] } : t.startsWith('pista:') ? PISTAS[t.slice(6)] : null, crear: (m, t, o) => { if (t === 'pista:podio') return new Podio(m, o); const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
+    this.mg.juego = this; this.piUI = new PiUI(this); { const no3 = new URLSearchParams(location.search).get('mg') === '2d' || !this.renderer.capabilities.isWebGL2; this.mg.T3 = { on: !no3, tiene: TIENE3D, pista: t => t === 'pista:podio' ? { maniobra: ['sync'] } : t.startsWith('pista:') ? PISTAS[t.slice(6)] : esJuego(t) ? JUEGOS[t.slice(6)] || null : null, crear: (m, t, o) => { if (t === 'pista:podio') return new Podio(m, o); if (esJuego(t)) return crearJuego(m, t, o); const d = m.T3.pista(t); return d ? new Pista(m, d, o) : new ManiobraSola(m, t, o); }, fallo: () => { this.piUI.nada(); if (this.capi.root.parent !== this.scene) this.scene.add(this.capi.root); } }; }
     this.mg.onStart = t => this.stats.mgStart(t); this.mg.onEnd = ok => this.stats.mgEnd(ok);
     this.mode = 'title'; this.panel = false; this.help = false; this.keys = {}; this.jump = false; this.eUsed = false; this.cand = null; this.time = 0;
     this.cam = { yaw: 0.5, yawT: 0.5, dist: 150, distT: 150, target: new THREE.Vector3(-14, 3, 14), inspect: null, inspectT: 0 };

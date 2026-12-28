@@ -1,5 +1,6 @@
 // Vida social: personajes nuevos, preguntas, favores con premio, vecinos que reaccionan,
 // feria de minijuegos y álbum de chispas.
+import { JUEGOS, ORDENJ } from './juegos.js';
 import * as THREE from 'three';
 import { POS } from './terrain.js';
 import { makePerson } from './actors.js';
@@ -206,6 +207,7 @@ export class Social {
     // Interfaz
     $('bAlb').onclick = () => this.openAlbum(); $('alClose').onclick = () => g.extras.close(); $('arClose').onclick = () => g.extras.close(); $('bArc').onclick = () => this.openArcade();
     const box = $('arList'), pi = $('arPis'); ORDEN.forEach(k => { const d = PISTAS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = 'pista:' + k; b.style.setProperty('--c', d.css); b.innerHTML = `<i>${ICONOS[k]}</i><span>${d.nombre}<small>${d.sub}</small></span>`; b.onclick = () => this.playArcade('pista:' + k, d.nombre); pi.appendChild(b); });
+    { const jj = $('arJue'); ORDENJ.forEach(k => { const d = JUEGOS[k], b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = 'juego:' + k; b.style.setProperty('--c', d.css); b.innerHTML = `<i>${ICONOS[d.ico]}</i><span>${d.nombre}<small>${d.sub}</small></span>`; b.onclick = () => this.playArcade('juego:' + k, d.nombre); jj.appendChild(b); }); }
     $('arCopa').onclick = () => this.playCopa(); $('arEq').onclick = () => this.abreEquipos(); ARCADE.forEach(([type, name, sub]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.dataset.type = type; b.innerHTML = `${name}<small>${sub}</small>`; b.onclick = () => this.playArcade(type, name); box.appendChild(b); });
     this.refresh();
   }

@@ -580,7 +580,7 @@ class Game {
     const a = this.mg.active, play = this.mode === 'play'; try {
       if (a.vivo) { this.grid.step(dt); if (play && !this.riding) this.missions.update(dt); }
       if (this.mg.active !== a) return;
-      a.update(dt); this.muestras.frame(dt, null, !play, true); if (this.audSt) this.audio.update(dt, Object.assign({}, this.audSt, { windNear: 0.1, waterNear: 0, humNear: 0, deficit: false }, a.sonido ? a.sonido() : null));
+      a.update(dt); this.muestras.frame(dt, null, !play, true); if (this.audSt) try { this.audio.update(dt, Object.assign({}, this.audSt, { windNear: 0.1, waterNear: 0, humNear: 0, deficit: false }, a.sonido ? a.sonido() : null)); } catch (e) { if (!a.sinSon) { a.sinSon = true; console.error(e); } }   // un problema de sonido nunca cierra el juego
       if (this.mg.active === a) a.ver(dt);
     } catch (e) { console.error(e); if (this.mg.active === a) this.mg.fin3(false, a); this.ui.note('La pista tuvo un problema y volvimos al mapa.', 4); }
   }

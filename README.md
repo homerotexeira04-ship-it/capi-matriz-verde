@@ -7,7 +7,7 @@ Videojuego 3D del museo **Energimundo** sobre la matriz eléctrica renovable del
 Capi, un carpincho ingeniero, recorre una maqueta del Uruguay y pone en marcha el parque eólico, la represa, el parque solar con baterías y la planta de biomasa para que la red funcione con energía 100 % renovable, y después lleva esa energía limpia al transporte.
 
 - **Visita rápida:** unos 2 minutos, pensada para cuando hay fila en el museo. Capi aparece al pie de un aerogenerador frenado, se arregla con un minijuego, se conecta el parque a la red y el primer barrio se ilumina. Al final se puede seguir con la historia corta, quedarse explorando o volver al inicio.
-- **Historia corta:** 5 misiones, unos 25 minutos (de 19 a 34, según cuánto se lee y se escucha).
+- **Historia corta:** 5 misiones, unos 18 minutos (de 14 a 24, según cuánto se lee y se escucha). Hay una sola actividad grande por energía, alternando pistas de obstáculos y juegos: pista de viento, abrirle camino al agua, pista solar, tender la línea y 50 Hz entre todos. Las otras paradas se resuelven con un toque, y las tres preguntas van todas juntas al final.
 - **Gira por el Uruguay** (botón en la portada, y también desde la estación del ferrocarril en cualquier partida): el tren sale de Salto hacia cuatro destinos, cada uno una maqueta propia con su tarea y un sello para el pasaporte:
   - **Rincón del Bonete:** la represa Dr. Gabriel Terra (1945), la primera gran central hidroeléctrica del país. El muro de orilla a orilla con el vertedero de 13 vanos, sus compuertas y dos grúas pórtico amarillas, la sala de máquinas al pie del muro con la placa del IEEE junto a la puerta, la sala de mando, la playa de 150 kV, la villa de UTE y el lago de 1.070 km² con islas y la barrera de boyas. Minijuego: coordinar Bonete, Baygorria y Palmar en cadena desde la sala de mando.
   - **Fray Bentos:** el Paisaje Industrial (ex frigorífico Anglo, Patrimonio Mundial desde 2015): la cámara de frío de siete pisos frente al río, el muelle de madera con sus grúas, la chimenea de ladrillo de 1906, las naves de chapa, la sala de máquinas donde en 1883 se encendieron las primeras lamparitas eléctricas del Uruguay, la plaza con el monumento a Liebig, el barrio Anglo y la Casa Grande (1868) con su parque. Más allá, con carteles que dicen a cuánto quedan en la realidad, la planta de celulosa de UPM (que genera su electricidad quemando licor negro) y el proyecto Kahirós de hidrógeno verde (parque solar, electrolizadores, hidrolinera y camión con troncos).
@@ -163,7 +163,7 @@ Cada energía tiene su **pista de obstáculos**: un lugar aparte, con Capi corri
 - **Una pregunta por pista:** en la feria, después de cada pista viene una pregunta de tres opciones, una sola vez por visita. Las respuestas se suman al informe del modo SuperCapi. En las misiones no aparece, porque ahí ya pregunta un personaje.
 - **Música propia:** cada energía tiene su melodía y su instrumento (ver «Cómo se sienten» más abajo); en el último tramo se apura.
 - **También en 3D:** la carga del auto, la casa eficiente, la torre del aerogenerador y la excavación. El Centro de Control sigue plano porque es una pantalla de datos.
-- En las historias corta y larga, cada parada tiene un juego distinto: una pista, un juego de las misiones (sección siguiente) o una maniobra corta. La visita rápida y el modo escuela van directo a las maniobras.
+- En la historia larga cada parada tiene un juego distinto (en la corta, una por energía): una pista, un juego de las misiones (sección siguiente) o una maniobra corta. La visita rápida y el modo escuela van directo a las maniobras.
 - **Cada vuelta, a otra hora:** si se repite una pista en el día, cambia la luz: mediodía, tardecita o mañana temprano. La llegada se ve en cámara lenta, y los corredores levantan polvo y se aplastan un poco al caer.
 - `?mg=2d` vuelve a los minijuegos planos de antes.
 
@@ -173,7 +173,7 @@ El paisaje de cada pista también cuenta de qué energía se trata (molinos, la 
 
 ## Juegos de las misiones
 
-Diez juegos cortos en 3D, de uno o dos minutos, que se ganan entendiendo y no por reflejos. En la historia larga ninguna parada repite juego; en la corta tampoco.
+Diez juegos cortos en 3D, de uno o dos minutos, que se ganan entendiendo y no por reflejos. Ninguna historia repite juego.
 
 | Juego | Qué se hace | Qué se aprende | Dónde aparece |
 |---|---|---|---|

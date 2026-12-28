@@ -64,8 +64,8 @@ const INTRO = {
     L('valeria', 'Entró un frente de pampero y tenemos molinos frenados. Buscá a Don Mateo en la entrada de las cuchillas, al este. La flecha amarilla del minimapa te guía.')],
   rio: [
     L('valeria', 'Llovió fuerte en la cuenca alta y el caudal del río viene creciendo. Y al mediodía las fábricas piden más energía.'),
-    L('valeria', 'Andá a la represa de Salto Grande, al norte, sobre el río Uruguay. La compartimos con Argentina: cada país tiene su central en su orilla y la nuestra es la del lado este.', 1),
-    L('valeria', 'Hay compuertas abiertas de más: tiramos agua sin turbinarla. Regulá el vertedero y después sincronizá la Turbina 3.')],
+    L('valeria', 'Andá a la represa de Salto Grande, al norte, sobre el río Uruguay. La compartimos con Argentina: cada país tiene su central en su orilla y la nuestra es la del lado este.'),
+    L('valeria', 'Hay compuertas abiertas de más: tiramos agua sin turbinarla. Regulá el vertedero y después sincronizá la Turbina 3.', 1)],
   sol: [
     L('valeria', 'Una nube de polvo cubrió el Parque Solar, al norte, y descalibró los seguidores. Podés llegar por la calle del Barrio Jardín o por el puente del arroyo.'),
     L('valeria', 'Limpiá y reorientá las matrices, habilitá el Banco de Baterías y cargalo antes de las 18:30, cuando se nos va el sol.')],
@@ -212,7 +212,7 @@ export class Missions {
           { text: `Alcanzar el 65${N}% de energía renovable`, targets: [], done: o.pct >= 65 }];
       }
       case 'sol': {
-        const set = S ? [0, 1] : [0, 1, 2, 3], left = set.filter(i => !G.solar.a[i].on), goal = S ? 0.5 : 0.8;
+        const set = S ? [0, 1] : [0, 1, 2, 3], left = set.filter(i => !G.solar.a[i].on), goal = S ? 0.4 : 0.8;
         return [
           { text: S ? `Limpiar y reorientar las matrices desde 2 consolas (${2 - left.length}/2)` : `Limpiar y reorientar las 4 matrices solares (${4 - left.length}/4)`, targets: left.map(i => 'solar:' + i), done: !left.length && G.solar.a.every(u => u.on) },
           { text: 'Habilitar el flujo hacia el Banco de Baterías', targets: ['bat'], done: G.bat.connected },
@@ -355,7 +355,7 @@ export class Missions {
       if (k === 'ev') Object.assign(opts, { need: [3, 4, 5][i], who: ['el auto fucsia', 'el auto azul', 'el auto blanco'][i] });
       // qué se juega en esta parada: una pista (pista.js), un juego de misión (juego3.js) o la maniobra corta
       const juego = plan || d.mg, pista = juego.startsWith('pista:'); if (juego === 'route' && k === 'wind') { opts.from = 'PARQUE'; opts.to = 'CIUDAD'; } if (titles[juego]) opts.title = titles[juego];
-      return g.minigame(juego, opts, () => {
+      const hecho = () => {
         const FL = this.flags; FL['n_' + k] = (FL['n_' + k] || 0) + 1;
         let msg = 'Transformador reconectado.';
         if (k === 'wind') { if (s === 'tx') { if (!G.windP.tx) { G.windP.tx = true; msg = 'El parque creció y el transformador ya inyecta energía a la red.'; } else if (juego === 'juego:poste') msg = 'Línea reparada: el transformador vuelve a entregar energía.'; G.windP.txFault = false; } else { G.windP.t[i].fault = false; msg = `Freno liberado: el aerogenerador ${i + 1} vuelve a girar.`; } }
@@ -370,7 +370,9 @@ export class Missions {
         else if (k === 'led') { this.flags['led' + i] = true; const sinLed = juego !== 'led'; G.eff = 0.02 * [0, 1, 2].filter(j => this.flags['led' + j]).length; msg = G.eff > 0.05 ? `Tres casas que ahorran y el barrio se contagia: la demanda de la ciudad baja un 6${N}%.` : sinLed ? 'Casa sin gastos escondidos: menos demanda, sin perder comodidad.' : 'Casa con luces LED: la misma luz gastando unas seis veces menos.'; }
         G.step(0); fxOk(); U.note(msg);
         const line = s === 'chips' ? null : { wind: 'eolica', gate: 'hidro', turb: 'hidro', solar: 'solar', bat: 'solar', bio: 'biomasa', h2: null }[k]; if (line && g.world.surge) g.world.surge(line);   // la energía viaja hasta la ciudad
-      });
+      };
+      if (juego !== 'ya') return g.minigame(juego, opts, hecho);
+      if (this.ya) return; const run = g.runId, K0 = this.key; this.ya = true; g.capi.work(1.1); g.audio.spark(); setTimeout(() => { this.ya = false; if (g.runId === run && this.key === K0 && this.active) hecho(); }, 950); return;
     }
     // Acciones instantáneas
     g.capi.work(1.1); g.audio.spark();
@@ -379,14 +381,15 @@ export class Missions {
     if (id === 'bio:chips') { G.bio.chips = true; g.fx.puff(it.x, it.y + 1, it.z, 14, 0xc9a66b, 2); U.note('Cinta cargada con chips de madera de residuos forestales.'); }
   }
   // Qué juego va en cada parada de la historia: ninguno se repite. Devuelve null cuando va la maniobra de siempre (visita rápida,
-  // modo escuela, partida libre o sin 3D).
+  // modo escuela, partida libre o sin 3D). En la historia corta hay UNA actividad por energía (una pista, un juego, una pista…) y las
+  // otras paradas se resuelven con un toque ('ya'), para que un grupo la termine en una visita.
   plan(k, s, i) {
     const K = this.key, M = this.g.mg, f = this.flags, L = !this.short; if (!this.active || this.school || !M.T3 || !M.T3.on || (this.mode !== 'corta' && this.mode !== 'larga')) return null;
     const va = (n, l) => l[f['n_' + n] || 0] || null; void i;
-    if (K === 'viento' && k === 'wind') return s === 'tx' ? 'juego:parque' : va('wind', L ? ['pista:viento', 'torre', 'crank'] : ['pista:viento']);
-    if (K === 'rio') return k === 'gate' ? va('gate', ['pista:agua', 'gates']) : k === 'turb' ? 'juego:zanja' : null;
-    if (K === 'sol') return k === 'solar' ? va('solar', ['pista:sol']) : k === 'bat' ? 'juego:techo' : null;
-    if (K === 'urbano' && k === 'bio') return s === 'chips' ? (L ? 'juego:caldera' : null) : s === 'boiler' ? 'pista:biomasa' : 'juego:linea';
+    if (K === 'viento' && k === 'wind') return s === 'tx' ? (L ? 'juego:parque' : null) : va('wind', L ? ['pista:viento', 'torre', 'crank'] : ['pista:viento']);
+    if (K === 'rio') return k === 'gate' ? (L ? va('gate', ['pista:agua', 'gates']) : 'ya') : k === 'turb' ? 'juego:zanja' : null;
+    if (K === 'sol') return k === 'solar' ? va('solar', ['pista:sol']) : k === 'bat' ? (L ? 'juego:techo' : 'ya') : null;
+    if (K === 'urbano' && k === 'bio') return s === 'chips' ? (L ? 'juego:caldera' : null) : s === 'boiler' ? (L ? 'pista:biomasa' : 'ya') : 'juego:linea';
     if (K === 'ahorro' && k === 'led') return va('led', ['juego:escondidos', 'led', 'pista:noche']);
     if (K === 'tormenta') return k === 'wind' ? (s === 'tx' ? 'juego:poste' : 'juego:grua') : k === 'gate' ? 'pista:red' : null;
     if (K === 'transicion' && k === 'ev') return va('ev', ['juego:dia', 'carga']);
@@ -595,7 +598,7 @@ export class Missions {
         if (this.mode === 'gira') { return U.dialog(this.lines(OUTRO.gira), () => { this.pending = 0; this.quietFree = true; this.start('gira', 1, false); g.viajes.openPasaporte(); }); }
         const next = () => { this.pending = 0; this.flags = {}; this.phase++; this.save(); this.step = 0; this.preset(this.phase); this.scenario(this.key, false); this.begin(); };
         const go = done !== 'viento' ? next : () => g.extras.choose('¿Por dónde seguimos?', 'Valeria: “Tenemos dos frentes abiertos. Elegí vos el orden: igual vamos a ir a los dos.”', [['A la Central Hidroeléctrica', 'El río: energía de base, firme y regulable'], ['Al Parque Solar', 'El sol del mediodía, guardado en baterías']], i => { this.swap = i === 1; this.seq = SEQ[this.mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } next(); });
-        const ask = () => g.preguntas.ask(done, go);   // una pregunta bisagra antes de seguir
+        const ask = () => this.short ? go() : g.preguntas.ask(done, go);   // una pregunta bisagra antes de seguir; en la corta van todas al final
         const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); if (out.length) U.dialog(out, ask); else ask();
       }, 3000);
     }

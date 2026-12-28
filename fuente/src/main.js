@@ -204,7 +204,8 @@ class Game {
   revealAll() {
     const saved = [];
     this.scene.traverse(o => { if (o === this.scene || o.isLight) return; saved.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; });
-    return () => { for (let i = 0; i < saved.length; i += 3) { saved[i].visible = saved[i + 1]; saved[i].frustumCulled = saved[i + 2]; } };
+    const w = this.world, c0 = w.cityM[0]; c0.material = w.mats.cityCut; w.cortada = null;   // un sector con el material del corte, para que también quede listo
+    return () => { c0.material = w.mats.city; for (let i = 0; i < saved.length; i += 3) { saved[i].visible = saved[i + 1]; saved[i].frustumCulled = saved[i + 2]; } };
   }
   // compila los sombreadores en paralelo (si el navegador puede) para la misma salida que usa el juego
   async warmCompile() {

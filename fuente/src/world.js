@@ -133,7 +133,7 @@ vec4 espejo(vec3 p0,vec3 r,float jit){
     if(dz>0.0&&dz<(t-tp)*1.4+0.8){
       float a=tp,b=t; for(int k=0;k<5;k++){ float m=(a+b)*0.5; vec4 qm=uHVP*vec4(p0+r*m,1.0); u=qm.xy/qm.w*0.5+0.5; if(qm.w>MIRA(u).a) b=m; else a=m; }
       vec4 qb=uHVP*vec4(p0+r*b,1.0); u=qb.xy/qb.w*0.5+0.5; float db=qb.w-MIRA(u).a, lb=0.7+b*0.03;
-      if(db<lb){ vec2 e=min(u,1.0-u); return vec4(MIRA(u).rgb,(1.0-smoothstep(0.35,1.0,db/lb))*smoothstep(0.0,0.08,min(e.x,e.y))*(1.0-smoothstep(38.0,62.0,t))); }
+      if(db<lb){ vec2 e=min(u,1.0-u); return vec4(min(MIRA(u).rgb,vec3(8.0)),(1.0-smoothstep(0.35,1.0,db/lb))*smoothstep(0.0,0.08,min(e.x,e.y))*(1.0-smoothstep(38.0,62.0,t))); }
     }
     tp=t; t*=1.0+0.15*36.0/uRef;
   }
@@ -236,7 +236,10 @@ export class World {
     // Planos de corte: abren un corredor en los edificios que tapan a Capi (vista en corte tipo maqueta)
     this.clip = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 80), new THREE.Plane(new THREE.Vector3(1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0), new THREE.Plane(new THREE.Vector3(0, 0, -1), 0)];
     this.mats = {
-      city: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.clip, clipIntersection: true }), this.cloudU, 'city'),
+      // la ciudad tiene dos materiales iguales a la vista: el de todos los días dibuja solo las caras de afuera; el del corte (cuando un
+      // edificio tapa a Capi) dibuja también las de adentro y recorta. Así no se paga el corte cuando no se usa
+      city: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0, shadowSide: THREE.DoubleSide }), this.cloudU, 'city'),
+      cityCut: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide, clippingPlanes: this.clip, clipIntersection: true }), this.cloudU, 'city'),
       solid: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0 }), this.cloudU, 'solid'),
       terrain: cloudShade(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }), this.cloudU, 'terrain'),   // sombreado suave, como en los 64 bits
       glass: new THREE.MeshStandardMaterial({ color: 0xaee3ff, transparent: true, opacity: 0.32, roughness: 0.15, metalness: 0.2, depthWrite: false }),
@@ -697,7 +700,7 @@ export class World {
       if (!cells.has(k)) cells.set(k, new Batch()); cells.get(k).list.push(g);
     }
     batch.list = [];
-    for (const c of cells.values()) { const m = c.mesh(mat); if (shadow) m.castShadow = m.receiveShadow = true; this.scene.add(m); }
+    for (const c of cells.values()) { const m = c.mesh(mat); if (shadow) m.castShadow = m.receiveShadow = true; this.scene.add(m); if (mat === this.mats.city) (this.cityM = this.cityM || []).push(m); }
   }
   // ---------- Cierre: fusiona lotes y crea instancias ----------
   finalize() {
@@ -815,6 +818,7 @@ export class World {
   // amount 0..1: baja el plano horizontal hasta la altura de Capi dentro de un corredor hacia la cámara
   setCutaway(amount, p, yaw) {
     const c = this.clip, rx = Math.cos(yaw), rz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw), W = 7;
+    const on = amount > 0.002; if (on !== this.cortada) { this.cortada = on; for (const m of this.cityM) m.material = on ? this.mats.cityCut : this.mats.city; }
     c[0].constant = lerp(80, p.y + 1.2, amount);
     c[1].normal.set(rx, 0, rz); c[1].constant = -(rx * p.x + rz * p.z + W);
     c[2].normal.set(-rx, 0, -rz); c[2].constant = rx * p.x + rz * p.z - W;

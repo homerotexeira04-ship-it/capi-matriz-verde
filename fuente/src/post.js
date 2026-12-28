@@ -20,9 +20,6 @@ vec3 tono(vec3 c) {
 // desparramaría en un bloque negro: acá se descarta antes de que se mezcle con nada
 const SANO = `vec3 sano(vec3 c) { return (any(isnan(c)) || any(isinf(c))) ? vec3(0.0) : clamp(c, 0.0, 64.0); }
 `;
-// lo que ve el agua para reflejar en el cuadro siguiente: color de la escena y, en el cuarto canal, la distancia a la cámara
-const HIST = `${SANO}uniform sampler2D t; uniform sampler2D tD; uniform float uNear; uniform float uFar; varying vec2 vUv;
-void main(){ float z = texture2D(tD, vUv).x * 2.0 - 1.0; gl_FragColor = vec4(min(sano(texture2D(t, vUv).rgb), vec3(8.0)), 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear))); }`;
 // ---- Reconstrucción: el mundo se puede dibujar con menos puntos y llevar al tamaño de la pantalla sin que se note.
 // Primer paso: cada punto nuevo mira 12 vecinos, detecta hacia dónde corre el borde y mezcla a lo largo de él, no de través
 // (la idea de AMD FSR 1, licencia MIT). Segundo paso: afina el detalle, sin pasarse de los tonos que ya había alrededor.
@@ -88,6 +85,11 @@ const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position
 const DOWN = `${SANO}uniform sampler2D t; uniform vec2 px; varying vec2 vUv;
 vec3 m(vec2 o){ return sano(texture2D(t, vUv + px * o).rgb); }
 void main(){ gl_FragColor = vec4(0.25 * (m(vec2(-0.5, -0.5)) + m(vec2(0.5, -0.5)) + m(vec2(-0.5, 0.5)) + m(vec2(0.5, 0.5))), 1.0); }`;
+// La misma escena a la mitad sirve para dos cosas: la base del resplandor y lo que refleja el agua en el cuadro siguiente. Para el
+// agua se agrega, en el cuarto canal, la distancia a la cámara. Antes eran dos pasos iguales.
+const DOWN_AGUA = `${SANO}uniform sampler2D t; uniform sampler2D tD; uniform vec2 px; uniform float uNear; uniform float uFar; varying vec2 vUv;
+vec3 m(vec2 o){ return sano(texture2D(t, vUv + px * o).rgb); }
+void main(){ float z = texture2D(tD, vUv).x * 2.0 - 1.0; gl_FragColor = vec4(0.25 * (m(vec2(-0.5, -0.5)) + m(vec2(0.5, -0.5)) + m(vec2(-0.5, 0.5)) + m(vec2(0.5, 0.5))), 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear))); }`;
 const BRIGHT = `uniform sampler2D t; uniform vec2 px; uniform float thr; uniform float knee; varying vec2 vUv;
 void main(){
   vec3 c = 0.25 * (texture2D(t, vUv + px * vec2(-0.5, -0.5)).rgb + texture2D(t, vUv + px * vec2(0.5, -0.5)).rgb + texture2D(t, vUv + px * vec2(-0.5, 0.5)).rgb + texture2D(t, vUv + px * vec2(0.5, 0.5)).rgb);
@@ -183,7 +185,7 @@ export class Post {
     this.mComp = sm(COMP, { tScene: { value: null }, tBlur: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null },
       uEnc: { value: 0 }, uTilt: { value: 0 }, uFocusY: { value: 0.5 }, uBand: { value: 0.16 }, uBloom: { value: 0.2 }, uVig: { value: 0.2 }, uSat: { value: 1 }, uCon: { value: 1 },
       uTint: { value: new THREE.Color(1, 1, 1) }, uAspect: { value: new THREE.Vector2(1, 1) }, tAO: { value: null }, uAO: { value: 0 }, tD: { value: null }, uDof: { value: 0 }, uFz: { value: 0 }, uNear: { value: 1 }, uFar: { value: 2200 } });
-    this.mHist = sm(HIST, { t: { value: null }, tD: { value: null }, uNear: { value: 1 }, uFar: { value: 2200 } });
+    this.mHist = sm(DOWN_AGUA, { t: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, uNear: { value: 1 }, uFar: { value: 2200 } });
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
     // salida con menos puntos (scale < 1): se compone chico, se reconstruye al tamaño de la pantalla y se afina
     this.scale = 1; this.sharp = 0.5; const o8 = { depthBuffer: false, stencilBuffer: false };
@@ -212,7 +214,7 @@ export class Post {
     this.r.setRenderTarget(this.rt);
   }
   pass(mat, target) { this.quad.material = mat; this.r.setRenderTarget(target); this.r.render(this.scene, this.cam); }
-  blur(src, tmp, s) { const m = this.mBlur, u = m.uniforms; u.t.value = src.texture; u.dir.value.set(s / src.width, 0); this.pass(m, tmp); u.t.value = tmp.texture; u.dir.value.set(0, s / src.height); this.pass(m, src); }
+  blur(src, tmp, s, de = src) { const m = this.mBlur, u = m.uniforms; u.t.value = de.texture; u.dir.value.set(s / src.width, 0); this.pass(m, tmp); u.t.value = tmp.texture; u.dir.value.set(0, s / src.height); this.pass(m, src); }
   // o = { hour, night, storm, dist, focus, camera, title }
   end(o) {
     if (!this.on) return;
@@ -227,14 +229,15 @@ export class Post {
     const n = o.night || 0, mb = this.mBright.uniforms;
     mb.thr.value = this.hdr ? lerp(1.35, 0.75, n) : lerp(0.92, 0.5, n); mb.knee.value = this.hdr ? lerp(0.6, 0.5, n) : lerp(0.12, 0.3, n); U.uBloom.value = lerp(0.1, 0.85, n) * (full ? 1 : 0.8);
     // mitad de resolución: la escena suavizada (para la maqueta) y la base del resplandor
-    this.mDown.uniforms.t.value = this.rt.texture; this.mDown.uniforms.px.value.set(1 / this.rt.width, 1 / this.rt.height); this.pass(this.mDown, this.h);
-    mb.t.value = this.h.texture; mb.px.value.set(1 / this.h.width, 1 / this.h.height); this.pass(this.mBright, this.q);
+    const cam = o.camera, dtex = this.rt.depthTexture, agua = this.ssr && dtex && o.agua !== false, mitad = agua ? this.hist : this.h, D0 = (agua ? this.mHist : this.mDown).uniforms;
+    if (agua) { D0.tD.value = dtex; D0.uNear.value = cam.near; D0.uFar.value = cam.far; this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); } this.histOk = !!agua;   // la distancia solo hace falta si en este cuadro se vio agua
+    D0.t.value = this.rt.texture; D0.px.value.set(1 / this.rt.width, 1 / this.rt.height); this.pass(agua ? this.mHist : this.mDown, mitad);
+    mb.t.value = mitad.texture; mb.px.value.set(1 / this.h.width, 1 / this.h.height); this.pass(this.mBright, this.q);
     this.blur(this.q, this.qb, 1); this.blur(this.q, this.qb, 2);
     U.tB1.value = this.q.texture; U.tB2.value = this.black; U.tB3.value = this.black;
     if (full) { this.mDown.uniforms.t.value = this.q.texture; this.mDown.uniforms.px.value.set(1 / this.q.width, 1 / this.q.height); this.pass(this.mDown, this.e); this.blur(this.e, this.eb, 1.5); this.blur(this.e, this.eb, 3); U.tB2.value = this.e.texture;
       this.mDown.uniforms.t.value = this.e.texture; this.mDown.uniforms.px.value.set(1 / this.e.width, 1 / this.e.height); this.pass(this.mDown, this.f); this.blur(this.f, this.fb, 1.5); this.blur(this.f, this.fb, 3); U.tB3.value = this.f.texture; }
     // ---- sombra en los rincones (media resolución) y foco del modo foto, si hay textura de profundidad
-    const cam = o.camera, dtex = this.rt.depthTexture;
     U.tD.value = dtex || this.white; U.uNear.value = cam.near; U.uFar.value = cam.far; this.mAO.uniforms.uNear.value = cam.near; this.mAO.uniforms.uFar.value = cam.far;
     U.uAO.value = 0; U.tAO.value = this.white;
     if (full && dtex && this.ao !== false) {
@@ -248,11 +251,8 @@ export class Post {
     U.uTilt.value = tilt;
     if (tilt > 0.01 || U.uDof.value > 0) {
       if (tilt > 0.01) { _v.copy(o.focus).project(o.camera); U.uFocusY.value = clamp(_v.y * 0.5 + 0.5, 0.25, 0.75); U.uBand.value = lerp(0.22, 0.12, tilt); }
-      this.blur(this.h, this.hb, 1.2); this.blur(this.h, this.hb, 2.4); U.tBlur.value = this.h.texture;
+      this.blur(this.h, this.hb, 1.2, mitad); this.blur(this.h, this.hb, 2.4); U.tBlur.value = this.h.texture;
     } else U.tBlur.value = this.rt.texture;
-    this.histOk = false;
-    if (this.ssr && dtex && o.agua !== false) {   // la copia para los reflejos solo hace falta si en este cuadro se vio agua
-      const H = this.mHist.uniforms; H.t.value = this.rt.texture; H.tD.value = dtex; H.uNear.value = cam.near; H.uFar.value = cam.far; this.pass(this.mHist, this.hist); this.vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); this.histOk = true; }
     U.tScene.value = this.rt.texture; const D = r.domElement;
     const full1 = this.rt.width === D.width && this.rt.height === D.height, fx = !this.msaa && this.gl2, F = this.mFx.uniforms;
     if (full1 && !fx) { U.uEnc.value = 0; this.pass(this.mComp, null); }

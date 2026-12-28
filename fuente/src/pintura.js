@@ -118,7 +118,11 @@ export function paintUniforms() {
   if (U) return U;
   let k = 1;
   try { const q = new URLSearchParams(location.search).get('pintura'); if (q === '0') k = 0; } catch (e) { }
-  U = { uPT0: { value: pack([pasto(), tierra(), revoque(), piedra()]) }, uPT1: { value: pack([ladrillo(), teja(), madera(), hojas()]) }, uPK: { value: k } };
+  const t0 = pack([pasto(), tierra(), revoque(), piedra()]), t1 = pack([ladrillo(), teja(), madera(), hojas()]);
+  // las dos láminas juntas, en capas: así paredes y pisos leen una sola vez y la placa calcula la pendiente sola
+  const da = new Uint8Array(N * N * 8); da.set(t0.image.data); da.set(t1.image.data, N * N * 4); const ta = new THREE.DataArrayTexture(da, N, N, 2);
+  ta.format = THREE.RGBAFormat; ta.wrapS = ta.wrapT = THREE.RepeatWrapping; ta.magFilter = THREE.LinearFilter; ta.minFilter = THREE.LinearMipmapLinearFilter; ta.generateMipmaps = true; ta.anisotropy = 4; ta.needsUpdate = true;
+  U = { uPT0: { value: t0 }, uPT1: { value: t1 }, uPTA: { value: ta }, uPK: { value: k } };
   return U;
 }
 
@@ -137,6 +141,45 @@ uniform sampler2D uPT0; uniform sampler2D uPT1; uniform float uPK; varying vec3 
 ${HSV}
 #endif
 `;
+// Paredes, techos y pisos: qué dibujo lleva cada cara depende de su color y de hacia dónde mira, que es igual en toda la cara.
+// Se decide una vez por vértice y llega sin mezclar ('flat'); el punto solo lee el dibujo y lo aplica.
+// vCh: canal · vPp: 1/tamaño, ganancia, base, fuerza · vPl: capa y agregado (1 girado, 2 baldosa, 3 chapa, 4 tablero)
+const FLAT = `
+#if __VERSION__ >= 300
+#define FL flat
+#else
+#define FL
+#endif
+`;
+const ELIGE = `
+      vec3 kn = mat3(modelMatrix) *
+      #ifdef USE_INSTANCING
+        mat3(instanceMatrix) *
+      #endif
+        normal;
+      float ny = abs(kn.y) / max(length(kn), 1e-6), hue = hv.x * 360.0, sat = hv.y, val = hv.z, sc = 4.0, ka = 1.0, kb = 0.0, amp = 0.0, p1 = 0.0, ex = 0.0; vec4 ch = vec4(0.0);
+      bool green = hue > 62.0 && hue < 175.0 && sat > 0.2, gray = sat < 0.15;
+      bool brown = hue >= 22.0 && hue < 50.0 && sat > 0.28 && val < 0.62, warm = !brown && hue > 4.0 && hue < 30.0 && sat > 0.3 && val < 0.86;   // teja y ladrillo: rojo anaranjado, no el rojo de un auto
+      if (ny > 0.75) {
+        if (green) { ch.r = 1.0; sc = 3.4; amp = 0.8; }
+        else if (gray && val < 0.42) { ch.a = 1.0; sc = 3.0; amp = 0.55; }
+        else if (gray) { ex = 2.0; ch.a = 1.0; sc = 3.0; ka = 0.7; kb = 0.08; amp = 0.65; }
+        else if (warm) { p1 = 1.0; ch.g = 1.0; sc = 3.0; amp = 0.75; }
+        else if (brown) { p1 = 1.0; ex = 1.0; ch.b = 1.0; sc = 2.6; amp = 0.75; }   // bancos, muelles y decks
+        else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { ch.g = 1.0; amp = 0.75; }
+        else { ch.b = 1.0; amp = 0.7; }
+      } else if (ny > 0.3) {
+        if (green) { p1 = 1.0; ch.a = 1.0; sc = 2.6; amp = 0.75; }
+        else if (gray) { ex = 3.0; ch.a = 1.0; sc = 3.0; ka = 0.5; kb = 0.25; amp = 0.6; }
+        else { p1 = 1.0; ch.g = 1.0; sc = 3.0; amp = 0.8; }
+      } else {
+        if (green) { p1 = 1.0; ch.a = 1.0; sc = 2.6; amp = 0.75; }
+        else if (warm) { p1 = 1.0; ch.r = 1.0; sc = 2.6; amp = 0.8; }
+        else if (brown) { p1 = 1.0; ch.b = 1.0; sc = 2.6; amp = 0.8; }
+        else if (gray && val < 0.66) { ex = 4.0; ch.a = 1.0; sc = 3.0; ka = 0.8; kb = 0.03; amp = 0.6; }
+        else { ch.b = 1.0; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); }
+      }
+      vCh = ch; vPp = vec4(1.0 / sc, ka, kb, amp); vPl = vec2(p1, ex);`;
 function fragBody(mode) {
   const leaf = mode === 'leaf', terr = mode === 'terrain';
   return `
@@ -146,11 +189,9 @@ function fragBody(mode) {
     vec2 uv;
     if (ny > 0.92) uv = vPW.xz;
     else { vec3 tt = normalize(vec3(-pn.z, 0.0, pn.x)); vec3 bb = cross(pn, tt); if (bb.y < 0.0) bb = -bb; uv = vec2(dot(vPW, tt), -dot(vPW, bb)); }   // v crece hacia abajo, como en la imagen
-    ${leaf || terr ? '' : 'vec2 uvX = dFdx(uv), uvY = dFdy(uv);'}
-    vec3 hv = ${leaf || terr ? 'p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)))' : 'vHV'};
+${leaf || terr ? `    vec3 hv = p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)));
     float hue = hv.x * 360.0, sat = hv.y, val = hv.z;
-    bool green = hue > 62.0 && hue < 175.0 && sat > 0.2, gray = sat < 0.15;
-    bool brown = hue >= 22.0 && hue < 50.0 && sat > 0.28 && val < 0.62, warm = !brown && hue > 4.0 && hue < 30.0 && sat > 0.3 && val < 0.86;   // teja y ladrillo: rojo anaranjado, no el rojo de un auto
+    bool green = hue > 62.0 && hue < 175.0 && sat > 0.2;` : ''}
     float g = 0.5, amp = 0.0;
     ${leaf ? `g = texture2D(uPT1, uv / 3.4).a; amp = 0.8; diffuseColor.rgb *= 0.62 + 0.38 * smoothstep(-1.0, 0.8, vLY);   // la copa más oscura abajo, como pintada` : terr ? `
     vec3 nm = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix));   // normal suave: sin los triángulos del terreno
@@ -169,30 +210,19 @@ function fragBody(mode) {
       diffuseColor.rgb = mix(diffuseColor.rgb, bc, bar * mix(0.55, 1.0, fade)); 
     }
     g = gA; amp = aA * (1.0 - bar);` : `
-    // cada caso elige qué dibujo leer (la imagen, el canal y el tamaño) y se lee una sola vez
-    vec4 ch = vec4(0.0); float sc = 4.0, ka = 1.0, kb = 0.0; bool p1 = false, gira = false;
-    if (ny > 0.75) {
-      if (green) { ch.r = 1.0; sc = 3.4; amp = 0.8; }
-      else if (gray && val < 0.42) { ch.a = 1.0; sc = 3.0; amp = 0.55; }
-      else if (gray) { vec2 f = fract(uv / 1.6); float l = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)); ch.a = 1.0; sc = 3.0; ka = 0.7; kb = 0.15 + 0.35 * smoothstep(0.0, 0.05, l) - 0.07; amp = 0.65; }
-      else if (warm) { p1 = true; ch.g = 1.0; sc = 3.0; amp = 0.75; }
-      else if (brown) { p1 = true; gira = true; ch.b = 1.0; sc = 2.6; amp = 0.75; }   // bancos, muelles y decks
-      else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { ch.g = 1.0; amp = 0.75; }
-      else { ch.b = 1.0; amp = 0.7; }
-    } else if (ny > 0.3) {
-      if (green) { p1 = true; ch.a = 1.0; sc = 2.6; amp = 0.75; }
-      else if (gray) { ch.a = 1.0; sc = 3.0; ka = 0.5; kb = 0.25 + 0.22 * sin(uv.x * 18.85); amp = 0.6; }
-      else { p1 = true; ch.g = 1.0; sc = 3.0; amp = 0.8; }
-    } else {
-      if (green) { p1 = true; ch.a = 1.0; sc = 2.6; amp = 0.75; }
-      else if (warm) { p1 = true; ch.r = 1.0; sc = 2.6; amp = 0.8; }
-      else if (brown) { p1 = true; ch.b = 1.0; sc = 2.6; amp = 0.8; }
-      else if (gray && val < 0.66) { float pl = fract(uv.y / 2.4); ch.a = 1.0; sc = 3.0; ka = 0.8; kb = 0.1 + 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)) - 0.07; amp = 0.6; }
-      else { ch.b = 1.0; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); }
+    vec2 q = uv * vPp.x; float kb = vPp.z; amp = vPp.w;
+    if (vPl.y > 0.5) {
+      if (vPl.y < 1.5) q = q.yx;
+      else if (vPl.y < 2.5) { vec2 f = fract(uv / 1.6); kb += 0.35 * smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y))); }
+      else if (vPl.y < 3.5) kb += 0.22 * sin(uv.x * 18.85);
+      else { float pl = fract(uv.y / 2.4); kb += 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)); }
     }
-    vec2 q = uv / sc, qx = uvX / sc, qy = uvY / sc; if (gira) { q = q.yx; qx = qx.yx; qy = qy.yx; }
-    vec4 dib; if (p1) dib = TG(uPT1, q, qx, qy); else dib = TG(uPT0, q, qx, qy);
-    g = dot(dib, ch) * ka + kb;
+    #if __VERSION__ >= 300
+    vec4 dib = texture(uPTA, vec3(q, vPl.x));
+    #else
+    vec4 dib = mix(texture2D(uPT0, q), texture2D(uPT1, q), vPl.x);
+    #endif
+    g = dot(dib, vCh) * vPp.y + kb;
 `}
     float lo = texture2D(uPT0, vPW.xz / 37.0).b;   // variación suave de tono, como pintada a pincel
     diffuseColor.rgb *= mix(1.0, 0.42 + 1.16 * g, amp * uPK * fade) * mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.93), vec3(0.95, 1.0, 1.06), lo), 0.7 * uPK);
@@ -201,15 +231,15 @@ function fragBody(mode) {
 
 // Agrega la pintura a un material de MeshStandard que ya pasó por su propio onBeforeCompile (sh ya modificado)
 export function paintShader(sh, mode) {
-  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; sh.uniforms.uPK = u.uPK; Object.assign(sh.uniforms, lampU);
-  if (mode === 'city') {   // tono, saturación y brillo de la pieza: es un color por cara, así que alcanza con calcularlo por vértice
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 diffuse; varying vec3 vHV;\n' + HSV).replace('#include <color_vertex>', `#include <color_vertex>
+  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; if (mode === 'city') sh.uniforms.uPTA = u.uPTA; sh.uniforms.uPK = u.uPK; Object.assign(sh.uniforms, lampU);
+  if (mode === 'city') {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 diffuse;\n' + FLAT + 'FL varying vec4 vCh; FL varying vec4 vPp; FL varying vec2 vPl;\n' + HSV).replace('#include <color_vertex>', `#include <color_vertex>
     { vec3 k = diffuse;
       #if defined( USE_COLOR_ALPHA ) || defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
         k *= vColor.rgb;
       #endif
-      vHV = p64hsv(pow(max(k, vec3(0.0)), vec3(0.4545))); }`);
-    sh.fragmentShader = '#define HV_VERT\nvarying vec3 vHV;\n' + sh.fragmentShader;
+      vec3 hv = p64hsv(pow(max(k, vec3(0.0)), vec3(0.4545)));` + ELIGE + ' }');
+    sh.fragmentShader = '#define HV_VERT\n' + FLAT + 'FL varying vec4 vCh; FL varying vec4 vPp; FL varying vec2 vPl;\n#if __VERSION__ >= 300\nuniform highp sampler2DArray uPTA;\n#endif\n' + sh.fragmentShader;
   }
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying float vLY;').replace('#include <begin_vertex>', `#include <begin_vertex>
     vLY = transformed.y; { vec4 pw = vec4(transformed, 1.0);

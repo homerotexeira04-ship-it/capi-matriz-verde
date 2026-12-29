@@ -496,10 +496,10 @@ class Game {
     if (this.kioskCfg) { document.body.classList.add('kiosco'); this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
     window.addEventListener('pointermove', e => { this.mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
     window.addEventListener('resize', () => this.resize());
-    window.addEventListener('click', e => { if (e.isTrusted && performance.now() < this.extras.hasta) { e.stopPropagation(); e.preventDefault(); } }, true);   // extras.js: respiro()
+    window.addEventListener('click', e => { if (e.isTrusted && e.timeStamp < this.extras.hasta) { e.stopPropagation(); e.preventDefault(); } }, true);   // extras.js: respiro(). Vale la hora en que se tocó: en una PC lenta se procesa bastante después
     window.addEventListener('keydown', e => {
       if (!this.loaded) { e.preventDefault(); return; }   // hasta que termine la carga no se toca nada
-      const c = e.code; if (e.isTrusted && performance.now() < this.extras.hasta && /^(Enter|Space|KeyE|Digit\d|Numpad\d)$/.test(c)) { e.preventDefault(); return; }
+      const c = e.code; if (e.isTrusted && e.timeStamp < this.extras.hasta && /^(Enter|Space|KeyE|Digit\d|Numpad\d)$/.test(c)) { e.preventDefault(); return; }
       if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;   // escribiendo el nombre del diploma
       if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
       if (this.mode === 'title' && (this.mg.active || this.extras.open)) {   // feria o elección de nivel desde el título
@@ -547,7 +547,7 @@ class Game {
       if (this.ptr.size > 1) { const pd = this.pinchDist(); if (d.pinch > 0) this.cam.distT = clamp(this.cam.distT * d.pinch / pd, 12, 195); d.pinch = pd; d.moved = 99; }
       else if (d.right || (d.touch && d.moved > 12)) { this.cam.yawT -= dx * 0.007; if (this.photo) this.cam.lowP = clamp((this.cam.lowP || 0) + dy * 0.003, 0, 0.92); }
     });
-    const up = e => { const d = this.drag; this.ptr.delete(e.pointerId); if (!d) return; if (this.ptr.size === 0) { if (!d.right && d.moved < 7 && e.type === 'pointerup' && !(e.isTrusted && performance.now() < this.extras.hasta)) this.click(e.clientX, e.clientY); this.drag = null; } };
+    const up = e => { const d = this.drag; this.ptr.delete(e.pointerId); if (!d) return; if (this.ptr.size === 0) { if (!d.right && d.moved < 7 && e.type === 'pointerup' && !(e.isTrusted && e.timeStamp < this.extras.hasta)) this.click(e.clientX, e.clientY); this.drag = null; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { e.preventDefault(); if (this.mode === 'play' && !this.panel) this.cam.distT = clamp(this.cam.distT * Math.exp(e.deltaY * 0.0011), 12, 195); }, { passive: false });
     const hold = (id, fn) => { let t = null; sostener($(id), () => { fn(); t = setInterval(fn, 60); }, () => clearInterval(t)); };

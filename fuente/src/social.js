@@ -175,7 +175,7 @@ export function buildSocial(w) {
 }
 
 const iconTex = (draw) => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.arc(32, 30, 27, 0, 7); g.fill(); g.beginPath(); g.moveTo(24, 52); g.lineTo(32, 63); g.lineTo(40, 52); g.fill(); draw(g); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-const glyph = (ch, col) => g => { g.fillStyle = col; g.font = '900 38px "Lilita One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 32, 31); };
+const glyph = (ch, col) => g => { g.fillStyle = col; g.font = '400 38px "Lilita One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, 32, 31); };
 
 export class Social {
   constructor(game) {
@@ -202,7 +202,7 @@ export class Social {
     // Globitos de los vecinos
     const cloud = g2 => { g2.fillStyle = '#7d848f'; for (const [x, y, r] of [[23, 34, 10], [34, 27, 12], [43, 35, 9]]) { g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fill(); } };
     this.icons = { ok: iconTex(glyph('♥', '#e6007e')), fun: iconTex(glyph('♪', '#2a9d8f')), bad: iconTex(glyph('!', '#d4483b')), smog: iconTex(cloud), hi: iconTex(glyph('¡Hola!'.slice(0, 1) + '', '#23395d')) };
-    this.icons.hi = iconTex(g2 => { g2.fillStyle = '#23395d'; g2.font = '900 17px "Lilita One","Arial Black",sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('¡Hola!', 32, 31); });
+    this.icons.hi = iconTex(g2 => { g2.fillStyle = '#23395d'; g2.font = '400 17px "Lilita One","Arial Black",sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('¡Hola!', 32, 31); });
     this.emo = [0, 1, 2, 3].map(() => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.icons.ok, depthTest: false, fog: false, transparent: true })); s.visible = false; s.renderOrder = 35; sc.add(s); return { s, t: 0, c: null }; });
     // Interfaz
     $('bAlb').onclick = () => this.openAlbum(); $('alClose').onclick = () => g.extras.close(); $('arClose').onclick = () => g.extras.close(); $('bArc').onclick = () => this.openArcade();

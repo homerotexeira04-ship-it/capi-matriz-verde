@@ -194,7 +194,7 @@ export class Arqueo {
     for (const f of FINDS) {
       const got = this.ever.has(f.k) || this.got.has(f.k), card = document.createElement('div'); card.className = 'faCard' + (got ? '' : ' unk');
       const cv = document.createElement('canvas'); cv.width = 160; cv.height = 120; const cg = cv.getContext('2d'); cg.fillStyle = got ? '#e8dcc0' : '#2a3a55'; cg.fillRect(0, 0, 160, 120);
-      if (got) D[f.k](cg, 80, 60, 0.62); else { cg.globalAlpha = 0.35; D[f.k](cg, 80, 60, 0.62); cg.globalAlpha = 1; cg.fillStyle = 'rgba(17,25,43,.75)'; cg.fillRect(0, 0, 160, 120); cg.fillStyle = '#ffd23f'; cg.font = '900 44px "Lilita One",sans-serif'; cg.textAlign = 'center'; cg.fillText('?', 80, 76); }
+      if (got) D[f.k](cg, 80, 60, 0.62); else { cg.globalAlpha = 0.35; D[f.k](cg, 80, 60, 0.62); cg.globalAlpha = 1; cg.fillStyle = 'rgba(17,25,43,.75)'; cg.fillRect(0, 0, 160, 120); cg.fillStyle = '#ffd23f'; cg.font = '400 44px "Lilita One",sans-serif'; cg.textAlign = 'center'; cg.fillText('?', 80, 76); }
       card.appendChild(cv); const t = document.createElement('div');
       t.innerHTML = got ? `<b>${f.name}</b><small>${f.age} · ${f.place}</small><p>${f.t[0]}</p>` : `<b>Sin encontrar</b><small>Pista: ${f.place}</small><p>${f.luz ? 'Dicen que una luz de noche marca dónde está.' : 'En la Expedición arqueológica, con el pincel.'}</p>`;
       card.appendChild(t); box.appendChild(card);

@@ -689,7 +689,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
    Trabajo de cada letra (tools/letras.py): Lilita One = títulos, nombres y botones · Nunito = todo lo que se lee · Capi Cifras = números que cambian ·
    Overpass = carteles de calles y rutas del mapa · Fraunces = lo que tiene historia (placas, bodega, diploma). */
 :root{--num:"Capi Cifras","Lilita One","Arial Black",sans-serif; --hist:"Fraunces",Georgia,"Times New Roman",serif;
-  --leer:650; --firme:800}
+  --leer:650; --firme:800; font-synthesis-weight:none}   /* Lilita tiene un solo peso: sin esto el navegador la engorda de mentira */
 /* relojes y medidores: cifras del mismo ancho, así no tiemblan al cambiar */
 :is(#vClock,#piT,#timer,#piSec b,#scPct,#cgPct){font-family:var(--num)}
 /* párrafos con peso de lectura; la negrita queda para lo que hay que destacar */

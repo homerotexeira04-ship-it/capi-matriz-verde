@@ -197,14 +197,14 @@ export class Viajes {
   openPasaporte() {
     const g = this.g, cv = $('paCv'), x = cv.getContext('2d'), W = cv.width, H = cv.height;
     x.fillStyle = '#f3ead2'; x.fillRect(0, 0, W, H); x.strokeStyle = '#1d4f8a'; x.lineWidth = 6; x.strokeRect(10, 10, W - 20, H - 20);
-    x.fillStyle = '#1d4f8a'; x.font = '900 30px "Lilita One","Arial Black",sans-serif'; x.textAlign = 'center'; x.fillText('PASAPORTE DE LA GIRA', W / 2, 54);
+    x.fillStyle = '#1d4f8a'; x.font = '400 30px "Lilita One","Arial Black",sans-serif'; x.textAlign = 'center'; x.fillText('PASAPORTE DE LA GIRA', W / 2, 54);
     x.font = '700 16px Nunito,sans-serif'; x.fillStyle = '#3a2c22'; x.fillText('Capi recorrió el Uruguay de la energía renovable', W / 2, 80);
     const COLS = ['#1d6fb8', '#7a2e1d', '#2e5a2e', '#e8732a'];
     DESTINOS.forEach((d, i) => {
       const cx = 110 + (i % 2) * 260, cy = 160 + Math.floor(i / 2) * 150, on = this.sellos[d.k];
       x.save(); x.translate(cx + 60, cy); x.rotate(on ? (i % 2 ? 0.12 : -0.1) : 0); x.globalAlpha = on ? 0.9 : 0.25;
       x.strokeStyle = COLS[i]; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 58, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 48, 0, 7); x.stroke();
-      x.fillStyle = COLS[i]; x.font = '900 15px "Lilita One","Arial Black",sans-serif'; x.textAlign = 'center';
+      x.fillStyle = COLS[i]; x.font = '400 15px "Lilita One","Arial Black",sans-serif'; x.textAlign = 'center';
       const words = d.name.toUpperCase().split(' '), mid = Math.ceil(words.length / 2); x.fillText(words.slice(0, mid).join(' '), 0, -6); x.fillText(words.slice(mid).join(' '), 0, 14);
       x.font = '800 14px Nunito,sans-serif'; x.fillText(on ? 'GIRA' : 'FALTA', 0, 34); x.restore();
     });

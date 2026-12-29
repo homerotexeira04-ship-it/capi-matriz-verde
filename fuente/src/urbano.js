@@ -233,11 +233,11 @@ export class Urbano {
     const g = this.g, ex = g.extras; if (ex.fading || g.locked) return;
     ex.fading = true; $('fade').classList.add('on'); $('fadeTxt').textContent = to ? 'En lancha hacia Concordia…' : 'En lancha de vuelta a Salto…';
     g.audio.tone(330, 0.5, 'sine', 0.06); g.audio.tone(247, 0.7, 'sine', 0.05, 0.3); g.audio.lap(1); g.audio.splash(0.6);
-    setTimeout(() => {
+    g.luego(700, () => {
       const p = to ? { x: POS.orilla.x1 + 1.5, z: POS.orilla.z - 0.2 } : { x: POS.muelle.x0 - 3, z: POS.muelle.z - 0.2 };
       g.capi.teleport(p.x, p.z); g.capi.heading = to ? -Math.PI / 2 : Math.PI / 2; g.cam.target.set(p.x, g.capi.pos.y + 1.5, p.z); g.cam.inspect = null; this.lT = to ? 41 : 1;
-      setTimeout(() => { $('fade').classList.remove('on'); ex.fading = false; g.ui.note(to ? 'Llegaste a Concordia, en Argentina, del otro lado del río Uruguay. La lancha vuelve a Salto cuando quieras.' : 'De vuelta en el puerto de Salto.', 4.5); }, 450);
-    }, 700);
+      g.luego(450, () => { $('fade').classList.remove('on'); ex.fading = false; g.ui.note(to ? 'Llegaste a Concordia, en Argentina, del otro lado del río Uruguay. La lancha vuelve a Salto cuando quieras.' : 'De vuelta en el puerto de Salto.', 4.5); });
+    });
   }
   describe(id) {
     const [k, s] = id.split(':'); if (k !== 'lancha') return null;

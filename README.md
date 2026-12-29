@@ -64,9 +64,10 @@ En cada cambio, GitHub corre las pruebas de `fuente/pruebas/` ([resultados](http
 | `6-modos` | las ocho energías del Modo escuela con sus minutos, la Gira, la expedición, Salto Grande, la bajante, el dron y Uruguay 2050 |
 | `7-museo` | cada pantalla abandonada vuelve a la portada, nada le queda al visitante siguiente, todo se maneja con el dedo y todo panel se puede cerrar |
 | `8-letras` | en cuatro pantallas horizontales, con letra común y grande: se lee, entra, los signos vienen con el juego y los números no tiemblan |
+| `9-robustez` | lo que hace la gente y no está en ningún manual: dos toques, dedos de más, irse en el medio, un guardado roto, la placa de video que se corta |
 | `publicado`, `windows` | la página sale de esta fuente y los accesos directos del museo abren en Windows |
 
-Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright && npm run pruebas`. No ven si algo queda feo ni si una pantalla táctil responde bien: eso hay que mirarlo.
+Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright && npm run pruebas`. Además hay un robot que toca cualquier cosa al azar y anota lo que se rompe: `node pruebas/robot-suelto.mjs 7 1500` (semilla y cantidad de acciones). No ven si algo queda feo ni si una pantalla táctil responde bien: eso hay que mirarlo.
 
 ## Datos que hay que revisar cada tanto
 

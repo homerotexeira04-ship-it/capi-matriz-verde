@@ -4,6 +4,7 @@
 import { FINDS, drawFind } from './arqueo.js';
 import { FAUNA, drawAnimal } from './campo.js';
 import { DESTINOS } from './destinos.js';
+import { leido, obj } from './util.js';
 
 const $ = id => document.getElementById(id);
 const L = (who, text) => ({ who, text });
@@ -25,8 +26,8 @@ const ICON = {
 export class Vitrinas {
   constructor(g) {
     this.g = g; this.fresh = new Set();
-    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); this.d = (d && d.d) || {}; this.cert = !!(d && d.cert); } catch (e) { this.d = {}; this.cert = false; }
-    for (const k of ['pasado', 'fauna', 'gira']) this.d[k] = new Set(this.d[k] || []);
+    { const d = leido(KEY); this.d = obj(d.d); this.cert = !!d.cert; }
+    for (const k of ['pasado', 'fauna', 'gira']) this.d[k] = new Set(Array.isArray(this.d[k]) ? this.d[k] : []);
     const c = $('vtClose'); if (c) c.onclick = () => g.extras.close();
   }
   save() { if (this.g.kioskCfg) return; try { localStorage.setItem(KEY, JSON.stringify({ d: Object.fromEntries(Object.entries(this.d).map(([k, s]) => [k, [...s]])), cert: this.cert })); } catch (e) { /* sin almacenamiento */ } }
@@ -61,7 +62,7 @@ export class Vitrinas {
       if (done.length) { g.audio.fanfare(); g.ui.toast('¡VITRINA COMPLETA!', done.map(s => s.title).join(' · '), 3.5); }
       if (!this.cert && this.given() >= this.total()) {
         this.cert = true; this.save();
-        setTimeout(() => { g.extras.close(); g.extras.showDiploma(() => {}, { kicker: 'CERTIFICADO', title: 'Curador de Energimundo', desc: 'por completar las tres vitrinas del museo: hallazgos arqueológicos, fauna en fotos y recuerdos de la Gira por el Uruguay.' }); }, 2200);
+        g.luego(2200, () => { if (g.extras.open === 'vitrinas') g.extras.close(); g.extras.showDiploma(() => {}, { kicker: 'CERTIFICADO', title: 'Curador de Energimundo', desc: 'por completar las tres vitrinas del museo: hallazgos arqueológicos, fauna en fotos y recuerdos de la Gira por el Uruguay.' }); });
       }
     });
   }

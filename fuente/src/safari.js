@@ -4,7 +4,7 @@
 // Ana pide cinco especies con fotos de tres estrellas o más.
 import * as THREE from 'three';
 import { FAUNA } from './campo.js';
-import { clamp, smooth, angDiff } from './util.js';
+import { clamp, smooth, angDiff, leido, obj, sostener } from './util.js';
 import { NAMES } from './ui.js';
 import { TREE } from './world.js';
 
@@ -38,9 +38,9 @@ const TIP = {
 export class Safari {
   constructor(g) {
     this.g = g; this.cardT = 0;
-    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); this.best = (d && d.best) || {}; this.started = !!(d && d.started); this.cert = !!(d && d.cert); } catch (e) { this.best = {}; this.started = false; this.cert = false; }
+    { const d = leido(KEY), b = obj(d.best); this.best = {}; for (const k in b) if (b[k] && b[k].st >= 0) this.best[k] = b[k]; this.started = !!d.started; this.cert = !!d.cert; }
     const sh = $('bShot'); if (sh) sh.onclick = () => this.shoot();
-    for (const [id, k] of [['bZin', -1], ['bZout', 1]]) { const b = $(id); if (!b) continue; const on = e => { e.preventDefault(); g.zoomHold = k; }, off = () => { g.zoomHold = 0; }; b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off); }
+    for (const [id, k] of [['bZin', -1], ['bZout', 1]]) { const b = $(id); if (!b) continue; sostener(b, () => { g.zoomHold = k; }, () => { g.zoomHold = 0; }); }
     const sc = $('sfClose'); if (sc) sc.onclick = () => g.extras.close();
     const bv = $('bView'); if (bv) bv.onclick = () => g.setFp(!g.fp);
     $('bPhNo').onclick = () => { if (g.photo) g.togglePhoto(); }; $('bFoto').onclick = () => { if (!g.locked) { g.ui.cierraMenus(); g.togglePhoto(); } };
@@ -61,8 +61,8 @@ export class Safari {
     this.openGallery();
     if (this.good() >= GOAL && !this.cert) {
       this.cert = true; this.save();
-      setTimeout(() => { g.extras.close(); g.ui.dialog([L('biologa', '¡Cinco especies con fotos de primera! Las voy a usar en el informe de monitoreo.'), L('biologa', 'Te ganaste la credencial de fotógrafo de fauna. ¡Gracias, Capi!')],
-        () => g.extras.showDiploma(() => {}, { kicker: 'CREDENCIAL', title: 'Fotógrafo de fauna', desc: 'por fotografiar cinco especies de la pradera salteña con fotos de tres estrellas o más, junto a Ana, bióloga de campo.' })); }, 2500);
+      g.luego(2500, () => { if (g.extras.open === 'safari') g.extras.close(); g.ui.dialog([L('biologa', '¡Cinco especies con fotos de primera! Las voy a usar en el informe de monitoreo.'), L('biologa', 'Te ganaste la credencial de fotógrafo de fauna. ¡Gracias, Capi!')],
+        () => g.extras.showDiploma(() => {}, { kicker: 'CREDENCIAL', title: 'Fotógrafo de fauna', desc: 'por fotografiar cinco especies de la pradera salteña con fotos de tres estrellas o más, junto a Ana, bióloga de campo.' })); });
     }
   }
   openGallery() {

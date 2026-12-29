@@ -4,6 +4,14 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 export const damp = (cur, target, rate, dt) => lerp(cur, target, 1 - Math.exp(-rate * dt));
 export const TAU = Math.PI * 2;
+// «1 rayo», «3 rayos»
+export const cuantos = (n, uno, varios = uno + 's') => `${n} ${n === 1 ? uno : varios}`;
+// Lo guardado en la computadora puede faltar, estar prohibido o venir roto (un corte de luz, otra versión): siempre se lee como objeto
+export const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
+export const leido = k => { try { return obj(JSON.parse(localStorage.getItem(k) || 'null')); } catch (e) { return {}; } };
+// el joystick puede estar prohibido por la página que muestra el juego: ahí el navegador da error en vez de una lista vacía
+export const mandos = () => { try { return navigator.getGamepads ? navigator.getGamepads() : []; } catch (e) { return []; } };
+export const diaLocal = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
 export function rng(seed) {
   let s = seed >>> 0;
@@ -57,3 +65,12 @@ export function fmtHour(h) {
 // cada cuadro, estén donde estén. r: radio en metros (a escala 1); len: largo a lo largo de su eje z local.
 export const BODIES = [];
 export function body(o, r, opt = {}) { BODIES.push({ o, r, len: opt.len || 0, h: opt.h || 2.2, ax: opt.ax || 'z' }); return o; }
+
+// Botón que se mantiene apretado (girar, acercar, regar): arranca con el primer dedo y para cuando se va el último, aunque el
+// botón desaparezca en el medio. Antes, con dos dedos sobre el mismo botón, la cámara quedaba girando sola
+export function sostener(b, on, off) {
+  const D = new Set(); let t = null; const fin = () => { D.clear(); if (t == null) return; clearInterval(t); t = null; off(); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); D.add(e.pointerId); if (t != null) return; on(); t = setInterval(() => { if (b.checkVisibility && !b.checkVisibility({ checkVisibilityCSS: true })) fin(); }, 150); });
+  for (const ev of ['pointerup', 'pointercancel', 'pointerleave', 'lostpointercapture']) b.addEventListener(ev, e => { D.delete(e.pointerId); if (!D.size) fin(); });
+  window.addEventListener('blur', fin);
+}

@@ -2,6 +2,7 @@
 // avanza en proporción al trabajo de verdad. Mientras el procesador está ocupado construyendo, la barra sigue
 // caminando sola hacia el final de la etapa (la anima el compositor del navegador, no el programa) y, cuando la
 // etapa termina, se acomoda al valor exacto. El juego no se puede tocar hasta que todo esté listo.
+import { leido } from './util.js';
 const KEY = 'capi-carga-v1';
 const $ = id => document.getElementById(id);
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -12,7 +13,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 // se leen después de "¿Sabías que…?"; los de teclado solo se muestran si hay teclado y mouse
 const TIPS = [
   'casi toda la electricidad de Uruguay sale de fuentes renovables: agua, viento, sol y biomasa?',
-  'la represa de Salto Grande tiene 14 turbinas Kaplan de 135 MW? Entre todas suman 1890 MW.',
+  'la represa de Salto Grande tiene 14 turbinas Kaplan de 135 MW? Entre todas suman 1.890 MW.',
   'el carpincho es el roedor más grande del mundo? Capi vive a orillas del río Uruguay.',
   { k: 'con la tecla N se abre el mapa grande de la maqueta?' },
   'en Energimundo hay una maqueta en corte de una unidad de la represa? Acercate y mirala por dentro.',
@@ -27,7 +28,7 @@ export class Loader {
   // steps: [{ id, label, ms }] — ms es lo que suele tardar mientras esta PC no lo haya medido
   constructor(steps) {
     this.steps = steps; this.meas = {}; this.done = 0; this.tainted = !!document.hidden;
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    const saved = leido(KEY);
     this.exp = steps.map(s => Math.max(30, Math.min(60000, +saved[s.id] || s.ms)));
     this.total = this.exp.reduce((a, b) => a + b, 0);
     // la descarga del juego (la hace el cargador chico de index.html): ya ocupa el principio de la barra
@@ -80,7 +81,7 @@ export class Loader {
   // guarda cuánto tardó cada etapa en esta PC, para que la próxima barra sea todavía más fiel
   save() {
     if (this.tainted || document.hidden) return;
-    let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+    const saved = leido(KEY);
     const mix = (old, ms) => Math.round(old > 0 ? old * 0.35 + ms * 0.65 : ms);
     for (const [id, ms] of Object.entries(this.meas)) saved[id] = mix(+saved[id], ms);
     if (this.dl) saved.descarga = mix(+saved.descarga, this.dl.ms);

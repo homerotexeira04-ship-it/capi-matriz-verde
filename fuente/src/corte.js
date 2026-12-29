@@ -2,14 +2,14 @@
 // El hormigón queda detrás del plano de corte y la maquinaria a la vista: toma de agua, tubería forzada, caracol,
 // turbina Kaplan, eje, generador, transformador y tubo de aspiración. El agua y la electricidad circulan, y todo gira
 // tan rápido como la central hidroeléctrica de la simulación (si se cierran las turbinas, la maqueta se frena).
-// Datos: 14 unidades Kaplan de 135 MW (1890 MW), salto nominal de 25,4 m y líneas de 500 kV (Comisión Técnica Mixta de Salto Grande).
+// Datos: 14 unidades Kaplan de 135 MW (1.890 MW), salto nominal de 25,4 m y líneas de 500 kV (Comisión Técnica Mixta de Salto Grande).
 import * as THREE from 'three';
 import { clamp, damp } from './util.js';
 import { C, textTex, canvasTex } from './world.js';
 
 const O = { x: -80.6, z: -81 };    // sobre tierra firme, a unos metros de la orilla (antes quedaba al borde del río y el agua se veía cortada)     // centro de la maqueta (el corte mira al oeste, a la central real)
 const STEPS = [
-  { t: 'Esta es una maqueta en corte de una de las 14 unidades de la central de Salto Grande. Cada una tiene una turbina Kaplan de 135 MW: entre las 14 suman 1890 MW.' },
+  { t: 'Esta es una maqueta en corte de una de las 14 unidades de la central de Salto Grande. Cada una tiene una turbina Kaplan de 135 MW: entre las 14 suman 1.890 MW.' },
   { n: 1, t: '① Toma de agua. El agua del lago entra por una reja que frena troncos y camalotes antes de que lleguen a la turbina.' },
   { n: 2, t: '② Tubería forzada. El agua baja con fuerza: entre el lago y el río hay unos 25 metros de desnivel. Ese salto es la energía que se aprovecha.' },
   { n: 3, t: '③ Turbina Kaplan. El agua empuja las palas, parecidas a la hélice de un barco, y la hace girar. Las palas se inclinan para aprovechar mejor el agua cuando cambia el caudal.' },

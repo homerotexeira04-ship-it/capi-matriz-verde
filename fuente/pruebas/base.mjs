@@ -18,7 +18,7 @@ export const titulo = t => console.log('\n' + t);
 // abre el juego. o.pagina: index.html o kiosco.html; o.titulo: quedarse en la portada; o.vivo: que corra solo
 export async function abre(w = 1280, h = 720, o = {}) {
   const b = await pw.chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' }), args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--mute-audio', '--autoplay-policy=no-user-gesture-required'] }); abiertas.add(b);
-  const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!o.tactil }), p = await c.newPage(); p.b = b; p.errores = []; p.afuera = [];
+  const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: !!o.tactil, ...(o.zona ? { timezoneId: o.zona } : {}) }), p = await c.newPage(); p.b = b; p.errores = []; p.afuera = []; if (o.antes) await p.addInitScript(o.antes, o.con);
   p.on('pageerror', e => p.errores.push((e.stack || e.message).slice(0, 500)));
   p.on('console', m => { const t = m.text(); if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|ReadPixels|Automatic fallback|KHR_parallel/.test(t))) p.errores.push(t.slice(0, 500)); });
   // sin internet, como en el museo: lo que el juego pida afuera queda anotado y no sale

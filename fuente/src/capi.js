@@ -17,7 +17,7 @@ export class Capi {
     this.vel = new THREE.Vector3(); this.vy = 0; this.heading = Math.PI; this.state = S.IDLE; this.grounded = true; this.swimming = false;
     this.t = 0; this.detour = 0; this.side = 1; this.stuckAll = 0; this.lastGoto = null; this.phase = 0; this.dash = 0; this.busy = 0; this.cele = 0; this.goto = null; this.stuck = 0; this.blink = 2; this.sniff = 3; this.led = 0;
     this.j = { legL: 0, legR: 0, armL: 0, armR: 0, armLz: 0, armRz: 0, tilt: 0, roll: 0, headX: 0, lift: 0, sy: 1 };
-    this.build(scene); this.huellas = new Huellas(scene, world);
+    this.build(scene); this.huellas = this.suelas = new Huellas(scene, world);
   }
 
   build(scene) {

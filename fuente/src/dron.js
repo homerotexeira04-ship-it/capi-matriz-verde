@@ -5,7 +5,7 @@
 import { SG } from './signos.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
-import { body as addBody } from './util.js';
+import { body as addBody, mandos, sostener } from './util.js';
 import { makePerson } from './actors.js';
 import { POS } from './terrain.js';
 import { loadRecords, saveRecord } from './u2050.js';
@@ -108,7 +108,7 @@ export class Dron {
   // ---- HUD y controles táctiles ----
   hud() {
     const h = document.createElement('div'); h.id = 'drHud'; h.className = 'hidden';
-    h.innerHTML = `<div class="drTop"><span id="drAlt">0 m</span><span id="drSpd">0 km/h</span><span id="drDist">0 m</span><span id="drBat"><i></i><b>100 %</b></span><span id="drMode">Cámara normal</span><span id="drTime" class="hidden">0:00.0</span></div>
+    h.innerHTML = `<div class="drTop"><span id="drAlt">0 m</span><span id="drSpd">0 km/h</span><span id="drDist">0 m</span><span id="drBat"><i></i><b>100 %</b></span><span id="drMode">Cámara normal</span><span id="drTime" class="hidden">0:00,0</span></div>
       <div id="drMsg"></div><div id="drMarks"></div><div id="drRet" class="hidden"></div><div id="drFlash"></div>
       <div class="drKeys">W A S D mover · Espacio subir · Shift bajar · ← → girar · <b>E</b> foto · <b>T</b> térmica · <b>F</b> vista · <b>H</b> volver a la base</div>
       <div id="drTouch"><div id="drStick"><i></i></div><div class="drBtns"><button type="button" data-k="up">▲</button><button type="button" data-k="down">▼</button><button type="button" data-k="yl">⟲</button><button type="button" data-k="yr">⟳</button><button type="button" data-k="photo">${SG.camara}</button><button type="button" data-k="thermal">${SG.termo}</button><button type="button" data-k="view">${SG.video}</button><button type="button" data-k="home">${SG.casa}</button></div></div>`;
@@ -117,10 +117,10 @@ export class Dron {
     const st = $('drStick'), knob = st.querySelector('i');
     const move = e => { const r = st.getBoundingClientRect(), x = clamp((e.clientX - r.left - r.width / 2) / (r.width / 2), -1, 1), y = clamp((e.clientY - r.top - r.height / 2) / (r.height / 2), -1, 1); this.touch.x = x; this.touch.y = -y; knob.style.transform = `translate(${x * 34}px,${y * 34}px)`; };
     st.addEventListener('pointerdown', e => { st.setPointerCapture(e.pointerId); move(e); }); st.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') move(e); });
-    const end = () => { this.touch.x = this.touch.y = 0; knob.style.transform = ''; }; st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+    const end = () => { this.touch.x = this.touch.y = 0; knob.style.transform = ''; }; for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) st.addEventListener(ev, end);
     h.querySelectorAll('.drBtns button').forEach(bt => {
       const k = bt.dataset.k;
-      if (['up', 'down', 'yl', 'yr'].includes(k)) { bt.addEventListener('pointerdown', () => { this.touch[k] = 1; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => bt.addEventListener(ev, () => { this.touch[k] = 0; })); }
+      if (['up', 'down', 'yl', 'yr'].includes(k)) sostener(bt, () => { this.touch[k] = 1; }, () => { this.touch[k] = 0; });
       else bt.addEventListener('click', () => this.key({ photo: 'KeyE', thermal: 'KeyT', view: 'KeyF', home: 'KeyH' }[k]));
     });
   }
@@ -170,7 +170,7 @@ export class Dron {
     let up = (k.Space ? 1 : 0) - (k.ShiftLeft || k.ShiftRight || k.KeyZ || k.ControlLeft ? 1 : 0) + T.up - T.down;
     let yaw = (k.ArrowLeft || k.KeyQ ? 1 : 0) - (k.ArrowRight || k.KeyR ? 1 : 0) + T.yl - T.yr;
     // joystick: palanca izquierda mueve, derecha gira y sube/baja; gatillos también
-    const pads = navigator.getGamepads ? navigator.getGamepads() : []; for (const q of pads) if (q && q.connected) {
+    const pads = mandos(); for (const q of pads) if (q && q.connected) {
       const a = i => Math.abs(q.axes[i] || 0) > 0.15 ? q.axes[i] : 0, bt = i => q.buttons[i] ? q.buttons[i].value || (q.buttons[i].pressed ? 1 : 0) : 0;
       fw += -a(1); st += a(0); yaw += -a(2); up += -a(3) + bt(7) - bt(6); yaw += bt(4) - bt(5);
       const S = this.padS = this.padS || {}; const edge = (n, on) => { const was = S[n]; S[n] = on; return on && !was; };
@@ -326,11 +326,11 @@ export class Dron {
       R.done = true; const tt = R.t + R.pen; this.raceEnd(tt); return;
     }
     this.rings.forEach((r, i) => { r.m.material.color.set(i === R.next ? 0xffc93c : 0x2ed3c6); r.m.material.emissive.set(i === R.next ? 0xffc93c : 0x2ed3c6); });
-    const tt = R.t + R.pen; $('drTime').textContent = `${Math.floor(tt / 60)}:${(tt % 60).toFixed(1).padStart(4, '0')}${R.pen ? ' (+' + R.pen + ' s)' : ''}`;
+    const tt = R.t + R.pen; $('drTime').textContent = `${Math.floor(tt / 60)}:${(tt % 60).toFixed(1).replace('.', ',').padStart(4, '0')}${R.pen ? ' (+' + R.pen + ' s)' : ''}`;
   }
   raceEnd(tt) {
     const g = this.g, best = loadRecords('dron'); this.stop();
-    const txt = `${Math.floor(tt / 60)}:${(tt % 60).toFixed(1).padStart(4, '0')}`, rec = !best.length || tt < best[0].t;
+    const txt = `${Math.floor(tt / 60)}:${(tt % 60).toFixed(1).replace('.', ',').padStart(4, '0')}`, rec = !best.length || tt < best[0].t;
     g.audio.fanfare && g.audio.fanfare(); if (rec) g.confetti && g.confetti(60);
     g.ui.dialog([L('martin', `${rec ? '¡RÉCORD! ' : ''}Tiempo: ${txt}${this.hits ? ` (con ${this.hits} golpe${this.hits > 1 ? 's' : ''})` : ''}. ${rec ? 'Nadie voló tan rápido en esta computadora.' : best.length ? 'El mejor tiempo es ' + fmtT(best[0].t) + '.' : ''}`)], () => this.saveTime(tt));
     this.hits = 0;
@@ -398,5 +398,5 @@ export class Dron {
     box.innerHTML = html;
   }
 }
-function fmtT(t) { return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, '0')}`; }
+function fmtT(t) { return `${Math.floor(t / 60)}:${(t % 60).toFixed(1).replace('.', ',').padStart(4, '0')}`; }
 export const DRON_FAULTS = FAULTS.length;

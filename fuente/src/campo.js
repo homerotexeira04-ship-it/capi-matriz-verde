@@ -3,7 +3,7 @@
 import { caballoGeo, mGente } from './figuras.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { rng, lerp, smooth, clamp, damp, angDiff, distPoly, body as addBody } from './util.js';
+import { rng, lerp, smooth, clamp, damp, angDiff, distPoly, body as addBody, leido, obj } from './util.js';
 import { ARROYO, TAJAMAR, MESAS, terrainH } from './terrain.js';
 import { ESTANCIA, BIOLOGA, CAMS, NESTS, CUEVAS } from './pradera.js';
 import { S_OUT, S_HOME, railXZ, railY, railNear, railRot } from './rail.js';
@@ -161,7 +161,7 @@ export class Campo {
     const vacas = this.sp.vaca.list; this.arreo = vacas.slice(0, 6).map((a, i) => { a.tropa = true; a.r = 0; a.off = [(i % 3 - 1) * 1.8, 3 + Math.floor(i / 3) * 2.6]; return a; });
     // --- tractor arando una chacra al este de las Termas, cerca del Daymán ---
     this.tractor = new THREE.Mesh(tractorGeo(), VC); this.tractor.castShadow = true; sc.add(this.tractor); addBody(this.tractor, 0.95, { len: 4.4, h: 2.4 }); this.tra = { x: 110, row: 0, dir: 1 };
-    this.season = 'auto'; try { this.season = localStorage.getItem('capi-estacion') || 'auto'; } catch (e) { /* sin almacenamiento */ }
+    this.season = 'auto'; try { const s = localStorage.getItem('capi-estacion'); if (SEASONS.includes(s)) this.season = s; } catch (e) { /* sin almacenamiento */ }
     this.refresh(); this.updateTropa(0); this.updateTractor(0);   // cada uno en su lugar desde el arranque (si no, esperaban en el medio del mapa)
   }
   seasonLabel() { const s = this.season === 'auto' ? this.autoSeason() : this.season; return this.season === 'auto' ? `automática (${SLABEL[s]})` : SLABEL[s]; }
@@ -191,7 +191,7 @@ export class Campo {
   }
 
   // ---------- Guardado (en el kiosco, cada partida nueva empieza con el álbum vacío) ----------
-  load() { try { const s = JSON.parse(localStorage.getItem(FKEY) || 'null'); this.seen = (s && s.seen) || {}; this.foto = (s && s.foto) || {}; this.ct = (s && s.ct) || 0; } catch (e) { this.seen = {}; this.foto = {}; this.ct = 0; } }
+  load() { const s = leido(FKEY); this.seen = obj(s.seen); this.foto = obj(s.foto); this.ct = +s.ct || 0; }
   save() { if (this.g.kioskCfg) return; try { localStorage.setItem(FKEY, JSON.stringify({ seen: this.seen, foto: this.foto, ct: this.ct })); } catch (e) { /* sin almacenamiento */ } }
   reset() { this.seen = {}; this.foto = {}; this.ct = 0; this.camState = null; this.cams.forEach(c => { c.set = false; c.m.visible = c.post.visible = false; }); this.refresh(); }
   count() { return FAUNA.filter(f => this.seen[f.k] || this.foto[f.k]).length; }

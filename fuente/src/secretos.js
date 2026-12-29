@@ -117,7 +117,7 @@ export class Secretos {
     const g = this.g, S = SECRETS.find(s => s.k === k), fresh = !this.got.has(k); this.got.add(k); if (fresh) hSave(g, 'sec', this.got);
     if (fresh) { g.ui.toast('¡SECRETO!', `${S.name} · ${this.got.size} de ${SECRETS.length}`, 3); g.audio.ok && g.audio.ok(); const p = g.capi.pos; g.fx.sparks(p.x, p.y + 2, p.z, 20, 0xc77dff); }
     if (talk && S.t.length) g.ui.dialog(S.t.map(t => L('secreto', t)), fresh && this.all() ? () => this.reward() : null);
-    else if (fresh && this.all()) setTimeout(() => this.reward(), 1500);
+    else if (fresh && this.all()) g.luego(1500, () => this.reward(), true);
   }
   reward() {
     const g = this.g; g.confetti && g.confetti(80); g.capi.celebrate && g.capi.celebrate(3);

@@ -293,6 +293,15 @@ Temas: el viento que afloja, la represa como reserva, las baterías del parque s
 - **Más liviano en computadoras con gráficos integrados:** los bordes se suavizan sobre la imagen terminada en vez de pedirle cuatro muestras por punto a la placa de video (`?bordes=placa` o `?bordes=imagen` lo fija para comparar), las posiciones se recalculan solo para lo que se mueve, las piezas chicas de Capi, los carteles y la neblina van juntas, y el agua busca reflejos solo cerca de lo que se puede reflejar. En una PC con Intel UHD 620, un cuadro en la plaza pasó de unos 79 a unos 26 milisegundos, y en el campo de 59 a unos 24 (medido a 1024 × 768).
 - **Sombras y texturas más livianas, con la misma imagen:** el mapa de sombras es una textura de profundidad que la placa compara sola (4 lecturas en vez de 16, con los mismos pesos), no se dibuja en él lo que no puede dar sombra en el cuadro, cada punto lee solo el dibujo que usa y el cielo se pinta únicamente donde se ve. `?sombra=vieja` vuelve a la forma anterior para comparar.
 
+## Cuando algo falla
+
+- **Un cuadro que falla**: si el dibujo falla medio segundo seguido, Capi vuelve al mapa y el juego a la portada; si aun así no anda, la página se recarga sola. Con más de tres recargas en diez minutos deja de insistir y muestra el botón Reintentar (en el kiosco prueba una vez por minuto).
+- **La placa de video se reinicia** (pasa al suspender la PC o al actualizar el controlador): lo que estaba pintado en ella se pierde, así que avisa y se abre de nuevo solo. En la página común la partida guardada sigue ahí, en «Continuar».
+- **Lo que pasa «dentro de un rato»** (llegar de un viaje, que alguien hable, un diploma) queda atado a la partida: si en el medio se vuelve a la portada, no aparece. En el código es `game.luego(ms, algo, espera)`.
+- **Una charla no pisa a otra**: si hay alguien hablando, una ventana abierta o un juego en marcha, la frase espera su turno.
+- **Lo guardado** se lee siempre con `leido()` (`src/util.js`): si falta, está prohibido o vino roto, se sigue con lo que haya.
+- **Botones que se mantienen apretados** (girar, acercar, regar, volar): `sostener()` cuenta los dedos y para con el último, aunque el botón desaparezca.
+
 ## Sala de turbinas en corte
 
 En el mirador de Energimundo, frente a la central uruguaya, hay una maqueta grande de una de las 14 unidades generadoras de Salto Grande, cortada al medio para ver por dentro. Al tocarla, un recorrido de ocho pasos explica, con la pieza que corresponde iluminada y numerada: la toma de agua con su reja, la tubería forzada (unos 25 metros de salto), la turbina Kaplan con sus palas orientables, el eje y el generador, el transformador y las líneas de 500 kV, y el tubo de aspiración que devuelve el agua al río. El agua y la electricidad circulan por la maqueta y todo gira tan rápido como la central de la simulación: si se cierran turbinas en la represa, la maqueta se frena. Datos de la Comisión Técnica Mixta de Salto Grande: 14 unidades Kaplan de 135 MW (1890 MW), salto nominal de 25,4 m.

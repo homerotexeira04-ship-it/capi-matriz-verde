@@ -2,6 +2,7 @@
 // min: minutos medidos con el jugador simulado (pruebas/6-modos.mjs), con las dos preguntas incluidas.
 // Las medallas quedan guardadas en esta computadora (se pueden borrar desde el mismo menú).
 import { T } from './tactil.js';
+import { leido, obj, diaLocal } from './util.js';
 import { SEQ, missionTitle } from './missions.js';
 import { OUTFITS } from './extras.js';
 import { PREG } from './preguntas.js';
@@ -217,7 +218,7 @@ export function drawSeal(cv, E) {
 export class Escuela {
   constructor(g) {
     this.g = g; this.level = 'explorador'; this.cur = null; this.winOpen = false;
-    try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); this.medals = d && d.v === 1 && d.medals ? d.medals : {}; } catch (e) { this.medals = {}; }
+    { const d = leido(KEY); this.medals = d.v === 1 ? obj(d.medals) : {}; }
     $('eClose').onclick = () => g.extras.close();
     $('eReset').onclick = () => { if (!this.count()) return; if (!this.resetArm) { this.resetArm = true; $('eReset').textContent = '¿Seguro? Tocá de nuevo'; return; } this.medals = {}; this.save(); this.resetArm = false; this.draw(); g.audio.click(); };
     document.querySelectorAll('#escuela .eLevel button').forEach(b => { b.onclick = () => { this.level = b.dataset.l; this.drawLevel(); g.audio.click(); }; });
@@ -267,13 +268,13 @@ export class Escuela {
   empieza(k) {
     const g = this.g;
     this.cur = k; g.play('larga', SEQ.larga.indexOf(k), null, this.level, { school: k });
-    setTimeout(() => g.ui.note('Modo escuela: ' + BY[k].name + '. Moverse con W A S D o las flechas, usar con E. La flecha amarilla del minimapa te guía.', 7), 400);
+    g.luego(400, () => g.ui.note('Modo escuela: ' + BY[k].name + '. Moverse con W A S D o las flechas, usar con E. La flecha amarilla del minimapa te guía.', 7));
   }
 
   // ---- Fin de la misión: medalla, atuendo y certificado ----
   complete(k) {
     const g = this.g, E = BY[k], first = !this.medals[k];
-    this.medals[k] = new Date().toISOString().slice(0, 10); this.save(); g.stats.inc(g.stats.d, 'medallas'); g.stats.flush && g.stats.flush();
+    this.medals[k] = diaLocal(); this.save(); g.stats.inc(g.stats.d, 'medallas'); g.stats.flush && g.stats.flush();
     let prize = '';
     if (E.outfit != null) { const O = OUTFITS[E.outfit]; g.extras.setOutfit(E.outfit); prize = `Tu premio: Capi estrena el atuendo ${O.name} (${O.desc.toLowerCase()}). Queda en el vestuario, tecla V.`; }
     else prize = 'Tu premio: la medalla queda guardada en el Modo escuela de esta computadora.';

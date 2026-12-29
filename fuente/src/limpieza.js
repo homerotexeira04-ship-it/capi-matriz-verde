@@ -5,7 +5,7 @@
 import { tac } from './tactil.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
-import { clamp, angDiff } from './util.js';
+import { clamp, angDiff, sostener } from './util.js';
 import { POS } from './terrain.js';
 
 const $ = id => document.getElementById(id);
@@ -43,7 +43,7 @@ export class Limpieza {
     const nb = new Batch(); nb.cyl(0, 0, 0, 0.05, 0.07, 0.5, 0x2f8f4e, 8, Math.PI / 2, 0, 0); nb.cyl(0, 0, 0.3, 0.035, 0.05, 0.14, 0xffc420, 8, Math.PI / 2, 0, 0);
     this.nozzle = nb.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, flatShading: true })); this.nozzle.visible = false; g.scene.add(this.nozzle);
     const bs = $('bSpray');
-    if (bs) { const on = e => { e.preventDefault(); this.spray = true; }, off = () => { this.spray = false; }; bs.addEventListener('pointerdown', on); bs.addEventListener('pointerup', off); bs.addEventListener('pointercancel', off); bs.addEventListener('pointerleave', off); }
+    if (bs) sostener(bs, () => { this.spray = true; }, () => { this.spray = false; });
     const bd = $('bHoseDrop'); if (bd) bd.onclick = () => this.drop();
     this.place();
   }
@@ -108,7 +108,7 @@ export class Limpieza {
       }
     }
     const now = this.clean(), h = $('hoseHud');
-    if (h) { h.innerHTML = `<b>Manguera · paneles limpios: ${Math.round(now * 100)} %</b><span>Solar: ${G.out.solar.toFixed(1)} MW · ${tac.on ? 'caminá y tocá Rociar · en el carretel la dejás' : '<kbd>Espacio</kbd> regar · <kbd>E</kbd> en el carretel la deja'}</span>`; h.classList.remove('hidden'); }
+    if (h) { h.innerHTML = `<b>Manguera · paneles limpios: ${Math.round(now * 100)} %</b><span>Solar: ${G.out.solar.toFixed(1).replace('.', ',')} MW · ${tac.on ? 'caminá y tocá Rociar · en el carretel la dejás' : '<kbd>Espacio</kbd> regar · <kbd>E</kbd> en el carretel la deja'}</span>`; h.classList.remove('hidden'); }
     if (before < 0.995 && now >= 0.995) { g.audio.fanfare(); g.ui.toast('¡PANELES LIMPIOS!', 'Las cuatro matrices reciben todo el sol', 3); g.capi.celebrate && g.capi.celebrate(1.2);
       g.extras.fact('Polvo en los paneles', 'En el mundo, la suciedad se lleva en promedio entre un 4 y un 7 % de la energía solar. Donde llueve seguido, como acá, mucho menos: la lluvia lava los paneles. En el juego lo exageramos para que se note.', 12); }
   }

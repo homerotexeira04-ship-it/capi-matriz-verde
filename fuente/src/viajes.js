@@ -1,7 +1,7 @@
 // Gira por el Uruguay: el tren sale de la estación de Salto hacia cuatro destinos, cada uno con su misión corta,
 // sus personajes y un sello para el pasaporte. Se puede viajar desde cualquier partida; el modo «Gira» los encadena.
 import * as THREE from 'three';
-import { lerp, rng } from './util.js';
+import { lerp, rng, leido, obj } from './util.js';
 import { B, BND, ESTACION } from './terrain.js';
 import { DESTINOS } from './destinos.js';
 import { RAIL_L, S_HOME, railXZ, railY } from './rail.js';
@@ -76,7 +76,7 @@ export class Viajes {
   }
 
   // ---------- Sellos del pasaporte (en el kiosco no quedan guardados entre visitantes) ----------
-  load() { try { const s = JSON.parse(localStorage.getItem(GKEY) || 'null'); this.sellos = (s && s.sellos) || {}; } catch (e) { this.sellos = {}; } }
+  load() { this.sellos = obj(leido(GKEY).sellos); }
   save() { if (this.g.kioskCfg) return; try { localStorage.setItem(GKEY, JSON.stringify({ sellos: this.sellos })); } catch (e) { /* sin almacenamiento */ } }
   reset() { this.sellos = {}; }
   count() { return DESTINOS.filter(d => this.sellos[d.k]).length; }
@@ -172,7 +172,7 @@ export class Viajes {
     if (!c.done && PASOS[c.k].every(([k]) => c.st[k === 'npc' ? 'npc' : k])) {
       c.done = true; const first = !this.sellos[c.k]; this.sellos[c.k] = 1; this.save();
       g.ui.toast('¡SELLO EN EL PASAPORTE!', c.d.name, 3.5); g.audio.fanfare(); g.capi.celebrate(2.2);
-      setTimeout(() => g.ui.note(c.k === 'polonio' ? 'Tomá el camión 4×4 en la terminal: te lleva hasta el tren de vuelta a Salto.' : 'Tomá el tren de vuelta a Salto en el andén de la Gira.', 5), 2600);
+      g.luego(2600, () => g.ui.note(c.k === 'polonio' ? 'Tomá el camión 4×4 en la terminal: te lleva hasta el tren de vuelta a Salto.' : 'Tomá el tren de vuelta a Salto en el andén de la Gira.', 5));
       if (first && g.missions.mode === 'gira') g.missions.giraStamp(c.k);
     }
   }

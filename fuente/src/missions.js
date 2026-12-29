@@ -1,4 +1,5 @@
 // MissionManager: historia corta y larga, diálogos, estados de las consolas, fallas, ceremonia final y modo libre.
+import { cuantos } from './util.js';
 import { POS } from './terrain.js';
 import { CAP } from './grid.js';
 import { hWipe } from './arqueo.js';
@@ -145,7 +146,7 @@ export class Missions {
   get deN() { return this.cap ? this.cap.b - this.cap.a : this.seq.length; }
   get title() { return DEF[this.key].title; }
   lines(arr) { return arr.filter(l => l.x !== 9 && (!l.x || (!this.short && !(l.x === 3 && this.swap)))); }
-  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, desde: s.desde === 4 ? 4 : 0, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
+  load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase | 0; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, desde: s.desde === 4 ? 4 : 0, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
   forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe(); if (this.g.obras) this.g.obras.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
@@ -176,7 +177,7 @@ export class Missions {
   }
   start(mode, phase, instant = true, hold = false) {
     if (!hold && this.g.tut) this.g.tut.stop();
-    const g = this.g; if (g.ui.dlg) { g.ui.dlg = null; document.getElementById('dialog').classList.add('hidden'); }
+    const g = this.g; g.ui.cola.length = 0; if (g.ui.dlg) { g.ui.dlg = null; document.getElementById('dialog').classList.add('hidden'); }
     this.schoolDone = false; this.mode = mode; this.seq = SEQ[mode].slice(); if (this.swap) { this.seq[1] = 'sol'; this.seq[2] = 'rio'; } this.ev = null; this.evT = null; this.fossilT = 0; this.phase = phase; this.step = 0; this.busT = 0; this.active = false; this.flags = {}; this.pending = 0; this.m5 = null; this.ceremony = false; this.free = phase >= this.seq.length;
     this.preset(phase); this.scenario(this.key, instant); g.grid.step(0); g.grid.fossil = Math.max(0, g.grid.out.demand - g.grid.out.ren); g.grid.step(0);
     g.actors.gather(false);
@@ -389,8 +390,8 @@ export class Missions {
     }
     // Acciones instantáneas
     g.capi.work(1.1); g.audio.spark();
-    if (id === 'wind:tx') { G.windP.tx = true; setTimeout(() => { fxOk(); if (g.world.surge) g.world.surge('eolica'); }, 900); U.note('Transformador en línea: el parque eólico inyecta energía a la red.'); }
-    if (id === 'h2:fill') { this.flags.fill = true; G.h2.filling = 7; g.capi.work(1.6); setTimeout(fxOk, 1200); U.note('Camión cargado: 68 kg de hidrógeno en menos de media hora, para más de 700 km sin humo. Son los números del proyecto Kahirós, en Fray Bentos.', 7); return; }
+    if (id === 'wind:tx') { G.windP.tx = true; g.luego(900, () => { fxOk(); if (g.world.surge) g.world.surge('eolica'); }); U.note('Transformador en línea: el parque eólico inyecta energía a la red.'); }
+    if (id === 'h2:fill') { this.flags.fill = true; G.h2.filling = 7; g.capi.work(1.6); g.luego(1200, fxOk); U.note('Camión cargado: 68 kg de hidrógeno en menos de media hora, para más de 700 km sin humo. Son los números del proyecto Kahirós, en Fray Bentos.', 7); return; }
     if (id === 'bio:chips') { G.bio.chips = true; g.fx.puff(it.x, it.y + 1, it.z, 14, 0xc9a66b, 2); U.note('Cinta cargada con chips de madera de residuos forestales.'); }
   }
   // Qué juego va en cada parada de la historia: ninguno se repite. Devuelve null cuando va la maniobra de siempre (visita rápida,
@@ -466,7 +467,7 @@ export class Missions {
   // ---- Modo libre: cada tanto pasa algo y hay que decidir ----
   freeEvent() {
     const g = this.g, G = g.grid, U = g.ui;
-    if (Math.random() < 0.5) g.extras.choose('Ola de calor', 'Todos prenden el aire acondicionado y la demanda se dispara. ¿Qué hacemos?', [['Pedir a los vecinos que lo pongan en 24 °C', 'Baja el consumo de toda la ciudad'], ['Sostener con baterías y más biomasa', 'Aguanta mientras dure la reserva']], i => {
+    if (Math.random() < 0.5) g.extras.choose('Ola de calor', 'Todos prenden el aire acondicionado y la demanda se dispara. ¿Qué hacemos?', [['Pedir a los vecinos que lo pongan en 25 °C', 'Baja el consumo de toda la ciudad'], ['Sostener con baterías y más biomasa', 'Aguanta mientras dure la reserva']], i => {
       const e0 = G.eff || 0; G.demandExtraTarget += 30; if (i === 0) G.eff = e0 + 0.07; else { G.bioBoost = 1.2; G.bat.mode = 'auto'; }
       this.ev = { t: 80, undo: () => { G.demandExtraTarget -= 30; G.eff = e0; G.bioBoost = 1; } }; U.note(i === 0 ? 'Los vecinos colaboran: mismo fresco, menos consumo.' : 'Baterías y biomasa al frente. Mirá cuánto dura la reserva.', 5);
     });
@@ -582,7 +583,7 @@ export class Missions {
     if (K === 'transicion') this.nightLapse(st);
     // visita rápida: con el transformador conectado, la cámara va a la ciudad para ver llegar la energía
     if (K === 'rapida' && G.windP.tx && !this.flags.seen) {
-      if (this.qT == null) { this.qT = 7.5; setTimeout(() => { if (this.key === 'rapida') { g.inspect('ciudad'); U.note('La energía del viento corre por la línea hasta la ciudad y se prenden las luces del barrio.', 6); } }, 1600); }
+      if (this.qT == null) { this.qT = 7.5; g.luego(1600, () => { if (this.key === 'rapida') { g.inspect('ciudad'); U.note('La energía del viento corre por la línea hasta la ciudad y se prenden las luces del barrio.', 6); } }); }
       this.qT -= dt; if (this.qT <= 0) { this.flags.seen = true; this.qT = null; }
     }
     if (K === 'urbano' && this.busT > 0) { this.busT -= dt; if (this.busT <= 0) this.flags.busesSeen = true; }
@@ -599,9 +600,9 @@ export class Missions {
       if (m.t <= 0) {
         this.flags.m5won = true; g.stats.mission('pico'); U.timer(null); U.toast(`¡100${N}% RENOVABLE!`, 'Pasó la hora pico sin un solo apagón', 4.5); g.audio.fanfare(); g.capi.celebrate(3); g.actors.celebrate = 10; this.fw = 60; this.fwNorth = false;
         this.clearFaults(); G.energyRate = 1 / 20; G.gustiness = 0.1;
-        if (this.school) { this.schoolDone = true; setTimeout(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Así se maneja una red 100 % renovable.')], () => g.preguntas.ask('pico', () => g.escuela.complete('pico'))), 4200); return; }
+        if (this.school) { this.schoolDone = true; g.luego(4200, () => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Así se maneja una red 100 % renovable.')], () => g.preguntas.ask('pico', () => g.escuela.complete('pico'))), true); return; }
         this.ceremony = true; g.actors.gather(true);
-        setTimeout(() => g.preguntas.ask('pico', () => g.preguntas.review(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Vení a la Plaza Artigas: te armamos un escenario y te estamos esperando todos.')])), '¡Pasó la hora pico! Una pregunta rápida'), 4200);
+        g.luego(4200, () => g.preguntas.ask('pico', () => g.preguntas.review(() => U.dialog([L('valeria', '¡Lo logramos! Pasó el pico sin quemar una gota de combustible. Vení a la Plaza Artigas: te armamos un escenario y te estamos esperando todos.')])), '¡Pasó la hora pico! Una pregunta rápida'), true);
       }
       return;
     }
@@ -610,8 +611,8 @@ export class Missions {
       this.pending = 1; this.active = false; U.timer(null);
       g.stats.mission(K); U.toast('¡MISIÓN COMPLETA!', this.title, 3.6); g.audio.fanfare(); g.capi.celebrateFor(K, 3.6); g.actors.celebrate = 7;
       if (K === 'tormenta') { G.cloudTarget = 0; G.cloud = Math.min(G.cloud, 0.3); g.vida.showRainbow(45); }   // escampa y sale el arcoíris
-      const done = K, fs = Math.round(this.fossilT || 0), extra = K !== 'tormenta' ? null : L('valeria', (this.flags.first === 'dam' ? 'Cuidaste el agua primero, y el viento tardó un poco más en volver.' : 'Recuperaste potencia rápido, aunque el embalse siguió perdiendo agua un rato.') + (fs > 0 ? ` La ciudad pasó ${fs} segundos con respaldo fósil.` : ' Y la ciudad no necesitó respaldo fósil.'));
-      setTimeout(() => {
+      const done = K, fs = Math.round(this.fossilT || 0), extra = K !== 'tormenta' ? null : L('valeria', (this.flags.first === 'dam' ? 'Cuidaste el agua primero, y el viento tardó un poco más en volver.' : 'Recuperaste potencia rápido, aunque el embalse siguió perdiendo agua un rato.') + (fs > 0 ? ` La ciudad pasó ${cuantos(fs, 'segundo')} con respaldo fósil.` : ' Y la ciudad no necesitó respaldo fósil.'));
+      g.luego(3000, () => {
         if (this.school) { this.schoolDone = true; const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); const fin = () => g.preguntas.ask(done, () => { this.pending = 0; g.escuela.complete(done); }); return out.length ? U.dialog(out, fin) : fin(); }
         if (this.mode === 'rapida') { const out = this.lines(OUTRO[done]); return U.dialog(out, () => { this.pending = 0; g.quickEnd(); }); }
         if (this.mode === 'arqueo') { return U.dialog(this.lines(OUTRO.arqueo), () => { this.pending = 0; this.quietFree = true; this.start('arqueo', 1, false); g.arqueo.openVitrina(); }); }
@@ -624,7 +625,7 @@ export class Missions {
         if (done === 'urbano' && this.cap) { const o = this.lines(OUTRO[done]); return U.dialog(o, () => g.preguntas.ask(done, () => this.cierraCap())); }   // termina el capítulo 1
         const ask = () => this.short ? go() : g.preguntas.ask(done, go);   // una pregunta bisagra antes de seguir; en la corta van todas al final
         const out = (extra ? [extra] : []).concat(this.lines(OUTRO[done])); if (out.length) U.dialog(out, ask); else ask();
-      }, 3000);
+      }, true);
     }
   }
 }

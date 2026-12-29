@@ -5,13 +5,14 @@
 // freno es otro), la definición vuelve. Recién si con eso no alcanza se simplifican los
 // agregados, y también vuelven si sacarlos no acelera.
 // Para probar: ?calidad=2, 1 o 0 fija los agregados, y ?nitidez=100 (o 87, 77, 67) fija los puntos.
+import { leido } from './util.js';
 const KEY = 'capi-calidad', HOY = () => new Date().toDateString(), ESC = [1, 0.87, 0.77, 0.67];
 export class Calidad {
   constructor(g) {
     this.g = g; this.level = 2; this.k = 0; this.max = 9; this.wait = 5; this.bad = 0; this.good = 0; this.reset();
     const p = new URLSearchParams(location.search), q = p.get('calidad'), z = p.get('nitidez');
     if (q) { this.fixed = true; this.level = Math.max(0, Math.min(2, +q || 0)); }
-    else if (!z) try { const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && o.d === HOY()) { this.level = o.l; this.k = o.k || 0; if (o.b) g.post.muestras(false); } } catch (e) { /* sin memoria */ }
+    else if (!z) { const o = leido(KEY); if (o.d === HOY()) { this.level = Math.max(0, Math.min(2, o.l | 0)); this.k = Math.max(0, Math.min(ESC.length - 1, o.k | 0)); if (o.b) g.post.muestras(false); } }
     if (z) { this.fixed = true; this.zf = Math.max(0.5, Math.min(1, +z / 100 || 1)); }
     this.apply();
   }

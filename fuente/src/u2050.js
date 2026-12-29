@@ -6,6 +6,7 @@ import { nb } from './tactil.js';
 // Datos de partida reales (MIEM, UTE, ADME, Monitor del sector eléctrico UCU); las inversiones y precios futuros
 // son valores aproximados y simplificados para el juego, y así se dice en pantalla.
 import { SG } from './signos.js';
+import { leido } from './util.js';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d = 0) => v.toLocaleString('es-UY', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -404,6 +405,6 @@ export class U2050 {
 
 // ---- récords locales (iniciales y puntaje: sin datos personales) ----
 const RKEY = 'capi-records';
-export function loadRecords(k) { try { const d = JSON.parse(localStorage.getItem(RKEY) || '{}'); return Array.isArray(d[k]) ? d[k] : []; } catch (e) { return []; } }
-export function saveRecord(k, rec, cmp) { try { const d = JSON.parse(localStorage.getItem(RKEY) || '{}'); const a = (Array.isArray(d[k]) ? d[k] : []).concat([rec]).sort(cmp).slice(0, 5); d[k] = a; localStorage.setItem(RKEY, JSON.stringify(d)); return a; } catch (e) { return []; } }
+export function loadRecords(k) { const d = leido(RKEY); return Array.isArray(d[k]) ? d[k].filter(r => r && typeof r === 'object') : []; }
+export function saveRecord(k, rec, cmp) { try { const d = leido(RKEY), a = loadRecords(k).concat([rec]).sort(cmp).slice(0, 5); d[k] = a; localStorage.setItem(RKEY, JSON.stringify(d)); return a; } catch (e) { return []; } }
 export function wipeRecords() { try { localStorage.removeItem(RKEY); } catch (e) { /* sin almacenamiento */ } }

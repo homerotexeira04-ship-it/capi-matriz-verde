@@ -83,7 +83,7 @@ const SPARKS = [
 
 export class Extras {
   constructor(game) {
-    this.g = game; this.got = new Set(); this.outfit = 0; this.acc = new Set(); this.accOn = null; this.open = null; this.t = 0; this.factT = 0; this.fading = false;
+    this.g = game; this.got = new Set(); this.outfit = 0; this.acc = new Set(); this.accOn = null; this.abierta = null; this.t = 0; this.factT = 0; this.fading = false;
     const w = game.world, mat = new THREE.MeshBasicMaterial({ color: 0xffe066, fog: false });
     // estrella de cuatro puntas en una sola malla (una llamada de dibujo por chispa)
     const geo = mergeGeometries([new THREE.OctahedronGeometry(0.42, 0).scale(0.55, 1.5, 0.55), new THREE.OctahedronGeometry(0.42, 0).scale(1.5, 0.55, 0.55)]);
@@ -116,6 +116,11 @@ export class Extras {
   checkSpecial() { if (OUTFITS[this.outfit] && OUTFITS[this.outfit].special && !this.unlocked(OUTFITS[this.outfit])) this.setOutfit(0); if (this.aura && !this.unlocked({ special: true })) this.setAura(false); if (this.open === 'wardrobe') this.drawWardrobe(); }
   colors(i = this.outfit) { const o = OUTFITS[i], h = c => '#' + c.toString(16).padStart(6, '0'); return { helmet: h(o.helmet), vest: h(o.vest), band: h(o.band), kit: o.kit }; }
   // Esc en una pregunta: vale como la última opción, si esa opción es irse sin elegir
+  // una sola ventana a la vez: al abrir cualquiera se cierran la ayuda y el tablero
+  get open() { return this.abierta; }
+  // el segundo toque de un doble toque no puede elegir algo en la ventana que recién aparece, sin que nadie la haya leído
+  respiro(ms = 350) { this.hasta = Math.max(this.hasta || 0, performance.now() + ms); }
+  set open(v) { if (v !== this.abierta) this.respiro(); this.abierta = v; const g = this.g; if (v && g.help) g.toggleHelp(false); if (v && g.panel) g.togglePanel(false); }
   close() { if (this.open === 'turno') this.g.turnos.sig = null; if (this.open === 'choice' && this.pick && this.pick.salir) { this.pick.go(this.pick.n - 1); return; } if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
 
   // ---- Chispas de saber ----
@@ -202,20 +207,20 @@ export class Extras {
     const g = this.g, it = this.rideTo; if (!it || this.fading || g.locked) return;
     this.fading = true; this.rideTo = null; $('ride').classList.add('hidden'); $('fade').classList.add('on'); $('fadeTxt').textContent = 'En la camioneta eléctrica de mantenimiento…';
     g.audio.tone(330, 0.25, 'square', 0.06); g.audio.tone(440, 0.3, 'square', 0.06, 0.2); g.audio.power();
-    setTimeout(() => {
+    g.luego(650, () => {
       const [x, z] = this.rideSpot(it); g.capi.teleport(x, z); g.capi.pos.y = g.world.groundAt(x, z, it.y + 2);
       g.capi.heading = Math.atan2(it.x - x, it.z - z); g.cam.target.set(x, g.capi.pos.y + 1.5, z); g.cam.inspect = null;
-      setTimeout(() => { $('fade').classList.remove('on'); this.fading = false; if (this.contado) return; this.contado = true; g.ui.note('Llegaste. La camioneta de mantenimiento anda con electricidad renovable, como los ómnibus.', 4); }, 450);
-    }, 650);
+      g.luego(450, () => { $('fade').classList.remove('on'); this.fading = false; if (this.contado) return; this.contado = true; g.ui.note('Llegaste. La camioneta de mantenimiento anda con electricidad renovable, como los ómnibus.', 4); });
+    });
   }
   travel(i) {
     if (i === this.from || this.fading) return; const g = this.g, s = POS.stops[i];
     this.close(); this.fading = true; $('fade').classList.add('on'); $('fadeTxt').textContent = 'En ómnibus eléctrico hacia ' + s[2] + '…';
     g.audio.tone(392, 0.25, 'square', 0.08); g.audio.tone(494, 0.3, 'square', 0.08, 0.22); g.audio.power();
-    setTimeout(() => {
+    g.luego(650, () => {
       g.capi.teleport(s[0] + 1.6, s[1] + 1.6); g.capi.heading = 0; g.cam.target.set(s[0], g.capi.pos.y + 1.5, s[1]); g.cam.inspect = null;
-      setTimeout(() => { $('fade').classList.remove('on'); this.fading = false; g.ui.note('Llegaste a ' + s[2] + '. Viaje sin humo: este ómnibus anda con electricidad renovable.', 4.5); }, 450);
-    }, 650);
+      g.luego(450, () => { $('fade').classList.remove('on'); this.fading = false; g.ui.note('Llegaste a ' + s[2] + '. Viaje sin humo: este ómnibus anda con electricidad renovable.', 4.5); });
+    });
   }
   // Pregunta con opciones (teclas 1 a 9 o clic); no se puede cerrar sin elegir
   choose(title, text, options, cb) {
@@ -254,7 +259,7 @@ export class Extras {
         const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#0b1a33';
         for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect((k + pad) * px, (r + pad) * px, px, px);
       } catch (e) { $('dQR').style.display = 'none'; }
-      $('dAsk').classList.add('hidden'); $('dCard').classList.remove('hidden'); this.g.audio.fanfare();
+      $('dAsk').classList.add('hidden'); $('dCard').classList.remove('hidden'); this.respiro(); this.g.audio.fanfare();
     };
     $('dDone').onclick = () => { el.classList.add('hidden'); this.open = null; this.g.audio.click(); done(); };
   }

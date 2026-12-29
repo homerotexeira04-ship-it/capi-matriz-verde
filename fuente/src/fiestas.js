@@ -436,10 +436,10 @@ export class Fiestas {
     const g = this.g, c = g.capi.pos, ex = g.extras, frame = () => { g.capi.heading = heading; g.cam.yaw = g.cam.yawT = yaw; g.cam.distT = dist; g.cam.lowF = low; g.cam.lowT = 14; g.cam.inspect = null; };
     if (ex.fading) return; if (Math.hypot(c.x - x, c.z - z) < 4) { frame(); return g.ui.note(note, 6); }
     ex.fading = true; const f = document.getElementById('fade'); f.classList.add('on'); document.getElementById('fadeTxt').textContent = fadeTxt;
-    setTimeout(() => {
+    g.luego(650, () => {
       g.capi.teleport(x, z); frame(); g.cam.target.set(x, g.capi.pos.y + 1.5, z);
-      setTimeout(() => { f.classList.remove('on'); ex.fading = false; g.ui.note(note, 6); }, 450);
-    }, 650);
+      g.luego(450, () => { f.classList.remove('on'); ex.fading = false; g.ui.note(note, 6); });
+    });
   }
   // punto de la fiesta para el minimapa (las llamadas se mueven)
   mark() { return this.mode === 'carnaval' && this.lead ? this.lead : null; }

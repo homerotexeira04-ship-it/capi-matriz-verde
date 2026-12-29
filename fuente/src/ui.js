@@ -178,7 +178,7 @@ const USO = { rio: ['gd', 'hz'], sol: ['gd', 'bat'], urbano: ['gd', 'bat'], ahor
 const TXE = { gd: 'la energía que se genera y la que pide la ciudad', hz: 'el pulso de la red (tiene que andar en 50 Hz)', bat: 'la carga de las baterías' };
 export class UI {
   constructor(game) {
-    this.g = game; this.t = 0; this.acc = 0; this.dlg = null; this.toastT = 0; this.noteT = 0; this.zoneId = ''; this.zoneT = 0;
+    this.g = game; this.t = 0; this.acc = 0; this.dlg = null; this.cola = []; this.toastT = 0; this.noteT = 0; this.zoneId = ''; this.zoneT = 0;
     this.gc = $('gauge').getContext('2d'); this.pc = $('phase').getContext('2d'); this.mc = $('mini').getContext('2d'); this.fc = $('capiFace').getContext('2d'); this.dc = $('dFace').getContext('2d'); this.sc = $('pCv').getContext('2d');
     this.buildMap(); this.keysT = 0; this.cardT = 0;
     this.zoneSeen = new Set(); this.initObj(); this.initBanner(); this.initVoz();
@@ -355,7 +355,8 @@ export class UI {
     if (this.zbT > 0) { this.zbT -= dt; if (this.zbT <= 0 || busy) { this.zbT = 0; el.classList.remove('on'); } }
   }
   // ---- Diálogos ----
-  dialog(lines, done) { if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; this.frase(lines[0].text, 0); this.g.audio.click(); this.vozBtn(); this.pop(); this.leer(); }
+  // si justo está hablando otro o hay una ventana abierta, espera su turno: pisarlo borraba lo que tenía que pasar después (y la misión no seguía)
+  dialog(lines, done) { if (this.dlg || this.g.extras.open || this.g.mg.active) { this.cola.push([lines, done]); return; } if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; this.frase(lines[0].text, 0); this.g.audio.click(); this.vozBtn(); this.pop(); this.leer(); }
   // lo que falta escribir ya ocupa su lugar (transparente): el cuadro toma la medida justa de la frase y no salta al escribirse
   frase(t, n) { t = nb(t); const p = $('dText'); if (!this._fr) { p.textContent = ''; p.append(this._fr = document.createElement('span'), this._fs = document.createElement('i')); this._fs.setAttribute('aria-hidden', 'true'); } this._fr.textContent = t.slice(0, n); this._fs.textContent = t.slice(n); }
   // el retrato entra con un saltito cada vez que cambia quién habla
@@ -395,6 +396,8 @@ export class UI {
     if (src && src.then) { src.then(u => { if (this._audId === id && !this.g.audio.muted) this.toca(id, u); }, () => { /* sin conexión: queda el texto */ }); return true; }
     return this.toca(id, src || 'voces/' + id + '.mp3');
   }
+  // con la pestaña tapada, el personaje espera; al volver termina la frase
+  vozPausa(on) { const a = this._aud; if (!a) return; if (on) { this._enPausa = !a.paused && !a.ended; if (this._enPausa) a.pause(); } else if (this._enPausa) { this._enPausa = false; const p = a.play(); if (p && p.catch) p.catch(() => {}); } }
   toca(id, src) {
     try { const a = this._aud || (this._aud = new Audio()); a.src = src; a.volume = 1; a.onended = a.onerror = () => { if (this._audId === id) this.speaking = false; }; this.speaking = true; const p = a.play(); if (p && p.catch) p.catch(() => { if (this._audId === id) this.speaking = false; }); return true; } catch (e) { this.speaking = false; return false; }
   }
@@ -410,7 +413,7 @@ export class UI {
   wipeSeen() { this.zoneSeen.clear(); this.readOn = false; const b = $('dVoz'); if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); } for (const it of (this.g.world && this.g.world.interList) || []) { it.seen = false; it.seenLabel = null; } if (this.g.mapa && this.g.mapa.visited) this.g.mapa.visited.clear(); }
 
   update(dt, st) {
-    this.t += dt; const G = this.g.grid, o = G.out; this.hudLite(dt);
+    this.t += dt; const G = this.g.grid, o = G.out; this.hudLite(dt); if (this.cola.length && !this.g.ocupado && this.g.mode === 'play') this.dialog(...this.cola.shift());
     if ((this.topT = (this.topT || 0) - dt) <= 0) { this.topT = 0.5; this.layoutTop(); }
     // mientras hablan, los avisos esperan escondidos (no tapan las caras) y siguen después
     const calla = !!this.dlg && !this.g.cine; if (calla !== this._calla) { this._calla = calla; document.body.classList.toggle('hablan', calla); }

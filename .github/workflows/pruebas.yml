@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        prueba: [1-arranque, 2-juegos, 3-historias, 4-pantallas, 5-funciones, 6-modos, 7-museo, 8-letras]
+        prueba: [1-arranque, 2-juegos, 3-historias, 4-pantallas, 5-funciones, 6-modos, 7-museo, 8-letras, 9-robustez]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

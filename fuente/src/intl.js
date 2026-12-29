@@ -286,7 +286,7 @@ export class Internacional {
     ex.fading = true; $('fade').classList.add('on'); $('fadeTxt').textContent = dir === 0 ? 'Subiendo al ómnibus internacional, rumbo a Concordia…' : 'Subiendo al ómnibus internacional, de vuelta a Salto…';
     g.audio.tone(659, 0.18, 'sine', 0.07); g.audio.tone(523, 0.3, 'sine', 0.07, 0.2);
     g.stats && g.stats.inc && g.stats.d && g.stats.inc(g.stats.d, 'intl');
-    setTimeout(() => {
+    g.luego(750, () => {
       const R = dir === 0 ? this.ride0 : this.ride1; this.ride = { dir, end: R[1], cap: -1, t: 0, ending: false };
       this.s = R[0]; this.v = 6; this.state = 'drive'; this.ghost = 0; this.ei = this.events.findIndex(e => e.s > this.s + 0.5); if (this.ei < 0) this.ei = 0; this.place(0);
       g.riding = true; g.capi.goto = null; g.capi.root.visible = false; g.ui.hide(); document.body.classList.add('riding'); $('rideCap').classList.remove('hidden');
@@ -294,8 +294,8 @@ export class Internacional {
       const cam = g.cam; cam.follow = this.follow.set(this.x, this.y + 2, this.z); cam.target.copy(cam.follow); cam.followD = 34; cam.dist = 34; cam.inspect = null; cam.lowT = 999; cam.lowF = 0.42;
       this.yaw0 = dir === 0 ? 0.55 : -0.55; cam.yaw = cam.yawT = this.yaw0;
       this.caption(0);
-      setTimeout(() => { $('fade').classList.remove('on'); ex.fading = false; }, 350);
-    }, 750);
+      g.luego(350, () => { $('fade').classList.remove('on'); ex.fading = false; });
+    });
   }
   caption(i) {
     const r = this.ride; if (!r || r.cap >= i) return; r.cap = i;
@@ -325,13 +325,13 @@ export class Internacional {
   finish() {
     const r = this.ride, g = this.g, ex = g.extras; if (!r || r.ending) return; r.ending = true;
     ex.fading = true; $('fade').classList.add('on'); $('fadeTxt').textContent = r.dir === 0 ? 'Llegando a Concordia…' : 'Llegando a la Terminal del Bulevar…';
-    setTimeout(() => {
+    g.luego(700, () => {
       const to = r.dir === 0 ? 'concordia' : 'salto', e = this.events.find(q => q.kind === 'stop' && q.at === to);
       this.end(); this.s = e.s; this.ei = this.events.indexOf(e); this.state = 'dwell'; this.wait = 7; this.at = to; this.v = 0; this.place(0);
       const p = INTL_STOPS[to], c = g.capi; c.teleport(p.x + (to === 'salto' ? 1.4 : -0.2), p.z + (to === 'salto' ? 0.6 : 3.2)); c.heading = to === 'salto' ? Math.PI : Math.PI / 2;
       g.cam.target.set(c.pos.x, c.pos.y + 1.5, c.pos.z); g.cam.yaw = g.cam.yawT = to === 'salto' ? 0.5 : -0.9; g.cam.dist = g.cam.distT;
-      setTimeout(() => { $('fade').classList.remove('on'); ex.fading = false; g.ui.note(to === 'concordia' ? 'Llegaste a Concordia, en Argentina. La parada del internacional para volver está acá mismo; la lancha sale del muelle.' : 'De vuelta en Salto, en el andén del internacional de la Terminal del Bulevar.', 5); }, 450);
-    }, 700);
+      g.luego(450, () => { $('fade').classList.remove('on'); ex.fading = false; g.ui.note(to === 'concordia' ? 'Llegaste a Concordia, en Argentina. La parada del internacional para volver está acá mismo; la lancha sale del muelle.' : 'De vuelta en Salto, en el andén del internacional de la Terminal del Bulevar.', 5); });
+    });
   }
   end() {   // vuelve todo a la normalidad (al llegar o si se sale al menú en pleno viaje)
     const g = this.g; if (!this.ride) return; this.ride = null; g.riding = false; g.capi.root.visible = true;

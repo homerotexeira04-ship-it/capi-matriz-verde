@@ -3,7 +3,7 @@
 // en 3D (maniobras.js). Nadie queda afuera: el que se cae vuelve al último punto de control.
 import { paisaje } from './paisaje.js';
 import * as THREE from 'three';
-import { clamp, lerp, damp, angDiff, rng } from './util.js';
+import { clamp, lerp, damp, angDiff, rng, leido, obj, diaLocal as hoy } from './util.js';
 import { makePerson } from './actors.js';
 import { Escenario } from './escenario.js';
 import { Aparato } from './maniobras.js';
@@ -13,10 +13,9 @@ import { Lote, C, letrero, letra, cartelFondo, olvidarFormas, soltar } from './k
 const V = (x, y, z) => new THREE.Vector3(x, y, z), _a = V(), _b = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), UNO = V(1, 1, 1);
 const TEMA3 = { viento: ['viento', 1.22], agua: ['agua', 1.3], sol: ['sol', 1.12], biomasa: ['biomasa', 1.12], red: ['red', 1.1], noche: ['noche', 1.5] };   // la melodía de cada energía, a paso de carrera
 export const mover = (x, y, z, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), UNO);
-const hoy = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 export const reloj = s => { const m = Math.floor(s / 60), r = Math.floor(s % 60), d = Math.floor(s * 10 % 10); return m + ':' + String(r).padStart(2, '0') + ',' + d; };
 let MARCAS = null;   // fantasma del día: solo tiempos y posiciones, nada de quién jugó
-const marcas = () => { if (!MARCAS) { try { MARCAS = JSON.parse(localStorage.getItem('capi-pista') || 'null'); } catch (e) { /* sin guardado */ } } if (!MARCAS || MARCAS.d !== hoy()) MARCAS = { d: hoy(), p: {} }; return MARCAS; };
+const marcas = () => { if (!MARCAS) { MARCAS = leido('capi-pista'); MARCAS.p = obj(MARCAS.p); } if (MARCAS.d !== hoy()) MARCAS = { d: hoy(), p: {} }; return MARCAS; };
 const guardar = () => { try { localStorage.setItem('capi-pista', JSON.stringify(MARCAS)); } catch (e) { /* sin guardado */ } };
 
 export const RIVALES = [

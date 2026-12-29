@@ -14,7 +14,7 @@ import { Calidad } from './calidad.js';
 import { fundir } from './fundir.js';
 import { matricesLivianas } from './matrices.js';
 import { Ahorro } from './ahorro.js';
-import { clamp, lerp, damp, angDiff, smooth } from './util.js';
+import { clamp, lerp, damp, angDiff, smooth, mandos, sostener } from './util.js';
 import { B, BND, POS, ZONES, CITY_Y, coastD, westD, channelD, MUSEO_OFF, ESTACION } from './terrain.js';
 import { EnergyGrid } from './grid.js';
 import { World, canvasTex, offsetWorld } from './world.js';
@@ -106,6 +106,7 @@ class Game {
   constructor(L) {
     this.L = L; this.loaded = false;
     const canvas = $('gl');
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.reinicia('Se cortó la imagen. El juego se abre de nuevo solo…'); });   // la placa de video se reinició: lo pintado en ella se perdió
     // El postproceso ya suaviza los bordes en su propio búfer (MSAA x4): pedirle antialias también al lienzo solo gasta
     // memoria de video y un paso por cuadro. El lienzo lo hace solo si no hay postproceso (sin WebGL 2, o ?post=0).
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !postWillAA(), stencil: true, powerPreference: 'high-performance' });
@@ -284,12 +285,12 @@ class Game {
     $('load').textContent = this.leyenda();
   }
   play(mode, phase, saved, level, opt = {}) {
-    this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.runId = (this.runId || 0) + 1;
+    this.setPaused(false); if (this.clockStopped != null) this.clockStopped = null; this.corta();
     this.missions.level = level || (saved && saved.level) || 'ingeniero'; this.missions.swap = !!(saved && saved.swap); this.missions.logros = saved && saved.logros || {}; this.mg.base = this.missions.level === 'explorador' ? 0.75 : 1;
     if (saved) this.extras.restore(saved); else this.extras.reset();
     this.arqueo.reset(); this.secretos.reset(); this.viento.reset(); this.limpieza.reset(); this.safari.reset(); this.vitrinas.reset(); this.preguntas.reset(); this.dron.reset(); this.world.windHold = null; if (this.sgrande) this.sgrande.reset(); this.lago.reset(); this.rural.reset();
     if (this.kioskCfg) { this.campo.reset(); this.viajes.reset(); }
-    this.viajes.leave();
+    this.viajes.leave(); this.mapa.reset();
     this.audio.start(); this.fiestas.seen = {}; this.mode = 'play'; $('title').classList.add('hidden'); this.ui.show(); this.ui.learnt = null; this.ui.learnedAll = false; this.ui.keysFor(45); this.ui.cardWake(12);
     this.cam.distT = this.cerca(32); this.cam.yawT = 0.35; Object.assign(this.charla, { on: null, mal: null, k: 0, radio: 0 });
     this.capi.teleport(POS.startCapi[0], POS.startCapi[1]); this.capi.heading = Math.PI;
@@ -299,9 +300,9 @@ class Game {
     if (!opt.guide && !opt.school && mode === 'larga') this.stats.run = !saved && !phase ? { mode: 'cap1', s: 0 } : phase === CAPS[1].a ? { mode: 'cap2', s: 0 } : null;   // cuánto tarda cada capítulo
     this.missions.desde = saved ? saved.desde || 0 : !opt.guide && !opt.school && mode === 'larga' ? phase : 0;
     { const t = saved && saved.turnos; this.turnos.set(t ? t[0] : opt.grupo || 0, t ? t[1] : 0); this.ritmo.reset(this.missions.level); this.obras.reset(!!saved); }
+    if (opt.grupo) this.turnos.empieza(() => {});   // primero el cartel de los turnos: la charla de la misión espera a que lo cierren
     this.missions.start(mode, phase, true, tut);
     if (tut) this.tut.start();
-    if (opt.grupo) this.turnos.empieza(() => {});
     if (mode === 'gira') {   // la Gira arranca en el andén de la estación, frente a la jefa
       const [sx, sz] = ESTACION, x = sx + 0.4, z = sz + 3; this.capi.teleport(x, z); this.capi.heading = Math.PI;   // mirando a lo largo del andén, con el tren a la izquierda
       this.cam.target.set(x, this.world.groundAt(x, z) + 1.5, z); this.cam.yawT = this.cam.yaw = 0.6; this.cam.distT = this.cam.dist = this.cerca(29);
@@ -365,9 +366,9 @@ class Game {
   }
   // baile final: cuerda de tambores de candombe, todos bailan
   dance(t, done) {
-    this.audio.llamada = true; this.cineWide = true; this.capi.dancing = true; this.actors.dancing = true; this.vecinos.drums(true); this.missions.fw = Math.max(this.missions.fw || 0, t); this.confetti(90);
+    this.audio.llamada = true; this.cineWide = true; this.capi.dancing = true; this.actors.dancing = true; this.vecinos.drums(true); this.missions.fw = Math.max(this.missions.fw || 0, t); this.confetti(90); const run = this.runId;
     this.ui.toast('¡QUE SUENE EL CANDOMBE!', 'Una cuerda de tambores toma la plaza', 3.5);
-    setTimeout(() => { this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); if (this.mode === 'play' && this.cine) done(); }, t * 1000);
+    setTimeout(() => { this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); if (this.runId === run && this.mode === 'play' && this.cine) done(); }, t * 1000);
   }
   setPaused(on) { this.paused = !!on; document.body.classList.toggle('paused', this.paused); }
   // el final con lo que hizo el jugador, visto desde el aire; al terminar vuelve a la plaza
@@ -444,7 +445,7 @@ class Game {
   // Joystick: palanca o cruceta para moverse y navegar menús; A acción, B saltar, X panel, Y vestuario, LB/RB girar la cámara
   pad(dt) {
     if (!this.loaded) return;
-    const pads = navigator.getGamepads ? navigator.getGamepads() : []; let p = null; for (const q of pads) if (q && q.connected) { p = q; break; } if (!p) return;
+    const pads = mandos(); let p = null; for (const q of pads) if (q && q.connected) { p = q; break; } if (!p) return;
     const b = i => !!(p.buttons[i] && p.buttons[i].pressed), ax = p.axes[0] || 0, ay = p.axes[1] || 0, S = this.padS = this.padS || {};
     const dirs = { ArrowLeft: ax < -0.5 || b(14), ArrowRight: ax > 0.5 || b(15), ArrowUp: ay < -0.5 || b(12), ArrowDown: ay > 0.5 || b(13) }, A = b(0);
     const menu = this.mg.active ? null : this.extras.open ? $(this.extras.open) : !$('credits').classList.contains('hidden') ? $('credits') : this.mode === 'title' ? $('title') : this.help ? $('help') : this.panel ? $('panel') : null;
@@ -464,7 +465,7 @@ class Game {
   toTitle() { this.piUI.hechas = null; this.mg.fac = null; this.mg.base = 1; this.turnos.set(0);
     if (this.photo) this.togglePhoto();
     this.intl.cancel(); this.tut.stop(); this.setPaused(false); this.audio.llamada = false; this.cineWide = false; this.capi.dancing = false; this.actors.dancing = false; this.vecinos.drums(false); this.clockStopped = null; this.stats.endSession(); if (this.extras.open === 'guide') this.guide.close();
-    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; ['wardrobe', 'travel', 'diploma', 'arcade', 'equipos', 'album', 'vitrina', 'u2050', 'drRec', 'guit', 'safari', 'vitrinas', 'sgFin', 'choice', 'domo', 'escuela', 'eWin', 'bigmap', 'fauna', 'fotos', 'gira', 'pasaporte', 'qWin', 'turno', 'obra'].forEach(id => $(id).classList.add('hidden')); this.viajes.leave(); this.runId = (this.runId || 0) + 1; this.dron.stop(); this.world.windHold = null;
+    this.toggleHelp(false); if (this.panel) this.togglePanel(false); if (this.mg.active) this.mg.cancel(); this.extras.open = null; document.querySelectorAll('.ov, #sgFin').forEach(e => e.classList.add('hidden')); this.viajes.leave(); this.corta(); this.ptr.clear(); this.drag = null; this.dron.stop(); this.world.windHold = null;
     this.ui.dlg = null; $('dialog').classList.add('hidden'); this.ui.hide(); this.mode = 'title'; $('title').classList.remove('hidden');
     this.refreshTitle(); this.bajar(); if (this.cine) this.endCine(); $('credits').classList.add('hidden');
     this.missions.active = false; this.missions.free = false; this.missions.m5 = null; this.missions.fw = 0; this.cam.distT = 150; this.cam.inspect = null; this.cam.target.set(-14, 3, 14); this.keys = {};
@@ -472,8 +473,8 @@ class Game {
   }
   leyenda() { return this.kioskCfg ? 'Tocá la pantalla para jugar' : tac.on ? 'Tocá para jugar · también con teclado, mouse o joystick' : 'Teclado y mouse · también funciona con pantalla táctil'; }
   get locked() { return this.mode !== 'play' || !!this.riding || !!this.ui.dlg || !!this.mg.active || this.panel || this.help || !!this.cine || !!this.extras.open || this.extras.fading || !!this.photo; }
-  togglePanel(on) { if (this.mode !== 'play' || this.mg.active || this.ui.dlg) return; this.panel = on == null ? !this.panel : on; if (this.panel) this.ui.openPanel(this.missions.free); else this.ui.closePanel(); this.audio.click(); }
-  toggleHelp(on) { if (this.help && !on) this.ui.keysFor(20); this.help = on; $('help').classList.toggle('hidden', !on); }
+  togglePanel(on) { if (this.mode !== 'play' || this.mg.active || this.ui.dlg) return; on = on == null ? !this.panel : on; if (on && this.extras.open) return; if (on && this.help) this.toggleHelp(false); this.panel = on; if (this.panel) this.ui.openPanel(this.missions.free); else this.ui.closePanel(); this.audio.click(); }
+  toggleHelp(on) { if (on && this.panel) this.togglePanel(false); if (this.help && !on) this.ui.keysFor(20); if (on) this.ui.callar(); document.body.classList.toggle('ayuda', !!on); this.help = on; $('help').classList.toggle('hidden', !on); }
   toggleMute() { this.muteAt = performance.now(); this.audio.setMuted(!this.audio.muted); $('bMute').textContent = 'Sonido: ' + (this.audio.muted ? 'no' : 'sí'); }
   minigame(type, opts, onWin, id) {
     this.capi.goto = null; const T = this.turnos, run = this.runId, va = () => { if (this.runId === run) { this.ritmo.antes(); let act = null; this.mg.start(type, opts, ok => { if (ok) { this.obras.gano(type, id, act); if (T.cuenta(type)) T.gano(); onWin(); } }); act = this.mg.active; } };
@@ -490,14 +491,15 @@ class Game {
     const cv = $('gl');
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, e => { this.titleIdle = 0; if (this.attract) { this.stopAttract(); if (ev === 'keydown') { e.stopPropagation(); e.preventDefault(); } } }, { capture: true });
     const K = window.CAPI_KIOSCO; this.kioskCfg = K ? { idle: Math.max(30, +K.idle || 150), warn: Math.max(5, +K.warn || 30), completa: K.portada === 'completa' } : null; this.lastInput = performance.now();
-    document.addEventListener('visibilitychange', () => { const c = this.audio.ctx; if (!c) return; if (document.hidden) { if (c.state === 'running') c.suspend(); } else if (c.state === 'suspended') c.resume(); });   // pestaña oculta: el juego se congela y el sonido también
+    document.addEventListener('visibilitychange', () => { this.ui.vozPausa(document.hidden); const c = this.audio.ctx; if (!c) return; if (document.hidden) { if (c.state === 'running') c.suspend(); } else if (c.state === 'suspended') c.resume(); });   // pestaña oculta: el juego se congela y el sonido también
     iniciaTactil(!!this.kioskCfg);
     if (this.kioskCfg) { document.body.classList.add('kiosco'); this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }
     window.addEventListener('pointermove', e => { this.mouse = e.pointerType === 'mouse' ? { x: e.clientX, y: e.clientY } : null; }, { passive: true });
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('click', e => { if (e.isTrusted && performance.now() < this.extras.hasta) { e.stopPropagation(); e.preventDefault(); } }, true);   // extras.js: respiro()
     window.addEventListener('keydown', e => {
       if (!this.loaded) { e.preventDefault(); return; }   // hasta que termine la carga no se toca nada
-      const c = e.code;
+      const c = e.code; if (e.isTrusted && performance.now() < this.extras.hasta && /^(Enter|Space|KeyE|Digit\d|Numpad\d)$/.test(c)) { e.preventDefault(); return; }
       if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;   // escribiendo el nombre del diploma
       if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(c)) e.preventDefault();
       if (this.mode === 'title' && (this.mg.active || this.extras.open)) {   // feria o elección de nivel desde el título
@@ -545,16 +547,16 @@ class Game {
       if (this.ptr.size > 1) { const pd = this.pinchDist(); if (d.pinch > 0) this.cam.distT = clamp(this.cam.distT * d.pinch / pd, 12, 195); d.pinch = pd; d.moved = 99; }
       else if (d.right || (d.touch && d.moved > 12)) { this.cam.yawT -= dx * 0.007; if (this.photo) this.cam.lowP = clamp((this.cam.lowP || 0) + dy * 0.003, 0, 0.92); }
     });
-    const up = e => { const d = this.drag; this.ptr.delete(e.pointerId); if (!d) return; if (this.ptr.size === 0) { if (!d.right && d.moved < 7 && e.type === 'pointerup') this.click(e.clientX, e.clientY); this.drag = null; } };
+    const up = e => { const d = this.drag; this.ptr.delete(e.pointerId); if (!d) return; if (this.ptr.size === 0) { if (!d.right && d.moved < 7 && e.type === 'pointerup' && !(e.isTrusted && performance.now() < this.extras.hasta)) this.click(e.clientX, e.clientY); this.drag = null; } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { e.preventDefault(); if (this.mode === 'play' && !this.panel) this.cam.distT = clamp(this.cam.distT * Math.exp(e.deltaY * 0.0011), 12, 195); }, { passive: false });
-    const hold = (id, fn) => { const b = $(id); let t = null; const stop = () => { clearInterval(t); t = null; }; b.addEventListener('pointerdown', () => { fn(); t = setInterval(fn, 60); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, stop)); };
+    const hold = (id, fn) => { let t = null; sostener($(id), () => { fn(); t = setInterval(fn, 60); }, () => clearInterval(t)); };
     hold('cL', () => { this.cam.yawT += 0.09; }); hold('cR', () => { this.cam.yawT -= 0.09; });
     hold('cIn', () => { this.cam.distT = clamp(this.cam.distT * 0.94, 12, 195); }); hold('cOut', () => { this.cam.distT = clamp(this.cam.distT * 1.06, 12, 195); });
   }
   pinchDist() { const p = [...this.ptr.values()]; return p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0; }
   resize() {
-    const w = window.innerWidth, h = window.innerHeight; this.renderer.setSize(w, h, false);
+    const w = window.innerWidth, h = window.innerHeight; if (!w || !h) return; this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
     this.fx.setScale(h * this.renderer.getPixelRatio() * (this.post.scale || 1) / (2 * Math.tan(FOV * Math.PI / 360)));
   }
@@ -617,7 +619,35 @@ class Game {
     } catch (e) { console.error(e); if (this.mg.active === a) this.mg.fin3(false, a); this.ui.note('La pista tuvo un problema y volvimos al mapa.', 4); }
   }
   frame(now) {
-    requestAnimationFrame(t => this.frame(t)); this.kiosk(now);
+    requestAnimationFrame(t => this.frame(t)); if (this.recarga || !innerWidth || !innerHeight) return;   // sin lugar en la pantalla no hay nada que dibujar
+    try { this.kiosk(now); this.cuadro(now); if (this.malos > 0) this.malos -= 0.25; } catch (e) { this.fallo(e); }
+  }
+  // Un cuadro que falla y falla no puede dejar la pantalla congelada: al medio segundo se vuelve a la portada con todo en su
+  // lugar y, si ni así anda, el juego se abre de nuevo solo
+  fallo(e) {
+    const n = this.malos = Math.floor(this.malos || 0) + 1, q = String(e && e.message); if (q !== this.ultFallo) { this.ultFallo = q; console.error(e); }
+    if (n === 30) {
+      const c = this.capi, a = this.mg.active; this.mg.active = null; try { if (a && a.cerrar) a.cerrar(); } catch (x) { /* ya estaba roto */ }
+      c.world = this.world; c.fx = this.fx; c.huellas = c.suelas; c.root.visible = true; this.scene.add(c.root); this.last = performance.now();
+      try { this.toTitle(); this.limpiaVisita(); const s = this.saved; if (!this.kioskCfg) $('load').textContent = 'Hubo un problema y volvimos al inicio.' + (s && s.phase > 0 ? ' Tu partida quedó guardada: tocá Continuar.' : ''); } catch (x) { console.error(x); }
+    } else if (n > 120) this.reinicia('Hubo un problema. El juego se abre de nuevo solo…');
+  }
+  // La última salida (la placa de video se cayó, los cuadros no salen): avisa y recarga. Si ya pasó más de tres veces en diez
+  // minutos no insiste: deja el botón, y en el kiosco prueba una vez por minuto
+  reinicia(texto) {
+    if (this.recarga) return; this.recarga = true; if (this.stats) this.stats.flush();
+    let v = []; try { v = JSON.parse(sessionStorage.getItem('capi-reinicios') || '[]').filter(t => Date.now() - t < 6e5); v.push(Date.now()); sessionStorage.setItem('capi-reinicios', JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ }
+    const c = $('carga'), harto = v.length > 3; c.classList.remove('ok', 'out'); c.classList.toggle('err', harto); c.hidden = false; $('cgLabel').textContent = texto; $('cgPct').textContent = '';
+    if (harto) { $('cgErr').hidden = false; $('cgRetry').onclick = () => location.reload(); }
+    if (!harto || this.kioskCfg) setTimeout(() => location.reload(), harto ? 60000 : 2500);
+  }
+  // Algo que pasa dentro de un rato (llegar de un viaje, que alguien hable): solo si sigue la misma partida. Con «espera», además
+  // aguarda a que no haya otra cosa en pantalla
+  luego(ms, f, espera) { const r = this.runId, va = () => { if (this.runId !== r) return; if (espera && this.ocupado) { setTimeout(va, 300); return; } f(); }; return setTimeout(va, ms); }
+  get ocupado() { return !!this.mg.active || !!this.extras.open || !!this.extras.fading || !!this.ui.dlg || !!this.riding || !!this.photo; }
+  // lo que quedó por la mitad al cambiar de partida: la pantalla oscura de un viaje, las charlas en espera
+  corta() { this.runId = (this.runId || 0) + 1; this.extras.fading = false; $('fade').classList.remove('on'); this.ui.cola.length = 0; }
+  cuadro(now) {
     const real = (now - this.last) / 1000, cdt = Math.min(0.05, Math.max(0.001, real)), dt = this.paused ? 1e-6 : cdt; this.last = now; this.time += dt;
     this.medidor.frame(real, now);
     if (this.mode === 'play' && !this.paused && real < 1) this.stats.play(real);

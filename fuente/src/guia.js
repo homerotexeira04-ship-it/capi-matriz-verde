@@ -1,5 +1,6 @@
 // Modo SuperCapi para el personal (se abre escribiendo "energimundo"), contador de visitas y ajustes de pantalla.
 import { vozId } from './vozid.js';
+import { leido, diaLocal as today, cuantos } from './util.js';
 import { drawFace } from './ui.js';
 import { quizReport } from './preguntas.js';
 import { SEQ } from './missions.js';
@@ -22,7 +23,6 @@ const SKEY = 'capi-estadisticas', AKEY = 'capi-ajustes';
 // Acá solo están sus huellas. El paquete del museo puede traer las suyas (CAPI_KIOSCO.pin y .clave, ver tools/paquete-museo.sh).
 // El panel no guarda datos personales: esto evita que un visitante lo abra jugando, no es una cerradura.
 const KC = window.CAPI_KIOSCO || {}, CLAVE = KC.clave || 'k-ieho9r8pds', LARGO = +KC.largo || 11, PIN = KC.pin || 'k-v2fmt55p2e', huella = s => vozId('k', s), HOLD = 3000;
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const fmtDate = k => { const [y, m, d] = k.split('-'); return `${+d}/${+m}/${y}`; };
 const mmss = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min ${String(r).padStart(2, '0')} s`; };
 export const MG_NAMES = { 'juego:parque': 'Plantá el parque', 'juego:grua': 'La grúa y la pala', 'juego:zanja': 'Abrile camino al agua', 'juego:techo': 'El techo justo', 'juego:caldera': 'La caldera no espera', 'juego:linea': 'Tendé la línea', 'juego:escondidos': 'Consumos escondidos', 'juego:poste': 'Que no se corte', 'juego:dia': 'Acomodá el día', 'juego:frecuencia': '50 Hz entre todos', 'pista:viento': 'Pista de viento', 'pista:agua': 'Pista de agua', 'pista:sol': 'Pista solar', 'pista:biomasa': 'Pista de biomasa', 'pista:red': 'Pista de la red', 'pista:noche': 'Pista del ahorro', 'pista:podio': 'Podio de la Copa o de los equipos', cascada: 'Represas en cadena', polonio: 'Una noche sin cables', sync: 'Sincronización de fase', crank: 'Freno del aerogenerador', gates: 'Compuerta del embalse', helio: 'Matriz solar', route: 'Subestación', seq: 'Caldera de biomasa', rhythm: 'Compás de carga', led: 'Cambio a LED', solar: 'Carga con sol', cometa: 'Cometa en la rambla', bici: 'Bicicleta generadora', cinta: 'Cinta de chips', despacho: 'Centro de Control', torre: 'Torre del aerogenerador', casa: 'La casa eficiente', carga: 'Carga programada', h2: 'Electrolizador' };
@@ -31,7 +31,7 @@ const BUCKETS = ['menos de 2 min', '2 a 5 min', '5 a 10 min', '10 a 20 min', 'm�
 
 // ---------- Ajustes que valen para todos los visitantes (letra grande) ----------
 export const Settings = {
-  d: (() => { try { return JSON.parse(localStorage.getItem(AKEY) || '{}') || {}; } catch (e) { return {}; } })(),
+  d: leido(AKEY),
   get big() { return this.vis ?? !!this.d.big; },
   get fest() { return this.d.fest || null; },
   get especiales() { return !!this.d.especiales; },
@@ -47,7 +47,8 @@ export const Settings = {
 export class Stats {
   constructor() { this.d = this.load(); this.dirty = false; this.sess = null; this.mg = null; setInterval(() => this.flush(), 15000); window.addEventListener('pagehide', () => { this.endSession(); this.flush(); }); }
   blank() { return { v: 1, since: today(), games: 0, cont: 0, mode: { corta: 0, larga: 0 }, level: { explorador: 0, ingeniero: 0 }, done: { corta: 0, larga: 0 }, missions: {}, sessions: 0, sessionSec: 0, buckets: [0, 0, 0, 0, 0], playSec: 0, days: {}, mg: {}, feria: 0, scenes: {}, sparks: 0, favors: 0, tut: { start: 0, done: 0, skip: 0 } }; }
-  load() { try { const d = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (d && d.v === 1) { const b = this.blank(); for (const k in b) if (d[k] == null) d[k] = b[k]; return d; } } catch (e) { /* datos dañados: se empieza de cero */ } return this.blank(); }
+  // lo que falte o venga con otra forma se empieza de cero; el resto se conserva
+  load() { const d = leido(SKEY), b = this.blank(); if (d.v !== 1) return b; for (const k in b) if (d[k] == null || typeof d[k] !== typeof b[k] || Array.isArray(d[k]) !== Array.isArray(b[k])) d[k] = b[k]; return d; }
   flush() { if (!this.dirty) return; this.dirty = false; try { localStorage.setItem(SKEY, JSON.stringify(this.d)); } catch (e) { /* sin almacenamiento */ } }
   inc(obj, key, n = 1) { obj[key] = (obj[key] || 0) + n; this.dirty = true; }
   reset() { this.d = this.blank(); this.dirty = true; this.flush(); }
@@ -228,10 +229,10 @@ export class Guide {
     $('gSince').textContent = fmtDate(d.since);
     const avg = d.sessions ? d.sessionSec / d.sessions : 0, tiles = [
       ['Partidas nuevas', d.games, `rápida ${d.mode.rapida || 0} · corta ${d.mode.corta} · larga ${d.mode.larga} · gira ${d.mode.gira || 0}`], ['Historias terminadas', d.done.corta + d.done.larga, `corta ${d.done.corta} · larga ${d.done.larga}`],
-      ['Duración media de la visita', mmss(avg), `${d.sessions} visitas`], ['Tiempo total jugado', mmss(d.playSec), `${d.cont} partidas continuadas`],
-      ['Tutorial', `${d.tut.done} de ${d.tut.start}`, `completos · ${d.tut.skip} salteados`], ['Nivel elegido', `${d.level.explorador} / ${d.level.ingeniero}`, 'Explorador / Ingeniero'],
-      ['Chispas encontradas', d.sparks, `${d.favors} favores cumplidos`], ['Feria de minijuegos', d.feria, 'juegos sueltos'],
-      ...[['rapida', 'Lo que tarda la rápida'], ['corta', 'Lo que tarda la corta'], ['cap1', 'Lo que tarda el capítulo 1'], ['cap2', 'Lo que tarda el capítulo 2']].map(([k, t]) => { const q = g.stats.tarda(k); return [t, q ? mmss(q.med) : 'sin datos', q ? `de ${Math.round(q.a / 60)} a ${Math.round(q.b / 60)} min · ${q.n} terminadas` : 'se mide al terminarla']; })];
+      ['Duración media de la visita', mmss(avg), cuantos(d.sessions, 'visita')], ['Tiempo total jugado', mmss(d.playSec), cuantos(d.cont, 'partida continuada', 'partidas continuadas')],
+      ['Tutorial', `${d.tut.done} de ${d.tut.start}`, `completos · ${cuantos(d.tut.skip, 'salteado')}`], ['Nivel elegido', `${d.level.explorador} / ${d.level.ingeniero}`, 'Explorador / Ingeniero'],
+      ['Chispas encontradas', d.sparks, cuantos(d.favors, 'favor cumplido', 'favores cumplidos')], ['Feria de minijuegos', d.feria, 'juegos sueltos'],
+      ...[['rapida', 'Lo que tarda la rápida'], ['corta', 'Lo que tarda la corta'], ['cap1', 'Lo que tarda el capítulo 1'], ['cap2', 'Lo que tarda el capítulo 2']].map(([k, t]) => { const q = g.stats.tarda(k); return [t, q ? mmss(q.med) : 'sin datos', q ? `de ${Math.round(q.a / 60)} a ${Math.round(q.b / 60)} min · ${cuantos(q.n, 'terminada')}` : 'se mide al terminarla']; })];
     $('gTiles').innerHTML = tiles.map(([a, b, c]) => `<div class="gTile"><em>${a}</em><b>${b}</b><span>${c}</span></div>`).join('');
     // partidas por día (últimos 14 días)
     const cv = $('gDays'), x = cv.getContext('2d'), W = cv.width, H = cv.height, days = [];

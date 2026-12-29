@@ -158,13 +158,15 @@ export class Mapa {
   open() {
     const g = this.g; if (g.mode !== 'play' || g.locked) return;
     if (!this.base) { this.build(true); }
-    g.extras.open = 'bigmap'; $('bigmap').classList.remove('hidden'); g.audio.click(); g.capi.goto = null;
+    g.extras.open = 'bigmap'; $('bigmap').classList.remove('hidden'); g.audio.click(); g.capi.goto = null; this.ptr.clear();
     this.fit(); const c = g.capi.pos; this.view.z = Math.max(this.view.z, Math.min(this.W, this.H) < 480 ? 1.6 : 1); this.view.cx = c.x; this.view.cz = c.z; this.clampView();
-    if (!this.sel) this.info(); this.filCounts(); this.loop();
+    if (!this.sel) this.info(); this.filCounts(); if (!this.raf) this.loop();
   }
   close() { if (this.isOpen) { $('bigmap').classList.add('hidden'); this.g.extras.open = null; } }
+  // partida nueva: los filtros, el lugar elegido y el acercamiento del anterior no le quedan al que sigue
+  reset() { this.sel = null; this.view = { z: 1, cx: -50, cz: 30 }; this.ptr.clear(); for (const k in this.show) this.show[k] = true; document.querySelectorAll('#bmFil [data-f]').forEach(b => b.setAttribute('aria-pressed', 'true')); }
   toggle() { if (this.isOpen) this.close(); else this.open(); }
-  loop() { if (!this.isOpen) return; this.draw(); requestAnimationFrame(() => this.loop()); }
+  loop() { this.raf = 0; if (!this.isOpen) return; this.raf = requestAnimationFrame(() => this.loop()); this.draw(); }
   // ---------- Dibujo ----------
   draw() {
     const g = this.g, x = this.ctx, dpr = this.dpr, F = this.F = Math.max(1, Math.min(2.4, Math.min(this.W, this.H) / 560)), s = this.scale(), t = (this.t = performance.now() / 1000), w = g.world;

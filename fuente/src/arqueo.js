@@ -6,11 +6,12 @@ import * as THREE from 'three';
 import { Batch, canvasTex } from './world.js';
 import { makePerson } from './actors.js';
 import { sign } from './sectors.js';
+import { leido } from './util.js';
 
 const $ = id => document.getElementById(id);
 const L = (who, text) => ({ who, text });
 const HKEY = 'capi-hallazgos';
-export function hLoad() { try { return JSON.parse(localStorage.getItem(HKEY) || 'null') || {}; } catch (e) { return {}; } }
+export function hLoad() { const d = leido(HKEY), r = {}; for (const k in d) if (Array.isArray(d[k])) r[k] = d[k]; return r; }
 export function hSave(g, part, set) { if (g.kioskCfg) return; try { const d = hLoad(); d[part] = [...set]; localStorage.setItem(HKEY, JSON.stringify(d)); } catch (e) { /* sin almacenamiento */ } }
 export function hWipe() { try { localStorage.removeItem(HKEY); } catch (e) { /* sin almacenamiento */ } }
 export const CAMP = [-62, -124];                 // campamento de Laura, en la orilla este del lago
@@ -185,7 +186,7 @@ export class Arqueo {
   startNight() {
     const g = this.g, G = g.grid, M = g.missions; this.luzOn = true;
     if (!(G.hour > 20.4 || G.hour < 5)) { M.lapse = { to: 20.8, rate: 1 / 90, hold: 23.6 }; G.clockRate = 7; G.holdAt = 20.8; }
-    setTimeout(() => g.ui.note('Laura: «Se hace de noche. En el campo del sur los paisanos ven una luz que se mueve… ¿Vamos a ver?»', 7), 2500);
+    g.luego(2500, () => g.ui.note('Laura: «Se hace de noche. En el campo del sur los paisanos ven una luz que se mueve… ¿Vamos a ver?»', 7));
   }
   // ---------- vitrina ----------
   openVitrina() {

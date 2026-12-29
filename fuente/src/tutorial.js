@@ -1,6 +1,7 @@
 // Tutorial jugable de la primera partida: caminar, mirar, saltar y hablar con Valeria.
 // Los textos cambian según se juegue con teclado, pantalla táctil o joystick, y nadie queda trabado:
 // si un paso se demora aparece una ayuda extra, y pasado un rato el tutorial sigue solo.
+import { mandos } from './util.js';
 import * as THREE from 'three';
 
 const $ = id => document.getElementById(id);
@@ -59,7 +60,7 @@ export class Tutorial {
     $('tutDots').innerHTML = STEPS.map((q, k) => `<i class="${k < this.i || (k === this.i && this.okT > 0) ? 'ok' : k === this.i ? 'now' : ''}"></i>`).join('');
     el.classList.toggle('ok', this.okT > 0);
   }
-  padOn() { const ps = navigator.getGamepads ? navigator.getGamepads() : []; for (const p of ps) if (p && p.connected) return true; return false; }
+  padOn() { const ps = mandos(); for (const p of ps) if (p && p.connected) return true; return false; }
   targets() { return this.on && this.step.id === 'talk' ? ['npc:valeria'] : []; }
   items() { return STEPS.map((s, k) => ({ text: s.title, state: k < this.i ? 'done' : k === this.i ? 'now' : 'next' })); }
   done() {

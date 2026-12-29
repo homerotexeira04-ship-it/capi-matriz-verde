@@ -4,7 +4,7 @@ import fs from 'fs';
 const VDIR = fs.existsSync('voces/audio') ? 'voces/audio' : fs.existsSync('../voces') ? '../voces' : null;
 const VIDS = VDIR ? fs.readdirSync(VDIR).filter(f => f.endsWith('.mp3')).map(f => f.slice(0, -4)).sort() : [];
 fs.writeFileSync('src/voces-lista.js', '// Generado por build.mjs: frases que tienen voz grabada\nexport const VOCES = new Set(' + JSON.stringify(VIDS) + ');\n');
-await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'iife', outfile: 'dist/game.js', target: 'es2020', logLevel: 'warning', loader: { '.mp3': 'base64' } });
+await build({ entryPoints: ['src/main.js'], bundle: true, minify: !process.env.LARGO, format: 'iife', outfile: 'dist/game.js', target: 'es2020', logLevel: 'warning', loader: { '.mp3': 'base64' } });
 const uri = (p, mime) => `data:${mime};base64,` + fs.readFileSync(p).toString('base64');
 let html = fs.readFileSync('index.html', 'utf8');
 html = html.replaceAll('__LOGO_ISO__', uri('logos/iso.png', 'image/png')).replaceAll('__LOGO_LARGO__', uri('logos/largo.webp', 'image/webp')).replaceAll('__LOGO_SG__', uri('logos/saltogrande.png', 'image/png'));

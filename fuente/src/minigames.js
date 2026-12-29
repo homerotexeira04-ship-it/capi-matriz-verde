@@ -528,6 +528,7 @@ export class Minigames {
   }
   has(type) { return !!GAMES[type] || !!(this.T3 && this.T3.pista(type)); }
   start(type, opts, cb) {
+    if (this.active) return;   // dos toques seguidos no abren dos juegos: el segundo se quedaba con Capi y el mapa quedaba congelado
     // en 3D si se puede (pista.js y maniobras.js); si algo falla, el minijuego de siempre
     if (this.T3 && (this.T3.pista(type) || (GAMES[type] && this.T3.on && this.T3.tiene(type)))) {
       this.cb = cb; this.type = type; this.end = 0; this.time = 0; if (this.onStart) this.onStart(type); this.audio.click();

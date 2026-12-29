@@ -77,7 +77,7 @@ export class Rural {
   wipe() { this.on.clear(); this.junta = null; }
   describe(id) {
     if (id.startsWith('rurb:')) { const i = +id.slice(5); return this.junta && !this.junta[i] ? { state: 'need', label: 'Juntar la bosta' } : { state: 'hidden' }; }
-    if (!id.startsWith('rur:')) return null; const k = id.slice(4), r = BK[k]; if (k === 'biogas' && this.junta) { const n = this.junta.filter(Boolean).length; return { state: n === 3 ? 'need' : 'ok', label: n === 3 ? 'Cargar el biodigestor' : `Faltan ${3 - n} montones de bosta` }; }
+    if (!id.startsWith('rur:')) return null; const k = id.slice(4), r = BK[k]; if (k === 'biogas' && this.junta) { const n = this.junta.filter(Boolean).length; return { state: n === 3 ? 'need' : 'ok', label: n === 3 ? 'Cargar el biodigestor' : n === 2 ? 'Falta un montón de bosta' : `Faltan ${3 - n} montones de bosta` }; }
     return { state: 'ok', label: this.on.has(k) ? r.hecho : r.label };
   }
   interact(id) {
@@ -87,7 +87,7 @@ export class Rural {
     if (k === 'molino') g.minigame('crank', { title: 'El freno del molino de agua' }, () => this.listo(k));
     else if (k === 'bomba') g.minigame('helio', { title: 'Los paneles de la bomba' }, () => this.listo(k));
     else if (k === 'rancho') g.minigame('polonio', { title: 'Una noche con el kit solar' }, () => this.listo(k));
-    else if (k === 'biogas') { if (!this.junta) { this.junta = [false, false, false]; g.audio.click(); g.ui.note('El biodigestor está vacío. Juntá tres montones de bosta de alrededor y traelos.', 6); } else if (this.junta.every(Boolean)) { g.capi.work(1.2); this.junta = null; this.listo(k); } else g.ui.note(`Faltan ${3 - this.junta.filter(Boolean).length} montones de bosta: están marcados cerca.`, 4); }
+    else if (k === 'biogas') { if (!this.junta) { this.junta = [false, false, false]; g.audio.click(); g.ui.note('El biodigestor está vacío. Juntá tres montones de bosta de alrededor y traelos.', 6); } else if (this.junta.every(Boolean)) { g.capi.work(1.2); this.junta = null; this.listo(k); } else g.ui.note(this.junta.filter(Boolean).length === 2 ? 'Falta un montón de bosta: está marcado cerca.' : `Faltan ${3 - this.junta.filter(Boolean).length} montones de bosta: están marcados cerca.`, 4); }
     else this.medir();
     return true;
   }

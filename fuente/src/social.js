@@ -253,7 +253,7 @@ export class Social {
     if (!this.prog.every(Boolean)) return;
     this.done[who] = true; this.active = null; this.started = null; this.refresh(); g.stats.inc(g.stats.d, 'favors');
     g.audio.fanfare(); g.capi.celebrate(2.4); g.ui.toast('¡FAVOR CUMPLIDO!', `Nuevo atuendo para Capi: ${FAV[who].outfit}. Abrí el vestuario con V.`, 4.5);
-    setTimeout(() => g.ui.dialog([L(who, FAV[who].done)]), 1600); g.missions.save();
+    g.luego(1600, () => g.ui.dialog([L(who, FAV[who].done)]), true); g.missions.save();
   }
 
   // ---------- Consolas propias ----------
@@ -307,8 +307,8 @@ export class Social {
   // Transición con pantalla propia y escena aparte
   enterScene(type, name, back) {
     const g = this.g; g.stats.inc(g.stats.d.scenes, type); $('fadeTxt').textContent = 'Entrando: ' + name + '…'; $('fade').classList.add('on'); g.extras.fading = true;
-    setTimeout(() => { $('fade').classList.remove('on'); g.extras.fading = false; g.audio.start();
-      g.mg.start(type, { title: name }, ok => { if (back) return back(); if (ok && type === 'torre') { g.cam.inspect = new THREE.Vector3(60, 14, -12); g.cam.inspectT = 7; g.ui.note('Así se ve el diorama desde lo alto de la góndola.', 6); } }); }, 900);
+    g.luego(900, () => { $('fade').classList.remove('on'); g.extras.fading = false; g.audio.start();
+      g.mg.start(type, { title: name }, ok => { if (back) return back(); if (ok && type === 'torre') { g.cam.inspect = new THREE.Vector3(60, 14, -12); g.cam.inspectT = 7; g.ui.note('Así se ve el diorama desde lo alto de la góndola.', 6); } }); });
   }
   openAlbum() {
     const g = this.g; if (g.locked) return; g.extras.open = 'album'; $('album').classList.remove('hidden'); g.audio.click();

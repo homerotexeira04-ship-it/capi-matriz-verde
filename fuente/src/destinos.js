@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { lerp, smooth, clamp, fbm, noise2, rng } from './util.js';
 import { DEST } from './terrain.js';
-import { Batch, C, textTex } from './world.js';
+import { Batch, C, textTex, letraDe } from './world.js';
 import { animalParts } from './animales.js';
 
 const TRI_X = new THREE.CylinderGeometry(1, 1, 1, 3).rotateX(-Math.PI / 2).rotateY(Math.PI / 2);
@@ -199,7 +199,7 @@ export function buildDestinos(w) {
     }
     // construcciones, árboles, animales y carteles de cada destino
     const b = new Batch(), trees = [], herd = [], ctx = { w, b, d, trees, grp, glow, gy: (u, v) => w.groundAt(d.ox + u, v), X: u => d.ox + u, R: rng(d.ox) };
-    ctx.sign = (text, u, v, ry, sw, sh, o = {}) => { const tex = textTex(text, { w: 512, h: Math.round(512 * sh / sw), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
+    ctx.sign = (text, u, v, ry, sw, sh, o = {}) => { const tex = textTex(text, { f: letraDe(text), w: 512, h: Math.round(512 * sh / sw), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
       const y = ctx.gy(u, v), m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3, roughness: 0.8 }));
       m.position.set(d.ox + u, y + 2.4 + sh / 2, v); m.rotation.y = ry; grp.add(m); const m2 = m.clone(); m2.rotation.y = ry + Math.PI; grp.add(m2);
       const s = Math.cos(ry) * (sw / 2 - 0.3), c = -Math.sin(ry) * (sw / 2 - 0.3); b.boxB(d.ox + u + s, y, v + c, 0.2, 2.5, 0.2, C.steelD); b.boxB(d.ox + u - s, y, v - c, 0.2, 2.5, 0.2, C.steelD); };

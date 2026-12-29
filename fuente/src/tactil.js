@@ -42,6 +42,9 @@ const PARES = [
 const REGLAS = [[/ \(E en la base\)/g, ''], [/ \((?:tecla )?(?:Tab|[A-Z])\)/g, ''], [/ con Tab\b/g, ' con el botón Red']];
 export const tac = { on: false, kiosco: false };
 const memo = new Map();
+// Espacios que no se cortan: «17 minutos», «150 kV», « · » y las palabras de una letra quedan pegadas a lo suyo al pasar de renglón.
+// Cambia un espacio por otro, así que el largo del texto es el mismo (los diálogos se escriben letra por letra).
+export const nb = s => typeof s !== 'string' ? s : s.replace(/(\d) (?=(?:minutos?|segundos?|años?|metros?|grados?|km|m|MW|MWh|kWh|kW|GW|GWh|TWh|Hz|kV|V|h|s|de \d+|puntos?|puestos?)(?![\wáéíóúñ])|%|°)/g, '$1\u00a0').replace(/ · /g, '\u00a0· ').replace(/(^|[ (¿¡«])([yoaeuYOAEU]) (?=\S)/g, '$1$2\u00a0');
 export function T(s) {
   if (!tac.on || typeof s !== 'string' || !s) return s; let r = memo.get(s); if (r != null) return r; r = s;
   for (const [a, b] of PARES) if (r.includes(a)) r = r.replace(a, b); for (const [a, b] of REGLAS) r = r.replace(a, b);

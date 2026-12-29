@@ -4,7 +4,7 @@ import { encender } from './luz.js';
 import { teatro as teatroL, catedral as catedralS, museoHT as museoT } from './edificios.js';
 import * as THREE from 'three';
 import { POS, CITY_Y, B, terrainH, farD, westBank } from './terrain.js';
-import { C, Batch, textTex, canvasTex } from './world.js';
+import { C, Batch, textTex, letraDe, canvasTex } from './world.js';
 import { sign, flag, building, PAL } from './sectors.js';
 import { rng, clamp, lerp, body as addBody } from './util.js';
 import { buildIntlConcordia, intlKeep, ROT } from './intl.js';
@@ -37,9 +37,9 @@ function panels(b, x0, x1, z0, z1, y) {
     b.box(x, y + 0.32, z, 1.12, 0.06, 0.95, 0x1f3c88, 0, -0.32); b.box(x, y + 0.14, z + 0.28, 0.08, 0.3, 0.08, C.steelD);
   }
 }
-function signTex(text, bg, fg, border) { return textTex(text, { w: 1024, h: 180, bg, fg, border, size: 96 }); }
+function signTex(text, bg, fg, border) { return textTex(text, { f: letraDe(text), w: 1024, h: 180, bg, fg, border, size: 96 }); }
 function plaque(w, text, x, y, z, ry, sw, sh, o = {}) {
-  const t = textTex(text, { w: 512, h: Math.max(64, Math.round(512 * sh / sw)), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
+  const t = textTex(text, { f: letraDe(text), w: 512, h: Math.max(64, Math.round(512 * sh / sw)), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow != null ? o.glow : 0.35, roughness: 0.8 }));
   m.position.set(x, y, z); m.rotation.y = ry; w.scene.add(m); return m;
 }

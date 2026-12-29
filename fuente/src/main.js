@@ -770,7 +770,7 @@ const STEPS = [
 // las tipografías que se usan para dibujar carteles y caras (no alcanza con las que ya muestra la página)
 async function preloadAssets() {
   const F = document.fonts;
-  const fonts = F && F.load ? Promise.all(['400 32px "Lilita One"', '700 20px Nunito', '800 20px Nunito', '900 20px Nunito'].map(f => F.load(f).catch(() => null))) : Promise.resolve();
+  const fonts = F && F.load ? Promise.all([['400 32px "Lilita One"'], ['400 32px "Lilita One"', '→✓★'], ['700 20px Nunito'], ['800 20px Nunito', '→✓₂'], ['400 32px "Capi Cifras"', '0123'], ['800 32px Overpass'], ['700 32px Fraunces']].map(([f, t]) => F.load(f, t).catch(() => null))) : Promise.resolve();
   const imgs = [...document.images].map(i => (i.complete && i.naturalWidth) ? Promise.resolve() : (i.decode ? i.decode().catch(() => {}) : Promise.resolve()));
   await Promise.race([Promise.all([fonts, ...imgs]), new Promise(r => setTimeout(r, 4000))]);   // sin red ni letras: se sigue igual
 }

@@ -3,7 +3,7 @@
 // y da la vuelta en una rotonda de Concordia. También se puede viajar en él: la cámara lo sigue sobre el coronamiento.
 import * as THREE from 'three';
 import { CITY_Y, westBank } from './terrain.js';
-import { Batch, C, canvasTex, textTex } from './world.js';
+import { Batch, C, canvasTex, textTex, ledTex } from './world.js';
 import { makePerson } from './actors.js';
 import { clamp, lerp, damp, angDiff } from './util.js';
 
@@ -31,7 +31,7 @@ function shelter(w, x, z, ry, y) {   // refugio con techo celeste y banco, abier
   const [ax, az] = P(-1.6, -1.4), [cx, cz] = P(1.6, -1.25); w.addSolid(Math.min(ax, cx), Math.max(ax, cx), Math.min(az, cz), Math.max(az, cz), y + 2.7);
 }
 function intlSign(w, x, y, z, ry, sw = 4.4, sh = 0.75) {
-  const tex = textTex('INTERNACIONAL · SALTO – CONCORDIA', { w: 768, h: Math.round(768 * sh / sw), bg: '#0b3d91', fg: '#ffffff', border: '#75aadb', size: 64 });
+  const tex = textTex('INTERNACIONAL · SALTO – CONCORDIA', { f: 'vial', w: 768, h: Math.round(768 * sh / sw), bg: '#0b3d91', fg: '#ffffff', border: '#75aadb', size: 64 });
   const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.35, roughness: 0.8 });
   for (const r of [ry, ry + Math.PI]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), mat); m.position.set(x + Math.sin(r) * 0.04, y + 2.5 + sh / 2, z + Math.cos(r) * 0.04); m.rotation.y = r; w.scene.add(m); }
   const s = Math.cos(ry) * (sw / 2 - 0.25), c = -Math.sin(ry) * (sw / 2 - 0.25);
@@ -146,8 +146,8 @@ function coachMesh() {
     x.fillStyle = '#f6f7f9'; x.fillRect(0, 0, 1024, 72);
     x.fillStyle = '#75aadb'; x.beginPath(); x.moveTo(0, 72); x.bezierCurveTo(300, 70, 520, 40, 1024, 52); x.lineTo(1024, 72); x.fill();
     flagUY(x, 14, 12, 66, 44); flagAR(x, 944, 12, 66, 44);
-    x.fillStyle = '#0b3d91'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 44; x.font = `900 ${fs}px Nunito, Arial, sans-serif`;
-    const t = 'INTERNACIONAL  ·  SALTO ⇄ CONCORDIA'; while (x.measureText(t).width > 820 && fs > 20) { fs -= 2; x.font = `900 ${fs}px Nunito, Arial, sans-serif`; }
+    x.fillStyle = '#0b3d91'; x.textAlign = 'center'; x.textBaseline = 'middle'; let fs = 44; x.font = `800 ${fs}px Overpass, Arial, sans-serif`;
+    const t = 'INTERNACIONAL  ·  SALTO ⇄ CONCORDIA'; while (x.measureText(t).width > 820 && fs > 20) { fs -= 2; x.font = `800 ${fs}px Overpass, Arial, sans-serif`; }
     x.fillText(t, 512, 34);
   });
   const sm = new THREE.MeshStandardMaterial({ map: side, roughness: 0.6 });
@@ -158,10 +158,10 @@ function coachMesh() {
   paintSG(); { const im = $('logoSG'); if (im && !im.naturalWidth) im.addEventListener('load', paintSG, { once: true }); }
   const sgm = new THREE.MeshStandardMaterial({ map: sgt, roughness: 0.55 });
   for (const sx of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.18), sgm); p.position.set(sx * (W / 2 + 0.032), 2.3, -4.35); p.rotation.y = sx * Math.PI / 2; g.add(p); }
-  const back = canvasTex(256, 64, (x) => { x.fillStyle = '#0b3d91'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#ffd23f'; x.beginPath(); x.moveTo(40, 8); x.lineTo(22, 36); x.lineTo(36, 36); x.lineTo(28, 58); x.lineTo(50, 26); x.lineTo(36, 26); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.font = '900 30px Nunito, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('ELÉCTRICO', 64, 34); });
+  const back = canvasTex(256, 64, (x) => { x.fillStyle = '#0b3d91'; x.fillRect(0, 0, 256, 64); x.fillStyle = '#ffd23f'; x.beginPath(); x.moveTo(40, 8); x.lineTo(22, 36); x.lineTo(36, 36); x.lineTo(28, 58); x.lineTo(50, 26); x.lineTo(36, 26); x.closePath(); x.fill(); x.fillStyle = '#fff'; x.font = '800 30px Overpass, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('ELÉCTRICO', 64, 34); });
   const bp = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshStandardMaterial({ map: back, roughness: 0.6 })); bp.position.set(0, 1.45, -L / 2 - 0.035); bp.rotation.y = Math.PI; g.add(bp);
   // cartel de destino con letras de LED
-  const dest = t => canvasTex(512, 72, (x) => { x.fillStyle = '#120c06'; x.fillRect(0, 0, 512, 72); x.fillStyle = '#ffa31a'; x.font = '900 46px "Lilita One", "Arial Black", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 256, 38); });
+  const dest = t => ledTex(t);
   const dm = new THREE.MeshBasicMaterial({ map: dest('CONCORDIA') }), dPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.27), dm); dPlane.position.set(0, 3.05, L / 2 + 0.07); g.add(dPlane);
   g.traverse(o => { if (o.isMesh) o.receiveShadow = false; });
   return { g, winMat, dm, dest: { c: dm.map, s: dest('SALTO') }, L };

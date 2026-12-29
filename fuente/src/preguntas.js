@@ -90,6 +90,7 @@ export class Preguntas {
         g.ui.dialog([L(P.who, `Mmm, no. ${op[2]}`), L(P.who, `La respuesta es: «${P.ops.find(o => !o[1])[0]}». ${P.why}`)], cb);
       }
     });
+    document.getElementById('choice').classList.add('preg');
     const bs = document.querySelectorAll('#choice button'); if (bs.length) bs[bs.length - 1].classList.add('qSkip');   // «seguir sin responder», más discreto
   }
   // Repaso al final de la historia: dos misiones de antes, al azar

@@ -18,6 +18,10 @@ Three.js · Copyright © 2010-2023 three.js authors · Licencia MIT
 TIPOGRAFÍAS (SIL Open Font License 1.1 · https://openfontlicense.org)
 Lilita One · Juan Montoreano
 Nunito · The Nunito Project Authors
+Overpass · The Overpass Project Authors (carteles del mapa)
+Fraunces · The Fraunces Project Authors (placas y diploma)
+«Capi Cifras» son los números de Lilita One puestos al mismo ancho; lleva otro nombre, como pide la licencia.
+Flechas, tildes y estrellas: DejaVu Sans Bold (licencia Bitstream Vera y Arev, de uso libre; lo agregado por DejaVu es de dominio público)
 
 SONIDOS GRABADOS
 Tambores · Versilian Community Sample Library (CC0)

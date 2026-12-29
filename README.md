@@ -63,6 +63,7 @@ En cada cambio, GitHub corre las pruebas de `fuente/pruebas/` ([resultados](http
 | `5-funciones` | capítulos, partida guardada, turnos, ayuda que se ajusta y carteles |
 | `6-modos` | las ocho energías del Modo escuela con sus minutos, la Gira, la expedición, Salto Grande, la bajante, el dron y Uruguay 2050 |
 | `7-museo` | cada pantalla abandonada vuelve a la portada, nada le queda al visitante siguiente, todo se maneja con el dedo y todo panel se puede cerrar |
+| `8-letras` | en cuatro pantallas horizontales, con letra común y grande: se lee, entra, los signos vienen con el juego y los números no tiemblan |
 | `publicado`, `windows` | la página sale de esta fuente y los accesos directos del museo abren en Windows |
 
 Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright && npm run pruebas`. No ven si algo queda feo ni si una pantalla táctil responde bien: eso hay que mirarlo.
@@ -82,6 +83,6 @@ Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright &&
 
 - **Autor:** Homero Texeira · **Museo:** Energimundo · Salto, Uruguay · © 2026
 - El código, los textos y los dibujos del juego no tienen todavía una licencia abierta: para usarlos en otro proyecto, consultar al autor.
-- Motor [Three.js](https://threejs.org/) (MIT), tipografías Lilita One y Nunito (SIL OFL), sonidos grabados con sus autores y licencias, y voces generadas con Gemini: detalle en [LICENCIAS.txt](LICENCIAS.txt).
+- Motor [Three.js](https://threejs.org/) (MIT), tipografías Lilita One, Nunito, Overpass y Fraunces (SIL OFL), sonidos grabados con sus autores y licencias, y voces generadas con Gemini: detalle en [LICENCIAS.txt](LICENCIAS.txt).
 - Los logotipos de Energimundo y Salto Grande son de sus instituciones y se usan con su permiso.
 - Datos: Ministerio de Industria, Energía y Minería, UTE, ACAU y proyecto Kahirós.

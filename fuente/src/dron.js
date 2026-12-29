@@ -2,6 +2,7 @@
 // siempre a la vista, lejos de aeródromos y de la gente) y Capi vuela un dron de verdad por el parque eólico y el
 // solar buscando fallas: un rayo en una pala, erosión en el borde de ataque, una góndola recalentada, celdas con puntos
 // calientes y un conector flojo (estas últimas solo se ven con la cámara térmica). Después, carrera contrarreloj con aros.
+import { SG } from './signos.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
 import { body as addBody } from './util.js';
@@ -110,7 +111,7 @@ export class Dron {
     h.innerHTML = `<div class="drTop"><span id="drAlt">0 m</span><span id="drSpd">0 km/h</span><span id="drDist">0 m</span><span id="drBat"><i></i><b>100 %</b></span><span id="drMode">Cámara normal</span><span id="drTime" class="hidden">0:00.0</span></div>
       <div id="drMsg"></div><div id="drMarks"></div><div id="drRet" class="hidden"></div><div id="drFlash"></div>
       <div class="drKeys">W A S D mover · Espacio subir · Shift bajar · ← → girar · <b>E</b> foto · <b>T</b> térmica · <b>F</b> vista · <b>H</b> volver a la base</div>
-      <div id="drTouch"><div id="drStick"><i></i></div><div class="drBtns"><button type="button" data-k="up">▲</button><button type="button" data-k="down">▼</button><button type="button" data-k="yl">⟲</button><button type="button" data-k="yr">⟳</button><button type="button" data-k="photo">📷</button><button type="button" data-k="thermal">🌡</button><button type="button" data-k="view">🎥</button><button type="button" data-k="home">🏠</button></div></div>`;
+      <div id="drTouch"><div id="drStick"><i></i></div><div class="drBtns"><button type="button" data-k="up">▲</button><button type="button" data-k="down">▼</button><button type="button" data-k="yl">⟲</button><button type="button" data-k="yr">⟳</button><button type="button" data-k="photo">${SG.camara}</button><button type="button" data-k="thermal">${SG.termo}</button><button type="button" data-k="view">${SG.video}</button><button type="button" data-k="home">${SG.casa}</button></div></div>`;
     document.body.appendChild(h);
     this.touch = { x: 0, y: 0, up: 0, down: 0, yl: 0, yr: 0 };
     const st = $('drStick'), knob = st.querySelector('i');

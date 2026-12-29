@@ -4,7 +4,7 @@ import { artigasGeo, acompananteGeo, broncear, mBronce, Masa, bola } from './fig
 import * as THREE from 'three';
 import { clamp, lerp, damp, smooth, noise2, rng, angDiff } from './util.js';
 import { POS, CITY_Y, B0 as B, coastD, channelD, terrainH, RES, DAM_Z, HYDRO_OFF, SOLAR_OFF } from './terrain.js';
-import { C, canvasTex, textTex, Batch, offsetWorld } from './world.js';
+import { C, canvasTex, textTex, letraDe, Batch, offsetWorld } from './world.js';
 import { argFlag } from './barrios.js';
 import { CAP } from './grid.js';
 import { yawEffOf } from './viento.js';
@@ -12,7 +12,7 @@ import { yawEffOf } from './viento.js';
 export const PAL = [C.cream, C.terra, C.ochre, C.rose, C.white, 0xa9cfe0, 0xd9c6a0, 0xe0d2b4];
 
 export function sign(w, text, x, y, z, ry, sw = 7, sh = 1.6, o = {}) {
-  const tex = textTex(text, { w: 512, h: Math.round(512 * sh / sw), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
+  const tex = textTex(text, { f: letraDe(text), w: 512, h: Math.round(512 * sh / sw), bg: o.bg || '#12325a', fg: o.fg || '#ffffff', border: o.border || '#ffc93c', size: 72 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.3, roughness: 0.8 }));
   { const a = m.geometry, c = a.clone().rotateY(Math.PI); m.geometry = mergeGeometries([a, c], false); }   // las dos caras, en una sola pieza
   m.position.set(x, y + 2.4 + sh / 2, z); m.rotation.y = ry; w.scene.add(m);
@@ -262,7 +262,7 @@ const PLATE = new THREE.PlaneGeometry(2.3, 0.44);
 function streetSign(w, x, z, ew, ns) {
   w.batch.cyl(x, 2.2, z, 0.05, 0.06, 3.0, C.steelD, 6); w.addCircle(x, z, 0.12);
   [[ew, 0, 4.85, 1.2, 0], [ns, Math.PI / 2, 4.35, 0, 1.2]].forEach(([t, ry, y, ox, oz]) => {
-    const tex = textTex(t, { w: 512, h: 98, bg: '#1d4f8a', fg: '#ffffff', border: '#ffffff', size: 64 });
+    const tex = textTex(t, { f: 'vial', w: 512, h: 98, bg: '#1d4f8a', fg: '#ffffff', border: '#ffffff', size: 64 });
     const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25, roughness: 0.8 });
     for (const k of [0, 1]) { const m = new THREE.Mesh(PLATE, mat); m.position.set(x + ox * Math.sign(-44 - x), y, z + oz * Math.sign(41 - z)); m.rotation.y = ry + k * Math.PI; w.scene.add(m); }
   });
@@ -279,7 +279,7 @@ function plazoleta(w, cx, cz, name) {
   if (name) plaqueSign(w, name, cx, Y + 1.1, cz - 1.27, Math.PI, 2.3, 0.34);
 }
 function plaqueSign(w, text, x, y, z, ry, sw, sh) {
-  const t = textTex(text, { w: 512, h: Math.round(512 * sh / sw), bg: '#3a3226', fg: '#f3e2b0', border: '#cfa24a', size: 64 });
+  const t = textTex(text, { w: 512, h: Math.round(512 * sh / sw), bg: '#3a3226', fg: '#f3e2b0', border: '#cfa24a', size: 64, f: 'hist' });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25, roughness: 0.8 }));
   m.position.set(x, y, z); m.rotation.y = ry; w.scene.add(m);
 }
@@ -815,7 +815,7 @@ export function buildLines(w) {
 
 // ================= PARADAS DE ÓMNIBUS (viaje rápido) =================
 export function buildStops(w) {
-  const b = w.batch, tex = textTex('PARADA', { w: 256, h: 96, bg: '#0b5a4a', fg: '#ffffff', border: '#7dffb0', size: 60 });
+  const b = w.batch, tex = textTex('PARADA', { f: 'vial', w: 256, h: 96, bg: '#0b5a4a', fg: '#ffffff', border: '#7dffb0', size: 60 });
   const mat = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.4, roughness: 0.8 });
   POS.stops.forEach(([x, z], i) => {
     const y = w.groundAt(x, z);

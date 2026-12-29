@@ -25,6 +25,8 @@ if not defined NAV (
   exit /b 1
 )
 set "OPC=--no-first-run --no-default-browser-check --autoplay-policy=no-user-gesture-required --allow-file-access-from-files --disable-pinch --overscroll-history-navigation=0 --disable-session-crashed-bubble --hide-crash-restore-bubble --noerrdialogs --disable-features=Translate"
+rem En pantallas 2K y 4K agranda todo parejo: letras y botones quedan del mismo tamano que en Full HD
+if /i not "%~1"=="ventana" for /f "delims=" %%E in ('powershell -NoProfile -ExecutionPolicy Bypass -Command "$h=[int]$env:CAPI_ALTO; if(-not $h){$h=(Get-CimInstance Win32_VideoController | Measure-Object CurrentVerticalResolution -Maximum).Maximum}; if($h -gt 1300){[string]::Format([Globalization.CultureInfo]::InvariantCulture,'{0:0.##}',$h/1080)}" 2^>nul') do set "OPC=!OPC! --force-device-scale-factor=%%E"
 if "%MODO%"=="chrome" set "VER=--kiosk "!PAG!""
 if "%MODO%"=="edge" set "VER=--start-fullscreen --app="!PAG!""
 if /i "%~1"=="ventana" set "VER=--window-size=1280,760 --app="!PAG!""

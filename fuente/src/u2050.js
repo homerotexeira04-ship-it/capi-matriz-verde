@@ -1,9 +1,11 @@
+import { nb } from './tactil.js';
 // Uruguay 2050: juego de estrategia para adolescentes. Se arranca con la matriz eléctrica real de hoy y, en cinco
 // turnos de cinco años, se invierte en eólica, solar, baterías, hidrógeno, interconexión, eficiencia… El clima
 // (años secos o lluviosos), el petróleo y los vecinos hacen lo suyo. Cada período se simula hora por hora en cuatro
 // semanas típicas (una por estación) y se ve una semana de invierno con todas las fuentes apiladas.
 // Datos de partida reales (MIEM, UTE, ADME, Monitor del sector eléctrico UCU); las inversiones y precios futuros
 // son valores aproximados y simplificados para el juego, y así se dice en pantalla.
+import { SG } from './signos.js';
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fmt = (v, d = 0) => v.toLocaleString('es-UY', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -19,17 +21,17 @@ const YEAR = [2030, 2035, 2040, 2045, 2050];
 
 // Inversiones posibles. cost(p): millones de dólares en el período p (0..4). Valores aproximados para el juego.
 const OPTS = [
-  { k: 'eol', name: 'Parque eólico', unit: '+300 MW', cost: p => [390, 360, 340, 320, 300][p], icon: '🌬️', d: 'Mucha energía y barata, pero sopla cuando quiere: a veces de madrugada, cuando nadie la usa.' },
-  { k: 'sol', name: 'Parque solar', unit: '+300 MW', cost: p => [210, 180, 160, 140, 130][p], icon: '☀️', d: 'Cada vez más barato. Produce al mediodía y nada de noche.' },
-  { k: 'bat', name: 'Baterías', unit: '+200 MW · 4 h', cost: p => [240, 190, 150, 120, 100][p], icon: '🔋', d: 'Guardan lo que sobra y lo devuelven en la hora pico. No generan: mueven energía en el tiempo.' },
-  { k: 'bio', name: 'Biomasa', unit: '+100 MW', cost: () => 220, max: 3, icon: '🌲', d: 'Firme, con residuos forestales. Pero los residuos son limitados: hasta 3 en toda la partida.' },
-  { k: 'gas', name: 'Turbinas a gas', unit: '+300 MW', cost: () => 270, icon: '🔥', d: 'Respaldo rápido y barato de construir. Pero quema combustible importado y emite CO₂.' },
-  { k: 'ic', name: 'Interconexión', unit: '+500 MW', cost: () => 320, max: 2, icon: '🔌', d: 'Más cable con Brasil y Argentina: vender lo que sobra y comprar si falta… si ellos pueden.' },
-  { k: 'ef', name: 'Eficiencia', unit: '−4 % demanda', cost: () => 150, max: 3, icon: '💡', d: 'Aislar casas, LED, motores eficientes. La energía más limpia es la que no se usa.' },
-  { k: 'dr', name: 'Red inteligente', unit: 'demanda flexible', cost: () => 120, max: 3, icon: '📶', d: 'Termotanques y autos que se cargan cuando sobra energía y no en la hora pico.' },
-  { k: 'ev', name: 'Autos y ómnibus eléctricos', unit: '+1 nivel', cost: () => 180, max: 4, icon: '🚌', d: 'Menos petróleo en el transporte. Sube la demanda eléctrica (+3 % por nivel).' },
-  { k: 'h2', name: 'Hidrógeno verde', unit: '+100 MW', cost: p => [200, 170, 150, 140, 130][p], icon: '💧', d: 'Usa la energía que sobra para hacer hidrógeno para camiones. Si no sobra, queda parado.' },
-  { k: 'ext', name: 'Extender parques viejos', unit: '1.500 MW, 10 años más', cost: () => 350, only: p => p >= 1 && p <= 2, icon: '🔧', d: 'Los primeros parques eólicos cumplen 20 años. Cambiando piezas pueden durar hasta 30.' }
+  { k: 'eol', name: 'Parque eólico', unit: '+300 MW', cost: p => [390, 360, 340, 320, 300][p], d: 'Mucha energía y barata, pero sopla cuando quiere: a veces de madrugada, cuando nadie la usa.' },
+  { k: 'sol', name: 'Parque solar', unit: '+300 MW', cost: p => [210, 180, 160, 140, 130][p], d: 'Cada vez más barato. Produce al mediodía y nada de noche.' },
+  { k: 'bat', name: 'Baterías', unit: '+200 MW · 4 h', cost: p => [240, 190, 150, 120, 100][p], d: 'Guardan lo que sobra y lo devuelven en la hora pico. No generan: mueven energía en el tiempo.' },
+  { k: 'bio', name: 'Biomasa', unit: '+100 MW', cost: () => 220, max: 3, d: 'Firme, con residuos forestales. Pero los residuos son limitados: hasta 3 en toda la partida.' },
+  { k: 'gas', name: 'Turbinas a gas', unit: '+300 MW', cost: () => 270, d: 'Respaldo rápido y barato de construir. Pero quema combustible importado y emite CO₂.' },
+  { k: 'ic', name: 'Interconexión', unit: '+500 MW', cost: () => 320, max: 2, d: 'Más cable con Brasil y Argentina: vender lo que sobra y comprar si falta… si ellos pueden.' },
+  { k: 'ef', name: 'Eficiencia', unit: '−4 % demanda', cost: () => 150, max: 3, d: 'Aislar casas, LED, motores eficientes. La energía más limpia es la que no se usa.' },
+  { k: 'dr', name: 'Red inteligente', unit: 'demanda flexible', cost: () => 120, max: 3, d: 'Termotanques y autos que se cargan cuando sobra energía y no en la hora pico.' },
+  { k: 'ev', name: 'Autos y ómnibus eléctricos', unit: '+1 nivel', cost: () => 180, max: 4, d: 'Menos petróleo en el transporte. Sube la demanda eléctrica (+3 % por nivel).' },
+  { k: 'h2', name: 'Hidrógeno verde', unit: '+100 MW', cost: p => [200, 170, 150, 140, 130][p], d: 'Usa la energía que sobra para hacer hidrógeno para camiones. Si no sobra, queda parado.' },
+  { k: 'ext', name: 'Extender parques viejos', unit: '1.500 MW, 10 años más', cost: () => 350, only: p => p >= 1 && p <= 2, d: 'Los primeros parques eólicos cumplen 20 años. Cambiando piezas pueden durar hasta 30.' }
 ];
 
 // Eventos. pre: se anuncia antes de invertir; los otros aparecen al simular.
@@ -254,7 +256,7 @@ export class U2050 {
     const ev = S.pre ? EVENTS[S.pre] : null;
     const cards = OPTS.filter(o => !o.only || o.only(S.p)).map(o => {
       const n = S.cart[o.k] || 0, price = this.price(o), full = o.max && this.level(o) >= o.max, cant = price > left;
-      return `<div class="u2card${n ? ' on' : ''}"><div class="u2ct"><span class="u2ic">${o.icon}</span><b>${o.name}</b><small>${o.unit}</small></div><p>${o.d}</p>
+      return `<div class="u2card${n ? ' on' : ''}"><div class="u2ct"><span class="u2ic">${SG[o.k]}</span><b>${o.name}</b><small>${nb(o.unit)}</small></div><p>${nb(o.d)}</p>
         <div class="u2cb"><span class="u2price">${fmt(price)} M</span><button class="btn ghost u2m" data-k="${o.k}" data-d="-1" type="button" ${n ? '' : 'disabled'} aria-label="Quitar ${o.name}">−</button><span class="u2n">${n}</span><button class="btn u2p" data-k="${o.k}" data-d="1" type="button" ${full || cant ? 'disabled' : ''} aria-label="Agregar ${o.name}">+</button></div>
         ${full ? '<em class="u2max">máximo alcanzado</em>' : ''}</div>`;
     }).join('');

@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { rng, lerp, smooth, distPoly } from './util.js';
 import { ARROYO, DAYMAN, TAJAMAR, MESAS, terrainH } from './terrain.js';
-import { C, Batch, textTex } from './world.js';
+import { C, Batch, textTex, letraDe } from './world.js';
 import { RX, RZ0, RAIL_L, S_CITY, PUENTE_DAYMAN, railXZ, railY, railNear, railRot } from './rail.js';
 import { sign } from './sectors.js';
 
@@ -200,7 +200,7 @@ function espejo(w) {
     addInter: (id, x, z, o) => w.addInter(id, MX(x), MZ(z), o), scene: { add: m => { m.position.x = MX(m.position.x); m.position.z = MZ(m.position.z); m.rotation.y = -m.rotation.y; w.scene.add(m); } } };
 }
 function plaqueMesh(w, text, x, y, z, ry, sw, sh, o = {}) {
-  const t = textTex(text, { w: 512, h: Math.max(64, Math.round(512 * sh / sw)), bg: o.bg || '#f4f4f4', fg: o.fg || '#1c1c1e', border: o.border || '#1c1c1e', size: 80 });
+  const t = textTex(text, { f: letraDe(text), w: 512, h: Math.max(64, Math.round(512 * sh / sw)), bg: o.bg || '#f4f4f4', fg: o.fg || '#1c1c1e', border: o.border || '#1c1c1e', size: 80 });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(sw, sh), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow != null ? o.glow : 0.25, roughness: 0.8 }));
   m.position.set(x, y, z); m.rotation.y = ry; w.scene.add(m); if (o.both) { const m2 = new THREE.Mesh(m.geometry, m.material); m2.position.set(x, y, z); m2.rotation.y = ry + Math.PI; w.scene.add(m2); } return m;
 }

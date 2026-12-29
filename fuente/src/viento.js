@@ -2,6 +2,7 @@
 // (↓ → ↑), Capi cambia de dónde sopla el viento. Los molinos se dan vuelta solos para quedar de frente al viento
 // (sistema de orientación): mientras giran producen menos, y en el panel se ve cómo se recuperan.
 // Las nubes, el humo, las ráfagas y el dron siguen la nueva dirección.
+import { SG } from './signos.js';
 import { T } from './tactil.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
@@ -39,7 +40,7 @@ export class Viento {
     const pad = $('guPad');
     if (pad) for (const k of ['u', 'l', 'r', 'd']) { const bt = pad.querySelector(`[data-n="${k}"]`); if (bt) bt.onclick = () => this.note(k); }
     const ro = $('guRosa');
-    if (ro) ROSA.forEach((r, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn ghost' + (r ? '' : ' mid'); bt.disabled = !r; bt.innerHTML = r ? `<b>${r[0]}</b><small>del ${r[1]}</small>` : '<span aria-hidden="true">🎸</span>'; if (r) bt.onclick = () => this.blow(i); ro.appendChild(bt); });
+    if (ro) ROSA.forEach((r, i) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn ghost' + (r ? '' : ' mid'); bt.disabled = !r; bt.innerHTML = r ? `<b>${r[0]}</b><small>del ${r[1]}</small>` : `<span aria-hidden="true">${SG.guitarra}</span>`; if (r) bt.onclick = () => this.blow(i); ro.appendChild(bt); });
     const cl = $('guClose'); if (cl) cl.onclick = () => g.extras.close();
     const bg = $('bGuit'); if (bg) bg.onclick = () => this.open();
     this.btn();

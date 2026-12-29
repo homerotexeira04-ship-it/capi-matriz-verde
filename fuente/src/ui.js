@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id);
 import { vozId } from './vozid.js';
 import { VOCES } from './voces-lista.js';
 import { dicho } from './dichos.js';
-import { T } from './tactil.js';
+import { T, nb } from './tactil.js';
 // Las voces grabadas de los personajes suenan solas (si el sonido del juego está prendido)
 const VOZ_AUTO = true;
 // Además de las que conoce el juego, valen las de voces/lista.js: alcanza con copiar la carpeta «voces» nueva, sin rearmar nada
@@ -299,14 +299,15 @@ export class UI {
     }
     if (hideIfFull) st.visibility = 'hidden'; else placed.push(r0);   // sin lugar: la nota espera; lo demás queda en su lugar de siempre
   }
-  note(text, t = 3.5) { const el = $('note'); el.textContent = T(text); el.classList.add('on'); this.noteT = t; this.placeFloats(); }
+  note(text, t = 3.5) { const el = $('note'); el.textContent = nb(T(text)); el.classList.add('on'); this.noteT = t; this.placeFloats(); }
   prompt(text) { const el = $('prompt'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); if (this._p !== text) { el.innerHTML = '<kbd>E</kbd> ' + text; this._p = text; } }
   timer(text, warn) { const el = $('timer'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); el.textContent = text; el.classList.toggle('warn', !!warn); }
   mission(title, sub, items) {
-    $('mTitle').textContent = title; $('mSub').textContent = T(sub);
+    if (this._mt !== title) { this._mt = title; const [k0, ...b] = title.split(' · '), a = b.length > 1 && b[b.length - 1].startsWith('Juega') ? k0 + ' · ' + b.pop() : k0, el = $('mTitle'); el.textContent = b.length ? b.join(' · ') : a; if (b.length) { const k = document.createElement('small'); k.textContent = a; el.prepend(k); } }   // «Misión 2 de 5» chico, y abajo el nombre
+    $('mSub').textContent = T(sub);
     const key = items.map(i => i.text + i.state).join('|'); if (key === this._mk) return; this._mk = key;
     const ul = $('mList'); ul.textContent = '';
-    for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = T(it.text); ul.appendChild(li); }
+    for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = nb(T(it.text)); ul.appendChild(li); }
   }
 
   // ---- Flecha al objetivo: cuando la misión queda fuera de la pantalla, una flecha en el borde apunta hacia ella ----
@@ -350,13 +351,13 @@ export class UI {
     const g = this.g, el = this.zb; if (!el) return;
     if (z && !this.zoneSeen.has(z.id) && !g.cine) { this.zoneSeen.add(z.id); if (ZDATO[z.id]) { this.zbQ = z; this.zbT = 0; el.classList.remove('on'); } }   // si ya había otro cartel, lo reemplaza el del lugar donde está ahora
     const busy = this.dlg || g.cine || g.panel || g.extras.open || (g.mg && g.mg.active) || g.riding || (g.tut && g.tut.on);
-    if (this.zbQ && !busy && this.zbT <= 0) { const q = this.zbQ; this.zbQ = null; el.children[1].textContent = q.name; el.children[2].textContent = ZDATO[q.id]; el.style.setProperty('--c', q.color || '#ffd166'); el.classList.add('on'); this.zbT = 7.5; this.placeFloats(); }
+    if (this.zbQ && !busy && this.zbT <= 0) { const q = this.zbQ; this.zbQ = null; el.children[1].textContent = q.name; el.children[2].textContent = nb(ZDATO[q.id]); el.style.setProperty('--c', q.color || '#ffd166'); el.classList.add('on'); this.zbT = 7.5; this.placeFloats(); }
     if (this.zbT > 0) { this.zbT -= dt; if (this.zbT <= 0 || busy) { this.zbT = 0; el.classList.remove('on'); } }
   }
   // ---- Diálogos ----
   dialog(lines, done) { if (this.g.panel) this.g.togglePanel(false); if (this.g.help) this.g.toggleHelp(false); this.dlg = { lines, i: 0, n: 0, done, acc: 0 }; $('dialog').classList.remove('hidden'); $('dName').textContent = NAMES[lines[0].who]; this.frase(lines[0].text, 0); this.g.audio.click(); this.vozBtn(); this.pop(); this.leer(); }
   // lo que falta escribir ya ocupa su lugar (transparente): el cuadro toma la medida justa de la frase y no salta al escribirse
-  frase(t, n) { const p = $('dText'); if (!this._fr) { p.textContent = ''; p.append(this._fr = document.createElement('span'), this._fs = document.createElement('i')); this._fs.setAttribute('aria-hidden', 'true'); } this._fr.textContent = t.slice(0, n); this._fs.textContent = t.slice(n); }
+  frase(t, n) { t = nb(t); const p = $('dText'); if (!this._fr) { p.textContent = ''; p.append(this._fr = document.createElement('span'), this._fs = document.createElement('i')); this._fs.setAttribute('aria-hidden', 'true'); } this._fr.textContent = t.slice(0, n); this._fs.textContent = t.slice(n); }
   // el retrato entra con un saltito cada vez que cambia quién habla
   pop() { const f = $('dFace'); if (!f) return; const who = this.dlg && this.dlg.lines[this.dlg.i].who; if (who === this._popWho && this.dlg.i) return; this._popWho = who; f.classList.remove('pop'); void f.offsetWidth; f.classList.add('pop'); }
   get talking() { return this.dlg ? this.dlg.lines[this.dlg.i].who : null; }

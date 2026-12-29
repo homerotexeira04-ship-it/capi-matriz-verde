@@ -69,10 +69,32 @@ export function textTex(text, o = {}) {
     if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, W, H); }
     if (o.border) { g.strokeStyle = o.border; g.lineWidth = 10; g.strokeRect(5, 5, W - 10, H - 10); }
     g.fillStyle = o.fg || '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let size = o.size || 64; g.font = `${size}px "Lilita One","Arial Black",Impact,sans-serif`;
-    while (g.measureText(text).width > W - 40 && size > 12) { size -= 4; g.font = `${size}px "Lilita One","Arial Black",Impact,sans-serif`; }
-    if (o.stroke) { g.lineWidth = 8; g.strokeStyle = o.stroke; g.lineJoin = 'round'; g.strokeText(text, W / 2, H / 2 + 4); }
-    g.fillText(text, W / 2, H / 2 + 4);
+    const F = LETRA[o.f] || LETRA.juego, max = W - 40, mide = (t, px) => { g.font = F.p + ' ' + px + 'px ' + F.f; return g.measureText(t).width; };
+    // el tamaño más grande que entra; las señales de ruta se angostan un poco antes de achicarse
+    const entra = (R, tope) => { let px = tope; while (px > 10 && R.some(t => mide(t, px) * (o.f === 'vial' ? 0.86 : 1) > max)) px -= 2; return px; };
+    let R = [text], size = entra(R, Math.round((o.size || 64) * F.k));
+    if (text.length > 26) {   // los textos largos van en dos renglones, si así la letra queda más grande
+      const c = [...text.matchAll(/ · |: | /g)].map(m => [m.index, m[0]]).sort((a, b) => Math.abs(a[0] - text.length / 2) - (a[1] !== ' ') * 7 - Math.abs(b[0] - text.length / 2) + (b[1] !== ' ') * 7)[0];
+      if (c) { const D = [text.slice(0, c[0]) + (c[1] === ': ' ? ':' : ''), text.slice(c[0] + c[1].length)], s2 = entra(D, Math.floor((H - 20) * 0.44)); if (s2 > size * 1.12) { R = D; size = s2; } }
+    }
+    mide('H', size); const a = g.measureText('H'), alto = (a.actualBoundingBoxAscent - a.actualBoundingBoxDescent) / 2, paso = size * 1.08;   // centrado por el alto de las mayúsculas
+    R.forEach((t, i) => {
+      const w = mide(t, size); g.save(); g.translate(W / 2, H / 2 + alto + (i - (R.length - 1) / 2) * paso); g.scale(Math.min(1, max / w), 1);
+      if (o.stroke) { g.lineWidth = 8; g.strokeStyle = o.stroke; g.lineJoin = 'round'; g.strokeText(t, 0, 0); }
+      g.fillText(t, 0, 0); g.restore();
+    });
+  });
+}
+// El juego habla con su letra (Lilita) y el mundo con las suyas: Overpass, de señales de ruta, para calles, rutas y centrales;
+// Fraunces, con remates, para lo que tiene historia; y Lilita para lo pintado a mano, como los puestos de la feria.
+const LETRA = { juego: { f: '"Lilita One","Arial Black",Impact,sans-serif', p: '400', k: 1 }, vial: { f: 'Overpass,Nunito,Arial,sans-serif', p: '800', k: 1 }, hist: { f: 'Fraunces,Georgia,serif', p: '700', k: 0.98 } };
+export const letraDe = t => /MUSEO|QUIROGA|CASA GRANDE|BODEGA|VINO|FARO|ESTANCIA|HOMENAJE|PATRIMONIO|CAMPAMENTO|TEATRO|CATEDRAL|ESTACIÓN|GALPONES|MONUMENTO|CRECIENTE/.test(t) ? 'hist' : /NARANJAS|FERIA/.test(t) ? 'juego' : 'vial';
+// Cartel de luces, como el de destino de los ómnibus: las letras salen de una grilla de puntos
+export function ledTex(text, W = 512, H = 72, on = '#ffa31a', off = '#2c1c0a', bg = '#120c06') {
+  return canvasTex(W, H, g => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H); const filas = 16, k = H / (filas + 1), cols = Math.floor(W / k) - 1, c = document.createElement('canvas'); c.width = cols; c.height = filas; const x = c.getContext('2d', { willReadFrequently: true });
+    let px = 19; do { x.font = `800 ${px}px Overpass,Arial,sans-serif`; px--; } while (px > 9 && x.measureText(text).width > cols - 2); x.fillStyle = '#fff'; x.textAlign = 'center'; const m = x.measureText(text); x.fillText(text, cols / 2, filas / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+    const d = x.getImageData(0, 0, cols, filas).data; for (const luz of [0, 1]) { g.fillStyle = luz ? on : off; g.beginPath(); for (let j = 0; j < filas; j++) for (let i = 0; i < cols; i++) if ((d[(j * cols + i) * 4 + 3] > 118) === !!luz) { const a = (i + 1) * k, b = (j + 1) * k; g.moveTo(a + k * 0.42, b); g.arc(a, b, k * 0.42, 0, 7); } g.fill(); }
   });
 }
 
@@ -682,7 +704,7 @@ export class World {
     if (!this.tagMat) {   // globito «¡!» para lo que todavía no se miró (se dibuja una sola vez y lo comparten todos)
       const cv = document.createElement('canvas'); cv.width = cv.height = 64; const x = cv.getContext('2d');
       x.fillStyle = '#57e389'; x.strokeStyle = '#0f2140'; x.lineWidth = 5; x.beginPath(); x.moveTo(14, 6); x.lineTo(50, 6); x.quadraticCurveTo(58, 6, 58, 14); x.lineTo(58, 36); x.quadraticCurveTo(58, 44, 50, 44); x.lineTo(30, 44); x.lineTo(20, 56); x.lineTo(21, 44); x.lineTo(14, 44); x.quadraticCurveTo(6, 44, 6, 36); x.lineTo(6, 14); x.quadraticCurveTo(6, 6, 14, 6); x.closePath(); x.fill(); x.stroke();
-      x.fillStyle = '#0f2140'; x.font = '900 32px Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 32, 26);
+      x.fillStyle = '#0f2140'; x.font = '900 32px Nunito, Arial, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('!', 32, 26);
       const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; this.tagMat = new THREE.SpriteMaterial({ map: tx, fog: false, transparent: true, depthWrite: false });
     }
     const tag = new THREE.Sprite(this.tagMat); tag.scale.setScalar(0.95); tag.position.y = 0.95; tag.visible = false;

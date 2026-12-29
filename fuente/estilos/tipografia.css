@@ -1,0 +1,88 @@
+/* Tipografía del juego. Va después de los demás estilos y manda sobre ellos.
+   Trabajo de cada letra (tools/letras.py): Lilita One = títulos, nombres y botones · Nunito = todo lo que se lee · Capi Cifras = números que cambian ·
+   Overpass = carteles de calles y rutas del mapa · Fraunces = lo que tiene historia (placas, bodega, diploma). */
+:root{--num:"Capi Cifras","Lilita One","Arial Black",sans-serif; --hist:"Fraunces",Georgia,"Times New Roman",serif;
+  --leer:650; --firme:800}
+/* relojes y medidores: cifras del mismo ancho, así no tiemblan al cambiar */
+:is(#vClock,#piT,#timer,#piSec b,#scPct,#cgPct){font-family:var(--num)}
+/* párrafos con peso de lectura; la negrita queda para lo que hay que destacar */
+:is(.oBox,.hBox,.cBox,.u2,.pBox,#bmInfo,#piMani,.piCaja) :is(p,li,dd,small),.oBox small,#dText,#tutX,#zBan span,#fact span,#note,.eTxt small,.wItem small,.alItem span,.faCard p,.giCard span,.dLine,.dFoot span{font-weight:var(--leer)}
+:is(p,li,dd,small,#dText,#zBan span,#fact span,#note,.alItem span,.dLine){text-wrap:pretty} #tutX{text-wrap:balance} #vClock{letter-spacing:0}
+:is(h2,h3,#dTit,#dWho,#piFinT){text-wrap:balance}
+.sg{width:1.15em;height:1.15em;vertical-align:-.2em} .u2ic{color:var(--sun)} .drTop{font-variant-numeric:tabular-nums}
+#mTitle small{display:block;font:850 max(16px,.72em)/1.2 var(--body);letter-spacing:.02em;color:var(--dim)}
+/* listas de opciones: el nombre arriba y la explicación abajo, también cuando no hay número de tecla */
+body.kiosco #chList .btn{grid-template-columns:minmax(0,1fr)} body.kiosco #chList .btn small{grid-column:1} body.kiosco #chList .btn small:empty{display:none}
+body.kiosco #chList.mas .btn:has(>i){grid-template-columns:auto minmax(0,1fr)} body.kiosco #chList.mas .btn:has(>i) small{grid-column:2}
+/* preguntas: lo grande es la pregunta, no el rótulo */
+#choice.preg h2{font:850 17px/1.2 var(--body);letter-spacing:.04em;color:var(--sun)} #choice.preg #chText{font:400 24px/1.18 var(--display);color:var(--ink);max-width:none;text-wrap:balance;margin:2px 0 10px}
+/* diploma: es un papel que se guarda en una foto */
+.dKicker,#dWho{font-family:var(--hist);font-weight:700} .dKicker{letter-spacing:.26em;padding-left:.26em;font-size:28px} #dWho{line-height:1.15}
+
+@media (orientation:landscape) and (min-width:1000px) and (min-height:600px){
+:root{
+  --t1:clamp(16px,1.67vh,36px);   /* notas y datos chicos: 18 px en Full HD */
+  --t2:clamp(16px,1.86vh,40px);   /* explicaciones: 20 */
+  --t3:clamp(18px,2.13vh,46px);   /* texto para leer: 23 */
+  --t4:clamp(19px,2.41vh,52px);   /* opciones y botones: 26 */
+  --t5:clamp(23px,3vh,64px);      /* subtítulos: 32 */
+  --t6:clamp(30px,4.07vh,88px);   /* títulos de ventana: 44 */
+  --aire:clamp(14px,2.2vh,48px)}
+body.bigText{--t1:clamp(18px,1.95vh,42px);--t2:clamp(19px,2.2vh,47px);--t3:clamp(21px,2.5vh,54px);--t4:clamp(22px,2.8vh,60px);--t5:clamp(26px,3.4vh,72px);--t6:clamp(32px,4.3vh,92px)}
+html:root:root:root{
+  /* ---- ventanas ---- */
+  & .oBox:not(.u2){padding:var(--aire) calc(var(--aire)*1.25);gap:calc(var(--aire)*.55);font-size:var(--t2)}
+  & :is(.oBox,.hBox,.cBox) h2{font-size:var(--t6);line-height:1.1}
+  & .oBox:not(.u2) p{font-size:var(--t3);line-height:1.42;max-width:64ch}
+  & :is(.pBox,.bmHead) h2{font-size:var(--t5)}
+  & :is(.oBox:not(.u2),.hBox,.cBox,.pBox,.bmHead) .btn:not(#chList *,#tvList *,#arList *,#arPis *,#arJue *,#eqK *,#pinKeys *){font-size:var(--t3)}
+  & .pie{padding:var(--aire) 0;bottom:calc(var(--aire)*-1);margin-bottom:calc(var(--aire)*-1)}
+  /* elegir */
+  & #choice .oBox{width:min(max(660px,80vh),94vw)}
+  & #chText{font-size:var(--t3)!important;max-width:64ch;text-wrap:balance}
+  & #chList{gap:calc(var(--aire)*.45)}
+  & #chList:not(.many) .btn{font-size:var(--t4);line-height:1.2;padding:calc(var(--aire)*.55) calc(var(--aire)*.85)}
+  & #chList.many .btn{font-size:var(--t3);line-height:1.2;padding:calc(var(--aire)*.4) calc(var(--aire)*.7)}
+  & #chList .btn small{font-size:var(--t2);line-height:1.32}
+  & #chList .btn kbd{font-size:var(--t2);min-width:1.9em}
+  & #choice.preg h2{font-size:var(--t3)} & #choice.preg #chText{font-size:var(--t5)!important} & #choice.preg #chList .btn{font-size:var(--t3);min-height:56px} & #choice.preg #chList .qSkip{font-size:var(--t2);min-height:0;grid-template-columns:auto;justify-content:center;border-color:transparent}
+  & #choice:has(#chList.many) .oBox{width:min(max(820px,104vh),94vw)}
+  /* escuela, feria, vestuario, álbumes */
+  & #escuela .eBox{width:min(max(1080px,144vh),96vw)} & #eList{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--aire)*.55)}
+  & .eCard{padding:calc(var(--aire)*.55);gap:calc(var(--aire)*.55);align-items:flex-start} & .eCard canvas{width:clamp(54px,6.6vh,140px);height:clamp(54px,6.6vh,140px)}
+  & .eTxt{gap:4px;flex:1;min-width:0} & .eTxt small{text-wrap:wrap} & .eTxt b{font-size:var(--t4);line-height:1.12} & .eTxt :is(small,em){font-size:var(--t1)} & #eCount,& #eCount *{font-size:var(--t2)}
+  & .eLevel .btn small{font-size:var(--t1);font-family:var(--body);letter-spacing:0}
+  & #arcade .oBox{width:min(max(1000px,138vh),96vw)} & #arcade h3{font-size:var(--t4);margin:4px 0 -4px}
+  & #arJue{grid-template-columns:repeat(4,minmax(0,1fr))} & #arList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  & :is(#arPis,#arJue) .btn{font-size:var(--t4);line-height:1.12;padding:calc(var(--aire)*.4) calc(var(--aire)*.55)} & :is(#arPis,#arJue) i{width:clamp(44px,5vh,110px);height:clamp(44px,5vh,110px);font-size:clamp(28px,3.2vh,70px)}
+  & :is(#arPis,#arJue,#arCopa,#arEq) small{font-size:var(--t1)!important} & #arList .btn{font-size:var(--t2)} & #arList .btn small{font-size:var(--t1)} & #arcade :is(#arCopa,#arEq){font-size:var(--t4)}
+  & #equipos .oBox{width:min(max(760px,92vh),94vw)} & #equipos h3{font-size:var(--t4)} & :is(#eqN,#eqK) .btn{font-size:var(--t3)}
+  & #wardrobe .oBox{width:min(max(980px,148vh),96vw)} & #wList{grid-template-columns:repeat(auto-fill,minmax(clamp(168px,18.4vh,400px),1fr));gap:calc(var(--aire)*.45)}
+  & .wHead{font-size:var(--t4)} & .seHead{font-size:var(--t5)!important} & #seList *{font-size:var(--t1)}
+  & .wItem{align-content:start} & .wItem b{font-size:var(--t3)} & .wItem :is(small,em){font-size:var(--t1);line-height:1.3}
+  & #album .oBox{width:min(max(940px,122vh),95vw)} & #alList{grid-template-columns:1fr 1fr;gap:calc(var(--aire)*.4) calc(var(--aire)*.6)} & .alItem b{font-size:var(--t3);min-width:1.6em} & .alItem :is(em,span){font-size:var(--t2)}
+  & :is(#fauna,#vitrina,#vitrinas,#fotos) .oBox{width:min(max(980px,128vh),96vw)} & :is(#faList,#viList){grid-template-columns:repeat(auto-fill,minmax(clamp(176px,21.5vh,460px),1fr))} & #viList .faCard b,& .faCard b{font-size:var(--t3)} & #viList .faCard :is(small,p),& .faCard :is(small,p){font-size:var(--t1)!important;line-height:1.34} & .faSub{font-size:var(--t2)} & #vtFact{font-size:var(--t2)}
+  & #gira .oBox{width:min(max(800px,100vh),95vw)} & .giCard b{font-size:var(--t4)} & .giCard :is(small,span){font-size:var(--t1)}
+  & #travel .oBox{width:min(max(760px,96vh),95vw)} & #tvList .btn{font-size:var(--t3)}
+  /* cierre de misión, medalla y turnos */
+  & #qWin .oBox{width:min(max(520px,62vh),94vw)} & #qWin h2{font-size:var(--t6)} & .qBtns .btn{font-size:var(--t4)} & .qBtns{gap:calc(var(--aire)*.45)}
+  & #eLearn{font-size:var(--t2);line-height:1.4} & .eWinBox{width:min(max(720px,78vh),96vw)} & #turno .oBox{width:min(max(560px,62vh),94vw)} & .tuK{font-size:var(--t3)} & #turno h2{font-size:var(--t6)} & #tuYa{font-size:var(--t4)}
+  & #obra .oBox{width:min(max(720px,82vh),94vw)}
+  /* ayuda, créditos */
+  & .hBox{width:min(max(860px,112vh),96vw);padding:var(--aire) calc(var(--aire)*1.3)} & .hBox dl{font-size:var(--t2);line-height:1.38;gap:calc(var(--aire)*.32) calc(var(--aire)*.9);align-items:baseline} & .hBox dd{max-width:78ch} & .hBox dt{color:var(--sun)} & .hBox p{font-size:var(--t2);max-width:78ch} & .hBrand em{font-size:var(--t1)}
+  & .cBox{width:min(max(920px,112vh),96vw);padding:var(--aire) calc(var(--aire)*1.4)} & .cBox dl{font-size:var(--t1);line-height:1.42;max-width:none;gap:calc(var(--aire)*.3) calc(var(--aire)*.8)} & .cAuthor{font-size:var(--t3)} & .cAuthor b{font-size:var(--t4)} & .cEnd{font-size:var(--t2)}
+  /* panel de la red, mapa y Uruguay 2050 */
+  & .pBox{width:min(max(1080px,132vh),97vw)} & #panel h4{font-size:var(--t3)} & #panel :is(p,em,button:not(.btn),.pill){font-size:var(--t1)} & #plantList div{font-size:var(--t2)} & #plantList b{font-size:var(--t2)}
+  & #bmInfo h3{font-size:var(--t4)} & #bmInfo p{font-size:var(--t2);line-height:1.4} & :is(.bmF,.bmChip,.bmF small){font-size:var(--t1)}
+  & #u2050 .oBox.u2{width:min(max(1200px,152vh),97vw)} & .u2 :is(p,small,span,li,em):not(#u2Head *,.u2ic){font-size:var(--t1)} & .u2 :is(.u2cap,.u2n,.u2price){font-size:var(--t1)} & .u2cards{grid-template-columns:repeat(auto-fill,minmax(clamp(205px,20.2vh,460px),1fr))} & .u2cap{grid-template-columns:6em 1fr auto} & .u2price{white-space:nowrap} & #u2Head .u2money em,& .u2foot b{font-size:1em} & :is(.u2fc>b,.u2ask b,.u2ev b){font-size:var(--t2)} & .u2ct b{font-size:var(--t2)} & .u2k b{font-size:var(--t3);white-space:nowrap} & :is(.u2left,.u2res) h4{font-size:var(--t3)} & .u2ic{font-size:clamp(24px,3vh,64px)}
+  & #u2Head b{font-size:var(--t5)} & #u2Head span{font-size:var(--t2)} & #u2Close{font-size:var(--t3)} & .u2intro{max-width:66ch;font-size:var(--t3)} & .u2 :is(.u2lead,.u2intro li,.u2note):not(#u2Head *){font-size:var(--t3)} & .u2btns .btn,& .u2foot .btn{font-size:var(--t4)}
+  /* ---- mientras se juega: mismos tamaños de cuadro, mejor jerarquía ---- */
+  & #dText{font-size:var(--t4);line-height:1.38} & #dName{font-size:calc(var(--t4)*1.08)} & #dNext{font-size:var(--t1)}
+  & #tutT{font-size:var(--t5)} & #tutX{font-size:var(--t3)} & :is(#tut .tKick,#zBan small){font-size:var(--t1)} & #zBan b{font-size:var(--t5)} & #zBan span{font-size:var(--t2);line-height:1.4} & #zBan{max-width:min(max(520px,56vh),86vw)} & #fact b{font-size:var(--t4)} & #fact span{font-size:var(--t2)}
+  & .drTop span{font-size:var(--t1)} & #drMsg{font-size:var(--t3)}
+  /* pistas y juegos */
+  & #piMani b{font-size:var(--t5)} & #piMani p{font-size:var(--t3);max-width:74ch;margin-inline:auto} & #piManE{font-size:var(--t4)} & #piMani.bien #piManE{font-size:var(--t5)}
+  & .piCab p{font-size:var(--t3)} & .piBot .btn small{font-size:var(--t1)} & #piRay span{font-size:var(--t1)} & #piRay b{font-size:var(--t4)} & :is(#piFinD,#piDato){font-size:var(--t3)} & #piDe{font-size:var(--t1)}
+  /* diploma */
+  & .dCard .btn{font-size:var(--t3)} & .dCard{width:min(max(680px,74vh),96vw);gap:calc(var(--aire)*.3);padding:calc(var(--aire)*.8) calc(var(--aire)*1.4) calc(var(--aire)*.7)} & .dKicker{font-size:var(--t5)} & #dWho{font-size:clamp(34px,5.2vh,112px)} & #dWho.long{font-size:clamp(27px,3.8vh,82px)} & .dTitle{font-size:var(--t5)} & .dLine{font-size:var(--t2)} & :is(.dMeta,.dFoot,.dSign em){font-size:var(--t1)} & .dSign b{font-size:var(--t4)}
+}}

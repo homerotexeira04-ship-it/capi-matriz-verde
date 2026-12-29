@@ -13,4 +13,7 @@ let s = corre('Arrancar solo al prender.bat'); ok('«Arrancar solo» deja el acc
 if (fs.existsSync(L)) { const d = spawnSync('powershell', ['-NoProfile', '-Command', `(New-Object -ComObject WScript.Shell).CreateShortcut('${L}').TargetPath`], { encoding: 'utf8' }).stdout.trim(); ok('y apunta al lanzador', path.resolve(d) === path.resolve(D, 'Abrir Capi.bat'), d); }
 s = corre('Dejar de arrancar solo.bat'); ok('«Dejar de arrancar solo» lo saca', !fs.existsSync(L), s.trim().slice(0, 120));
 try { execSync('taskkill /IM cmd.exe /FI "WINDOWTITLE eq Capi*" /F /T', { stdio: 'ignore' }); } catch { /* sin ventana */ } try { execSync('taskkill /IM chrome.exe /F /T', { stdio: 'ignore' }); } catch { /* ya no estaba */ }
+// en una pantalla 4K todo se agranda parejo
+await espera(12); spawn('cmd.exe', ['/d', '/s', '/c', `start "" "${path.join(D, 'Abrir Capi.bat')}"`], { windowsVerbatimArguments: true, detached: true, stdio: 'ignore', env: { ...process.env, CAPI_ALTO: '2160', CAPI_OPC: `--remote-debugging-port=${P} --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` } }).unref();
+t = await abre(90); { const v = t && await pide(t, 'devicePixelRatio'); ok('en 4K, letras y botones al doble', v === 2, 'escala ' + v); } try { execSync('taskkill /IM cmd.exe /FI "WINDOWTITLE eq Capi*" /F /T', { stdio: 'ignore' }); } catch { /* sin ventana */ } try { execSync('taskkill /IM chrome.exe /F /T', { stdio: 'ignore' }); } catch { /* ya no estaba */ }
 console.log(mal ? `${mal} FALLAS` : 'Los lanzadores andan'); process.exit(mal ? 1 : 0);

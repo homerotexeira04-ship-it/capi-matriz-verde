@@ -37,7 +37,7 @@ export function buildBodega(w) {
   for (const dz of [-L / 2, -3.4, 3.4, L / 2]) b.boxB(fx, gy, bz + dz, 0.3, H, 0.6, 0xb4654a);
   // ventanas laterales en arco
   for (let i = 0; i < 5; i++) for (const sx of [-1, 1]) { const z = z0 + 2.6 + i * 4.2; b.boxB(bx + sx * (W / 2 + 0.05), gy + 1.6, z, 0.1, 1.6, 1.1, 0x2c3e50); b.add(new THREE.TorusGeometry(0.62, 0.09, 4, 8, Math.PI), 0xe8dcc4, bx + sx * (W / 2 + 0.08), gy + 3.2, z, 1, 1, 1, 0, Math.PI / 2, 0); }
-  { const tex = textTex('BODEGA HARRIAGUE', { w: 1024, h: 128, bg: '#e8dcc4', fg: '#5a1f2a', border: '#5a1f2a', size: 76 });
+  { const tex = textTex('BODEGA HARRIAGUE', { f: 'hist', w: 1024, h: 128, bg: '#e8dcc4', fg: '#5a1f2a', border: '#5a1f2a', size: 76 });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(7.4, 0.92), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })); m.position.set(fx + 0.1, gy + H - 0.55, bz); m.rotation.y = Math.PI / 2; w.scene.add(m); }
   w.addSolid(x0 - 0.15, x1 + 0.2, z0 - 0.15, z1 + 0.15); w.addOcc(x0, x1, z0, z1, gy + H + 2.4);
   // cubas de roble en el patio (acostadas, con zunchos de hierro) y una carreta de vendimia

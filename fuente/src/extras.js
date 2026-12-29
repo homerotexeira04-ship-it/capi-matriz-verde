@@ -1,5 +1,5 @@
 // Extras: chispas de saber coleccionables, vestuario de Capi, viaje rápido en ómnibus y diploma final.
-import { T } from './tactil.js';
+import { T, nb } from './tactil.js';
 import { ACCS, FIESTAS } from './fiestas.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -119,7 +119,7 @@ export class Extras {
   close() { if (this.open === 'turno') this.g.turnos.sig = null; if (this.open === 'choice' && this.pick && this.pick.salir) { this.pick.go(this.pick.n - 1); return; } if (this.open === 'diploma' || this.open === 'choice') return; if (this.open) $(this.open).classList.add('hidden'); this.open = null; }
 
   // ---- Chispas de saber ----
-  fact(title, text, t = 11) { $('factT').textContent = title; $('factX').textContent = T(text); $('fact').classList.add('on'); this.factT = t; this.g.ui.placeFloats(); }
+  fact(title, text, t = 11) { $('factT').textContent = title; $('factX').textContent = nb(T(text)); $('fact').classList.add('on'); this.factT = t; this.g.ui.placeFloats(); }
   collect(s) {
     const g = this.g; this.got.add(s.i); s.group.visible = false; g.stats.inc(g.stats.d, 'sparks'); const n = this.got.size;
     g.fx.sparks(s.x, s.y, s.z, 34, 0xffe066); g.audio.ok(); [84, 88, 91, 96].forEach((m, k) => g.audio.tone(440 * Math.pow(2, (m - 69) / 12), 0.14, 'triangle', 0.08, 0.08 + k * 0.07));
@@ -219,10 +219,10 @@ export class Extras {
   }
   // Pregunta con opciones (teclas 1 a 9 o clic); no se puede cerrar sin elegir
   choose(title, text, options, cb) {
-    this.open = 'choice'; $('chTitle').textContent = title; $('chText').textContent = text; const box = $('chList'); box.textContent = ''; box.classList.toggle('many', options.length > 6); box.classList.remove('mas');
+    this.open = 'choice'; $('chTitle').textContent = title; $('chText').textContent = nb(text); const box = $('chList'); box.textContent = ''; box.classList.toggle('many', options.length > 6); box.classList.remove('mas'); $('choice').classList.remove('preg');
     const pick = i => { if (this.open !== 'choice') return; $('choice').classList.add('hidden'); this.open = null; this.pick = null; this.g.audio.click(); if (this.g.ui.callar) this.g.ui.callar(); cb(i); };
     if (this.g.ui.saludo) this.g.ui.saludo(title, text);   // el personaje dice el saludo con su voz grabada, si la tiene
-    options.forEach(([label, sub], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.innerHTML = `<kbd>${i + 1}</kbd> ${label}<small>${sub}</small>`; b.onclick = () => pick(i); box.appendChild(b); });
+    options.forEach(([label, sub], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ghost'; b.innerHTML = `<kbd>${i + 1}</kbd> ${label}<small>${nb(sub)}</small>`; b.onclick = () => pick(i); box.appendChild(b); });
     { const w = Object.keys(NAMES).find(k => NAMES[k] === title || NAMES[k].startsWith(title + ',')) || /^Valeria/.test(text) && 'valeria', f = $('chFace'); f.classList.toggle('hidden', !w); this.chWho = w || null; if (w) drawFace(f.getContext('2d'), w, this.chT || 0, false, this.colors()); }   // si pregunta un vecino, se ve su cara
     this.pick = { n: options.length, go: pick, salir: /^(Seguir sin|Ahora no|Nada más|Nada, |Volver|Salir|Cerrar|Dejar|Más tarde|Mejor después|Listo)/.test(options[options.length - 1][0]) }; $('choice').classList.remove('hidden');
   }

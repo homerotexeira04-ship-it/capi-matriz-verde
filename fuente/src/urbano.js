@@ -157,7 +157,7 @@ export class Urbano {
     lb.boxB(0, 0.7, 2.0, 2.4, 0.5, 0.12, 0xf4f1ea); lb.cyl(0, 2.1, -2.3, 0.04, 0.04, 1.2, 0xdddddd, 5);
     this.lancha = new THREE.Group(); const lm = lb.mesh(VC); lm.castShadow = true; this.lancha.add(lm); addBody(this.lancha, 1.35, { len: 7.4, h: 3 });
     const lt = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 5), new THREE.MeshBasicMaterial({ color: 0xfff4c2 })); lt.position.set(0, 3.35, -2.3); this.lancha.add(lt);
-    const nm = document.createElement('canvas'); nm.width = 256; nm.height = 48; const nx = nm.getContext('2d'); nx.fillStyle = '#f4f1ea'; nx.fillRect(0, 0, 256, 48); nx.fillStyle = '#1d6fb8'; nx.font = '900 30px Nunito, Arial, sans-serif'; nx.textAlign = 'center'; nx.textBaseline = 'middle'; nx.fillText('LANCHA DEL RÍO', 128, 26);
+    const nm = document.createElement('canvas'); nm.width = 256; nm.height = 48; const nx = nm.getContext('2d'); nx.fillStyle = '#f4f1ea'; nx.fillRect(0, 0, 256, 48); nx.fillStyle = '#1d6fb8'; nx.font = '800 30px Overpass, Arial, sans-serif'; nx.textAlign = 'center'; nx.textBaseline = 'middle'; nx.fillText('LANCHA DEL RÍO', 128, 26);
     const ntex = new THREE.CanvasTexture(nm); ntex.colorSpace = THREE.SRGBColorSpace;
     for (const sx of [-1, 1]) { const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.48), new THREE.MeshBasicMaterial({ map: ntex })); pl.position.set(sx * 1.34, 0.15, 0.4); pl.rotation.y = sx * Math.PI / 2; this.lancha.add(pl); }
     sc.add(this.lancha); this.lT = 6;

@@ -345,7 +345,7 @@ export class Campo {
       const v = clamp(Math.pow(l / 255, 0.85) * 255 * fl * 1.15 + n * 2.4, 0, 255); im2.data[di] = v; im2.data[di + 1] = v * 1.02; im2.data[di + 2] = v * 0.98; im2.data[di + 3] = 255;
     }
     gc.putImageData(img, 0, 0); gi.putImageData(im2, 0, 0);
-    const stamp = (c2, night) => { const x = c2.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 274, 480, 26); x.fillStyle = '#fff'; x.font = '18px monospace'; x.textAlign = 'left'; x.fillText(`CAM ${s.i + 1}  ${s.time}  ${s.temp}°C  ${night ? 'IR' : ''}`, 8, 294); x.textAlign = 'right'; x.fillText('ENERGIMUNDO', 472, 294); };
+    const stamp = (c2, night) => { const x = c2.getContext('2d'); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 274, 480, 26); x.fillStyle = '#fff'; x.font = '800 18px Overpass, monospace'; x.textAlign = 'left'; x.fillText(`CAM ${s.i + 1}  ${s.time}  ${s.temp}°C  ${night ? 'IR' : ''}`, 8, 294); x.textAlign = 'right'; x.fillText('ENERGIMUNDO', 472, 294); };
     stamp(color, false); stamp(ir, true);
     return { color, ir };
   }

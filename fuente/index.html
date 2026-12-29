@@ -14,8 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="__LOGO_ISO__">
 <link rel="apple-touch-icon" href="icono-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<!--LETRAS-->
 <style>
 :root{
   /* Diorama de consola de 64 bits: paneles azul noche de borde grueso sobre el mundo 3D; el amarillo del casco de Capi marca lo accionable */
@@ -680,6 +679,7 @@ body.kiosco button kbd,body.kiosco .btn kbd,body.tactil button:not(#chList *):no
 body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important} body:has(#gestMenu:not(.hidden)) #keys{display:none}
 @media (max-width:560px){ #gestMenu{bottom:104px;max-width:200px} }
 </style>
+<!--TIPOGRAFIA-->
 </head>
 <body class="loading">
 <canvas id="gl"></canvas>
@@ -724,8 +724,8 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   <div id="cam">
     <button class="btn ghost" id="cL" type="button" aria-label="Girar cámara a la izquierda">⟲</button>
     <button class="btn ghost" id="cR" type="button" aria-label="Girar cámara a la derecha">⟳</button>
-    <button class="btn ghost" id="cIn" type="button" aria-label="Acercar">＋</button>
-    <button class="btn ghost" id="cOut" type="button" aria-label="Alejar">－</button>
+    <button class="btn ghost" id="cIn" type="button" aria-label="Acercar">+</button>
+    <button class="btn ghost" id="cOut" type="button" aria-label="Alejar">−</button>
     <button class="btn" id="cJump" type="button">Saltar</button>
     <button class="btn ghost" id="bGest" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="gestMenu">Gestos <kbd>X</kbd></button>
   </div>
@@ -791,7 +791,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
     <dt>Caminar</dt><dd>Tocá el piso y Capi va solo hasta ahí.</dd>
     <dt>Hablar y usar</dt><dd>Acercate y tocá el cartel que aparece abajo.</dd>
     <dt>Saltar</dt><dd>Con el botón Saltar, abajo a la izquierda. En el agua, da impulso para nadar más rápido.</dd>
-    <dt>Cámara</dt><dd>Deslizá el dedo para girar. Con dos dedos, o con ＋ y −, acercás y alejás.</dd>
+    <dt>Cámara</dt><dd>Deslizá el dedo para girar. Con dos dedos, o con + y −, acercás y alejás.</dd>
     <dt>Mapa</dt><dd>Muestra la maqueta entera: tocá un lugar para ver qué hay y cómo llegar.</dd>
     <dt>Red</dt><dd>El panel de la red: las baterías y cómo está cada central.</dd>
     <dt>Mochila</dt><dd>El álbum de chispas, el vestuario de Capi, la fauna, la vitrina y el modo foto.</dd>
@@ -1053,7 +1053,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
   <div class="pie"><button class="btn" id="gClose" type="button">Cerrar <kbd>Esc</kbd></button></div>
 </div></div>
 <div id="photoHint" data-tac="Deslizá el dedo para girar y para mirar más arriba o más abajo">Modo foto · Espacio: sacar foto · Z X: zoom · F: vista · Q R: girar · W S: inclinar · A D: acercar y alejar · C: postal · P: salir</div>
-<div id="photoBtns"><button class="btn ghost" id="bView" type="button">Vista: postal</button><button class="btn ghost" id="bZout" type="button" aria-label="Alejar el zoom">−</button><button class="btn" id="bShot" type="button">📷 Sacar foto</button><button class="btn ghost" id="bZin" type="button" aria-label="Acercar el zoom">+</button><button class="btn ghost" id="bPhNo" type="button">Salir</button></div>
+<div id="photoBtns"><button class="btn ghost" id="bView" type="button">Vista: postal</button><button class="btn ghost" id="bZout" type="button" aria-label="Alejar el zoom">−</button><button class="btn" id="bShot" type="button"><svg class="sg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.2L9 4h6l1.8 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.7" r="3.6"/></svg> Sacar foto</button><button class="btn ghost" id="bZin" type="button" aria-label="Acercar el zoom">+</button><button class="btn ghost" id="bPhNo" type="button">Salir</button></div>
 <div id="shotCard" class="pane hidden" aria-live="polite"></div>
 <div id="flash" aria-hidden="true"></div>
 <div id="rideCap" class="hidden" role="status" aria-live="polite"><div class="rcBox"><b id="rcTitle"></b><p id="rcText"></p></div><button class="btn ghost" id="rcSkip" type="button">Bajar ahora <kbd>E</kbd></button></div>
@@ -1071,7 +1071,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
     <dt>Programación, arte 3D y música</dt><dd>Generados por código con la asistencia de Claude (Anthropic)</dd>
     <dt>Sonidos grabados</dt><dd>Tambores: Versilian Community Sample Library (CC0). Caballos: foxen10, madklown, 0_ciz (CC0) y GoodListener (CC BY 3.0). Fuegos artificiales: Jonathan Shaw / InspectorJ (CC BY 3.0), Florian Reichelt y Tobiasz «unfa» Karoń (CC0), vía freesound.org. Pájaros, de Wikimedia Commons: benteveo de Eurico Zimbres (CC BY-SA 2.5) y Paulo rsmenezes (CC BY-SA 4.0); tero de Eurico Zimbres (CC BY-SA 2.5). Los recortes CC BY-SA siguen con esa licencia</dd>
     <dt>Motor gráfico</dt><dd>Three.js, licencia MIT</dd>
-    <dt>Tipografías</dt><dd>Lilita One y Nunito, licencia SIL Open Font</dd>
+    <dt>Tipografías</dt><dd>Lilita One, Nunito, Overpass y Fraunces, licencia SIL Open Font; signos de DejaVu Sans</dd>
     <dt>Datos de la matriz eléctrica</dt><dd>Ministerio de Industria, Energía y Minería · Balance Energético 2025</dd>
     <dt>Elenco</dt><dd>Capi · la Ing. Valeria, Don Mateo, Lucía, Doña Rosa, Beto, Sofía, Pepe, Don Pascual, Laura la arqueóloga, Ana la bióloga, Martín el piloto de drones, Don Ramón el estanciero e Inés la jefa de estación · por el lago: Noelia, Agus, Doña Elsa de Belén, el Ing. Héctor, Tito, Zulma, Ramón, Don Aníbal y Nilda · en Concordia: Graciela · en la Gira: Marta de Rincón del Bonete, Nahuel, Rosario y Doña Elsa del Cabo · en las fiestas: la Mama Vieja, el payador, Marta, Nico, Papá Noel, Melchor, la maestra Inés y la profe Clara · los carpinchos, los teros, Pampa y los vecinos de Salto</dd>
     <dt>Voces</dt><dd>Generadas por computadora con Gemini, de Google (texto a voz), a partir del guion del juego. No son de personas reales.</dd>

@@ -343,7 +343,7 @@ export class Capi {
     done(k);
     // ---- Capi Hidrógeno: traje de piloto y mochila a hidrógeno verde (vuela con saltos en el aire) ----
     k = kit('hidrogeno', { noEmblem: true }); b = bat(k, 'rig');
-    const h2 = tex(64, 64, (g) => { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.fillStyle = '#2bb673'; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = 'bold 30px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H₂', 32, 34); });
+    const h2 = tex(64, 64, (g) => { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.fillStyle = '#2bb673'; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = '900 30px Nunito, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H₂', 32, 34); });
     mesh(k, 'rig', new THREE.CircleGeometry(0.19, 18), std(0xffffff, { map: h2 }), -0.3, 0.3, 0.6, 0, -0.5, 0);
     for (const sx of [-1, 1]) { b.cyl(sx * 0.25, 0.14, -0.98, 0.14, 0.14, 0.78, 0xf4f4f4, 12); b.sph(sx * 0.25, 0.53, -0.98, 0.14, 0x2bb673, 0.6); b.cyl(sx * 0.25, -0.3, -0.98, 0.09, 0.13, 0.12, 0x4a4f57, 10); b.box(sx * 0.25, 0.25, -1.12, 0.05, 0.4, 0.02, 0x2bb673); }
     b.box(0, 0.2, -0.86, 0.36, 0.1, 0.16, 0x9aa3ad); b.box(0, 0.42, 0.62, 0.3, 0.06, 0.04, 0x2bb673);

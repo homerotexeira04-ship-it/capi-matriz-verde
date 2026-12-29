@@ -167,7 +167,7 @@ export class Mapa {
   loop() { if (!this.isOpen) return; this.draw(); requestAnimationFrame(() => this.loop()); }
   // ---------- Dibujo ----------
   draw() {
-    const g = this.g, x = this.ctx, dpr = this.dpr, s = this.scale(), t = (this.t = performance.now() / 1000), w = g.world;
+    const g = this.g, x = this.ctx, dpr = this.dpr, F = this.F = Math.max(1, Math.min(2.4, Math.min(this.W, this.H) / 560)), s = this.scale(), t = (this.t = performance.now() / 1000), w = g.world;
     x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = '#0b1830'; x.fillRect(0, 0, this.W, this.H);
     if (!this.base) { x.fillStyle = '#fff7e6'; x.font = '800 16px Nunito,sans-serif'; x.textAlign = 'center'; x.fillText('Dibujando el mapa…', this.W / 2, this.H / 2); return; }
     x.imageSmoothingEnabled = true; x.drawImage(this.base, this.sx(B.minX), this.sy(B.minZ), WW * s, DD * s);
@@ -194,12 +194,12 @@ export class Mapa {
     for (const p of order) {
       if (p.pri > 1 && this.view.z < 1.7 && p !== this.sel) continue;
       const [a, b] = P(p.x, p.z), sel = p === this.sel, txt = this.view.z < 1.5 || Math.min(this.W, this.H) < 480 ? (p.short || p.name) : p.name;
-      x.font = (p.river ? 'italic 800 ' : '800 ') + (sel ? 15 : 13) + 'px Nunito,sans-serif';
-      const rw = x.measureText(txt).width + 18, rh = sel ? 26 : 22, box = [a - rw / 2 - 2, b - rh / 2 - 2, a + rw / 2 + 2, b + rh / 2 + 2];
+      x.font = (p.river ? 'italic 800 ' : '800 ') + (sel ? 15 : 13) * F + 'px Nunito,sans-serif';
+      const rw = x.measureText(txt).width + 18 * F, rh = (sel ? 26 : 22) * F, box = [a - rw / 2 - 2, b - rh / 2 - 2, a + rw / 2 + 2, b + rh / 2 + 2];
       if (!sel && used.some(u => box[0] < u[2] && box[2] > u[0] && box[1] < u[3] && box[3] > u[1])) continue; used.push(box); p.shown = true;
-      x.font = (p.river ? 'italic 800 ' : '800 ') + (sel ? 15 : 13) + 'px Nunito,sans-serif';
+      x.font = (p.river ? 'italic 800 ' : '800 ') + (sel ? 15 : 13) * F + 'px Nunito,sans-serif';
       if (p.water) { x.fillStyle = 'rgba(255,255,255,.9)'; x.strokeStyle = 'rgba(15,33,64,.7)'; x.lineWidth = 3; x.strokeText(txt, a, b); x.fillText(txt, a, b); if (sel) { x.strokeStyle = '#ffd23f'; x.lineWidth = 2; x.strokeRect(a - x.measureText(txt).width / 2 - 6, b - 12, x.measureText(txt).width + 12, 24); } continue; }
-      const tw = x.measureText(txt).width + 18, th = sel ? 26 : 22;
+      const tw = x.measureText(txt).width + 18 * F, th = (sel ? 26 : 22) * F;
       x.fillStyle = sel ? 'rgba(255,210,63,.96)' : 'rgba(11,26,51,.88)'; x.strokeStyle = sel ? '#0f2140' : p.col; x.lineWidth = 2; this.rr(x, a - tw / 2, b - th / 2, tw, th, th / 2); x.fill(); x.stroke();
       x.fillStyle = sel ? '#0f2140' : '#fff7e6'; x.fillText(txt, a, b + 1);
       if (this.show.nuevos && !this.visited.has(p.id)) { const ra = 5 + Math.sin(t * 5) * 1.2; x.fillStyle = '#e6007e'; x.strokeStyle = '#ffffff'; x.lineWidth = 2; x.beginPath(); x.arc(a + tw / 2 - 2, b - th / 2 + 1, ra, 0, 7); x.fill(); x.stroke(); }
@@ -215,7 +215,7 @@ export class Mapa {
   }
   rr(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
   vehicle(x, a, b, h, L, Wd, col, stripe) { x.save(); x.translate(a, b); x.rotate(-h); x.fillStyle = col; x.strokeStyle = '#0f2140'; x.lineWidth = 1.5; x.fillRect(-Wd / 2, -L / 2, Wd, L); x.strokeRect(-Wd / 2, -L / 2, Wd, L); if (stripe) { x.fillStyle = stripe; x.fillRect(-Wd / 2, -L * 0.1, Wd, L * 0.2); } x.restore(); }
-  badge(x, a, b, col, ch, ring) { x.fillStyle = col; x.strokeStyle = ring || '#ffffff'; x.lineWidth = 2; this.rr(x, a - 8, b - 8, 16, 16, 4); x.fill(); x.stroke(); x.fillStyle = '#ffffff'; x.font = '900 10px Nunito,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, a, b + 0.5); }
+  badge(x, a, b, col, ch, ring) { x.fillStyle = col; x.strokeStyle = ring || '#ffffff'; x.lineWidth = 2; const q = 8 * (this.F || 1); this.rr(x, a - q, b - q, q * 2, q * 2, q / 2); x.fill(); x.stroke(); x.fillStyle = '#ffffff'; x.font = `900 ${q * 1.4}px Nunito,sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, a, b + 0.5); }
   heart(x, a, b, k) { x.save(); x.translate(a, b - 4); x.scale(k, k); x.fillStyle = '#e6007e'; x.strokeStyle = '#ffffff'; x.lineWidth = 2; x.beginPath(); x.moveTo(0, 8); x.bezierCurveTo(-12, -2, -6, -12, 0, -5); x.bezierCurveTo(6, -12, 12, -2, 0, 8); x.fill(); x.stroke(); x.restore(); }
   // ---------- Elegir un lugar o un punto ----------
   tap(px, py) {

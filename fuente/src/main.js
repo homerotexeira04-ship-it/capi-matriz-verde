@@ -6,6 +6,7 @@ import { vidaGente, QUIEN } from './figuras.js';
 import * as THREE from 'three';
 import { Ritmo } from './ritmo.js';
 import { Turnos } from './turnos.js';
+import { portadaMuseo } from './portada.js';
 import { Obras } from './obras.js';
 import { trozar } from './malla.js';
 import './luz.js';
@@ -202,6 +203,7 @@ class Game {
     $('bArq').onclick = () => this.play('arqueo', 0, null, 'explorador');
     $('bDes').onclick = () => this.desafios();
     $('bCred').onclick = () => this.showCredits(null);
+    if (this.kioskCfg && !this.kioskCfg.completa) portadaMuseo(this);
     document.querySelectorAll('.bigToggle').forEach(b => { b.onclick = () => Settings.setBig(!Settings.big); });
     w.updateRain(0, {});   // la lluvia se arma ahora (escondida) para que la placa de video la conozca antes de jugar
   }
@@ -338,6 +340,7 @@ class Game {
       else if (i === 1 && this.dron) this.play('dron', 0, null, 'ingeniero');
       else if (i === 2 && this.sgrande) this.play('sgrande', 0, null, 'ingeniero');
       else if (i === 3) this.play('bajante', 0, null, 'ingeniero');
+      else if (this.masJuegos) this.masJuegos();   // en el museo se llega desde «Más juegos»
     });
   }
   // fin de la visita rápida: tarjeta con el dato y qué hacer después
@@ -486,7 +489,7 @@ class Game {
   bind() {
     const cv = $('gl');
     for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, e => { this.titleIdle = 0; if (this.attract) { this.stopAttract(); if (ev === 'keydown') { e.stopPropagation(); e.preventDefault(); } } }, { capture: true });
-    const K = window.CAPI_KIOSCO; this.kioskCfg = K ? { idle: Math.max(30, +K.idle || 150), warn: Math.max(5, +K.warn || 30) } : null; this.lastInput = performance.now();
+    const K = window.CAPI_KIOSCO; this.kioskCfg = K ? { idle: Math.max(30, +K.idle || 150), warn: Math.max(5, +K.warn || 30), completa: K.portada === 'completa' } : null; this.lastInput = performance.now();
     document.addEventListener('visibilitychange', () => { const c = this.audio.ctx; if (!c) return; if (document.hidden) { if (c.state === 'running') c.suspend(); } else if (c.state === 'suspended') c.resume(); });   // pestaña oculta: el juego se congela y el sonido también
     iniciaTactil(!!this.kioskCfg);
     if (this.kioskCfg) { document.body.classList.add('kiosco'); this.missions.forget(); for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart']) window.addEventListener(ev, () => { this.lastInput = performance.now(); }, { passive: true, capture: true }); window.addEventListener('contextmenu', e => e.preventDefault()); }

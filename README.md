@@ -24,7 +24,7 @@ Los minutos son de un jugador simulado de ritmo medio, no de visitantes; los rea
 
 ## En la pantalla del museo
 
-`kiosco.html` es el mismo juego en modo kiosco: textos para el dedo, teclado en pantalla para el nombre del diploma, vuelta sola a la portada a los 2 minutos y medio sin tocar (con aviso 30 segundos antes) y nada guardado entre un visitante y otro. Si queda prendido días enteros, se recarga solo cuando nadie lo usa. `fuente/tools/paquete-museo.sh` arma el paquete sin internet para Windows, con accesos directos para abrirlo en pantalla completa.
+`kiosco.html` es el mismo juego en modo kiosco: portada con tres formas de jugar y el resto en «Más juegos», textos para el dedo, teclado en pantalla para el nombre del diploma, vuelta sola a la portada a los 2 minutos y medio sin tocar (con aviso 30 segundos antes) y nada guardado entre un visitante y otro. Si queda prendido días enteros, se recarga solo cuando nadie lo usa. `fuente/tools/paquete-museo.sh` arma el paquete sin internet para Windows, con accesos directos para abrirlo en pantalla completa.
 
 ## Archivos
 

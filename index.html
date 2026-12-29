@@ -337,6 +337,11 @@ body.dron #prompt,body.dron #keys,body.dron #tele,body.dron #mExtra,body.dron #c
 .eWinBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 body.bigText .eTxt b{font-size:21px} body.bigText .eTxt small{font-size:19px} body.bigText #eLearn{font-size:19px}
 .tBtns .btn.quick{background:linear-gradient(135deg,#ffd23f,#ff9f2a);color:#3a2500} @media (max-width:520px) and (orientation:portrait) and (max-height:760px){.tBrand{margin-bottom:2px} .tBrand img{height:24px} .tBox .eyebrow{font-size:15px} .tBox h1{font-size:46px} #tFace{width:52px;border-width:3px;border-radius:11px} .tBox h2{margin-top:0;font-size:20px} .tBox p{margin-top:4px;font-size:16px;line-height:1.3;padding:4px 10px} .tBtns{margin-top:8px;gap:7px} .tBtns .btn{font-size:21px;padding:.24em .4em} .tMas{margin-top:9px} .tMas .btn{font-size:16px} .tBtns2{margin-top:8px} .tBtns2 .btn{font-size:15px;padding:4px 9px}}
+.tBtns .btn.esc{background:linear-gradient(135deg,#0f7f8a,#2a5fd0);color:#fff} .tBtns .btn.esc small{opacity:1} #bMas{display:none}
+/* Portada del museo: tres grandes y «Más juegos» (src/portada.js) */
+body.portada3 :is(#bLong,#bGira,#bArq,#bDes,#bArc){display:none} body.portada3 #bMas{display:grid;justify-items:center;line-height:1.2;border-color:var(--sun)} #bMas small{font:800 max(16px,.72em)/1.3 var(--body);letter-spacing:0;color:#c9d6ee}
+#chList.mas .btn{min-height:56px;grid-template-columns:auto 1fr;font-family:var(--display);font-weight:400} #chList.mas .btn>kbd{display:none} #chList.mas .btn>i{grid-row:1/3;width:2.6em;height:2.6em;border-radius:.6em;background:var(--c);color:#0f2140;display:grid;place-items:center} #chList.mas svg{width:1.8em;height:1.8em} #chList.mas .btn:not(:has(>i)){justify-content:center;grid-template-columns:auto} #chList.mas .btn small{font-family:var(--body)}
+@media (min-width:1200px) and (min-height:900px){#choice .oBox:has(.mas){width:min(880px,96vw)} #choice .oBox:has(.mas) h2{font-size:40px} #choice .oBox:has(.mas) #chText{font-size:23px!important} body.portada3 #chList.mas .btn{font-size:27px;padding:14px 20px;column-gap:18px} body.portada3 #chList.mas .btn small{font-size:21px} body.portada3.bigText #chList.mas .btn{font-size:31px} body.portada3.bigText #chList.mas .btn small{font-size:25px}}
 .tMas .school{background:linear-gradient(135deg,#1fb5ad,#2f6fe4);color:#fff} .tMas .gira{background:linear-gradient(135deg,#e8732a,#c0392b);color:#fff} .tMas .arq{background:linear-gradient(135deg,#a0703a,#5a3a1a);color:#fff} .tMas .des{background:linear-gradient(135deg,#6a2c91,#e6007e);color:#fff}
 @media (max-width:700px) and (orientation:portrait){.tBtns{display:grid;gap:11px;width:min(420px,100%);margin-inline:auto} .tBtns .btn{padding:.36em .6em} .tMas{display:grid;grid-template-columns:1fr 1fr;gap:9px} .tMas .btn{padding:.42em .4em;line-height:1.15} .tBtns2{gap:7px}}
 #domo .oBox{width:min(560px,96vw)} #domoCv{width:min(440px,84vw,62vh);height:auto;aspect-ratio:1;border-radius:50%;background:#050b18;box-shadow:0 0 0 6px #26262b,0 10px 30px rgba(0,0,0,.5)}
@@ -1118,7 +1123,7 @@ body.dron #gestMenu,body.dron #bGest,body.viaje #gestMenu{display:none!important
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2576452, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2578842, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

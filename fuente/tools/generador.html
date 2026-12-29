@@ -160,12 +160,14 @@ async function cortar(blob, ls) {
     const pcm = new Int16Array((b - a) * F); for (let k = 0; k < pcm.length; k++) pcm[k] = Math.max(-1, Math.min(1, d[a * F + k])) * 32767; segs.push({ blob: wav(new Uint8Array(pcm.buffer), sr), dur: pcm.length / sr }); }
   const rates = segs.map((s, i) => ls[i].text.length / s.dur), med = [...rates].sort((a, b) => a - b)[Math.floor(n / 2)];
   const bad = rates.map((r, i) => [r / med, i]).filter(([x]) => x < 0.62 || x > 1.6);
-  if (bad.length) return { ok: false, why: `la frase ${bad[0][1] + 1} no coincide en largo con su texto (${bad[0][0].toFixed(2)})` };
+  if (bad.length) return { ok: false, segs, buenas: Math.max(0, bad[0][1] - 1), why: `la frase ${bad[0][1] + 1} no coincide en largo con su texto (${bad[0][0].toFixed(2)})` };
   return { ok: true, segs, pausas: pick.map(r => r.len * 10), rates: rates.map(x => +x.toFixed(1)) };
 }
 async function generarTanda(ls) {
   const w = ls[0].who, blob = await pedirTexto(ls.map(l => l.text.replace(/\s*\n\s*/g, ' ')).join('\n\n'), como(w) + PAUSA, cast[w].voz), r = await cortar(blob, ls);
-  if (!r.ok) return r; const mal = ls.findIndex((l, i) => ritmoMal(l, r.segs[i].dur)); if (mal >= 0) return { ok: false, why: `la frase ${mal + 1} salió con un ritmo raro` };
+  // si una frase quedó mal cortada, las de antes (menos la vecina) valen: se guardan y se vuelve a pedir solo el resto
+  if (!r.ok) { let b = r.buenas || 0; const k = ls.slice(0, b).findIndex((l, i) => ritmoMal(l, r.segs[i].dur)); if (k >= 0) b = k; if (b >= 2) { const f = firma(w); for (let i = 0; i < b; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); prontas.delete(ls[i].id); } armar(); r.resto = b; } return r; }
+  const mal = ls.findIndex((l, i) => ritmoMal(l, r.segs[i].dur)); if (mal >= 0) return { ok: false, why: `la frase ${mal + 1} salió con un ritmo raro` };
   const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); prontas.delete(ls[i].id); }
   armar();
   return { ok: true };
@@ -220,7 +222,7 @@ async function lote(ls) {
     const t = cola.shift(), w = NOMBRE[t[0].who] || t[0].who;
     try { pedidos++;
       if (t.length === 1) { if (await generar(t[0], !t[0].otra)) { hechas++; log(`Lista: ${w} (1 frase). Van ${hechas} de ${total}.`); } else { t[0].otra = true; cola.push(t); log(`Una frase de ${w} salió con un ritmo raro: la vuelvo a pedir.`); } }
-      else { const r = await generarTanda(t); if (r.ok) { hechas += t.length; log(`Listas: ${w} (${t.length} frases de una vez). Van ${hechas} de ${total}.`); } else { log(`No pude separar las frases de ${w}: ${r.why}. Lo divido en dos y lo vuelvo a pedir.`); const h = Math.ceil(t.length / 2); cola.unshift(t.slice(0, h), t.slice(h)); } }
+      else { const r = await generarTanda(t); if (r.resto) { hechas += r.resto; log(`De ${w} guardé ${r.resto} frases; las otras ${t.length - r.resto} las vuelvo a pedir (${r.why}).`); cola.unshift(t.slice(r.resto)); } else if (r.ok) { hechas += t.length; log(`Listas: ${w} (${t.length} frases de una vez). Van ${hechas} de ${total}.`); } else { log(`No pude separar las frases de ${w}: ${r.why}. Lo divido en dos y lo vuelvo a pedir.`); const h = Math.ceil(t.length / 2); cola.unshift(t.slice(0, h), t.slice(h)); } }
       drawCast(); if (t[0].who === sel) drawDet();
     } catch (e) {
       if (e instanceof Cuota) { cola.unshift(t); pedidos--; if (e.dia) { const m = /retry in ((\d+)h)?(\d+)m/.exec(e.message); log('Se terminó la cuota gratuita de hoy' + (m ? ` (vuelve en ${m[2] || 0} h ${m[3]} min)` : '') + `. Lo hecho queda guardado: faltan ${total - hechas} frases.`); esperar(m ? (+(m[2] || 0) * 60 + +m[3] + 3) : 60); break; }

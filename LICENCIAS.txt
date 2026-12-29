@@ -31,4 +31,5 @@ VOCES
 Generadas por computadora con Gemini, de Google. No son de personas reales.
 
 LOGOTIPOS
-Los de Energimundo y Salto Grande son de sus instituciones y no quedan comprendidos en ninguna licencia de este juego.
+Los de Energimundo y Salto Grande son de sus instituciones y se usan con su permiso. Ese permiso es para este juego: no pasa a
+quien lo copie o lo modifique.

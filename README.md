@@ -83,5 +83,5 @@ Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright &&
 - **Autor:** Homero Texeira · **Museo:** Energimundo · Salto, Uruguay · © 2026
 - El código, los textos y los dibujos del juego no tienen todavía una licencia abierta: para usarlos en otro proyecto, consultar al autor.
 - Motor [Three.js](https://threejs.org/) (MIT), tipografías Lilita One y Nunito (SIL OFL), sonidos grabados con sus autores y licencias, y voces generadas con Gemini: detalle en [LICENCIAS.txt](LICENCIAS.txt).
-- Los logotipos de Energimundo y Salto Grande son de sus instituciones.
+- Los logotipos de Energimundo y Salto Grande son de sus instituciones y se usan con su permiso.
 - Datos: Ministerio de Industria, Energía y Minería, UTE, ACAU y proyecto Kahirós.

@@ -44,7 +44,7 @@ export class Calidad {
       this.bad = 0; this.wait = 1;
       if (this.g.post.msaa && !this.g.post.fijo && this.g.post.gl2) this.g.post.muestras(false);   // primero, los bordes: es lo que más pesa y lo que menos se nota
       else if (this.subio) { this.subio = false; this.k++; this.tope = true; }   // se había probado subir y no dio: queda ahí
-      else if (this.abajo && !this.inutil) { this.prev = { ms, k: this.k, l: this.level }; this.k++; }
+      else if (this.abajo && !this.inutil) { this.prev = { ms, k: this.k, l: this.level }; this.k = Math.min(ESC.length - 1, this.k + (ms > 44 ? 2 : 1)); }   // si anda muy lejos de los 30, baja dos escalones de una
       else if (this.level > 0 && !this.inutilL) { this.prev = { ms, k: this.k, l: this.level }; this.level--; this.apply(); }
       this.save();
     } else if (this.good >= 10 && this.k > 0 && !this.tope) { this.good = 0; this.k--; this.subio = true; this.wait = 1; this.save(); }   // sobra tiempo: se recupera definición

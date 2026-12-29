@@ -19,7 +19,7 @@ const bytes = fs.statSync('dist/game.js').size;   // para la barra de descarga
 if (!html.includes('__GAME_BYTES__')) throw new Error('falta __GAME_BYTES__ en index.html');
 html = html.replace('__GAME_BYTES__', String(bytes));
 const web = html.replace(links, () => `<style>\n${faces}\n</style>`);
-fs.writeFileSync('dist/index.html', web.replace(/<link rel="(?:canonical|apple-touch-icon)"[^>]*>\n?/g, '').replace(/<title>[^<]*<\/title>/, '<title>Capi Guardián de la Matriz Verde</title>'));   // el artefacto también lleva las tipografías incluidas
+fs.writeFileSync('dist/index.html', web.replace(/<link rel="(?:canonical|apple-touch-icon)"[^>]*>\n?/g, '').replace(/<title>[^<]*<\/title>/, '<title>Capi Guardián de la Matriz Verde</title>\n<meta name="claude:search" content="Juego 3D del museo Energimundo sobre las energías renovables de Uruguay. Capi, un carpincho, recorre una maqueta de Salto y del lago de Salto Grande, habla con la gente y resuelve misiones y minijuegos de agua, viento, sol y biomasa para que no se corte la luz. Se juega con el dedo, el mouse o el teclado, con personajes que hablan.">'));   // el artefacto también lleva las tipografías incluidas
 fs.mkdirSync('web', { recursive: true });
 fs.writeFileSync('web/index.html', web); fs.copyFileSync('dist/game.js', 'web/game.js');
 for (const d of ['web/voces', 'dist/voces']) { fs.rmSync(d, { recursive: true, force: true }); if (VIDS.length) { fs.mkdirSync(d, { recursive: true }); for (const v of VIDS) fs.copyFileSync(`${VDIR}/${v}.mp3`, `${d}/${v}.mp3`); fs.writeFileSync(`${d}/hechas.json`, JSON.stringify(VIDS)); fs.writeFileSync(`${d}/lista.js`, 'window.CAPI_VOCES=' + JSON.stringify(VIDS) + ';\n'); } }

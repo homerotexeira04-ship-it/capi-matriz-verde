@@ -389,7 +389,13 @@ export class UI {
   grabada(who, text) { const id = this.idVoz(who, text); return tiene(id) ? id : null; }
   sonar(id) {
     this.callar(); if (this.g.audio.muted) return false;
-    try { const a = this._aud || (this._aud = new Audio()); a.src = 'voces/' + id + '.mp3'; a.volume = 1; a.onended = a.onerror = () => { if (this._audId === id) this.speaking = false; }; this._audId = id; this.speaking = true; const p = a.play(); if (p && p.catch) p.catch(() => { this.speaking = false; }); return true; } catch (e) { this.speaking = false; return false; }
+    // en el artefacto las voces vienen juntas en paquetes (tools/paquetes-voces.mjs): si el suyo no llegó, la frase suena apenas llegue, salvo que ya hayan pasado a otra
+    this._audId = id; const src = window.CAPI_AUDIO && window.CAPI_AUDIO(id);
+    if (src && src.then) { src.then(u => { if (this._audId === id && !this.g.audio.muted) this.toca(id, u); }, () => { /* sin conexión: queda el texto */ }); return true; }
+    return this.toca(id, src || 'voces/' + id + '.mp3');
+  }
+  toca(id, src) {
+    try { const a = this._aud || (this._aud = new Audio()); a.src = src; a.volume = 1; a.onended = a.onerror = () => { if (this._audId === id) this.speaking = false; }; this.speaking = true; const p = a.play(); if (p && p.catch) p.catch(() => { if (this._audId === id) this.speaking = false; }); return true; } catch (e) { this.speaking = false; return false; }
   }
   saludo(title, text) { if (!VOZ_AUTO || !VOCES.size) return; const w = Object.keys(NAMES).find(k => NAMES[k] === title); const id = w && this.grabada(w, text); if (id) this.sonar(id); }
   leer(force) {

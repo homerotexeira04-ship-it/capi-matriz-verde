@@ -21,7 +21,9 @@ export class NavGrid {
       if (!o.r) continue; const rr = o.r + 0.5;
       for (let j = cj(o.z - rr); j <= cj(o.z + rr); j++) for (let i = ci(o.x - rr); i <= ci(o.x + rr); i++) { const x = B.minX + (i + 0.5) * cell, z = B.minZ + (j + 0.5) * cell; if ((x - o.x) ** 2 + (z - o.z) ** 2 < rr * rr) this.ok[j * N + i] = 0; }
     }
-    this.gs = new Float32Array(n); this.from = new Int32Array(n); this.closed = new Uint8Array(n); this.heap = [];
+    this.cajas = world.boxes; this.redondos = world.circles; this.gs = new Float32Array(n); this.from = new Int32Array(n); this.closed = new Uint8Array(n); this.heap = [];
+    // zonas: qué celdas se comunican entre sí. Un rincón al que se entra rozando por un hueco angosto queda como una isla
+    const Zo = this.zona = new Int32Array(n), tam = this.tam = [0], pila = []; for (let c0 = 0; c0 < n; c0++) { if (!this.ok[c0] || Zo[c0]) continue; const id = tam.length; let t = 0; Zo[c0] = id; pila.push(c0); while (pila.length) { const c = pila.pop(), i = c % N; t++; for (const [k, si] of [[c - 1, i > 0], [c + 1, i < N - 1], [c - N, c >= N], [c + N, c < n - N]]) if (si && !Zo[k] && this.ok[k] && this.can(c, k)) { Zo[k] = id; pila.push(k); } } tam.push(t); }
   }
   idx(x, z) { const N = this.N; return Math.max(0, Math.min(this.M - 1, Math.floor((z - B.minZ) / this.cell))) * N + Math.max(0, Math.min(N - 1, Math.floor((x - B.minX) / this.cell))); }
   cx(c) { return B.minX + ((c % this.N) + 0.5) * this.cell; }
@@ -40,6 +42,18 @@ export class NavGrid {
     for (let j = Math.max(0, j0 - rad); j <= Math.min(this.M - 1, j0 + rad); j++) for (let i = Math.max(0, i0 - rad); i <= Math.min(N - 1, i0 + rad); i++) { const k = j * N + i; if (!this.ok[k]) continue; const d = (i - i0) ** 2 + (j - j0) ** 2 + Math.abs(this.h[k] - this.h[c]) * 4; if (d < bd) { bd = d; best = k; } }
     return best;
   }
+  // De dónde sale: si Capi está pegado a una pared o en un rincón angosto, su celda figura ocupada y la más cercana puede quedar del
+  // otro lado de un cerco. Se busca a pie, en una grilla fina de 25 cm (el radio es menor que el de Capi: por un hueco justo pasa rozando), hasta la primera celda libre a la que de verdad se llega.
+  salida(x, z, meta) {
+    const c = this.idx(x, z), zm = this.zona[meta], sirve = k => this.ok[k] && (this.zona[k] === zm || this.tam[this.zona[k]] > 300); if (sirve(c)) return { s: c, pre: [] };
+    const P = 0.25, K = 40, W = 2 * K + 1, y = this.h[c], R = 0.36, bs = this.cajas.filter(b => b.x0 < x + 11 && b.x1 > x - 11 && b.z0 < z + 11 && b.z1 > z - 11 && b.top > y + 0.72), cs = this.redondos.filter(o => o.r && Math.abs(o.x - x) < 11 + o.r && Math.abs(o.z - z) < 11 + o.r), from = new Int32Array(W * W).fill(-2), q = [K * W + K]; from[q[0]] = -1;
+    const libre = (px, pz) => { for (const b of bs) { const dx = Math.max(b.x0 - px, 0, px - b.x1), dz = Math.max(b.z0 - pz, 0, pz - b.z1); if (dx * dx + dz * dz < R * R) return false; } for (const o of cs) if ((px - o.x) ** 2 + (pz - o.z) ** 2 < (o.r + R - 0.05) ** 2) return false; return true; };
+    for (let h = 0; h < q.length; h++) {
+      const k = q[h], i = k % W, j = Math.floor(k / W), px = x + (i - K) * P, pz = z + (j - K) * P, cc = this.idx(px, pz); if (h && sirve(cc) && !this.water[cc] === !this.water[c]) { const pre = []; for (let e = k; e >= 0 && from[e] !== -1; e = from[e]) pre.push({ x: x + (e % W - K) * P, z: z + (Math.floor(e / W) - K) * P }); pre.reverse(); return { s: cc, pre: pre.filter((_, n) => n % 3 === 2 || n === pre.length - 1) }; }
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const ni = i + di, nj = j + dj, m = nj * W + ni; if (ni < 0 || nj < 0 || ni >= W || nj >= W || from[m] !== -2) continue; if (!libre(x + (ni - K) * P, z + (nj - K) * P)) { from[m] = -3; continue; } from[m] = k; q.push(m); }
+    }
+    return { s: this.nearest(c, 5), pre: [] };
+  }
   los(a, b) {
     const ax = this.cx(a), az = this.cz(a), bx = this.cx(b), bz = this.cz(b), n = Math.ceil(Math.hypot(bx - ax, bz - az) / (this.cell * 0.45));
     let prev = a;
@@ -48,7 +62,7 @@ export class NavGrid {
   }
   // Devuelve una lista de puntos {x,z} o null si no hay camino.
   find(sx, sz, gx, gz) {
-    const N = this.N, s = this.nearest(this.idx(sx, sz), 5); let g = this.nearest(this.idx(gx, gz), 7);
+    const N = this.N, g0 = this.nearest(this.idx(gx, gz), 7), { s, pre } = this.salida(sx, sz, g0); let g = g0;
     if (s < 0) return null; if (g < 0) g = this.idx(gx, gz);
     const gs = this.gs, from = this.from, closed = this.closed, heap = this.heap; gs.fill(Infinity); closed.fill(0); heap.length = 0;
     const gi = g % N, gj = Math.floor(g / N);
@@ -70,9 +84,9 @@ export class NavGrid {
       }
     }
     // Destino inalcanzable (isla, techo, patio cerrado): se va hasta la celda alcanzable más cercana
-    if (!found) { if (best === s) return null; g = best; }
+    if (!found) { if (best === s) return pre.length ? pre : null; g = best; }
     const cells = []; for (let c = g; c !== -1; c = from[c]) cells.push(c); cells.reverse();
-    const out = []; let i = 0;
+    const out = pre; let i = 0;
     while (i < cells.length - 1) { let j = Math.min(cells.length - 1, i + 60); while (j > i + 1 && !this.los(cells[i], cells[j])) j--; out.push({ x: this.cx(cells[j]), z: this.cz(cells[j]) }); i = j; }
     if (found && this.ok[this.idx(gx, gz)] && out.length) { out[out.length - 1] = { x: gx, z: gz }; }
     return out;

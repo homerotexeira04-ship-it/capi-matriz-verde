@@ -468,6 +468,8 @@ export class Capi {
     if (k === 'festejo') this.audio.cheer && this.audio.cheer(0.6); return true; }
   celebrate(t = 2.4) { this.cele = t; this.celeProp = null; this.celeKind = ((this.celeKind || 0) + 1) % 4; this.celeT = 0; }
   work(t = 1.2) { this.busy = t; }
+  // vuelve a buscar el camino desde donde está ahora (algo lo desvió, o quedó del otro lado de un cerco)
+  rehace(max) { const G = this.goto, p = this.pos; if (!G || !G.path || this.bote || (G.re || 0) >= max) return; const P = this.nav.find(p.x, p.z, G.x, G.z); G.re = (G.re || 0) + 1; if (P && P.length) { G.path = P; G.pi = 0; this.stuckAll = this.stuck = this.detour = 0; } }
   // Navegación automática hacia un punto: usa la grilla A* si está disponible
   navigate(x, z, r = 0.6, done = null) {
     const path = this.nav && !this.bote && x < 1000 && this.pos.x < 1000 ? this.nav.find(this.pos.x, this.pos.z, x, z) : null;   // en los destinos de la Gira se camina derecho
@@ -495,7 +497,7 @@ export class Capi {
           if (gp) { while (this.goto.pi < gp.length - 1 && Math.hypot(gp[this.goto.pi].x - p.x, gp[this.goto.pi].z - p.z) < (this.bote ? 4.5 : 1.0)) this.goto.pi++; if (this.goto.pi < gp.length) { tx = gp[this.goto.pi].x; tz = gp[this.goto.pi].z; if (this.goto.pi === gp.length - 1 && Math.hypot(tx - p.x, tz - p.z) < 0.5) this.goto.pi++; } }
           const ex = tx - p.x, ez = tz - p.z, el = Math.hypot(ex, ez) || 1;
           wx = ex / el; wz = ez / el;
-          if (this.detour > 0) { this.detour -= dt; const a = this.side * 1.3, c = Math.cos(a), s = Math.sin(a), tx = wx * c - wz * s; wz = wx * s + wz * c; wx = tx; }
+          if (this.detour > 0) { this.detour -= dt; if (this.detour <= 0 && gp) { const n = this.nav, q = gp[Math.min(this.goto.pi, gp.length - 1)]; if (!n.los(n.idx(p.x, p.z), n.idx(q.x, q.z))) this.rehace(6); } const a = this.side * 1.3, c = Math.cos(a), s = Math.sin(a), tx = wx * c - wz * s; wz = wx * s + wz * c; wx = tx; }
         }
       }
     } else if (inp.locked) this.goto = null;
@@ -531,7 +533,9 @@ export class Capi {
     // Navegación automática: si choca, rodea el obstáculo alternando el lado; si no hay caso, abandona
     if (this.goto) {
       if (this.goto !== this.lastGoto) { this.lastGoto = this.goto; this.stuck = 0; this.stuckAll = 0; this.detour = 0; this.side = 1; }
-      if (want > 1e-4 && moved < want * 0.35) { this.stuck += dt; this.stuckAll += dt; if (this.stuck > 0.1 && this.detour <= 0) { this.side = -this.side; this.detour = 0.7; this.stuck = 0; } if (this.stuckAll > 2.2) this.goto = null; }
+      if (want > 1e-4 && moved < want * 0.35) { this.stuck += dt; this.stuckAll += dt; if (this.stuck > 0.1 && this.detour <= 0) { this.side = -this.side; this.detour = 0.7; this.stuck = 0; } 
+        if (this.stuckAll > 0.9) this.rehace(6);   // el camino era de otro lugar: se calcula de nuevo desde donde está
+        if (this.stuckAll > 2.2) this.goto = null; }
       else this.stuck = 0;
     }
     // Vertical: suelo, salto, agua

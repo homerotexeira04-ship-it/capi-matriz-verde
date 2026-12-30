@@ -718,7 +718,7 @@ class Game {
     const st = { grid: G, hour: G.hour, night, focus: cam.target, cam: this.camera.position, barrios: play ? [pct >= 33, pct >= 63, pct >= 88] : [true, true, true], demo: !play, fx: this.fx, zoom: cam.dist, cine: !!this.cine, charla: chk > 0.15, capi: c.pos, talking: this.ui.talking, needs, busesOn: G.buses, audio: this.audio };
     w.update(dt, st); this.actors.update(dt, st); vidaGente(dt, this.ui.hablando ? this.ui.talking : null, c.pos);
     c.setLed(pct / 100, pct >= 100); c.lamp.material.emissiveIntensity = 0.5 + night * 3;
-    if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 6.3, c.pos.z); this.capiLight.intensity = night * 21; }
+    if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 6.3, c.pos.z); this.capiLight.intensity = night * 11; }
     verBarrancas(w, this.camera.position);
     if (c.pelos) capas(c.pelos, c.root.visible ? innerHeight * (this.post ? this.post.scale || 1 : 1) / (2 * Math.tan(this.camera.fov * Math.PI / 360) * Math.max(1, this.camera.position.distanceTo(c.pos))) : 0);
     if (c.rimU) c.rimU.uRim.value = lerp(0.07, 0.15, night); giraContraluz(this.camera, w, night); this.fx.setLight(lerp(1, 0.4, night) * (1 - 0.25 * (w.storm || 0)));   // halo suave: con la noche oscura y el resplandor, más quemaba

@@ -275,40 +275,6 @@ class Seq {
   }
 }
 
-// 7) Compás de carga: pulsar cada flecha cuando su nota llega a la línea, al ritmo de un toque de candombe
-const LANES = [['ArrowLeft', 'KeyA', '←', '#5ad1ff'], ['ArrowDown', 'KeyS', '↓', '#57e389'], ['ArrowUp', 'KeyW', '↑', '#ffc93c'], ['ArrowRight', 'KeyD', '→', '#ff8fab']];
-class Rhythm {
-  constructor(m, o) { this.m = m; this.title = o.title || 'Compás de carga'; this.hint = 'Pulsá cada flecha (o A S W D, o tocá su carril) cuando la nota llegue a la línea. Con 9 aciertos de 14 la flota queda cargada.'; this.reset(); }
-  reset() {
-    const beat = [0, 3, 6, 10, 12, 16, 19, 22, 26, 28, 32, 36, 38, 40], lane = [0, 2, 1, 3, 1, 0, 3, 2, 0, 1, 3, 2, 1, 0];
-    this.notes = beat.map((b, i) => ({ t: 2.0 + b * 0.19, lane: lane[i], hit: 0 })); this.t = 0; this.hits = 0; this.miss = 0; this.flash = [0, 0, 0, 0]; this.msg = ''; this.msgT = 0;
-  }
-  press(l) {
-    if (this.done) return; this.flash[l] = 0.15;
-    let best = null; for (const n of this.notes) if (!n.hit && n.lane === l && Math.abs(n.t - this.t) < 0.2 && (!best || Math.abs(n.t - this.t) < Math.abs(best.t - this.t))) best = n;
-    if (best) { best.hit = 1; this.hits++; this.m.audio.tone([196, 262, 330, 392][l], 0.16, 'triangle', 0.16); this.m.audio.tone(1900, 0.04, 'triangle', 0.06); } else this.m.audio.tone(120, 0.08, 'square', 0.05);
-  }
-  key(c, d) { if (!d) return; const l = LANES.findIndex(x => x[0] === c || x[1] === c); if (l >= 0) this.press(l); }
-  down(x) { const l = Math.floor((x - 120) / 80); if (l >= 0 && l < 4) this.press(l); }
-  update(dt) {
-    this.t += dt; this.msgT = Math.max(0, this.msgT - dt); for (let i = 0; i < 4; i++) this.flash[i] = Math.max(0, this.flash[i] - dt);
-    for (const n of this.notes) if (!n.hit && this.t - n.t > 0.2) { n.hit = -1; this.miss++; }
-    if (this.hits >= 9 && !this.done && this.notes.every(n => n.hit) ) return this.m.finish(true, '¡FLOTA CARGADA!');
-    if (this.notes.every(n => n.hit) && !this.done) { if (this.hits >= 9) this.m.finish(true, '¡FLOTA CARGADA!'); else { const h = this.hits; this.reset(); this.msg = `Fueron ${h} de 14. ¡Otra vuelta!`; this.msgT = 2; } }
-  }
-  draw(g) {
-    const top = 20, line = 236, sp = (line - top) / 1.7;
-    for (let l = 0; l < 4; l++) { const x = 120 + l * 80; g.fillStyle = this.flash[l] > 0 ? 'rgba(255,255,255,.14)' : l % 2 ? '#0c1c3a' : '#0f2140'; g.fillRect(x, top, 80, 256); g.strokeStyle = '#2a4374'; g.lineWidth = 2; g.strokeRect(x, top, 80, 256);
-      rr(g, x + 14, line - 22, 52, 44, 10); g.strokeStyle = LANES[l][3]; g.lineWidth = 4; g.stroke(); if (this.flash[l] > 0) { g.fillStyle = LANES[l][3]; g.fill(); } txt(g, LANES[l][2], x + 40, line + 1, 26, this.flash[l] > 0 ? '#0f2140' : LANES[l][3]); }
-    for (const n of this.notes) { if (n.hit) continue; const y = line - (n.t - this.t) * sp; if (y < top - 20 || y > 290) continue; const x = 120 + n.lane * 80 + 40; rr(g, x - 24, y - 15, 48, 30, 9); g.fillStyle = LANES[n.lane][3]; g.fill(); txt(g, LANES[n.lane][2], x, y + 1, 20, '#0f2140'); }
-    // batería del ómnibus
-    rr(g, 468, 60, 56, 170, 10); g.fillStyle = '#0f2140'; g.fill(); g.strokeStyle = '#fff7e6'; g.lineWidth = 4; g.stroke(); g.fillStyle = '#fff7e6'; g.fillRect(486, 50, 20, 10);
-    const f = Math.min(1, this.hits / 9); g.fillStyle = f >= 1 ? '#57e389' : '#5ad1ff'; g.fillRect(474, 224 - 158 * f, 44, 158 * f);
-    txt(g, this.hits + '/9', 496, 250, 20, '#fff7e6'); txt(g, 'CARGA', 496, 36, 12, '#a9bbd6', 'center', 'Nunito,sans-serif');
-    txt(g, 'COMPÁS', 60, 36, 12, '#a9bbd6', 'center', 'Nunito,sans-serif'); const b = Math.floor(this.t / 0.76) % 4; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(60, 70 + k * 34, 11, 0, 7); g.fillStyle = k === b ? '#ffc93c' : '#13284c'; g.fill(); }
-    if (this.msgT > 0) txt(g, this.msg, 280, 130, 22, '#ffc93c');
-  }
-}
 
 // Cambio de lamparitas incandescentes por LED
 class Led {
@@ -516,7 +482,7 @@ class Excavar {
   }
 }
 
-export const GAMES = { excavar: Excavar, cascada: Cascada, polonio: Polonio, sync: Sync, helio: Helio, gates: Gates, route: Route, crank: Crank, seq: Seq, rhythm: Rhythm, led: Led, solar: SunCharge, bici: Bici };
+export const GAMES = { excavar: Excavar, cascada: Cascada, polonio: Polonio, sync: Sync, helio: Helio, gates: Gates, route: Route, crank: Crank, seq: Seq, led: Led, solar: SunCharge, bici: Bici };
 
 export class Minigames {
   constructor(audio) {

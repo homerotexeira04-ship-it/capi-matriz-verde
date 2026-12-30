@@ -46,6 +46,8 @@ export function buildSalto(w) {
       const wd = st.grid.windDir || 0, ws = 0.6 + (st.grid.wind || 0) * 1.6, g = Math.round(lerp(0x8c, 0x3a, share));
       st.fx.soft.emit(chx + (Math.random() - 0.5) * 0.5, cy + 10.6, chz + (Math.random() - 0.5) * 0.5, Math.cos(wd) * ws + (Math.random() - 0.5) * 0.4, 1.7 + Math.random() * 0.8, Math.sin(wd) * ws * 0.4 + (Math.random() - 0.5) * 0.4, 3.6 + Math.random() * 1.6, 1.0, 4.6, (g << 16) | (g << 8) | g, 0.5, -0.22, 0.3);
     }
+    // la nube que se va juntando arriba de la central: grande, baja y con el color del hollín
+    if (share > 0.08 && Math.random() < (1.5 + 5 * share) * dt) { const a = Math.random() * 6.28, r = 3 + Math.random() * 13, wd = st.grid.windDir || 0; st.fx.soft.emit(chx + Math.cos(a) * r + Math.cos(wd) * 6, cy + 15 + Math.random() * 6, chz + Math.sin(a) * r, Math.cos(wd) * 0.9, 0.1, Math.sin(wd) * 0.35, 7 + Math.random() * 4, 6, 14, 0x5d544a, 0.26 + 0.2 * share, 0, 0.1); }
   });
   // ---------- Casas del barrio donde Capi cambia lamparitas por LED ----------
   [[-28, 114], [-20, 122], [-36, 130]].forEach(([hx, hz], i) => { const h = w.houses.find(q => Math.abs(q.x - hx) < 2 && Math.abs(q.z - hz) < 2); if (h) w.addInter('led:' + i, h.x, h.z + h.d / 2 + 1.3, { console: false, h: 4.3, r: 3 }); });
@@ -133,7 +135,7 @@ export class Vida {
     for (const m of this.mistI) { m.visible = mk > 0.01; if (m.visible) m.instanceMatrix.needsUpdate = true; }
     if (mk > 0.01) for (const b of this.mist) { const wd = st.grid.windDir || 0, dr = Math.sin(t * 0.05 * b.sp + b.ph) * 5; b.ry += dt * 0.01 * b.sp; b.m.setMatrixAt(b.i, _mm.compose(_mp.set(b.hx + Math.cos(wd) * dr, b.y, b.hz + Math.sin(wd) * dr * 0.5), _mq.setFromAxisAngle(_my, b.ry), _ms.set(b.sx, 1, b.sz))); }
     // Aire: velo grisáceo proporcional al respaldo fósil
-    const sm = Math.round((w.smog || 0) * 50) / 50; if (sm !== this.smogShown && this.smogEl) { this.smogShown = sm; this.smogEl.style.opacity = (sm * 0.5).toFixed(3); }
+    const sm = Math.round((w.smog || 0) * 50) / 50; if (sm !== this.smogShown && this.smogEl) { this.smogShown = sm; this.smogEl.style.opacity = (sm * 0.55).toFixed(3); }
     // Carpinchos
     const cp = st.capi;
     for (const c of this.fam) {

@@ -14,6 +14,9 @@ const LEAD = [
 ];
 const CLAVE = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0], PIANO = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0], BASS = [[0, 0], [6, 7], [8, 12], [12, 7]];
 
+// volúmenes (medidos: la voz grabada anda en -17 dB; la música del mapa queda unos 10 dB por debajo)
+const VOL = { portada: 1.05, mapa: 1.1, juego: 1, efectos: 1.25 };
+
 export class AudioSynth {
   constructor() { this.ctx = null; this.so = new Sones(this); this.muted = false; this.hold = false; this.step16 = 0; this.next = 0; this.pct = 0; this.alarmT = 0; this.deficit = false; this.title = true; this.soft = 0; this.realDrums = false; this.duck = 0; this.ev = { bird: 2, cric: 1, bell: 9, bus: 6, lap: 3 }; }
   start() {
@@ -23,7 +26,7 @@ export class AudioSynth {
       this.master = c.createGain(); this.master.gain.value = this.muted || this.hold ? 0 : 0.55;
       const comp = c.createDynamicsCompressor(); this.master.connect(comp); comp.connect(c.destination);
       this.music = c.createGain(); this.music.gain.value = 0.34; this.music.connect(this.master);
-      this.sfx = c.createGain(); this.sfx.gain.value = 0.8; this.sfx.connect(this.master);
+      this.sfx = c.createGain(); this.sfx.gain.value = VOL.efectos; this.sfx.connect(this.master);
       const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       this.noiseBuf = buf;
@@ -111,15 +114,15 @@ export class AudioSynth {
     else if (kind === 'piano') { this.tone(120, 0.22, 'sine', 0.2 * v, when, 62, this.music); this.noise(0.03, 0.04 * v, 'lowpass', 900, 1, when, this.music); }
     else if (kind === 'repique') this.tone(260, 0.09, 'triangle', 0.08 * v, when, 200, this.music);
   }
-  pad(ch, t, dur, warm) {
+  pad(ch, t, dur, warm, vol = 1) {
     const c = this.ctx, g = c.createGain(), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700 + warm * 900;
-    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05 + warm * 0.03, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime((0.05 + warm * 0.03) * vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur * 1.05);
     f.connect(g); g.connect(this.music);
     const notes = warm > 0.6 ? ch.n.concat([ch.n[0] + 12]) : ch.n;
     for (const n of notes) for (const det of [-5, 5]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(n); o.detune.value = det; o.connect(f); o.start(t); o.stop(t + dur * 1.1); }
   }
   schedule() {
-    const c = this.ctx, Q = this.pista; if (Q && Q.tema) return this.so.sigue(Q, c.currentTime); this.so.tema = null; const tr = Q ? Q.tr : 0, sd = 60 / (Q ? Q.bpm : this.title ? 74 : 92) / 4;
+    const c = this.ctx, Q = this.pista; if (Q && Q.tema) return this.so.sigue(Q, c.currentTime); if (!Q && !this.llamada) return this.so.larga(this.title ? 'portada' : this.noche ? 'noche' : 'dia', clamp(this.pct / 100, 0, 1), this.title && this.solo, c.currentTime); this.so.tema = null; const tr = Q ? Q.tr : 0, sd = 60 / (Q ? Q.bpm : this.title ? 74 : 92) / 4;
     while (this.next < c.currentTime + 0.25) {
       const s = this.step16, bar = Math.floor(s / 16) % 8, st = s % 16, ch = tr ? { b: CH[bar].b + tr, n: CH[bar].n.map(x => x + tr) } : CH[bar], t = this.next, w = t - c.currentTime, p = this.pct;
       const layer = Q ? Q.capa : p >= 90 ? 3 : p >= 65 ? 2 : p >= 35 ? 1 : 0;
@@ -155,7 +158,10 @@ export class AudioSynth {
     this.aWater.g.gain.setTargetAtTime(st.waterNear * 0.16, now, 0.3);
     this.aHum.gain.setTargetAtTime(st.humNear * 0.07, now, 0.3);
     // cuando se oye la cuerda de tambores de verdad, la música se corre a un costado para no pisarle el ritmo
-    this.music.gain.setTargetAtTime((this.title ? 0.3 : 0.34) * (1 - 0.82 * clamp(this.duck * 1.7, 0, 1)), now, this.duck > 0.05 ? 0.35 : 0.8);
+    // y cuando alguien habla, la música y los efectos bajan solos: primero se entiende lo que dice
+    const h = this.habla, solo = this.title && this.solo, V = VOL[this.pista ? 'juego' : this.title ? 'portada' : 'mapa'];
+    this.music.gain.setTargetAtTime(V * (solo ? 0.5 : 1) * (h ? 0.3 : 1) * (1 - 0.82 * clamp(this.duck * 1.7, 0, 1)), now, h ? 0.12 : this.duck > 0.05 ? 0.35 : 0.7);
+    this.sfx.gain.setTargetAtTime(VOL.efectos * (h ? 0.5 : 1), now, h ? 0.1 : 0.35);
     if (st.amb) this.ambience(dt, st.amb); else { this.aCity.g.gain.setTargetAtTime(0, now, 0.5); this.soft = 0; }
     if (this.realDrums) { if (this.duck > 0.02) this.soft = 0; } else this.soft = Math.max(this.soft, st.festSoft || 0, st.carnaval && this.title ? 0.3 : 0);
     if (st.deficit) { this.alarmT -= dt; if (this.alarmT <= 0) { this.alarm(); this.alarmT = 1.6; } } else this.alarmT = 0.4;

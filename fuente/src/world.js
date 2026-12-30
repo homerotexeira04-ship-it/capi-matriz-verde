@@ -16,7 +16,7 @@ export const C = {
   red: 0xe5484d, glass: 0x2c3e50, gravel: 0xcdbb93, green: 0x5fae4a
 };
 
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _c2 = new THREE.Color();
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _c2 = new THREE.Color(), _c4 = new THREE.Color();
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1).toNonIndexed();
 const jr = rng(77);
 
@@ -627,10 +627,11 @@ export class World {
     s.fog.color.set(a[2]).lerp(_c2.set(b[2]), k);
     this.sun.color.set(a[3]).lerp(_c2.set(b[3]), k);
     const stm = this.storm || 0; s.background.lerp(_c2.set(0x566270), stm * 0.85); s.fog.color.lerp(_c2.set(0x66727f), stm * 0.85);
-    const smg = this.smogOn ? (this.smog || 0) : 0; s.fog.color.lerp(_c2.set(0x9a8f7c), smg * 0.6); s.background.lerp(_c2.set(0x9a9488), smg * 0.5); s.fog.near = lerp(180, 85, smg); s.fog.far = lerp(720, 500, smg);
+    // el humo se ve en el horizonte y arriba de la central térmica: cerca de Capi los colores quedan limpios (antes un velo gris tapaba todo)
+    const smg = this.smogOn ? (this.smog || 0) : 0; _c4.copy(s.fog.color); s.fog.color.lerp(_c2.set(0x9a8f7c), smg * 0.6); s.background.lerp(_c2.set(0x9a9488), smg * 0.5); s.fog.near = lerp(180, 125, smg); s.fog.far = lerp(720, 520, smg);
     const mst = this.mist || 0; s.fog.color.lerp(_c2.set(0xdfe7ec), mst * 0.45); s.background.lerp(_c2.set(0xcfdbe4), mst * 0.25); s.fog.near = Math.min(s.fog.near, lerp(180, 100, mst)); s.fog.far = Math.min(s.fog.far, lerp(720, 540, mst));
-    const sInt = lerp(a[4], b[4], k) * (1 - 0.82 * stm) * (1 - 0.22 * smg), hInt = lerp(a[5], b[5], k) * (1 - 0.3 * stm) + (this.flash || 0) * 4;
-    this.hemi.intensity = hInt; this.hemi.color.copy(s.fog.color).lerp(_c2.set(0xffffff), 0.35 - 0.17 * this.night);
+    const sInt = lerp(a[4], b[4], k) * (1 - 0.82 * stm) * (1 - 0.05 * smg), hInt = lerp(a[5], b[5], k) * (1 - 0.3 * stm) + (this.flash || 0) * 4;
+    this.hemi.intensity = hInt; this.hemi.color.copy(_c4).lerp(_c2.set(0xffffff), 0.35 - 0.17 * this.night);
     this.hemi.groundColor.set(0xa8977a).lerp(_c2.set(0x7f8a90), stm * 0.8).lerp(_c2.set(0x2a3560), this.night);   // el rebote del suelo iluminado: tibio de día, azulado de noche
     const ang = Math.PI * (hour - 6) / 12, el = Math.sin(ang);
     const sd = _p.set(Math.cos(ang), el, -0.45).normalize();

@@ -546,9 +546,12 @@ body.bigText .tBox p{font-size:clamp(20px,calc(min(1.4vw,2.7vh) + 4px),29px)} bo
   #viT{font-size:66px} #viS{font-size:42px} #viR{font-size:32px} #viDots i{width:24px;height:24px} .viTap{font-size:27px} #fadeTxt{font-size:40px}
 }
 @media (max-height:520px){#mochila{position:absolute;left:calc(100% + 8px);top:0;width:250px;margin:0;padding:10px;background:rgba(15,33,64,.97);border:3px solid var(--ink);border-radius:14px} #mList li.next,#mList li.done,#mSub{display:none} #card{max-width:300px} #capiFace,#card.quiet #capiFace{width:52px;height:52px} body.tut #card,body.tut #cam,body.tut #bMap,body.hablan #card{display:none} #choice .oBox{position:relative;padding:10px 16px;gap:7px} #chFace{position:absolute;left:14px;top:10px;width:58px} #choice:has(#chFace:not(.hidden)) :is(h2,#chText){padding-inline:66px} #tut{bottom:8px;padding:7px 14px;gap:3px;width:min(600px,64vw)} #tutT{font-size:20px} #dialog{bottom:8px;max-width:min(760px,94vw)}}
+body.lente #hud{visibility:hidden} #lente{position:fixed;inset:0;z-index:40;touch-action:none;cursor:grab} #lente.hidden{display:none} #lente .lnV{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 41%,transparent 0 37vmin,rgba(8,16,34,.55) 37.6vmin,#0a142c 39vmin)} #lente .lnV::before,#lente .lnV::after{content:"";position:absolute;left:50%;top:41%;background:rgba(255,247,230,.75);transform:translate(-50%,-50%)} #lente .lnV::before{width:5vmin;height:2px} #lente .lnV::after{width:2px;height:5vmin}
+#lente .lnC{position:absolute;left:50%;bottom:clamp(12px,2.4vh,30px);transform:translateX(-50%);width:min(860px,94vw);background:rgba(12,26,52,.96);border:3px solid var(--ink);border-radius:18px;padding:10px 22px 12px;text-align:center;color:var(--ink);pointer-events:none} #lente .lnC b{display:block;font:400 var(--t5)/1.15 "Lilita One",sans-serif;color:var(--sun)} #lente .lnC p{margin:4px 0 8px;font-size:var(--t3);font-weight:700;line-height:1.35} #lente .lnC ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;font-size:var(--t2);font-weight:900} #lente .lnC li{padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.12)} #lente .lnC li.on{background:#57e389;color:#0f2140}
+#lenteX{position:absolute;right:clamp(12px,2vw,28px);top:clamp(12px,2vw,28px)} #lenteF{position:absolute;top:41%;width:0;height:0;border:4vmin solid transparent;pointer-events:none;animation:lnf 1s ease-in-out infinite} #lenteF.hidden{display:none} #lenteF[data-l=izq]{left:calc(50% - 60vmin);border-right-color:var(--sun);border-left-width:0;margin-top:-4vmin} #lenteF[data-l=der]{right:calc(50% - 60vmin);border-left-color:var(--sun);border-right-width:0;margin-top:-4vmin} @keyframes lnf{50%{opacity:.45}}
 #photoHint{display:none;position:fixed;left:50%;bottom:14px;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(12,26,52,.75);font-size:16px;font-weight:800;color:var(--ink);pointer-events:none;z-index:6} body.photo #photoHint{display:block}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-#smog{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 40%,rgba(132,118,92,.72) 0%,rgba(92,84,70,.95) 100%);transition:opacity .6s}
+#smog{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(180deg,rgba(122,108,84,.95) 0%,rgba(122,108,84,.42) 11%,rgba(122,108,84,0) 27%);transition:opacity .6s}
 #attract{position:fixed;inset:0;display:none;pointer-events:none;z-index:8}
 body.attract #attract{display:block} body.attract #title{display:none}
 .aBrand{position:absolute;top:18px;left:18px;display:inline-flex;align-items:center;gap:12px;padding:8px 18px 8px 12px;background:rgba(15,33,64,.92);border:3px solid var(--ink);border-radius:999px;box-shadow:0 5px 0 #071226}
@@ -1147,6 +1150,7 @@ html:root:root:root{
   </div>
   <div class="pie"><button class="btn" id="gClose" type="button">Cerrar <kbd>Esc</kbd></button></div>
 </div></div>
+<div id="lente" class="hidden"><div class="lnV"></div><i id="lenteF" class="hidden"></i><div class="lnC"><b id="lenteT"></b><p id="lenteD"></p><ul id="lenteL"></ul></div><button class="btn" id="lenteX" type="button">Salir</button></div>
 <div id="photoHint" data-tac="Deslizá el dedo para girar y para mirar más arriba o más abajo">Modo foto · Espacio: sacar foto · Z X: zoom · F: vista · Q R: girar · W S: inclinar · A D: acercar y alejar · C: postal · P: salir</div>
 <div id="photoBtns"><button class="btn ghost" id="bView" type="button">Vista: postal</button><button class="btn ghost" id="bZout" type="button" aria-label="Alejar el zoom">−</button><button class="btn" id="bShot" type="button"><svg class="sg" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5a2 2 0 0 1 2-2h2.2L9 4h6l1.8 2.5H19a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.7" r="3.6"/></svg> Sacar foto</button><button class="btn ghost" id="bZin" type="button" aria-label="Acercar el zoom">+</button><button class="btn ghost" id="bPhNo" type="button">Salir</button></div>
 <div id="shotCard" class="pane hidden" aria-live="polite"></div>
@@ -1215,7 +1219,7 @@ html:root:root:root{
 <script id="cgBoot">
 // Descarga del juego con avance real (los bytes que van llegando). Abierto como archivo (el kiosco) se carga directo.
 (function () {
-  var BYTES = 2586093, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
+  var BYTES = 2642295, d = document, t0 = performance.now(), share = 0.2, rest = 4700, shown = 0;
   var $ = function (i) { return d.getElementById(i); }, fill = $('cgFill'), run = $('cgRun'), pct = $('cgPct'), lab = $('cgLabel'), bar = $('cgBar');
   // qué parte de la barra le toca a la descarga: la calcula la propia descarga con la velocidad que trae (al principio
   // se usa lo que tardó la vez anterior en esta PC); rest es lo que tarda después en armarse todo en esta PC

@@ -7,6 +7,7 @@ import { mapColor } from './ui.js';
 import { INTL_STOPS } from './intl.js';
 import { MUELLES } from './norte.js';
 import { RURAL } from './rural.js';
+import { RINCONES } from './rincones.js';
 import { clamp } from './util.js';
 
 const $ = id => document.getElementById(id);
@@ -53,6 +54,7 @@ const PLACES = [
   { id: 'arerungua', name: 'Potreros de Arerunguá', short: 'Pradera', x: 214, z: 150, stop: null, pri: 1, d: 'Pradera natural con venados de campo, ñandúes y mulitas, un arroyo con monte de quebrada, la Estancia La Cuchilla y Ana, la bióloga de las cámaras trampa.' },
   { id: 'haedo', name: 'Cuchilla de Haedo', short: 'Cerros chatos', x: 214, z: -86, stop: null, pri: 1, d: 'Cerros chatos de basalto, con laderas de piedra y un mirador en la cima del más alto.' },
   ...RURAL.map(r => ({ id: 'rur-' + r.k, name: r.name, short: r.short, x: r.x, z: r.z + 5, stop: null, pri: 1, col: '#b8f07a', d: r.d })),
+  ...RINCONES.map(r => ({ id: 'rin-' + r.k, name: r.name, short: r.short, x: r.x, z: r.z + 3, stop: null, pri: 2, col: '#ffc9f0', d: r.d })),
   { id: 'dayman', name: 'Río Daymán', x: 90, z: 318, water: true, pri: 2, river: true, d: 'Corre de este a oeste y desemboca en el río Uruguay, al sur de Salto. Lo cruza el puente de la ruta 3.' },
   { id: 'rio', name: 'Río Uruguay', x: -126, z: 112, water: true, pri: 1, river: true, d: 'Nace en Brasil y separa Uruguay de Argentina. Más abajo de la represa corre libre frente a Salto y Concordia.' }
 ].map(p => Object.assign({ col: zc(p.id).color || '#ffd166' }, p));

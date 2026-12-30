@@ -300,12 +300,12 @@ export class UI {
     if (hideIfFull) st.visibility = 'hidden'; else placed.push(r0);   // sin lugar: la nota espera; lo demás queda en su lugar de siempre
   }
   note(text, t = 3.5) { const el = $('note'); el.textContent = nb(T(text)); el.classList.add('on'); this.noteT = t; this.placeFloats(); }
-  prompt(text) { const el = $('prompt'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); if (this._p !== text) { el.innerHTML = '<kbd>E</kbd> ' + text; this._p = text; } }
+  prompt(text) { const el = $('prompt'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); text = T(text); if (this._p !== text) { el.innerHTML = '<kbd>E</kbd> ' + text; this._p = text; } }
   timer(text, warn) { const el = $('timer'); if (!text) { el.classList.add('hidden'); return; } el.classList.remove('hidden'); el.textContent = text; el.classList.toggle('warn', !!warn); }
   mission(title, sub, items) {
     if (this._mt !== title) { this._mt = title; const [k0, ...b] = title.split(' · '), a = b.length > 1 && b[b.length - 1].startsWith('Juega') ? k0 + ' · ' + b.pop() : k0, el = $('mTitle'); el.textContent = b.length ? b.join(' · ') : a; if (b.length) { const k = document.createElement('small'); k.textContent = a; el.prepend(k); } }   // «Misión 2 de 5» chico, y abajo el nombre
     $('mSub').textContent = T(sub);
-    const key = items.map(i => i.text + i.state).join('|'); if (key === this._mk) return; this._mk = key;
+    const key = items.map(i => T(i.text) + i.state).join('|'); if (key === this._mk) return; this._mk = key;
     const ul = $('mList'); ul.textContent = '';
     for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = nb(T(it.text)); ul.appendChild(li); }
   }

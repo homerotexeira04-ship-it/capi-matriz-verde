@@ -1,6 +1,7 @@
 // Pantalla táctil: qué textos cambian y el teclado en pantalla para escribir el nombre.
 // El modo táctil se prende en el kiosco, en celulares y tabletas, o apenas alguien toca la pantalla; una tecla de verdad lo apaga
 // (menos en el kiosco). Los textos de siempre quedan como están: acá se traducen al dedo justo antes de mostrarse.
+import { nino, facil } from './ninos.js';
 const $ = id => document.getElementById(id);
 const PARES = [
   ['Pulsá Espacio o hacé clic cuando la aguja', 'Tocá la pantalla cuando la aguja'],
@@ -23,7 +24,7 @@ const PARES = [
   ['(↑ ↓, o arrastrando)', 'arrastrando el dedo'],
   ['Mové la cometa con las flechas (o arrastrando con el dedo)', 'Arrastrá la cometa con el dedo'],
   ['Apretá Espacio (o tocá la pantalla) cuando', 'Tocá la pantalla cuando'],
-  ['Flechas ↑ ↓: cuánta agua turbinar. Flechas ← →: baterías (cargar, reposo, descargar).', 'Con las barras de abajo a la derecha elegís cuánta agua turbinar y si las baterías cargan, descansan o descargan.'],
+  ['Flechas ↑ ↓: cuánta agua turbinar. Flechas ← →: baterías (cargar, reposo, descargar).', 'Subí o bajá la palanca del agua y elegí qué hacen las baterías.'],
   ['En cada piso hay un bulón flojo: parate al lado y apretá Espacio para ajustarlo y abrir la escotilla. Después andá a la escalera y subí con ↑. Flechas ← → para caminar.', 'En cada piso hay un bulón flojo: tocalo y Capi va y lo ajusta, así se abre la escotilla. Después tocá la escalera para subir.'],
   ['Primero ajustá el bulón flojo de este piso: parate al lado y apretá Espacio.', 'Primero tocá el bulón flojo de este piso para ajustarlo.'],
   ['Primero ajustá el bulón: parate al lado y apretá Espacio', 'Primero tocá el bulón flojo'],
@@ -46,7 +47,7 @@ const memo = new Map();
 // Cambia un espacio por otro, así que el largo del texto es el mismo (los diálogos se escriben letra por letra).
 export const nb = s => typeof s !== 'string' ? s : s.replace(/(\d) (?=(?:minutos?|segundos?|años?|metros?|grados?|km|m|MW|MWh|kWh|kW|GW|GWh|TWh|Hz|kV|V|h|s|de \d+|puntos?|puestos?)(?![\wáéíóúñ])|%|°)/g, '$1\u00a0').replace(/ · /g, '\u00a0· ').replace(/(^|[ (¿¡«])([yoaeuYOAEU]) (?=\S)/g, '$1$2\u00a0');
 export function T(s) {
-  if (!tac.on || typeof s !== 'string' || !s) return s; let r = memo.get(s); if (r != null) return r; r = s;
+  if (typeof s !== 'string' || !s) return s; if (nino.on) s = facil(s); if (!tac.on) return s; let r = memo.get(s); if (r != null) return r; r = s;
   for (const [a, b] of PARES) if (r.includes(a)) r = r.replace(a, b); for (const [a, b] of REGLAS) r = r.replace(a, b);
   if (memo.size > 400) memo.clear(); memo.set(s, r); return r;
 }

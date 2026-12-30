@@ -147,7 +147,7 @@ export class Missions {
   get title() { return DEF[this.key].title; }
   lines(arr) { return arr.filter(l => l.x !== 9 && (!l.x || (!this.short && !(l.x === 3 && this.swap)))); }
   load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!s || typeof s.phase !== 'number') return null; const mode = s.mode === 'corta' ? 'corta' : 'larga'; let ph = s.phase | 0; if (mode === 'larga' && !s.v && ph >= 4) ph++; if (mode === 'larga' && (s.v || 1) < 3 && ph >= 6) ph++; return { mode, phase: Math.max(0, Math.min(SEQ[mode].length, ph)), sparks: s.sparks, outfit: s.outfit, favors: s.favors, level: s.level === 'explorador' ? 'explorador' : 'ingeniero', swap: !!s.swap, logros: s.logros && typeof s.logros === 'object' ? s.logros : {}, desde: s.desde === 4 ? 4 : 0, turnos: Array.isArray(s.turnos) && s.turnos[0] >= 2 && s.turnos[0] <= 6 ? [s.turnos[0] | 0, Math.max(0, s.turnos[1] | 0)] : null }; } catch (e) { return null; } }
-  forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe(); if (this.g.obras) this.g.obras.wipe();
+  forget() { if (this.g.ui && this.g.ui.wipeSeen) this.g.ui.wipeSeen(); try { localStorage.removeItem(KEY); } catch (e) { /* sin almacenamiento */ } hWipe(); if (this.g.arqueo) this.g.arqueo.wipe(); if (this.g.secretos) this.g.secretos.wipe(); if (this.g.rural) this.g.rural.wipe(); if (this.g.rincones) this.g.rincones.wipe(); if (this.g.obras) this.g.obras.wipe();
     const g = this.g; try { ['capi-liniero', 'capi-safari', 'capi-vitrinas', 'capi-viento'].forEach(k => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }   // lo nuevo también se borra
     if (g.preguntas) g.preguntas._bien = 0; if (g.safari) { g.safari.best = {}; g.safari.started = false; g.safari.cert = false; } if (g.vitrinas) { for (const k in g.vitrinas.d) g.vitrinas.d[k].clear(); g.vitrinas.cert = false; } if (g.viento) { g.viento.learned = false; g.viento.btn(); } }
   giraStamp(k) { this.save(); }
@@ -237,7 +237,7 @@ export class Missions {
           { text: 'Cargar chips del acopio forestal en la cinta', targets: ['bio:chips'], done: G.bio.chips },
           { text: 'Encender la caldera con su secuencia de arranque', targets: ['bio:boiler'], done: G.bio.on },
           { text: 'Enrutar la potencia hacia la Terminal del Bulevar', targets: ['bio:sub'], done: G.bio.routed }];
-        if (!S) st.push({ text: 'Cargar la flota al compás en los cargadores de la Terminal', targets: ['term'], done: this.flag('charged') });
+        if (!S) st.push({ text: 'Enchufar los ómnibus en los cargadores de la Terminal', targets: ['term'], done: this.flag('charged') });
         st.push({ text: 'Ver salir los ómnibus eléctricos: hablá con Lucía', targets: this.busT > 0 ? [] : ['npc:lucia'], done: this.flag('busesSeen') });
         return st;
       }
@@ -303,8 +303,8 @@ export class Missions {
     if (k === 'term') {
       if (!this.reached('urbano') || !G.bio.routed) return { state: 'locked' };
       if (this.key === 'ahorro' && this.active && !this.flags.sunCharged) return this.lapse ? { state: 'off', label: 'Cargadores: esperá al mediodía, que todavía no hay sol' } : { state: 'need', label: 'Cargar los ómnibus con sol', mg: 'solar' };
-      if (this.key === 'urbano' && !this.short && !this.flags.charged) return { state: 'need', label: 'Cargar la flota al compás', mg: 'rhythm' };
-      return { state: 'ok', label: 'Tocar el compás de carga', mg: 'rhythm', replay: true };
+      if (this.key === 'urbano' && !this.short && !this.flags.charged) return { state: 'need', label: 'Enchufar los ómnibus eléctricos', mg: 'ya' };
+      return { state: 'ok', label: 'Ver los cargadores de la Terminal' };
     }
     if (k === 'led') {
       if (this.key === 'ahorro' && this.active) return this.flags['led' + i] ? { state: 'ok', label: 'Ver la casa con luces LED' } : { state: 'need', label: 'Cambiar las lamparitas por LED', mg: 'led' };
@@ -364,7 +364,7 @@ export class Missions {
     if (d.state === 'off') return U.note(d.label);
     if (d.state === 'ok' && !d.replay) return U.note(this.info(id));
     const plan = d.state === 'need' ? this.plan(k, s, i) : null; if (d.mg || plan) {
-      const titles = { torre: 'Torre del aerogenerador', sync: 'Sincronización de fase', crank: `Freno del aerogenerador ${i + 1}`, seq: 'Secuencia de arranque de la caldera', gates: `Control de la compuerta ${i + 1}`, helio: `Matriz solar ${i + 1}`, route: 'Enrutamiento de subestación', rhythm: 'Compás de carga rápida', led: 'Cambio a LED', solar: 'Carga con sol del mediodía', carga: 'Carga programada', h2: 'Electrolizador' };
+      const titles = { torre: 'Torre del aerogenerador', sync: 'Sincronización de fase', crank: `Freno del aerogenerador ${i + 1}`, seq: 'Secuencia de arranque de la caldera', gates: `Control de la compuerta ${i + 1}`, helio: `Matriz solar ${i + 1}`, route: 'Enrutamiento de subestación', led: 'Cambio a LED', solar: 'Carga con sol del mediodía', carga: 'Carga programada', h2: 'Electrolizador' };
       const opts = { title: titles[d.mg], from: k === 'bat' ? 'SOLAR' : 'CALDERA', to: k === 'bat' ? 'BATERÍAS' : 'TERMINAL' };
       if (k === 'ev') Object.assign(opts, { need: [3, 4, 5][i], who: ['el auto fucsia', 'el auto azul', 'el auto blanco'][i] });
       // qué se juega en esta parada: una pista (pista.js), un juego de misión (juego3.js) o la maniobra corta
@@ -378,7 +378,7 @@ export class Missions {
         else if (k === 'solar') { const set = pista ? [0, 1, 2, 3] : this.short && this.key === 'sol' && i < 2 ? [i, i + 2] : [i]; set.forEach(j => { G.solar.a[j].on = true; G.solar.a[j].fault = false; }); msg = pista ? 'Las cuatro matrices quedaron limpias y siguiendo al sol.' : set.length > 1 ? `Matrices ${i + 1} y ${i + 3} limpias y siguiendo al sol.` : `Matriz ${i + 1} limpia y siguiendo al sol.`; }
         else if (k === 'bat') { G.bat.connected = true; G.bat.mode = 'auto'; msg = 'Banco de baterías conectado: los excedentes ahora se guardan.'; }
         else if (k === 'bio') { if (s === 'chips') { G.bio.chips = true; msg = 'La planta ya sabe trabajar: cinta cargada con chips de residuos forestales.'; } else if (s === 'boiler') { G.bio.on = true; G.bio.fault = false; msg = 'Caldera encendida: la presión sube y entrega potencia firme.'; } else { G.bio.routed = true; msg = 'Potencia enrutada: los cargadores rápidos de la terminal tienen energía.'; } }
-        else if (k === 'term') { if (d.mg === 'solar') { this.flags.sunCharged = true; msg = 'Ómnibus cargados con sol del mediodía: energía que sobraba y ahora mueve la ciudad.'; } else { this.flags.charged = true; msg = 'Flota cargada al compás del candombe. ¡Lista para salir!'; } }
+        else if (k === 'term') { if (d.mg === 'solar') { this.flags.sunCharged = true; msg = 'Ómnibus cargados con sol del mediodía: energía que sobraba y ahora mueve la ciudad.'; } else { this.flags.charged = true; msg = 'Flota enchufada: los ómnibus ya pueden salir a la calle sin echar humo.'; } }
         else if (k === 'ev') { this.flags['ev' + i] = true; if (juego === 'juego:dia') { const o = [0, 1, 2].find(j => !this.flags['ev' + j]); if (o != null) this.flags['ev' + o] = true; } const n = [0, 1, 2].filter(j => this.flags['ev' + j]).length; G.ev.smart = n / 3; msg = n < 3 ? 'Cargador programado: el auto carga de 0 a 7, cuando sobra energía y la luz cuesta casi cinco veces menos.' : 'Los tres autos cargan de madrugada: la hora pico quedó más liviana.'; }
         else if (k === 'h2') { G.h2.on = true; msg = 'Electrolizador en marcha: separa el agua en hidrógeno y oxígeno usando solo la energía renovable que sobra.'; }
         else if (k === 'led') { this.flags['led' + i] = true; const sinLed = juego !== 'led'; G.eff = 0.02 * [0, 1, 2].filter(j => this.flags['led' + j]).length; msg = G.eff > 0.05 ? `Tres casas que ahorran y el barrio se contagia: la demanda de la ciudad baja un 6${N}%.` : sinLed ? 'Casa sin gastos escondidos: menos demanda, sin perder comodidad.' : 'Casa con luces LED: la misma luz gastando unas seis veces menos.'; }
@@ -414,6 +414,7 @@ export class Missions {
   info(id) {
     if (id.startsWith('ev:')) return 'Cargador programado: el auto carga de 0 a 7, en el horario valle de UTE, y a la mañana está listo.';
     if (id === 'h2:0') { const G = this.g.grid; return `Electrolizador: ${G.out.h2.toFixed(1).replace('.', ',')} MW del viento y el sol que sobran. Lleva hechos ${Math.round(G.h2.kg)} kg de hidrógeno.`; }
+    if (id.startsWith('term')) return 'Cargadores de la Terminal: acá se enchufan los ómnibus eléctricos, sobre todo de noche y con el sol del mediodía.';
     if (id === 'h2:fill') return 'Hidrolinera: carga el tanque de un camión en menos de media hora.';
     if (id.startsWith('led')) return 'Lámparas LED: la misma luz con unas seis veces menos electricidad que una incandescente.';
     const G = this.g.grid, [k, s] = id.split(':'), i = +s, r = v => v.toFixed(1).replace('.', ',');

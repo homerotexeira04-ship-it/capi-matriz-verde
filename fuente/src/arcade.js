@@ -83,7 +83,7 @@ const SW = 960, SH = 540, NUN = 'Nunito,sans-serif';
 class Dispatch {
   constructor(m, o) {
     this.m = m; this.title = o.title || 'Centro de Control'; this.noEase = true; this.s = fresh(); this.lever = 0.3; this.mode = 0; this.hist = []; this.acc = 0;
-    this.hint = 'Sos quien maneja la red durante un día. Flechas ↑ ↓: cuánta agua turbinar. Flechas ← →: baterías (cargar, reposo, descargar). El agua no alcanza para todo: guardala, junto con la batería, para la noche, cuando no hay sol.';
+    this.hint = 'Flechas ↑ ↓: cuánta agua turbinar. Flechas ← →: baterías (cargar, reposo, descargar). Llegá a la línea blanca y guardá agua y batería para la noche.';
     this.fc = []; for (let h = 0; h <= 24.01; h += 0.25) this.fc.push([h, wind(h), sun(h), demand(h)]);
   }
   key(c, d) { if (!d) return; if (c === 'ArrowUp' || c === 'KeyW') this.lever = Math.min(1, +(this.lever + 0.1).toFixed(1)); else if (c === 'ArrowDown' || c === 'KeyS') this.lever = Math.max(0, +(this.lever - 0.1).toFixed(1)); else if (c === 'ArrowLeft' || c === 'KeyA') this.mode = Math.max(-1, this.mode - 1); else if (c === 'ArrowRight' || c === 'KeyD') this.mode = Math.min(1, this.mode + 1); else return; this.m.audio.click(); }

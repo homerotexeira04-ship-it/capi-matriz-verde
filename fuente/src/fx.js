@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 
 const VS = `
-attribute vec4 aColor; attribute float aSize; varying vec4 vColor; uniform float uScale, uTope;
-void main(){ vColor=aColor; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
+attribute vec4 aColor; attribute float aSize; varying vec4 vColor; varying float vG; uniform float uScale, uTope;
+void main(){ vColor=aColor; vG=clamp((aSize-1.6)*0.45,0.0,1.0); vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv;
   float px=aSize*uScale/max(0.1,-mv.z), tope=uScale*uTope; if(px>tope){ vColor.a*=tope/px; px=tope; }   // pegado a la cámara no se agranda sin fin: se queda chico y se va apagando
   gl_PointSize=clamp(px,1.0,300.0); }`;
 const FS = soft => `
-varying vec4 vColor; uniform float uLight;
+varying vec4 vColor; varying float vG; uniform float uLight;
 void main(){ float d=length(gl_PointCoord-0.5);
-  ${soft ? 'float a=smoothstep(0.5,0.05,d);' : 'if(d>0.5) discard; float a=1.0;'}
+  ${soft ? 'float a=smoothstep(0.5,0.05,d);' : 'if(d>0.5) discard; float a=mix(1.0,smoothstep(0.5,0.06,d)*1.35,vG);'}
   gl_FragColor=vec4(vColor.rgb*uLight,vColor.a*a);
 #include <colorspace_fragment>
 }`;

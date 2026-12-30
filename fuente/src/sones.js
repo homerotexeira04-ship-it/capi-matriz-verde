@@ -52,6 +52,7 @@ export const TEMAS = {
 };
 // percusión: [instrumento, pasos, volumen, desde qué momento del juego (0 a 1)]
 const PER = {
+  nada: [],
   milonga: [['bombo', [0, 6, 12], 0.34, 0.12], ['palo', [3, 6, 10, 14], 0.07, 0.4], ['maraca', [0, 2, 4, 6, 8, 10, 12, 14], 0.05, 0.6]],
   suave: [['maraca', [0, 2, 4, 6, 8, 10], 0.045, 0.2], ['bombo', [0, 6], 0.26, 0.4], ['palo', [3, 9], 0.06, 0.65]],
   palmas: [['palma', [4, 12], 0.16, 0.15], ['maraca', [0, 2, 3, 4, 6, 8, 10, 11, 12, 14], 0.05, 0.3], ['bombo', [0, 8, 10], 0.3, 0.45]],
@@ -59,6 +60,39 @@ const PER = {
   maquina: [['bombo', [0, 4, 8, 12], 0.3, 0.15], ['maraca', [2, 6, 10, 14], 0.07, 0.3], ['palo', [3, 11, 14], 0.07, 0.55]],
   grillo: [['maraca', [3, 9], 0.03, 0.2], ['palo', [6], 0.05, 0.5], ['bombo', [0], 0.2, 0.6]]
 };
+
+PER.huella = [['maraca', [0, 4, 8, 12], 0.05, 0.05], ['bombo', [0, 6, 12], 0.27, 0.3], ['palo', [3, 6, 10, 14], 0.07, 0.4], ['maraca', [2, 6, 10, 14], 0.05, 0.65]];
+PER.andar = [['maraca', [2, 6, 10, 14], 0.05, 0.05], ['palo', [0, 3, 6, 10, 12], 0.05, 0.28], ['bombo', [0, 6, 8], 0.24, 0.3], ['chico', [1, 3, 5, 7, 9, 11, 13, 15], 0.05, 0.6], ['piano', [0, 6, 10], 0.22, 0.75]];
+
+// ---------- la música del mapa y de la portada ----------
+// Cinco partes de 8 compases que se combinan. Una vuelta entera dura más de dos minutos y la siguiente cambia de tono y de instrumentos,
+// así acompaña sin cansar a quien pasa el día al lado de la pantalla.
+const Am7 = [45, 57, 60, 64], Bdis = [47, 57, 62, 65], Bajo3 = [[0, 0], [6, 7], [8, 12], [12, 7]], Punteo = [[2, 1], [4, 2], [6, 3], [8, 2], [10, 3], [12, 1], [14, 2]], Rasgo = [[4, 9], [7, 9], [12, 9], [14, 9]];
+export const PARTES = {
+  // el tema de Capi
+  capi: { a: [Am7, Dm, G, C, F, Dm, E7, Am], b: Bajo3, arp: Punteo, per: 'andar',
+    m: [[[0, 76, 5], [8, 72, 3], [12, 74, 3]], [[0, 77, 5], [6, 74, 2], [8, 69, 6]], [[0, 74, 3], [4, 71, 3], [8, 67, 3], [12, 71, 3]], [[0, 72, 6], [8, 76, 7]], [[0, 69, 5], [6, 72, 2], [8, 76, 3], [12, 77, 3]], [[0, 74, 6], [8, 77, 3], [12, 81, 3]], [[0, 76, 5], [6, 80, 2], [8, 83, 3], [12, 80, 3]], [[0, 81, 12]]] },
+  // la ciudad de día: más clara
+  ciudad: { a: [C, G, Am, Em, F, C, D7, G], b: [[0, 0], [4, 7], [8, 12], [12, 7]], arp: Rasgo, per: 'palmas',
+    m: [[[0, 79, 3], [3, 76, 3], [6, 72, 2], [8, 76, 6], [14, 77, 2]], [[0, 79, 6], [6, 74, 2], [8, 71, 4], [12, 74, 4]], [[0, 72, 3], [3, 76, 3], [6, 81, 6], [12, 79, 4]], [[0, 79, 8], [8, 76, 3], [11, 74, 3], [14, 71, 2]], [[0, 72, 3], [3, 77, 3], [6, 81, 6], [12, 84, 4]], [[0, 83, 2], [2, 84, 2], [4, 79, 4], [8, 76, 8]], [[0, 78, 4], [4, 81, 4], [8, 84, 4], [12, 81, 4]], [[0, 83, 3], [3, 81, 3], [6, 79, 10]]] },
+  // milonga de campo
+  campo: { a: [Am, E7, Am, A7, Dm, Am, E7, Am], b: [[0, 0], [6, 7], [12, 12]], arp: Punteo, per: 'huella',
+    m: [[[0, 69, 2], [2, 72, 2], [4, 76, 8], [12, 74, 2], [14, 72, 2]], [[0, 71, 4], [4, 74, 4], [8, 80, 6], [14, 76, 2]], [[0, 72, 6], [6, 71, 2], [8, 69, 8]], [[0, 73, 4], [4, 76, 4], [8, 79, 8]], [[0, 77, 6], [6, 76, 2], [8, 74, 8]], [[0, 76, 6], [6, 74, 2], [8, 72, 8]], [[0, 74, 3], [3, 72, 3], [6, 71, 4], [10, 68, 6]], [[0, 69, 12]]] },
+  // candombe: la marimba pregunta y se contesta
+  tambor: { a: [Dm, G, C, F, Bdis, E7, Am, Am], b: [[0, 0], [3, 0], [6, 7], [12, 12]], arp: Rasgo, per: 'candombe',
+    m: [[[0, 81, 2], [3, 81, 2], [6, 77, 3], [10, 74, 2], [12, 77, 4]], [[0, 79, 2], [3, 77, 2], [6, 74, 6], [12, 71, 4]], [[0, 79, 2], [3, 79, 2], [6, 76, 3], [10, 72, 2], [12, 76, 4]], [[0, 77, 2], [3, 76, 2], [6, 72, 6], [12, 69, 4]], [[0, 74, 2], [3, 77, 2], [6, 81, 4], [10, 79, 2], [12, 77, 4]], [[0, 76, 2], [3, 80, 2], [6, 83, 6], [12, 80, 4]], [[0, 81, 3], [3, 84, 3], [6, 81, 4], [10, 79, 2], [12, 76, 4]], [[0, 81, 10]]] },
+  // el río: casi todo aire
+  rio: { a: [F, G, Am, Am, F, G, E7, E7], b: [[0, 0], [8, 7]], arp: [[4, 1], [6, 2], [10, 3], [12, 2]], per: null,
+    m: [[[0, 81, 8], [8, 84, 8]], [[0, 83, 12]], [[0, 76, 8], [8, 81, 8]], [[8, 88, 6]], [[0, 84, 8], [8, 81, 8]], [[0, 79, 8], [8, 74, 8]], [[0, 80, 12]], [[4, 76, 4], [8, 80, 4], [12, 83, 4]]] }
+};
+// orden: [parte, quién canta, quién acompaña, segunda voz]
+const FORMAS = {
+  dia: { bpm: 92, g: 1, v: [[['capi', 'marimba', 'guitarra', 'cajita'], ['ciudad', 'charango', 'charango', 'marimba'], ['campo', 'quena', 'guitarra', 'guitarra'], ['tambor', 'marimba', 'charango', 'charango'], ['rio', 'cajita', 'guitarra', 'quena'], ['capi', 'bandoneon', 'guitarra', 'marimba'], ['ciudad', 'quena', 'charango', 'charango']],
+    [['campo', 'bandoneon', 'guitarra', 'guitarra'], ['capi', 'quena', 'guitarra', 'charango'], ['tambor', 'charango', 'charango', 'marimba'], ['ciudad', 'marimba', 'charango', 'quena'], ['rio', 'quena', 'guitarra', 'cajita'], ['capi', 'guitarra', 'guitarra', 'cajita']]], tr: [0, 2, -2, 3] },
+  noche: { bpm: 78, g: 0.85, lejos: 1, v: [[['campo', 'guitarra', 'guitarra', 'cajita'], ['rio', 'cajita', 'guitarra', 'quena'], ['capi', 'quena', 'guitarra', 'cajita'], ['rio', 'quena', 'guitarra', 'cajita']]], tr: [0, -2, 3] },
+  portada: { bpm: 76, g: 0.9, lejos: 1, v: [[['capi', 'guitarra', 'guitarra', 'cajita'], ['rio', 'cajita', 'guitarra', 'quena'], ['campo', 'quena', 'guitarra', 'cajita'], ['ciudad', 'marimba', 'guitarra', 'cajita'], ['rio', 'quena', 'guitarra', 'cajita'], ['capi', 'cajita', 'guitarra', 'quena']]], tr: [0, 3, -2] }
+};
+const VOLV = { quena: 0.13, marimba: 0.52, cajita: 0.27, guitarra: 0.5, charango: 0.62, bandoneon: 0.085 }, VOLA = { guitarra: 0.17, charango: 0.11 };
 
 export class Sones {
   constructor(au) { this.au = au; this.b = {}; this.cola = Object.keys(FAB); this.lz = new Map(); this.ult = {}; this.step = 0; this.k = 0; }
@@ -90,12 +124,27 @@ export class Sones {
     const V = voz || T.voz, vv = (V === T.voz ? T.vv : TEMAS_V[V] || 0.2), canta = capa === 2 || !j || vuelta % 2 === 0 || w > 0.45;
     if (canta) for (const [p, m, l] of T.m[bar]) if (p === st) { const d = sd * l, o = FAB[V].sos ? { a: M, eco: 0.5, dur: d * (T.sos || 0.9), at: 0.03, su: 0.07 } : { a: M, eco: 0.5 }; this.nota(V, m, t, vv * vg * (j ? 0.72 + 0.28 * w : 0.55), o); if (j && w > 0.5) this.nota(T.seg, m + (T.seg === 'cajita' ? 12 : T.seg === 'guitarra' ? -12 : 0), t + 0.008, (TEMAS_V[T.seg] || 0.2) * vg * 0.5 * (w - 0.3), FAB[T.seg].sos ? { a: M, eco: 0.5, dur: d * 0.9, at: 0.04 } : { a: M, eco: 0.5 }); }
     // percusión: entra de a una
-    if (j) for (const [n, P, v, de] of PER[T.per]) if (w >= de && P.includes(st)) this.da(n, t, v * vg * (0.55 + 0.45 * clamp((w - de) * 4, 0, 1)) * (st % 4 ? 0.8 : 1) * (0.88 + azar() * 0.2), 0.985 + azar() * 0.03, { a: M, eco: 0.12, pan: n === 'chico' ? -0.35 : n === 'repique' ? 0.35 : 0 });
-    if (j && bar === 7 && w > 0.6 && st >= N - 4) this.da(T.per === 'candombe' ? 'repique' : 'bombo', t, 0.13 + (st - N + 4) * 0.03, T.per === 'candombe' ? 1 : 1.5, { a: M });
+    if (j) for (const [n, P, v, de] of PER[T.per] || []) if (w >= de && P.includes(st)) this.da(n, t, v * vg * (0.55 + 0.45 * clamp((w - de) * 4, 0, 1)) * (st % 4 ? 0.8 : 1) * (0.88 + azar() * 0.2), 0.985 + azar() * 0.03, { a: M, eco: 0.12, pan: n === 'chico' ? -0.35 : n === 'repique' ? 0.35 : 0 });
+    if (j && bar === 7 && w > 0.6 && st >= N - 4 && T.per !== 'nada') this.da(T.per === 'candombe' ? 'repique' : 'bombo', t, 0.13 + (st - N + 4) * 0.03, T.per === 'candombe' ? 1 : 1.5, { a: M });
   }
   sigue(Q, now) {
     const T = TEMAS[Q.tema]; if (this.tema !== Q.tema) { this.tema = Q.tema; this.step = 0; this.k = 0; } if (!this.eco) this.prepara(true); const au = this.au;
     while (au.next < now + 0.25) { this.k += ((Q.k || 0) - this.k) * 0.12; const sd = 60 / ((Q.lento ? 0.94 : 1) * T.bpm * (Q.ap || 1)) / 4; this.paso(T, this.step, au.next, sd, this.k, Q.capa, Q.voz); this.step++; au.next += sd; }
+  }
+
+  // forma: 'dia', 'noche' o 'portada'; k: cuánta energía renovable hay (más renovable, más instrumentos); solo: nadie mira la pantalla
+  larga(forma, k, solo, now) {
+    const au = this.au; if (!this.eco) this.prepara(true); if (this.tema !== 'larga') { this.tema = 'larga'; this.k = k; this.st = 0; }
+    while (au.next < now + 0.25) {
+      if (!this.st) { this.forma = forma; const F = FORMAS[forma], P = this.lug || (this.lug = {}), q = P[forma] || (P[forma] = { v: 0, i: -1 }); if (++q.i >= F.v[q.v % F.v.length].length) { q.i = 0; q.v++; } this.calla8 = solo && (this.n8 = (this.n8 || 0) + 1) % 3 !== 1; this.T = this.arma(F, q); }   // las decisiones se toman al empezar cada parte: nunca corta una frase
+      const F = FORMAS[this.forma], T = this.T, sd = 60 / F.bpm / 4, t = au.next; this.k += (k - this.k) * 0.02;
+      if (!this.calla8) { if (this.st % 16 === 0) { const ch = T.a[this.st / 16]; au.pad({ n: ch.slice(1) }, t, sd * 16, F.lejos ? 0.12 : 0.1 + 0.3 * this.k, 0.5); } this.paso(T, this.st, t, sd, F.lejos ? Math.min(this.k, 0.44) : this.k, 1); if (au.soft > 0.05) for (const [n, Q, v] of PER.candombe) if (Q.includes(this.st % 16)) this.da(n, t, v * au.soft * 0.7, 1, { a: au.music, eco: 0.12 }); }   // los tambores del bulevar, de lejos
+      au.next += sd; this.st = (this.st + 1) % 128;
+    }
+  }
+  arma(F, q) {
+    const [p, voz, ac, seg] = F.v[q.v % F.v.length][q.i], P = PARTES[p], tr = F.tr[q.v % F.tr.length];
+    return { g: 1.35 * F.g, n: 16, voz, vv: VOLV[voz], sos: 0.92, ac, av: VOLA[ac], seg, per: F.lejos ? 'nada' : P.per || 'nada', a: P.a.map(c => c.map(x => x + tr)), b: P.b, arp: ac === 'charango' && P.arp !== Rasgo ? Rasgo : P.arp, m: P.m.map(c => c.map(([s, m, l]) => [s, m + tr, l])) };
   }
 
   // ---------- efectos ----------

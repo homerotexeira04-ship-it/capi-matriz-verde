@@ -5,6 +5,7 @@
 // Para el personal del museo, el modo SuperCapi cuenta cuántos aciertan a la primera y qué error es el más común.
 
 import { cuantos } from './util.js';
+import { PREG_NINO } from './ninos.js';
 import { JUEGOS, ORDENJ } from './juegos.js';
 import { PISTAS, ORDEN } from './pistas.js';
 
@@ -73,10 +74,10 @@ export class Preguntas {
   // Una pregunta; cb() sigue con el juego. kicker distingue la pregunta de cierre del repaso final.
   ask(key, cb, kicker = 'Una pregunta rápida') {
     const g = this.g, P = PREG[key]; if (!P || g.missions.quizOff) { cb(); return; }
-    const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-    const opts = order.map(i => [P.ops[i][0], '']).concat([['Seguir sin responder', '']]);
-    g.extras.choose(kicker, P.q, opts, pick => {
-      if (pick >= 4) { const S = g.stats, d = S.d.q || (S.d.q = {}), r = d[key] || (d[key] = { n: 0, ok: 0, pick: {} }); S.inc(r, 'skip'); cb(); return; }
+    const E = g.missions.level === 'explorador' ? PREG_NINO[key] : null, order = (E ? Object.keys(E.ops).map(Number) : [0, 1, 2, 3]).sort(() => Math.random() - 0.5), NO = order.length;   // en Explorador, tres respuestas cortas
+    const opts = order.map(i => [E ? E.ops[i] : P.ops[i][0], '']).concat([['Seguir sin responder', '']]);
+    g.extras.choose(kicker, E ? E.q : P.q, opts, pick => {
+      if (pick >= NO) { const S = g.stats, d = S.d.q || (S.d.q = {}), r = d[key] || (d[key] = { n: 0, ok: 0, pick: {} }); S.inc(r, 'skip'); cb(); return; }
       const i = order[pick], op = P.ops[i], right = !op[1]; if (g.missions.school && g.escuela) g.escuela.despues(key, i, right);
       this.asked.push(key); this.n++; if (right) this.ok++;
       const S = g.stats, d = S.d.q || (S.d.q = {}), r = d[key] || (d[key] = { n: 0, ok: 0, pick: {} }); r.n++; if (right) r.ok++; else S.inc(r.pick, i); S.dirty = true;

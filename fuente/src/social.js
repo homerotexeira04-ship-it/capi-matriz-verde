@@ -4,6 +4,8 @@ import { JUEGOS, ORDENJ } from './juegos.js';
 import * as THREE from 'three';
 import { POS } from './terrain.js';
 import { makePerson } from './actors.js';
+import { animalParts } from './animales.js';
+import { contraluz } from './luz.js';
 import { sign } from './sectors.js';
 import { rng } from './util.js';
 import { PISTAS, ORDEN, ICONOS } from './pistas.js';
@@ -194,10 +196,8 @@ export class Social {
     this.kids = [0xffc420, 0x4fc3f7, 0x57e389, 0xff8fab].map((col, i) => add({ skin: i % 2 ? 0xc58b62 : 0xe0ac86, shirt: 0xffffff, pants: 0x23395d, hair: i % 2 ? 0x1a1412 : 0x5a4636, hat: 'gorra', hatColor: col, scale: 0.62 }, NEW.guia[0] + 2.2 + (i % 2) * 1.1, NEW.guia[1] - 1.4 + i * 0.95, -1.9));
     this.pas = PAS.map((s, i) => add({ skin: i % 2 ? 0xe0ac86 : 0xc58b62, shirt: [0xff8f4a, 0x9be7ff, 0xb6f27a][i], pants: 0x3a3a44, hair: 0x2a1c12, pony: i === 1 }, POS.stops[s][0] - 0.8, POS.stops[s][1] - 0.5, 0));
     // Ovejas
-    const sheep = () => { const gr = new THREE.Group(), Wm = new THREE.MeshStandardMaterial({ color: 0xf3f0e6, roughness: 1, flatShading: true }), D = new THREE.MeshStandardMaterial({ color: 0x3a3230, roughness: 1 });
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.62, 1.1), Wm); body.position.y = 0.72; gr.add(body); const head = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.42), D); head.position.set(0, 0.9, 0.72); gr.add(head);
-      const legs = []; for (const lx of [-0.24, 0.24]) for (const lz of [-0.38, 0.38]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.42, 0.12), D); l.position.set(lx, 0.21, lz); gr.add(l); legs.push(l); }
-      gr.traverse(o => { if (o.isMesh) o.castShadow = true; }); sc.add(gr); return { g: gr, head, legs }; };
+    const OV = animalParts('oveja'), lanaM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }); lanaM.userData.noPaint = true; contraluz(lanaM, 0.7);
+    const sheep = () => { const gr = new THREE.Group(), add = (g, p) => { const m = new THREE.Mesh(g, lanaM); m.position.set(...p); m.castShadow = true; gr.add(m); return m; }; add(OV.body, [0, 0, 0]); const head = add(OV.head, OV.pivot), legs = OV.hips.map(p => add(OV.leg, p)); sc.add(gr); return { g: gr, head, legs }; };
     this.sheep = [[33, 33.5], [37, 36], [30.5, 35]].map(([x, z], i) => Object.assign(sheep(), { x, z, hx: x, hz: z, h: R() * 6, vx: 0, vz: 0, pen: false, ph: i * 2 }));
     // Globitos de los vecinos
     const cloud = g2 => { g2.fillStyle = '#7d848f'; for (const [x, y, r] of [[23, 34, 10], [34, 27, 12], [43, 35, 9]]) { g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fill(); } };
@@ -340,7 +340,7 @@ export class Social {
         if (inP(nx, nz) && herd) { o.pen = true; g.fx.puff(nx, w.groundAt(nx, nz) + 0.5, nz, 8, 0xffffff, 1.2); this.step(i); }
       }
       o.x = nx; o.z = nz; const sp = Math.hypot(o.vx, o.vz); if (sp > 0.25) { let dh = Math.atan2(o.vx, o.vz) - o.h; dh = Math.atan2(Math.sin(dh), Math.cos(dh)); o.h += dh * Math.min(1, dt * 7); }
-      const wk = sp > 0.3 ? Math.sin(t * 14 + o.ph) : 0; o.g.position.set(o.x, w.groundAt(o.x, o.z) + Math.abs(wk) * 0.05, o.z); o.g.rotation.y = o.h; o.legs.forEach((l, k) => { l.rotation.x = wk * (k === 0 || k === 3 ? 0.6 : -0.6); }); o.head.position.y = sp > 0.3 ? 0.95 : 0.62 + Math.sin(t * 3 + o.ph) * 0.05;
+      const wk = sp > 0.3 ? Math.sin(t * 14 + o.ph) : 0; o.g.position.set(o.x, w.groundAt(o.x, o.z) + Math.abs(wk) * 0.05, o.z); o.g.rotation.y = o.h; o.legs.forEach((l, k) => { l.rotation.x = wk * (k === 0 || k === 3 ? 0.6 : -0.6); }); o.head.rotation.x = sp > 0.3 ? 0.1 : 1.2 + Math.sin(t * 5 + o.ph) * 0.06;
       w.dynCircles.push({ x: o.x, z: o.z, r: 0.5 });
     });
     // Vecinos: globitos según cómo anda la red

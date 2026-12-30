@@ -1,6 +1,7 @@
 // Modelos de la fauna con cuerpo, cabeza y patas por separado (cada parte es una malla con instancias):
 // así cada animal camina moviendo las patas, baja la cabeza para comer y la levanta para mirar a Capi.
 import * as THREE from 'three';
+import { contraluz } from './luz.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4(), _up = new THREE.Vector3(0, 1, 0);
@@ -41,6 +42,15 @@ const SPEC = {
     eyes(h, 0.11, 0.11, 0.54, 0.022);
     l.C(red, [0, 0.04, 0], [0, -0.42, 0], 0.09, 0.07); l.C(white, [0, -0.42, 0], [0, -0.6, 0.01], 0.065, 0.058); l.B(0x2a2420, 0, -0.63, 0.02, 0.12, 0.06, 0.14);
     return { body: b.done(), head: h.done(), pivot: [0, 1.04, 0.6], leg: l.done(), hips: [[-0.2, 0.66, 0.44], [0.2, 0.66, 0.44], [-0.2, 0.66, -0.48], [0.2, 0.66, -0.48]], gait: [0, Math.PI, Math.PI, 0], graze: 1.25 };
+  },
+  oveja() {   // lana en bolas, cara y patas oscuras
+    const lana = 0xf1ece0, som = 0xddd5c4, car = 0x4a4038, b = kit(), h = kit(), l = kit();
+    b.E(lana, 0, 0.72, 0, 0.36, 0.34, 0.56); b.E(lana, 0, 0.78, 0.34, 0.33, 0.33, 0.26); b.E(lana, 0, 0.76, -0.36, 0.34, 0.33, 0.26); b.E(som, 0, 0.55, 0, 0.29, 0.2, 0.46);
+    for (const [x, y, z, r] of [[-0.24, 0.92, 0.16, 0.2], [0.22, 0.94, -0.1, 0.21], [-0.2, 0.93, -0.3, 0.2], [0.2, 0.92, 0.36, 0.19], [0, 1.0, 0.06, 0.22]]) b.E(lana, x, y, z, r, r * 0.8, r); b.E(lana, 0, 0.74, -0.62, 0.09, 0.15, 0.07);
+    h.C(lana, [0, -0.06, -0.1], [0, 0.1, 0.12], 0.19, 0.14); h.E(car, 0, 0.08, 0.26, 0.115, 0.13, 0.2, 0.5); h.E(lana, 0, 0.2, 0.12, 0.15, 0.1, 0.13); h.E(0x2c2622, 0, -0.03, 0.4, 0.06, 0.045, 0.045);
+    for (const s of [-1, 1]) h.E(car, s * 0.16, 0.11, 0.17, 0.09, 0.03, 0.05, 0, 0, s * -0.35); eyes(h, 0.09, 0.12, 0.33, 0.02);
+    l.C(car, [0, 0.06, 0], [0, -0.36, 0], 0.055, 0.045, 5); l.B(0x231d18, 0, -0.39, 0.015, 0.08, 0.05, 0.1);
+    return { body: b.done(), head: h.done(), pivot: [0, 0.86, 0.5], leg: l.done(), hips: [[-0.17, 0.42, 0.32], [0.17, 0.42, 0.32], [-0.17, 0.42, -0.34], [0.17, 0.42, -0.34]], gait: [0, Math.PI, Math.PI, 0], graze: 1.3 };
   },
   nandu() {
     const g1 = 0x9a9180, g2 = 0x847b6c, b = kit(), h = kit(), l = kit();
@@ -173,6 +183,14 @@ const SPEC = {
   }
 };
 export const animalParts = k => SPEC[k]();
+// Un grupo de animales que pasta en su lugar: el cuerpo y las patas quedan quietos y solo se mueve la cabeza. L: [{ x, y, z, ry, s }]
+export function rebano(sc, k, L) {
+  const P = animalParts(k), mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }); mat.userData.noPaint = true; contraluz(mat, 0.7); const n = L.length, nh = P.hips.length;
+  const mk = (g, c) => { const m = new THREE.InstancedMesh(g, mat, c); m.castShadow = m.receiveShadow = true; sc.add(m); return m; }, C = mk(P.body, n), H = mk(P.head, n), l = mk(P.leg, n * nh), M = [], a = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), u = new THREE.Vector3(1, 1, 1);
+  L.forEach((o, i) => { const m = new THREE.Matrix4().compose(v.set(o.x, o.y, o.z), q.setFromAxisAngle(_up, o.ry), new THREE.Vector3().setScalar(o.s || 1)); M.push(m); C.setMatrixAt(i, m); P.hips.forEach((p, j) => l.setMatrixAt(i * nh + j, a.makeTranslation(...p).premultiply(m))); });
+  const pose = t => { for (let i = 0; i < n; i++) { const w = Math.sin(t * 0.21 + i * 2.4), g = Math.min(1, Math.max(0, w * 2 + 0.9)); H.setMatrixAt(i, a.compose(v.set(...P.pivot), q.setFromEuler(e.set(P.graze * g + Math.sin(t * 5 + i) * 0.05 * g, (1 - g) * Math.sin(t * 0.5 + i * 3) * 0.5, 0)), u).premultiply(M[i])); } H.instanceMatrix.needsUpdate = true; };   // pasta un rato, levanta la cabeza y mira
+  pose(0); for (const m of [C, H, l]) m.computeBoundingSphere(); H.boundingSphere.radius += 1; return pose;
+}
 
 // Lobo marino (para Cabo Polonio): cuerpo ahusado, cabeza con hocico, aletas delanteras y traseras
 export function loboGeo() {

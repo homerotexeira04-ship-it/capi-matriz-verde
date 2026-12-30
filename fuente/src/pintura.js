@@ -122,7 +122,7 @@ export function paintUniforms() {
   // las dos láminas juntas, en capas: así paredes y pisos leen una sola vez y la placa calcula la pendiente sola
   const da = new Uint8Array(N * N * 8); da.set(t0.image.data); da.set(t1.image.data, N * N * 4); const ta = new THREE.DataArrayTexture(da, N, N, 2);
   ta.format = THREE.RGBAFormat; ta.wrapS = ta.wrapT = THREE.RepeatWrapping; ta.magFilter = THREE.LinearFilter; ta.minFilter = THREE.LinearMipmapLinearFilter; ta.generateMipmaps = true; ta.anisotropy = 4; ta.needsUpdate = true;
-  U = { uPT0: { value: t0 }, uPT1: { value: t1 }, uPTA: { value: ta }, uPK: { value: k } };
+  U = { uPT0: { value: t0 }, uPT1: { value: t1 }, uPTA: { value: ta }, uPK: { value: k }, uREL: { value: 1 } };
   return U;
 }
 
@@ -136,14 +136,17 @@ const FRAG_HEAD = `
 #else
 #define TG(t, u, gx, gy) texture2D(t, u)
 #endif
-uniform sampler2D uPT0; uniform sampler2D uPT1; uniform float uPK; varying vec3 vPW; varying float vLY;
+uniform sampler2D uPT0; uniform sampler2D uPT1; uniform float uPK; uniform float uREL; varying vec3 vPW; varying float vLY;
+// relieve: hacia dónde y cuánto se inclina la superficie en este punto (en el mundo), y qué tan áspera y metálica es
+vec3 rInc = vec3(0.0); float rAsp = -1.0, rMet = 0.0;
 #ifndef HV_VERT
 ${HSV}
 #endif
 `;
 // Paredes, techos y pisos: qué dibujo lleva cada cara depende de su color y de hacia dónde mira, que es igual en toda la cara.
 // Se decide una vez por vértice y llega sin mezclar ('flat'); el punto solo lee el dibujo y lo aplica.
-// vCh: canal · vPp: 1/tamaño, ganancia, base, fuerza · vPl: capa y agregado (1 girado, 2 baldosa, 3 chapa, 4 tablero)
+// vCh: canal · vPp: 1/tamaño, ganancia, base, fuerza · vPl: capa, agregado (1 girado, 2 baldosa, 3 chapa, 4 tablero), hondura del
+// relieve (negativa: lo claro es lo hundido, como la junta del ladrillo) y aspereza (0 espejo, 1 mate)
 const FLAT = `
 #if __VERSION__ >= 300
 #define FL flat
@@ -160,42 +163,45 @@ const ELIGE = `
       float ny = abs(kn.y) / max(length(kn), 1e-6), hue = hv.x * 360.0, sat = hv.y, val = hv.z, sc = 4.0, ka = 1.0, kb = 0.0, amp = 0.0, p1 = 0.0, ex = 0.0; vec4 ch = vec4(0.0);
       bool green = hue > 62.0 && hue < 175.0 && sat > 0.2, gray = sat < 0.15;
       bool brown = hue >= 22.0 && hue < 50.0 && sat > 0.28 && val < 0.62, warm = !brown && hue > 4.0 && hue < 30.0 && sat > 0.3 && val < 0.86;   // teja y ladrillo: rojo anaranjado, no el rojo de un auto
+      float re = 0.02, ro = 0.93;
       if (ny > 0.75) {
-        if (green) { ch.r = 1.0; sc = 3.4; amp = 0.8; }
-        else if (gray && val < 0.42) { ch.a = 1.0; sc = 3.0; amp = 0.55; }
-        else if (gray) { ex = 2.0; ch.a = 1.0; sc = 3.0; ka = 0.7; kb = 0.08; amp = 0.65; }
-        else if (warm) { p1 = 1.0; ch.g = 1.0; sc = 3.0; amp = 0.75; }
-        else if (brown) { p1 = 1.0; ex = 1.0; ch.b = 1.0; sc = 2.6; amp = 0.75; }   // bancos, muelles y decks
-        else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { ch.g = 1.0; amp = 0.75; }
+        if (green) { ch.r = 1.0; sc = 3.4; amp = 0.8; re = 0.06; ro = 1.0; }
+        else if (gray && val < 0.42) { ch.a = 1.0; sc = 3.0; amp = 0.55; re = 0.035; ro = 0.80; }                              // asfalto
+        else if (gray) { ex = 2.0; ch.a = 1.0; sc = 3.0; ka = 0.7; kb = 0.08; amp = 0.65; re = 0.05; ro = 0.62; }          // baldosas
+        else if (warm) { p1 = 1.0; ch.g = 1.0; sc = 3.0; amp = 0.75; re = 0.11; ro = 0.66; }
+        else if (brown) { p1 = 1.0; ex = 1.0; ch.b = 1.0; sc = 2.6; amp = 0.75; re = 0.07; ro = 0.60; }   // bancos, muelles y decks
+        else if (hue >= 30.0 && hue < 62.0 && sat > 0.15) { ch.g = 1.0; amp = 0.75; re = 0.06; ro = 1.0; }
         else { ch.b = 1.0; amp = 0.7; }
       } else if (ny > 0.3) {
-        if (green) { p1 = 1.0; ch.a = 1.0; sc = 2.6; amp = 0.75; }
-        else if (gray) { ex = 3.0; ch.a = 1.0; sc = 3.0; ka = 0.5; kb = 0.25; amp = 0.6; }
-        else { p1 = 1.0; ch.g = 1.0; sc = 3.0; amp = 0.8; }
+        if (green) { p1 = 1.0; ch.a = 1.0; sc = 2.6; amp = 0.75; re = 0.08; ro = 0.85; }
+        else if (gray) { ex = 3.0; ch.a = 1.0; sc = 3.0; ka = 0.5; kb = 0.25; amp = 0.6; re = 0.14; ro = 0.42; }           // chapa
+        else { p1 = 1.0; ch.g = 1.0; sc = 3.0; amp = 0.8; re = 0.13; ro = 0.62; }                                          // tejas
       } else {
-        if (green) { p1 = 1.0; ch.a = 1.0; sc = 2.6; amp = 0.75; }
-        else if (warm) { p1 = 1.0; ch.r = 1.0; sc = 2.6; amp = 0.8; }
-        else if (brown) { p1 = 1.0; ch.b = 1.0; sc = 2.6; amp = 0.8; }
-        else if (gray && val < 0.66) { ex = 4.0; ch.a = 1.0; sc = 3.0; ka = 0.8; kb = 0.03; amp = 0.6; }
-        else { ch.b = 1.0; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); }
+        if (green) { p1 = 1.0; ch.a = 1.0; sc = 2.6; amp = 0.75; re = 0.08; ro = 0.85; }
+        else if (warm) { p1 = 1.0; ch.r = 1.0; sc = 2.6; amp = 0.8; re = -0.06; ro = 0.84; }                               // ladrillo
+        else if (brown) { p1 = 1.0; ch.b = 1.0; sc = 2.6; amp = 0.8; re = 0.07; ro = 0.60; }
+        else if (gray && val < 0.66) { ex = 4.0; ch.a = 1.0; sc = 3.0; ka = 0.8; kb = 0.03; amp = 0.6; re = 0.045; ro = 0.80; }
+        else { ch.b = 1.0; amp = 0.7 * mix(1.0, 0.35, smoothstep(0.5, 0.72, sat)); re = 0.035 * mix(1.0, 0.3, smoothstep(0.5, 0.72, sat)); }   // revoque
       }
-      vCh = ch; vPp = vec4(1.0 / sc, ka, kb, amp); vPl = vec2(p1, ex);`;
+      vCh = ch; vPp = vec4(1.0 / sc, ka, kb, amp); vPl = vec4(p1, ex, re, ro);`;
 function fragBody(mode) {
   const leaf = mode === 'leaf', terr = mode === 'terrain';
   return `
   if (uPK > 0.001) {
     vec3 gX = dFdx(vPW), gY = dFdy(vPW), pn = cross(gX, gY); pn = dot(pn, pn) > 1e-20 ? normalize(pn) : vec3(0.0, 1.0, 0.0);
     float ny = abs(pn.y), dist = length(vPW - cameraPosition), fade = 1.0 - smoothstep(${terr ? '160.0, 420.0' : '120.0, 340.0'}, dist);
-    vec2 uv;
-    if (ny > 0.92) uv = vPW.xz;
-    else { vec3 tt = normalize(vec3(-pn.z, 0.0, pn.x)); vec3 bb = cross(pn, tt); if (bb.y < 0.0) bb = -bb; uv = vec2(dot(vPW, tt), -dot(vPW, bb)); }   // v crece hacia abajo, como en la imagen
+    vec3 uT = vec3(1.0, 0.0, 0.0), uB = vec3(0.0, 0.0, 1.0);
+    if (ny <= 0.92) { uT = normalize(vec3(-pn.z, 0.0, pn.x)); uB = cross(pn, uT); if (uB.y > 0.0) uB = -uB; }   // v crece hacia abajo, como en la imagen
+    vec2 uv = vec2(dot(vPW, uT), dot(vPW, uB)), gXu = vec2(dot(gX, uT), dot(gX, uB)), gYu = vec2(dot(gY, uT), dot(gY, uB));
 ${leaf || terr ? `    vec3 hv = p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec3(0.4545)));
     float hue = hv.x * 360.0, sat = hv.y, val = hv.z;
     bool green = hue > 62.0 && hue < 175.0 && sat > 0.2;` : ''}
     float g = 0.5, amp = 0.0;
-    ${leaf ? `g = texture2D(uPT1, uv / 3.4).a; amp = 0.8; diffuseColor.rgb *= 0.62 + 0.38 * smoothstep(-1.0, 0.8, vLY);   // la copa más oscura abajo, como pintada` : terr ? `
+    ${leaf ? `g = texture2D(uPT1, uv / 3.4).a; amp = 0.8; rAsp = 0.78 - 0.2 * g;
+    if (uREL > 0.01 && dist < 90.0) { float e = max(0.03, 0.5 * (length(gX) + length(gY))) / 3.4, k = 0.10 * uREL * (1.0 - smoothstep(45.0, 90.0, dist)) / (e * 3.4); vec2 a = uv / 3.4, x = gXu / 3.4, y = gYu / 3.4; rInc = (uT * (TG(uPT1, a + vec2(e, 0.0), x, y).a - g) + uB * (TG(uPT1, a + vec2(0.0, e), x, y).a - g)) * k; }
+    diffuseColor.rgb *= 0.62 + 0.38 * smoothstep(-1.0, 0.8, vLY);   // la copa más oscura abajo, como pintada` : terr ? `
     vec3 nm = normalize(inverseTransformDirection(normalize(vNormal), viewMatrix));   // normal suave: sin los triángulos del terreno
-    float gr = texture2D(uPT0, vPW.xz / 3.6).r * 0.75 + texture2D(uPT0, vPW.xz / 13.0 + 0.37).r * 0.25, ti = texture2D(uPT0, vPW.xz / 4.2).g;
+    float g1 = texture2D(uPT0, vPW.xz / 3.6).r, gr = g1 * 0.75 + texture2D(uPT0, vPW.xz / 13.0 + 0.37).r * 0.25, ti = texture2D(uPT0, vPW.xz / 4.2).g;
     float gA = green ? gr : ti, aA = green ? 0.8 : 0.75, rot = texture2D(uPT0, vPW.xz / 9.0).b, bar = 1.0 - smoothstep(0.70, 0.86, nm.y + (rot - 0.5) * 0.16 + (gr - 0.5) * 0.14);
     if (bar > 0.002) {   // barranca: capas de greda y piedra, con grietas; más oscura y mojada junto al agua
       vec3 an = pow(abs(nm), vec3(4.0)); an /= an.x + an.y + an.z; float yy = vPW.y, wv = (TG(uPT0, vPW.xz / 21.0, gX.xz / 21.0, gY.xz / 21.0).b - 0.5) * 0.9;
@@ -209,37 +215,69 @@ ${leaf || terr ? `    vec3 hv = p64hsv(pow(max(diffuseColor.rgb, vec3(0.0)), vec
       bc = mix(bc, vec3(0.060, 0.105, 0.028) * (0.6 + r2), ag * smoothstep(0.52, 0.68, r1) * 0.7);   // musgo en la línea de agua
       diffuseColor.rgb = mix(diffuseColor.rgb, bc, bar * mix(0.55, 1.0, fade)); 
     }
-    g = gA; amp = aA * (1.0 - bar);` : `
-    vec2 q = uv * vPp.x; float kb = vPp.z; amp = vPp.w;
-    if (vPl.y > 0.5) {
-      if (vPl.y < 1.5) q = q.yx;
-      else if (vPl.y < 2.5) { vec2 f = fract(uv / 1.6); kb += 0.35 * smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y))); }
-      else if (vPl.y < 3.5) kb += 0.22 * sin(uv.x * 18.85);
-      else { float pl = fract(uv.y / 2.4); kb += 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)); }
+    g = gA; amp = aA * (1.0 - bar);
+    if (uREL > 0.01 && dist < 80.0 && bar < 0.9) {
+      float s = green ? 3.6 : 4.2, e = max(0.03, 0.5 * (length(gX) + length(gY))), k = (green ? 0.045 : 0.055) * uREL * (1.0 - bar) * (1.0 - smoothstep(40.0, 80.0, dist)) / e, h0 = green ? g1 : ti; vec2 x = gX.xz / s, y = gY.xz / s;
+      vec2 hx = TG(uPT0, (vPW.xz + vec2(e, 0.0)) / s, x, y).rg, hz = TG(uPT0, (vPW.xz + vec2(0.0, e)) / s, x, y).rg; rInc = vec3((green ? hx.r : hx.g) - h0, 0.0, (green ? hz.r : hz.g) - h0) * k;
+    }` : `
+    amp = vPp.w; { vec2 q; float kb = trama(uv, q); g = dot(LEE(q), vCh) * vPp.y + kb; }
+    if (uREL > 0.01 && dist < 110.0) {
+      float e = max(0.03, 0.5 * (length(gX) + length(gY))), k = vPl.z * uREL * (1.0 - smoothstep(55.0, 110.0, dist)) / e; vec2 gx = gXu * vPp.x, gy = gYu * vPp.x; if (vPl.y > 0.5 && vPl.y < 1.5) { gx = gx.yx; gy = gy.yx; }
+      rInc = (uT * (dibujo(uv + vec2(e, 0.0), gx, gy) - g) + uB * (dibujo(uv + vec2(0.0, e), gx, gy) - g)) * k;
     }
-    #if __VERSION__ >= 300
-    vec4 dib = texture(uPTA, vec3(q, vPl.x));
-    #else
-    vec4 dib = mix(texture2D(uPT0, q), texture2D(uPT1, q), vPl.x);
-    #endif
-    g = dot(dib, vCh) * vPp.y + kb;
+    rAsp = clamp(vPl.w + (0.5 - g) * 0.3 * sign(vPl.z), 0.2, 1.0); rMet = vPl.y > 2.5 && vPl.y < 3.5 ? 0.3 : 0.0;
 `}
     float lo = texture2D(uPT0, vPW.xz / 37.0).b;   // variación suave de tono, como pintada a pincel
     diffuseColor.rgb *= mix(1.0, 0.42 + 1.16 * g, amp * uPK * fade) * mix(vec3(1.0), mix(vec3(1.05, 1.0, 0.93), vec3(0.95, 1.0, 1.06), lo), 0.7 * uPK);
   }`;
 }
 
+// El dibujo de paredes, techos y pisos en un punto: se lee una vez para el color y dos más, al costado, para saber la inclinación
+const DIBUJO = `
+// dónde cae en el dibujo (q) y lo que se agrega encima: juntas de baldosa, ondas de chapa, tableros del hormigón
+float trama(vec2 uv, out vec2 q) {
+  q = uv * vPp.x; float kb = vPp.z;
+  if (vPl.y > 0.5) {
+    if (vPl.y < 1.5) q = q.yx;
+    else if (vPl.y < 2.5) { vec2 f = fract(uv / 1.6); kb += 0.35 * smoothstep(0.0, 0.05, min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y))); }
+    else if (vPl.y < 3.5) kb += 0.22 * sin(uv.x * 18.85);
+    else { float pl = fract(uv.y / 2.4); kb += 0.25 * smoothstep(0.0, 0.03, min(pl, 1.0 - pl)); }
+  }
+  return kb;
+}
+#if __VERSION__ >= 300
+#define LEE(q) texture(uPTA, vec3(q, vPl.x))
+#define LEEG(q, da, db) textureGrad(uPTA, vec3(q, vPl.x), da, db)
+#else
+#define LEE(q) mix(texture2D(uPT0, q), texture2D(uPT1, q), vPl.x)
+#define LEEG(q, da, db) LEE(q)
+#endif
+float dibujo(vec2 uv, vec2 gx, vec2 gy) { vec2 q; float kb = trama(uv, q); return dot(LEEG(q, gx, gy), vCh) * vPp.y + kb; }
+`;
+// Después de la normal de siempre: se inclina según el relieve. El agua de lluvia tapa los huecos y lo alisa
+const RELIEVE = `
+  if (uREL > 0.01) {
+    #ifdef CON_MOJADO
+    rInc *= 1.0 - 0.7 * wetK;
+    #endif
+    normal = normalize(normal - (viewMatrix * vec4(rInc, 0.0)).xyz);
+  }
+`;
+const ASPERO = `
+  if (rAsp >= 0.0) roughnessFactor = min(rAsp, 1.0);
+`;
+
 // Agrega la pintura a un material de MeshStandard que ya pasó por su propio onBeforeCompile (sh ya modificado)
 export function paintShader(sh, mode) {
-  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; if (mode === 'city') sh.uniforms.uPTA = u.uPTA; sh.uniforms.uPK = u.uPK; Object.assign(sh.uniforms, lampU);
+  const u = paintUniforms(); sh.uniforms.uPT0 = u.uPT0; sh.uniforms.uPT1 = u.uPT1; if (mode === 'city') sh.uniforms.uPTA = u.uPTA; sh.uniforms.uPK = u.uPK; sh.uniforms.uREL = u.uREL; Object.assign(sh.uniforms, lampU);
   if (mode === 'city') {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 diffuse;\n' + FLAT + 'FL varying vec4 vCh; FL varying vec4 vPp; FL varying vec2 vPl;\n' + HSV).replace('#include <color_vertex>', `#include <color_vertex>
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform vec3 diffuse;\n' + FLAT + 'FL varying vec4 vCh; FL varying vec4 vPp; FL varying vec4 vPl;\n' + HSV).replace('#include <color_vertex>', `#include <color_vertex>
     { vec3 k = diffuse;
       #if defined( USE_COLOR_ALPHA ) || defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR )
         k *= vColor.rgb;
       #endif
       vec3 hv = p64hsv(pow(max(k, vec3(0.0)), vec3(0.4545)));` + ELIGE + ' }');
-    sh.fragmentShader = '#define HV_VERT\n' + FLAT + 'FL varying vec4 vCh; FL varying vec4 vPp; FL varying vec2 vPl;\n#if __VERSION__ >= 300\nuniform highp sampler2DArray uPTA;\n#endif\n' + sh.fragmentShader;
+    sh.fragmentShader = '#define HV_VERT\n' + FLAT + 'FL varying vec4 vCh; FL varying vec4 vPp; FL varying vec4 vPl;\n#if __VERSION__ >= 300\nuniform highp sampler2DArray uPTA;\n#endif\n' + sh.fragmentShader;
   }
   sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPW; varying float vLY;').replace('#include <begin_vertex>', `#include <begin_vertex>
     vLY = transformed.y; { vec4 pw = vec4(transformed, 1.0);
@@ -247,7 +285,7 @@ export function paintShader(sh, mode) {
         pw = instanceMatrix * pw;
       #endif
       vPW = (modelMatrix * pw).xyz; }`);
-  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD + LAMP_PARS).replace('#include <color_fragment>', '#include <color_fragment>\n' + fragBody(mode)).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + LAMP_FRAG);
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAG_HEAD + (mode === 'city' ? DIBUJO : '') + LAMP_PARS).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + ASPERO).replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n  metalnessFactor = max(metalnessFactor, rMet);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + RELIEVE).replace('#include <color_fragment>', '#include <color_fragment>\n' + fragBody(mode)).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + LAMP_FRAG);
 }
 
 // Pinta de una vez todo lo fijo de la maqueta que usa un material común (sin agregados propios, sin imagen y opaco).

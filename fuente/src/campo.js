@@ -8,6 +8,7 @@ import { ARROYO, TAJAMAR, MESAS, terrainH } from './terrain.js';
 import { ESTANCIA, BIOLOGA, CAMS, NESTS, CUEVAS } from './pradera.js';
 import { S_OUT, S_HOME, railXZ, railY, railNear, railRot } from './rail.js';
 import { makePerson } from './actors.js';
+import { contraluz } from './luz.js';
 import { NAMES } from './ui.js';
 import { animalParts } from './animales.js';
 
@@ -96,7 +97,7 @@ export class Campo {
     this.t = 0; this.load();
     NAMES.biologa = 'Ana, bióloga de campo'; NAMES.estanciero = 'Don Ramón, el estanciero';
     const VC = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9 });
-    this.mat = VC;
+    this.mat = contraluz(VC, 0.7);
     // --- tren ---
     // dos coches con cabina en las puntas: el tren sigue la vía (rail.js), por la costa hacia el sur
     const cabG = trainCar(true);

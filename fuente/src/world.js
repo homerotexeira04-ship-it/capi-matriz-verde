@@ -777,7 +777,7 @@ export class World {
     this.instanced(new THREE.CylinderGeometry(1, 1, 1, 6), fl, poles);
     this.instanced(new THREE.BoxGeometry(1, 1, 1), fl, heads);
     this.instanced(new THREE.BoxGeometry(1, 1, 1), M.bulb, bulbs, 0, false);
-    bakeLamps(this.lamps, B);
+    bakeLamps(this.lamps, B, 8.5, (x, z) => { const y = this.waterAt(x, z), h = this.terrainAt(x, z) - y; return [clamp(0.72 - h * 0.16, 0, 1) * (h < 6 ? 1 : 0), y]; });
     const pg = new THREE.PlaneGeometry(1, 1); pg.rotateX(-Math.PI / 2);
     const pm = this.instanced(pg, M.pool, pools, 0, false); if (pm) pm.renderOrder = 7;
 
@@ -849,6 +849,11 @@ export class World {
     c[3].normal.set(-fx, 0, -fz); c[3].constant = fx * p.x + fz * p.z + 0.9;
   }
 
+  // cuánta luz se ve en el aire: mucho sol bajo, poco al mediodía; con el piso mojado, después de la lluvia, más (aire.js)
+  airea(h) {
+    const o = this.aireO || (this.aireO = { sun: this.sun, solC: new THREE.Color(), nieC: new THREE.Color() }), st = this.storm || 0, bajo = Math.max(smooth(6.1, 6.9, h) * (1 - smooth(7.6, 10, h)), smooth(15.6, 18, h) * (1 - smooth(18.9, 19.3, h))), dia = smooth(7, 9, h) * (1 - smooth(16.5, 18, h));
+    o.sol = (0.03 * bajo + 0.012 * clamp(this.wet * 1.4, 0, 1) * dia) * (1 - st); o.solC.copy(this.sun.color).multiplyScalar(this.sun.intensity / 3); o.luz = lampU.uLampK.value * 0.11; o.nie = this.mist * 0.2; o.nieC.copy(this.scene.fog.color).lerp(_c2.set(0xffffff), 0.35).multiplyScalar(0.42); o.t = this.time; o.max = 190; return o;
+  }
   // ---------- Actualización por cuadro ----------
   update(dt, st) {
     this.time += dt; this.night = st.night; this.zoom = st.zoom; this.smogOn = !st.demo;
@@ -973,7 +978,7 @@ function cloudShade(m, U, key) {
       ${!wetOn ? 'if (uFrost > 0.001 && vCsW.x < 1000.0) { float fr = uFrost * smoothstep(0.8, 0.95, vUpN) * (0.7 + 0.3 * fract(sin(dot(floor(vCsW * 2.3), vec2(12.9898, 78.233))) * 43758.5453)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.95), fr * 0.72); }' : ''}
       ${wetOn ? 'float wetK = uWet * smoothstep(0.82, 0.97, vUpN); diffuseColor.rgb *= 1.0 - 0.32 * wetK;' : ''}`);
     if (wetOn) fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, 0.18, wetK);');   // piso mojado: brilla
-    sh.fragmentShader = fs;
+    sh.fragmentShader = (wetOn ? '#define CON_MOJADO\n' : '') + fs;
     paintShader(sh, key === 'terrain' ? 'terrain' : 'city');
   };
   m.customProgramCacheKey = () => 'cloudShade-' + key; return m;

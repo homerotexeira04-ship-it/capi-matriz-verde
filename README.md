@@ -60,7 +60,7 @@ En cada cambio, GitHub corre las pruebas de `fuente/pruebas/` ([resultados](http
 | `2-juegos` | gana los diez juegos, las seis pistas y las maniobras |
 | `3-historias` | juega enteras la visita rápida, la corta (también en grupo) y los dos capítulos, y mide los minutos |
 | `4-pantallas` | en cinco tamaños de pantalla, ningún botón se sale ni pisa a otro |
-| `5-funciones` | capítulos, partida guardada, turnos, ayuda que se ajusta, carteles, los rincones para explorar, las palabras fáciles de Explorador y que la música baje cuando alguien habla |
+| `5-funciones` | capítulos, partida guardada, turnos, ayuda que se ajusta, carteles, los rincones para explorar, las palabras fáciles de Explorador, que la música baje cuando alguien habla, la luz en el aire, los pisos espejados y el esqueleto de Capi |
 | `6-modos` | las ocho energías del Modo escuela con sus minutos, la Gira, la expedición, Salto Grande, la bajante, el dron y Uruguay 2050 |
 | `7-museo` | cada pantalla abandonada vuelve a la portada, nada le queda al visitante siguiente, todo se maneja con el dedo y todo panel se puede cerrar |
 | `8-letras` | en cuatro pantallas horizontales, con letra común y grande: se lee, entra, los signos vienen con el juego y los números no tiemblan |

@@ -1,5 +1,6 @@
 // WorldBuilder (sectores): ciudad y rambla, represa, parque eólico, parque solar + baterías, biomasa, red de transmisión y flora.
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { rebano } from './animales.js';
 import { artigasGeo, acompananteGeo, broncear, mBronce, Masa, bola } from './figuras.js';
 import * as THREE from 'three';
 import { clamp, lerp, damp, smooth, noise2, rng, angDiff } from './util.js';
@@ -573,14 +574,14 @@ export function buildWind(w) {
   b.boxB(tx + 3.2, ty, tz + 2.2, 1.6, 2.0, 1.0, 0x8c949c);
   w.addInter('wind:tx', tx, tz + 2.6, { y: ty, ry: 0, h: 3.6 });
   sign(w, 'PARQUE EÓLICO CAMPO PALOMAS', 41, w.groundAt(41, 17.5), 17.5, 0.6, 7.5, 1.2);
-  // Ganado de las cuchillas
+  // Ganado de las cuchillas: vacas Hereford y ovejas, que pastan en su lugar
+  const vacas = [], ovejas = [];
   for (let i = 0; i < 16; i++) {
     const x = 34 + R() * 68, z = -38 + R() * 62; if (w.nearRoad(x, z, 4) || POS.windT.some(p => Math.hypot(p[0] - x, p[1] - z) < 6) || coastD(x, z) < 6) continue;
     const y = w.groundAt(x, z), ry = R() * 6, sheep = i % 3 === 0;
-    if (sheep) { b.box(x, y + 0.55, z, 0.6, 0.55, 1.0, 0xf3f0e6, ry); b.box(x + Math.sin(ry) * 0.6, y + 0.7, z + Math.cos(ry) * 0.6, 0.32, 0.34, 0.4, 0x3b342c, ry); }
-    else { b.box(x, y + 0.95, z, 0.85, 0.8, 1.8, i % 2 ? 0x9b4a2a : 0x2c2622, ry); b.box(x + Math.sin(ry) * 1.1, y + 1.1, z + Math.cos(ry) * 1.1, 0.5, 0.5, 0.6, 0xf3f0e6, ry); }
-    for (const [lx, lz] of [[-0.25, -0.5], [0.25, -0.5], [-0.25, 0.5], [0.25, 0.5]]) { const c = Math.cos(ry), s = Math.sin(ry), k = sheep ? 0.6 : 1; b.boxB(x + (lx * c + lz * s) * k, y, z + (-lx * s + lz * c) * k, 0.14, sheep ? 0.35 : 0.6, 0.14, sheep ? 0x3b342c : 0x4a3a2c); }
+    (sheep ? ovejas : vacas).push({ x, y, z, ry, s: sheep ? 1.05 : 1.12 }); w.circles.push({ x, z, r: sheep ? 0.55 : 0.85 });
   }
+  { const pv = rebano(w.scene, 'vaca', vacas), po = rebano(w.scene, 'oveja', ovejas); let t = 0; w.updaters.push(dt => { t += dt; pv(t); po(t); }); }
   w.updaters.push((dt, st) => {
     const G = st.grid, yaw = Math.atan2(-Math.cos(G.windDir), -Math.sin(G.windDir));
     turbs.forEach((t, i) => {

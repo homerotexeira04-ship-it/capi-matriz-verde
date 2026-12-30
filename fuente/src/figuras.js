@@ -1,6 +1,7 @@
 // Figuras suaves: volúmenes que se modelan pasando secciones ovaladas por un recorrido (brazos, piernas, torsos, caballos).
 // Todo sale como geometría con color por vértice, para fundir cada personaje en muy pocas mallas.
 import * as THREE from 'three';
+import { contraluz, lampShader } from './luz.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const _c = new THREE.Color(), V = (x, y, z) => new THREE.Vector3(x, y, z), EX = V(1, 0, 0);
@@ -77,7 +78,7 @@ mGente.onBeforeCompile = sh => {
     else { float w = distance(gw.xz, uHabla.xz) < 1.0 ? uHabla.w : 0.0; if (aOjo.x < 2.5) { transformed.y = aOjo.y - 0.0085 * w + (transformed.y - aOjo.y) * (1.0 + 1.25 * w); transformed.x *= 1.0 - 0.05 * w; transformed.z += 0.004 * min(w, 1.0); } else transformed.y -= 0.0175 * w * max(0.0, 1.0 - transformed.x * transformed.x / 0.0072); }
   }`);
 };
-mGente.customProgramCacheKey = () => 'gente2';
+mGente.customProgramCacheKey = () => 'gente2'; contraluz(mGente, 0.8);
 
 // ================= CABALLO =================
 // Proporciones de un criollo: cruz a 1,75, cuello musculoso, grupa redonda y patas finas con menudillo y casco. Mira hacia +z.
@@ -308,7 +309,7 @@ export function genteGeo(o, po = {}) {
 }
 // ================= BRONCE =================
 // Pátina: oscuro en los lomos gastados, verdoso donde queda el agua (repisas y pliegues que miran hacia arriba o quedan a resguardo)
-export const mBronce = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.72, roughness: 0.42 });
+export const mBronce = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.72, roughness: 0.42 }); mBronce.userData.noPaint = true; mBronce.onBeforeCompile = sh => lampShader(sh); mBronce.customProgramCacheKey = () => 'bronce'; contraluz(mBronce, 0.55);   // el bronce tiene su propia pátina: no lleva dibujo de madera ni de teja
 export function broncear(g) {
   const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, a = new THREE.Color(0x5a4c36), b = new THREE.Color(0x4f6a58), d = new THREE.Color(0x2c261d), q = new THREE.Color();
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ru = Math.sin(x * 7 + z * 3) * Math.sin(y * 5 + x * 2) * Math.sin(z * 6 + 1); q.copy(a).lerp(d, cl01(0.35 - n.getY(i) * 0.5 + ru * 0.25)).lerp(b, cl01(ss(0.45, 1, n.getY(i)) * 0.35 + ss(0.15, 0.6, ru) * 0.35 + ss(-0.5, -1, n.getY(i)) * 0.2)); c.setXYZ(i, q.r, q.g, q.b); }

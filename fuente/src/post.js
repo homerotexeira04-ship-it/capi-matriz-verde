@@ -6,6 +6,7 @@
 // y para equipos sin WebGL 2, que no pueden hacer el antialias en la textura.
 import * as THREE from 'three';
 import { clamp, lerp } from './util.js';
+import { Aire } from './aire.js';
 
 const TONO = `
 // Curva de tono neutra: los medios quedan como están y solo lo muy iluminado se redondea, sin cortarse de golpe ni cambiar de color
@@ -120,7 +121,7 @@ void main(){
   gl_FragColor = vec4(vec3(ao), 1.0); }`;
 const COMP = `uniform sampler2D tScene; uniform sampler2D tBlur; uniform sampler2D tB1; uniform sampler2D tB2; uniform sampler2D tB3;
 uniform sampler2D tAO; uniform float uAO; uniform sampler2D tD; uniform float uDof; uniform float uFz; uniform float uNear; uniform float uFar;
-uniform float uEnc; uniform float uTilt; uniform float uFocusY; uniform float uBand; uniform float uBloom; uniform float uVig; uniform float uSat; uniform float uCon; uniform vec3 uTint; uniform vec2 uAspect;
+uniform sampler2D tAire; uniform float uAire; uniform vec3 uAireC; uniform float uEnc; uniform float uTilt; uniform float uFocusY; uniform float uBand; uniform float uBloom; uniform float uVig; uniform float uSat; uniform float uCon; uniform vec3 uTint; uniform vec2 uAspect;
 varying vec2 vUv;
 ${TONO}${SANO}
 float lzc(vec2 uv){ float z = texture2D(tD, uv).x * 2.0 - 1.0; return 2.0 * uNear * uFar / (uFar + uNear - z * (uFar - uNear)); }
@@ -130,6 +131,7 @@ void main(){
   if (uDof > 0.001) { float z = lzc(vUv), zf = uFz > 0.0 ? uFz : lzc(vec2(0.5)); tw = max(tw, uDof * smoothstep(0.2, 0.75, abs(z - zf) / (zf * 0.7 + 2.0))); }   // foto: foco en Capi (o en el centro, con sus ojos)
   c *= mix(1.0, texture2D(tAO, vUv).r, uAO);
   c = mix(c, texture2D(tBlur, vUv).rgb, tw);
+  if (uAire > 0.0) { vec4 a = texture2D(tAire, vUv); c = c * (1.0 + clamp(a.a * 1.2, -0.4, 0.3)) + a.rgb + uAireC * max(a.a, 0.0); }   // la luz en el aire (aire.js)
   c += (texture2D(tB1, vUv).rgb + texture2D(tB2, vUv).rgb * 0.9 + texture2D(tB3, vUv).rgb * 0.75) * uBloom;   // tres tamaños de halo: chico, mediano y amplio
   c *= uTint;
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); c = mix(vec3(l), c, uSat);
@@ -183,7 +185,7 @@ export class Post {
     this.mAO = sm(AO, { tD: { value: null }, uNear: { value: 1 }, uFar: { value: 2200 }, uP: { value: 2.7 }, uAsp: { value: 1 }, uR: { value: 0.7 } });
     this.white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); this.white.needsUpdate = true;
     this.mComp = sm(COMP, { tScene: { value: null }, tBlur: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null },
-      uEnc: { value: 0 }, uTilt: { value: 0 }, uFocusY: { value: 0.5 }, uBand: { value: 0.16 }, uBloom: { value: 0.2 }, uVig: { value: 0.2 }, uSat: { value: 1 }, uCon: { value: 1 },
+      tAire: { value: null }, uAire: { value: 0 }, uAireC: { value: new THREE.Color() }, uEnc: { value: 0 }, uTilt: { value: 0 }, uFocusY: { value: 0.5 }, uBand: { value: 0.16 }, uBloom: { value: 0.2 }, uVig: { value: 0.2 }, uSat: { value: 1 }, uCon: { value: 1 },
       uTint: { value: new THREE.Color(1, 1, 1) }, uAspect: { value: new THREE.Vector2(1, 1) }, tAO: { value: null }, uAO: { value: 0 }, tD: { value: null }, uDof: { value: 0 }, uFz: { value: 0 }, uNear: { value: 1 }, uFar: { value: 2200 } });
     this.mHist = sm(DOWN_AGUA, { t: { value: null }, tD: { value: null }, px: { value: new THREE.Vector2() }, uNear: { value: 1 }, uFar: { value: 2200 } });
     this.black = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.black.needsUpdate = true;
@@ -196,15 +198,16 @@ export class Post {
     const qb = new URLSearchParams(location.search).get('bordes'); let gpu = ''; try { const x = r.getContext(), e = x.getExtension('WEBGL_debug_renderer_info'); gpu = e ? x.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; } catch (e) { /* sin dato */ }
     this.fijo = !!qb; this.msaa = qb ? qb !== 'imagen' : !/intel|uhd|iris|mali|adreno|powervr|swiftshader|llvmpipe|basic render|radeon\(tm\) (graphics|vega)/i.test(gpu) || /arc\(tm\)|arc a|arc b/i.test(gpu);
     if (this.gl2) this.rtOpts.samples = this.rt.samples = this.msaa ? 4 : 0;
-    this.w = 1; this.hgt = 1;
+    this.w = 1; this.hgt = 1; this.aire = this.gl2 && this.hdr ? new Aire(this) : null;
   }
   // cambia de un modo a otro (lo pide calidad.js si la PC no llega)
   muestras(on) { if (!this.gl2 || this.fijo || on === this.msaa) return; this.msaa = on; this.rtOpts.samples = this.rt.samples = on ? 4 : 0; this.rt.dispose(); this.histOk = false; }
   get on() { return this.level > 0; }
+  get aireOn() { return !!(this.aire && this.aire.pasos && this.level >= 2); }   // si está, la neblina de siempre (planos) no hace falta
   setSize(w, h) {
     this.w = w; this.hgt = h; this.rt.setSize(w, h);
     const s = (t, d) => t.setSize(Math.max(1, Math.round(w / d)), Math.max(1, Math.round(h / d)));
-    s(this.hist, 2); this.histOk = false; s(this.h, 2); s(this.hb, 2); s(this.hc, 2); s(this.q, 4); s(this.qb, 4); s(this.e, 8); s(this.eb, 8); s(this.f, 16); s(this.fb, 16);
+    s(this.hist, 2); this.histOk = false; s(this.h, 2); s(this.hb, 2); s(this.hc, 2); s(this.q, 4); s(this.qb, 4); s(this.e, 8); s(this.eb, 8); s(this.f, 16); s(this.fb, 16); if (this.aire) this.aire.setSize(w, h);
     this.mComp.uniforms.uAspect.value.set(w / h, 1);
   }
   // antes de dibujar la escena: todo va a la textura con antialias
@@ -244,6 +247,7 @@ export class Post {
       const a = this.mAO.uniforms; a.tD.value = dtex; a.uP.value = cam.projectionMatrix.elements[5]; a.uAsp.value = this.hgt / this.w;
       this.pass(this.mAO, this.hc); this.blur(this.hc, this.hb, 1); U.tAO.value = this.hc.texture; U.uAO.value = lerp(0.55, 0.3, n) * (1 - 0.3 * st);
     }
+    { const t = full && this.aire && o.aire ? this.aire.hace(Object.assign(o.aire, { cam }), dtex) : null; U.tAire.value = t || this.black; U.uAire.value = t ? 1 : 0; if (t) U.uAireC.value.copy(o.aire.solC); }
     U.uDof.value = full && dtex && o.photo ? o.dof || 1 : 0;
     U.uFz.value = o.photo && o.photo !== 'fp' ? -_v.copy(o.focus).applyMatrix4(cam.matrixWorldInverse).z : 0;
     // ---- maqueta: desenfoque arriba y abajo, más fuerte cuanto más lejos está la cámara

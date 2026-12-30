@@ -6,6 +6,8 @@ import { B, BND, POS, CITY_Y } from './terrain.js';
 import { canvasTex, Batch } from './world.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { loft, bola, Masa } from './figuras.js';
+import { contraluz } from './luz.js';
+import { Esqueleto } from './esqueleto.js';
 import { mPelaje, pelaje, cabezaCapi, cabezaZ, pintar } from './pelaje.js';
 
 const S = { IDLE: 'idle', RUN: 'run', JUMP: 'jump', SWIM: 'swim', INTERACT: 'interact', CELEBRATE: 'celebrate' };
@@ -37,7 +39,7 @@ export class Capi {
     const piel = (geo, f, parent) => { const g = pintar(geo, f), o = add(g, mPiel, 0, 0, 0, parent); PEL.push([g, parent]); return o; };
     { const g = new THREE.SphereGeometry(0.62, 28, 20); g.scale(1, 1.12, 0.92); g.translate(0, 0.02, 0);
       piel(g, (x, y, z) => { const v = smooth(0.12, 0.46, z) * (1 - smooth(0.26, 0.5, Math.abs(x))), k = 1 - 0.25 * smooth(-0.3, -0.65, y); return [k * (1 + 0.42 * v), k * (1 + 0.52 * v), k * (1 + 0.72 * v), y > 0.50 || y < -0.36 ? 1 : 0]; }, rig); }   // panza más clara; bajo el chaleco va sin pelo largo
-    this.vestM = add(new THREE.CylinderGeometry(0.645, 0.7, 0.74, 36, 3, true), mVest, 0, 0.14, 0, rig); this.vestM.scale.z = 0.94; this.bands = [];
+    this.vestM = add(new THREE.CylinderGeometry(0.645, 0.7, 0.74, 36, 8, true), mVest, 0, 0.14, 0, rig); this.vestM.scale.z = 0.94; this.bands = [];
     for (const y of [-0.08, 0.3]) { const b = add(new THREE.CylinderGeometry(0.688 - (y + 0.05) * 0.0743, 0.688 - (y - 0.05) * 0.0743, 0.10, 36, 1, true), mBand, 0, y, 0, rig); b.scale.z = 0.94; b.scale.x = b.scale.z / 0.94 * 1.015; b.scale.z *= 1.015; this.bands.push(b); }
     const emb = canvasTex(64, 64, (g) => { g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(32, 32, 30, 0, 7); g.fill(); g.fillStyle = '#12325a'; g.beginPath(); g.moveTo(37, 6); g.lineTo(16, 36); g.lineTo(30, 36); g.lineTo(25, 58); g.lineTo(48, 26); g.lineTo(34, 26); g.closePath(); g.fill(); });
     const em = add(new THREE.CircleGeometry(0.15, 28), new THREE.MeshStandardMaterial({ map: emb, roughness: 0.6 }), -0.3, 0.112, 0.592, rig); em.rotation.y = -0.47; this.emblem = em; this.emb = emb;
@@ -54,7 +56,7 @@ export class Capi {
     const limb = (x, y, z, len, r, hand) => {
       const g = new THREE.Group(); g.position.set(x, y, z); rig.add(g); const yh = -len - r * 1.2, R = r * 1.12, P = [], X = new THREE.Matrix4();
       // brazo o pata de una pieza, más ancha arriba, y la mano con sus dedos (cuatro adelante, tres atrás) y uñas
-      const br = loft(hand ? [[0, 0.02, 0, r * 0.92, r * 0.95], [0, -len * 0.3, 0, r * 1.12, r * 1.15], [0, -len * 0.72, 0, r * 0.94, r * 0.98], [0, yh + 0.02, 0, r * 0.86, r * 0.92]] : [[0, 0.06, 0, r * 1.05, r * 1.15], [0, -len * 0.4, 0, r * 1.12, r * 1.18], [0, yh + 0.03, 0.01, r * 0.9, r * 1.0]], { seg: 14, sub: 3, cap: [0.7, 0.2] }); P.push(br);
+      const br = loft(hand ? [[0, 0.02, 0, r * 0.92, r * 0.95], [0, -len * 0.3, 0, r * 1.12, r * 1.15], [0, -len * 0.72, 0, r * 0.94, r * 0.98], [0, yh + 0.02, 0, r * 0.86, r * 0.92]] : [[0, 0.06, 0, r * 1.05, r * 1.15], [0, -len * 0.4, 0, r * 1.12, r * 1.18], [0, yh + 0.03, 0.01, r * 0.9, r * 1.0]], { seg: 14, sub: 5, cap: [0.7, 0.2] }); P.push(br);
       const pal = new THREE.SphereGeometry(1, 14, 10); pal.applyMatrix4(X.makeScale(hand ? R * 0.92 : R * 1.02, hand ? R * 0.82 : R * 0.58, hand ? R * 0.9 : R * 1.32)); pal.translate(0, yh, hand ? 0.01 : 0.06); P.push(pal);
       const nd = hand ? 4 : 3, un = new Masa();
       for (let i = 0; i < nd; i++) { const u = nd > 3 ? (i - 1.5) / 1.5 : i - 1, dx = u * R * (hand ? 0.58 : 0.62), d = hand ? loft([[dx * 0.8, yh - R * 0.35, 0.03 + R * 0.35, R * 0.26, R * 0.26], [dx, yh - R * 0.75, 0.03 + R * 0.55, R * 0.25, R * 0.25], [dx * 1.05, yh - R * 1.08, 0.02 + R * 0.55, R * 0.19, R * 0.19]], { seg: 8, sub: 2 }) : loft([[dx * 0.8, yh - 0.01, 0.06 + R * 0.75, R * 0.34, R * 0.32], [dx, yh - R * 0.12, 0.06 + R * 1.3, R * 0.30, R * 0.27], [dx * 1.05, yh - R * 0.24, 0.06 + R * 1.62, R * 0.2, R * 0.18]], { seg: 8, sub: 2 }); P.push(d);
@@ -139,8 +141,8 @@ export class Capi {
     this.rimU = { uRim: { value: 0.18 } }; const seen = new Set();
     root.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || seen.has(m)) return; seen.add(m);
       m.onBeforeCompile = sh => { sh.uniforms.uRim = this.rimU.uRim; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uRim;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vec3(1.0, 0.93, 0.78) * uRim * pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 3.0);'); };
-      m.customProgramCacheKey = () => 'capiRim'; });
-    const mP = this.mPel = mPelaje(fur, this.rimU.uRim); mP.stencilWrite = true; mP.stencilRef = 1; mP.stencilFunc = THREE.AlwaysStencilFunc; mP.stencilZPass = THREE.ReplaceStencilOp;
+      m.customProgramCacheKey = () => 'capiRim'; contraluz(m, 1); });
+    const mP = this.mPel = contraluz(mPelaje(fur, this.rimU.uRim), 1); mP.stencilWrite = true; mP.stencilRef = 1; mP.stencilFunc = THREE.AlwaysStencilFunc; mP.stencilZPass = THREE.ReplaceStencilOp;
     this.pelos = PEL.map(([g, pa]) => { const m = pelaje(g, mP); pa.add(m); return m; }); for (const D of this.dedos) D.pelo = this.pelos[D.i]; this.applyKit();
     // El casco era de siete piezas iguales y las bandas del chaleco, dos: van en una sola. Y lo chiquito (luces, párpados, uñas) no
     // hace falta en la silueta ni en la sombra, porque queda adentro del contorno.
@@ -148,6 +150,7 @@ export class Capi {
     { const H = this.helmetParts.filter(o => o !== this.lamp && o.isMesh && o.material === this.helmetParts[0].material); if (H.length > 1) this.helmetParts = [una(H), ...this.helmetParts.filter(o => !H.includes(o))]; if (this.bands.length === 2 && this.bands[0].parent === this.bands[1].parent) this.bands = [una(this.bands)]; }
     const chico = new Set([...this.leds, ...this.rims, ...this.bands, this.emblem, this.lamp, this.beltWrench, ...this.dedos.map(D => D.unas)]), v = new THREE.Vector3(); root.updateMatrixWorld(true);
     root.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const r = g.boundingSphere.radius * Math.max(...o.getWorldScale(v).toArray()); if (chico.has(o) || r < 0.17) { o.layers.disable(1); o.castShadow = false; } });
+    this.esq = new Esqueleto(this); this.esq.quieto();
   }
   // Atuendos del vestuario: cada uno trae piezas propias, no solo colores
   buildKits(M) {
@@ -573,6 +576,7 @@ export class Capi {
   animate(dt, sp, ground, wl, prev) {
     const j = this.j, t = this.t, st = this.state;
     let legL = 0, legR = 0, armL = 0, armR = 0, armLz = 0.12, armRz = -0.12, tilt = 0, roll = 0, headX = 0, lift = 0, sy = 1, spin = 0, flip = 0;
+    let cL = null, cR = null, kL = 0.05, kR = 0.05, gL = 0, gR = 0, ex = 0, ey = 0, ez = 0, suelo = true;   // codos, rodillas, giro de los brazos y columna. Codo en null: se dobla solo, según cuánto levanta el brazo
     let headY = 0; if (st !== S.IDLE || this.talking || this.dancing || this.flinch > 0) { this.idleT = 0; this.idleAct = null; if (this.gest && st !== S.IDLE) this.gest = null; }
     this.wrench.visible = st === S.INTERACT; this.beltWrench.visible = !this.wrench.visible; this.tablet.visible = st === S.INTERACT;
     if (st === S.RUN) {
@@ -585,17 +589,19 @@ export class Capi {
         else if (sp > 5) this.fx.puff(this.pos.x - Math.sin(this.heading) * 0.4, this.pos.y + 0.12, this.pos.z - Math.cos(this.heading) * 0.4, 2, hard ? 0xd9d3c4 : 0xcdbb8c, 0.5);
       }
       const s = Math.sin(this.phase), k = clamp(sp / 11, 0.3, 1);
-      legL = s * 1.0 * k; legR = -s * 1.0 * k; armL = -s * 0.85 * k; armR = s * 0.85 * k; lift = Math.abs(Math.cos(this.phase)) * 0.13 * k; roll = s * 0.07; tilt = 0.14 * k; headX = -0.08 + Math.sin(this.phase * 2) * 0.04;
+      const co = Math.cos(this.phase); kL = 0.10 + k * (0.10 + 1.15 * Math.max(0, -co)); kR = 0.10 + k * (0.10 + 1.15 * Math.max(0, co)); legL = s * 0.92 * k - 0.16 * k; legR = -s * 0.92 * k - 0.16 * k;
+      cL = 0.35 + k * (1.0 - s * 0.35); cR = 0.35 + k * (1.0 + s * 0.35); armL = (0.42 - s * 0.95) * k; armR = (0.42 + s * 0.95) * k; armLz = 0.14; armRz = -0.14; gL = 0.22 * k; gR = -0.22 * k;
+      lift = Math.abs(co) * 0.10 * k; roll = s * 0.05; tilt = 0.10 * k; ex = 0.09 * k; ey = s * 0.20 * k; ez = -s * 0.05; headX = -0.12 + Math.sin(this.phase * 2) * 0.04;
     } else if (st === S.JUMP) {
-      legL = -0.5; legR = 0.35; armL = armR = -2.3; armLz = 0.5; armRz = -0.5; sy = 1 + clamp(this.vy * 0.018, -0.14, 0.24);   // se estira al subir y se achata al caer, bien de dibujo animado
+      legL = -0.5; legR = 0.35; armL = armR = -2.3; armLz = 0.5; armRz = -0.5; suelo = false; { const u = smooth(-4, 6, this.vy); kL = lerp(0.35, 1.25, u); kR = lerp(0.30, 0.55, u); legL = lerp(-0.45, -0.95, u); legR = lerp(-0.2, 0.15, u); cL = cR = lerp(0.9, 0.3, u); ex = lerp(0.12, -0.10, u); } sy = 1 + clamp(this.vy * 0.018, -0.14, 0.24);   // se estira al subir y se achata al caer, bien de dibujo animado
       tilt = clamp(-this.vy * 0.012, -0.2, 0.25);
     } else if (st === S.SWIM) {
       tilt = 1.12; headX = -0.95; lift = 0; const s = Math.sin(t * (6 + sp * 0.5));
-      legL = s * 0.7 - 0.2; legR = -s * 0.7 - 0.2; armL = -1.9 + s * 0.6; armR = -1.9 - s * 0.6; roll = Math.sin(t * 2.2) * 0.05;
+      legL = s * 0.6 - 0.1; legR = -s * 0.6 - 0.1; kL = 0.45 + Math.max(0, Math.cos(t * (6 + sp * 0.5))) * 0.6; kR = 0.45 + Math.max(0, -Math.cos(t * (6 + sp * 0.5))) * 0.6; suelo = false; armL = -1.7 + s * 0.7; armR = -1.7 - s * 0.7; cL = 0.55 - s * 0.45; cR = 0.55 + s * 0.45; ez = s * 0.06; ex = -0.12; roll = Math.sin(t * 2.2) * 0.05;
       // estela en el agua
       if (Math.random() < (4 + sp * 2.2) * dt) { const bx = this.pos.x - Math.sin(this.heading) * (0.5 + Math.random() * 0.6), bz = this.pos.z - Math.cos(this.heading) * (0.5 + Math.random() * 0.6); this.fx.soft.emit(bx + (Math.random() - 0.5) * 0.7, wl + 0.06, bz + (Math.random() - 0.5) * 0.7, 0, 0.04, 0, 1.1 + Math.random() * 0.5, 0.3, 1.25, 0xffffff, 0.55, 0, 1); }
     } else if (st === S.INTERACT) {
-      armR = -1.45 + Math.sin(t * 16) * 0.3; armL = -1.0; headX = 0.12 + Math.sin(t * 5) * 0.08; tilt = 0.08;
+      armR = -0.95 + Math.sin(t * 16) * 0.12; cR = 0.75 - Math.sin(t * 16 + 0.6) * 0.35; armL = -0.45; cL = 0.95; armLz = 0.05; gL = 0.35; kL = kR = 0.22; ex = 0.10; headX = 0.12 + Math.sin(t * 5) * 0.08; tilt = 0.08;
       if (Math.random() < 14 * dt) { const hx = Math.sin(this.heading), hz = Math.cos(this.heading); this.fx.sparks(this.pos.x + hx * 0.9, this.pos.y + 1.5, this.pos.z + hz * 0.9, 2, 0xffd23f); }
     } else if (st === S.CELEBRATE) {
       const ck = this.celeKind || 0, ct = this.celeT = (this.celeT || 0) + dt, pr = this.celeProp;
@@ -606,46 +612,46 @@ export class Capi {
       else if (pr === 'bulb') { armR = -3.05; armRz = -0.1; armL = -0.6; armLz = 0.4; headX = -0.4; lift = Math.abs(Math.sin(ct * 3)) * 0.15; }
       else if (pr === 'umbrella') { armR = -2.55; armRz = -0.15; armL = -0.4; spin = ct * 2.2; lift = Math.abs(Math.sin(ct * 4.4)) * 0.18; }
       else if (pr === 'aspas') { const a = ct * 7; armL = armR = -Math.PI / 2; armL = -a; armR = -a - Math.PI; armLz = 0.25; armRz = -0.25; lift = Math.abs(Math.sin(ct * 5)) * 0.14; headX = -0.2; }   // los brazos giran como un molino
-      else if (pr === 'fuerza') { const u = Math.sin(ct * 3.2) > 0 ? 1 : 0; armL = u ? -1.2 : -2.9; armR = u ? -1.2 : -2.9; armLz = u ? 1.15 : 0.7; armRz = u ? -1.15 : -0.7; sy = u ? 0.95 : 1.05; lift = u ? 0 : 0.1; headX = -0.12; roll = Math.sin(ct * 1.6) * 0.07; }   // muestra los músculos
-      else if (pr === 'robot') { const q = Math.floor(ct * 5) % 4; armL = [-1.5, -1.5, -0.2, -2.7][q]; armR = [-0.2, -2.7, -1.5, -1.5][q]; armLz = 0.3; armRz = -0.3; roll = q < 2 ? 0.12 : -0.12; spin = [0, 0.35, 0, -0.35][q]; lift = q % 2 ? 0.08 : 0; if (Math.random() < 6 * dt) this.fx.sparks(this.pos.x + (Math.random() - 0.5) * 1.4, this.pos.y + 1.4 + Math.random(), this.pos.z + (Math.random() - 0.5), 2, 0x8fe3ff); }   // baile eléctrico
-      else if (pr === 'director') { armL = -1.7 + Math.sin(ct * 6.2) * 0.7; armR = -1.7 + Math.sin(ct * 6.2) * 0.7; armLz = 0.55 + Math.cos(ct * 3.1) * 0.45; armRz = -armLz; headX = -0.1 + Math.sin(ct * 6.2) * 0.1; lift = Math.max(0, Math.sin(ct * 6.2)) * 0.1; roll = Math.sin(ct * 3.1) * 0.06; }   // dirige la orquesta
+      else if (pr === 'fuerza') { const u = Math.sin(ct * 3.2) > 0 ? 1 : 0; armL = armR = u ? -1.55 : -2.7; armLz = u ? 1.45 : 0.7; armRz = -armLz; cL = cR = u ? 1.75 : 0.25; ex = u ? 0.10 : -0.08; kL = kR = u ? 0.45 : 0.05; sy = u ? 0.95 : 1.05; lift = u ? 0 : 0.1; headX = -0.12; roll = Math.sin(ct * 1.6) * 0.07; }   // muestra los músculos
+      else if (pr === 'robot') { const q = Math.floor(ct * 5) % 4; armL = [-1.5, -1.5, -0.2, -2.7][q]; armR = [-0.2, -2.7, -1.5, -1.5][q]; armLz = 0.3; armRz = -0.3; cL = [1.5, 1.5, 0.1, 0.1][q]; cR = [0.1, 0.1, 1.5, 1.5][q]; kL = q % 2 ? 0.6 : 0.1; kR = q % 2 ? 0.1 : 0.6; roll = q < 2 ? 0.12 : -0.12; spin = [0, 0.35, 0, -0.35][q]; lift = q % 2 ? 0.08 : 0; if (Math.random() < 6 * dt) this.fx.sparks(this.pos.x + (Math.random() - 0.5) * 1.4, this.pos.y + 1.4 + Math.random(), this.pos.z + (Math.random() - 0.5), 2, 0x8fe3ff); }   // baile eléctrico
+      else if (pr === 'director') { armL = -1.7 + Math.sin(ct * 6.2) * 0.7; armR = -1.7 + Math.sin(ct * 6.2) * 0.7; armLz = 0.55 + Math.cos(ct * 3.1) * 0.45; armRz = -armLz; cL = cR = 0.7 - Math.cos(ct * 6.2) * 0.5; kL = kR = 0.2 + Math.max(0, -Math.sin(ct * 6.2)) * 0.4; headX = -0.1 + Math.sin(ct * 6.2) * 0.1; lift = Math.max(0, Math.sin(ct * 6.2)) * 0.1; roll = Math.sin(ct * 3.1) * 0.06; }   // dirige la orquesta
       else if (ck === 1) {          // giro con los dos brazos arriba
         lift = Math.abs(Math.sin(ct * 6)) * 0.45; armL = armR = -2.8; armLz = 0.35; armRz = -0.35; spin = ct * 9; headX = -0.2;
       } else if (ck === 2) {   // bailecito: brazos alternados y balanceo
-        const s2 = Math.sin(ct * 9); armL = -1.6 - s2 * 1.1; armR = -1.6 + s2 * 1.1; armLz = 0.5; armRz = -0.5; roll = s2 * 0.2; lift = Math.abs(s2) * 0.25; legL = s2 * 0.4; legR = -s2 * 0.4; headX = -0.1;
+        const s2 = Math.sin(ct * 9); armL = -1.6 - s2 * 1.1; armR = -1.6 + s2 * 1.1; armLz = 0.5; armRz = -0.5; roll = s2 * 0.2; lift = Math.abs(s2) * 0.25; legL = s2 * 0.3 - 0.2; legR = -s2 * 0.3 - 0.2; kL = 0.35 + s2 * 0.35; kR = 0.35 - s2 * 0.35; cL = 1.0 + s2 * 0.6; cR = 1.0 - s2 * 0.6; ez = -s2 * 0.12; ey = s2 * 0.15; headX = -0.1;
       } else if (ck === 3) {   // salto mortal
-        const u = (ct * 1.25) % 1; lift = Math.sin(u * Math.PI) * 1.5; flip = u * Math.PI * 2; armL = armR = -2.4; legL = legR = -0.6;
+        const u = (ct * 1.25) % 1; lift = Math.sin(u * Math.PI) * 1.5; flip = u * Math.PI * 2; armL = armR = -1.6; cL = cR = 1.3 * Math.sin(u * Math.PI); legL = legR = -1.3 * Math.sin(u * Math.PI); kL = kR = 1.45 * Math.sin(u * Math.PI); ex = 0.3 * Math.sin(u * Math.PI);
       } else {                 // salto con el puño en alto
-        lift = Math.abs(Math.sin(t * 7.5)) * 0.7; armR = -2.9; armRz = -0.25; armL = -0.4; legL = 0.3; legR = -0.3; headX = -0.25; sy = 1 + Math.sin(t * 15) * 0.04;
+        { const h = Math.abs(Math.sin(t * 7.5)); lift = h * 0.7; kL = 0.5 + h * 0.8; kR = 0.75 - h * 0.45; legL = -0.25 - h * 0.35; legR = -0.35 + h * 0.35; } armR = -2.9; cR = 0.15; armRz = -0.25; armL = 0.1; cL = 1.45; gL = 0.4; headX = -0.25; sy = 1 + Math.sin(t * 15) * 0.04;
       }
     } else if (this.gest) {   // gesto elegido por el jugador
       const G = this.gest, a = G.t += dt;
-      if (G.k === 'saludo') { const hop = Math.max(0, Math.sin(Math.min(a, 0.45) / 0.45 * Math.PI)); lift = hop * 0.35; armR = -2.8 + Math.sin(a * 11) * 0.3; armRz = -0.6 + Math.sin(a * 11) * 0.25; armL = -0.3; headX = -0.12; roll = Math.sin(a * 5.5) * 0.06; }
-      else if (G.k === 'baile') { const s2 = Math.sin(a * 6.1), s3 = Math.sin(a * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.5; legR = -s3 * 0.5; headX = -0.15 + Math.sin(a * 12.2) * 0.06; spin = Math.sin(a * 1.5) * 0.6;
+      if (G.k === 'saludo') { const hop = Math.max(0, Math.sin(Math.min(a, 0.45) / 0.45 * Math.PI)); lift = hop * 0.35; armR = -1.75; armRz = -1.25; cR = 1.35; gR = 0.15 + Math.sin(a * 11) * 0.55; armL = -0.1; ez = -0.05; headX = -0.12; roll = Math.sin(a * 5.5) * 0.06; }
+      else if (G.k === 'baile') { const s2 = Math.sin(a * 6.1), s3 = Math.sin(a * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.35 - 0.2; legR = -s3 * 0.35 - 0.2; kL = 0.40 + s2 * 0.35; kR = 0.40 - s2 * 0.35; cL = 1.0 + s2 * 0.6; cR = 1.0 - s2 * 0.6; ez = -s3 * 0.14; ey = s2 * 0.18; headX = -0.15 + Math.sin(a * 12.2) * 0.06; spin = Math.sin(a * 1.5) * 0.6;
         if (Math.random() < 3 * dt) this.fx.glow.emit(this.pos.x + (Math.random() - 0.5) * 1.8, this.pos.y + 1.5 + Math.random(), this.pos.z + (Math.random() - 0.5) * 1.8, 0, 0.8, 0, 1, 0.3, 0.05, [0xffd23f, 0x2ed3c6, 0xff8fab][Math.floor(Math.random() * 3)], 1, -0.2, 1); }
-      else if (G.k === 'festejo') { lift = Math.abs(Math.sin(a * 7.5)) * 0.7; armR = -2.9; armRz = -0.25; armL = -0.4; legL = 0.3; legR = -0.3; headX = -0.25; sy = 1 + Math.sin(a * 15) * 0.04;
+      else if (G.k === 'festejo') { { const h = Math.abs(Math.sin(a * 7.5)); lift = h * 0.7; kL = 0.5 + h * 0.8; kR = 0.75 - h * 0.45; legL = -0.25 - h * 0.35; legR = -0.35 + h * 0.35; } armR = -2.9; cR = 0.15; armRz = -0.25; armL = 0.1; cL = 1.45; gL = 0.4; headX = -0.25; sy = 1 + Math.sin(a * 15) * 0.04;
         if (Math.random() < 8 * dt) this.fx.sparks(this.pos.x + (Math.random() - 0.5), this.pos.y + 2.6, this.pos.z + (Math.random() - 0.5), 3, 0xffd23f); }
-      else if (G.k === 'aplauso') { const c = Math.sin(a * 13), shut = c > 0.85; armL = armR = -1.35; armLz = -0.35 + (1 - Math.abs(c)) * 0.55; armRz = -armLz; headX = -0.05 + Math.sin(a * 6.5) * 0.04; lift = Math.abs(Math.sin(a * 6.5)) * 0.05;
+      else if (G.k === 'aplauso') { const c = Math.sin(a * 13), shut = c > 0.85; armL = armR = -0.95; cL = cR = 0.65; armLz = -0.12 + (0.5 - c * 0.5) * 0.32; armRz = -armLz; gL = 0.55 + c * 0.22; gR = -gL; kL = kR = 0.12 + Math.abs(Math.sin(a * 6.5)) * 0.12; headX = -0.05 + Math.sin(a * 6.5) * 0.04; lift = Math.abs(Math.sin(a * 6.5)) * 0.05;
         if (shut && !G.clap) { G.clap = true; this.audio.noise && this.audio.noise(0.05, 0.1, 'bandpass', 1900, 1.2); } if (c < 0.5) G.clap = false; }
-      else if (G.k === 'susto') { const u = smooth(0, 0.07, a) * (1 - smooth(0.55, 0.95, a)); lift = Math.sin(clamp(a / 0.32, 0, 1) * Math.PI) * 0.55; armL = armR = -2.7 * u; armLz = 0.12 + 0.5 * u; armRz = -armLz; tilt = -0.22 * u; headX = -0.1 * u; sy = 1 + 0.12 * u; }
-      else if (G.k === 'piensa') { const u = smooth(0, 0.3, a) * (1 - smooth(2, 2.4, a)); armR = -2.2 * u; armRz = 0.42 * u; armL = -0.7 * u; armLz = 0.12 - 0.5 * u; headX = 0.06 * u + Math.sin(a * 5) * 0.03; headY = 0.25 * u; roll = 0.05 * u; }
+      else if (G.k === 'susto') { const u = smooth(0, 0.07, a) * (1 - smooth(0.55, 0.95, a)); lift = Math.sin(clamp(a / 0.32, 0, 1) * Math.PI) * 0.55; armL = armR = -2.7 * u; armLz = 0.12 + 0.5 * u; armRz = -armLz; cL = cR = 0.3 + 0.5 * u; kL = kR = 0.05 + 0.8 * u; legL = legR = -0.4 * u; ex = -0.12 * u; tilt = -0.12 * u; headX = -0.1 * u; sy = 1 + 0.12 * u; }
+      else if (G.k === 'piensa') { const u = smooth(0, 0.3, a) * (1 - smooth(2, 2.4, a)); armR = -1.55 * u; cR = 0.3 + 0.75 * u; armRz = -0.1 + 0.30 * u; gR = -0.35 * u; armL = -0.25 * u; cL = 0.3 + 1.1 * u; gL = 0.9 * u; armLz = 0.12 - 0.1 * u; ex = 0.05 * u; ez = 0.06 * u; headX = 0.06 * u + Math.sin(a * 5) * 0.03; headY = 0.25 * u; roll = 0.05 * u; }
       else if (G.k === 'uf') { const u = smooth(0, 0.25, a) * (1 - smooth(1.15, 1.5, a)); armR = -2.55 * u; armRz = (0.5 - Math.sin(clamp((a - 0.3) / 0.6, 0, 1) * Math.PI) * 0.7) * u; armL = -0.2; headX = -0.18 * u; sy = 1 - 0.05 * u; }
-      else if (G.k === 'puno') { const u = smooth(0, 0.12, a) * (1 - smooth(0.45, 0.75, a)); armR = -2.1 * u + Math.sin(a * 24) * 0.12 * u; armRz = -0.2; armL = -0.5 * u; lift = Math.sin(clamp(a / 0.4, 0, 1) * Math.PI) * 0.28; headX = -0.12 * u; }
-      else if (G.k === 'no') { const u = 1 - smooth(0.8, 1.1, a); headY = Math.sin(a * 17) * 0.42 * u; headX = 0.12 * u; armL = armR = -0.35 * u; armLz = 0.12 + 0.4 * u; armRz = -armLz; }
+      else if (G.k === 'puno') { const u = smooth(0, 0.12, a) * (1 - smooth(0.45, 0.75, a)); armR = -2.3 * u + Math.sin(a * 24) * 0.12 * u; cR = 0.3 + 0.9 * (1 - smooth(0.12, 0.3, a)) * u; armRz = -0.2; armL = 0.15 * u; cL = 0.3 + 1.2 * u; gL = 0.4 * u; kL = 0.05 + 0.5 * u; legL = -0.3 * u; lift = Math.sin(clamp(a / 0.4, 0, 1) * Math.PI) * 0.28; headX = -0.12 * u; }
+      else if (G.k === 'no') { const u = 1 - smooth(0.8, 1.1, a); headY = Math.sin(a * 17) * 0.42 * u; headX = 0.12 * u; armL = armR = -0.55 * u; cL = cR = 0.3 + 0.8 * u; gL = -0.5 * u; gR = 0.5 * u; armLz = 0.12 + 0.25 * u; armRz = -armLz; ey = -headY * 0.25; }
       if (a > G.dur) this.gest = null;
     } else if (this.dancing) {   // baile de candombe en la ceremonia final
-      const s2 = Math.sin(t * 6.1), s3 = Math.sin(t * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.5; legR = -s3 * 0.5; headX = -0.15 + Math.sin(t * 12.2) * 0.06; spin = Math.sin(t * 1.5) * 0.5;
+      const s2 = Math.sin(t * 6.1), s3 = Math.sin(t * 3.05); armL = -1.2 - s2 * 0.9; armR = -1.2 + s2 * 0.9; armLz = 0.6; armRz = -0.6; roll = s3 * 0.22; lift = Math.abs(s2) * 0.22; legL = s3 * 0.35 - 0.2; legR = -s3 * 0.35 - 0.2; kL = 0.40 + s2 * 0.35; kR = 0.40 - s2 * 0.35; cL = 1.0 + s2 * 0.6; cR = 1.0 - s2 * 0.6; ez = -s3 * 0.14; ey = s2 * 0.18; headX = -0.15 + Math.sin(t * 12.2) * 0.06; spin = Math.sin(t * 1.5) * 0.5;
     } else if (this.talking) {   // discurso: gesticula con los brazos y asiente
       // va cambiando de ademán: abre los brazos, señala, se toca el pecho, marca con la mano, se encoge de hombros
       const H = this.habla = this.habla || { k: 0, t: 0, d: 1.6 }; H.t += dt; if (H.t > H.d) { H.t = 0; H.d = 1.3 + Math.random() * 1.3; H.k = (H.k + 1 + Math.floor(Math.random() * 4)) % 5; }
-      const co = Math.sin(t * 7.2) * 0.14, a = H.t, en = smooth(0, 0.3, a); headX = Math.sin(t * 5.3) * 0.05 - 0.05; sy = 1 + Math.sin(t * 7.2) * 0.010; roll = Math.sin(t * 1.7) * 0.035; headY = Math.sin(t * 0.9) * 0.10;
-      if (H.k === 0) { armL = -0.95 + co; armR = -0.95 - co; armLz = 0.62; armRz = -0.62; headX -= 0.04; }
-      else if (H.k === 1) { armR = -1.65 + co * 0.8; armRz = -0.10; armL = -0.25; armLz = 0.34; tilt = 0.05; headX += 0.05; }
-      else if (H.k === 2) { armL = -1.18 + co * 0.35; armLz = -0.62; armR = -0.35 + co; armRz = -0.42; headX += 0.08 * en; roll += 0.05; }
-      else if (H.k === 3) { armR = -2.0 + Math.sin(t * 7.2) * 0.38; armRz = -0.30; armL = -0.4; armLz = 0.45; headX += Math.sin(t * 7.2) * 0.04; }
-      else { const u = smooth(0, 0.25, a) * (1 - smooth(H.d - 0.35, H.d, a)); armL = -0.75 * u; armR = -0.75 * u; armLz = 0.3 + 0.75 * u; armRz = -0.3 - 0.75 * u; lift = 0.05 * u; headY = 0.22 * u; roll += 0.09 * u; }
+      const co = Math.sin(t * 7.2) * 0.14, a = H.t, en = smooth(0, 0.3, a); headX = Math.sin(t * 5.3) * 0.05 - 0.05; sy = 1 + Math.sin(t * 7.2) * 0.010; roll = Math.sin(t * 1.7) * 0.020; ez = Math.sin(t * 1.7) * 0.03; ex = 0.02 + Math.sin(t * 2.6) * 0.02; headY = Math.sin(t * 0.9) * 0.10;
+      if (H.k === 0) { armL = -0.60 + co; armR = -0.60 - co; armLz = 0.35; armRz = -0.35; cL = 0.95 - co; cR = 0.95 + co; gL = -0.55; gR = 0.55; headX -= 0.04; }
+      else if (H.k === 1) { armR = -1.60 + co * 0.8; cR = 0.12 + Math.max(0, co) * 1.5; armRz = -0.10; armL = 0.20; cL = 1.45; gL = 0.95; armLz = 0.45; tilt = 0.03; ex = 0.07; ey = -0.12; headX += 0.05; }
+      else if (H.k === 2) { armL = -0.55 + co * 0.2; cL = 1.25 * en + 0.2; gL = 1.0 * en; armLz = 0.05; armR = -0.35 + co; cR = 0.8; gR = 0.4; armRz = -0.25; headX += 0.08 * en; ez += 0.05; }
+      else if (H.k === 3) { armR = -1.15 + Math.sin(t * 7.2) * 0.12; cR = 0.95 - Math.sin(t * 7.2 + 0.7) * 0.45; armRz = -0.20; armL = -0.2; cL = 0.7; armLz = 0.25; headX += Math.sin(t * 7.2) * 0.04; }
+      else { const u = smooth(0, 0.25, a) * (1 - smooth(H.d - 0.35, H.d, a)); armL = armR = -0.45 * u; armLz = 0.12 + 0.35 * u; armRz = -armLz; cL = cR = 0.3 + 1.05 * u; gL = -0.8 * u; gR = 0.8 * u; ex = -0.04 * u; lift = 0.03 * u; headY = 0.22 * u; roll += 0.09 * u; }
     } else {
-      sy = 1 + Math.sin(t * 2.2) * 0.018; headX = Math.sin(t * 0.7) * 0.04;
+      sy = 1 + Math.sin(t * 2.2) * 0.010; headX = Math.sin(t * 0.7) * 0.04; ez = Math.sin(t * 0.55) * 0.025; ex = 0.015 + Math.sin(t * 2.2) * 0.012; { const pe = smooth(-0.35, 0.35, Math.sin(t * 0.37)); kL = 0.03 + 0.20 * pe; kR = 0.23 - 0.20 * pe; legL = -kL * 0.5; legR = -kR * 0.5; roll = (pe - 0.5) * 0.035; }   // reparte el peso de una pata a la otra
       // ratos de espera: un mate, un saludo, una estirada o mirar alrededor
       this.idleT = (this.idleT || 0) + dt;
       if (!this.idleAct && this.idleT > 6.5) { this.idleAct = ['mate', 'saludo', 'estirar', 'mirar', 'mate', 'pie', 'bostezo'][Math.floor(Math.random() * 7)]; this.idleA = 0; }
@@ -653,9 +659,9 @@ export class Capi {
       if (A === 'mate') {          // dos sorbos de mate, con el termo bajo el brazo
         const c = a % 3.2, up = smooth(0.2, 0.9, c) * (1 - smooth(2.4, 3.0, c)); armR = lerp(-0.6, -2.35, up); armRz = lerp(-0.15, 0.42, up); headX = -0.12 * up; armL = -0.55; armLz = 0.5;
         if (a > 6.4) this.idleAct = null;
-      } else if (A === 'saludo') { armR = -2.75 + Math.sin(a * 11) * 0.28; armRz = -0.55 + Math.sin(a * 11) * 0.2; headX = -0.08; roll = Math.sin(a * 5.5) * 0.05; if (a > 2.6) this.idleAct = null; }
-      else if (A === 'estirar') { const u = smooth(0, 0.6, a) * (1 - smooth(1.9, 2.5, a)); armL = armR = -3.0 * u; armLz = 0.12 + 0.18 * u; armRz = -0.12 - 0.18 * u; sy = 1 + 0.07 * u; headX = -0.3 * u; if (a > 2.6) this.idleAct = null; }
-      else if (A === 'pie') { legR = -Math.max(0, Math.sin(a * 9)) * 0.35; armL = -0.2; armLz = 0.45; armR = -0.2; armRz = -0.45; headX = Math.sin(a * 4.5) * 0.05; if (a > 2.4) this.idleAct = null; }   // golpecitos con el pie, manos en la cintura
+      } else if (A === 'saludo') { armR = -1.75; armRz = -1.25; cR = 1.35; gR = 0.15 + Math.sin(a * 11) * 0.5; headX = -0.08; roll = Math.sin(a * 5.5) * 0.05; if (a > 2.6) this.idleAct = null; }
+      else if (A === 'estirar') { const u = smooth(0, 0.6, a) * (1 - smooth(1.9, 2.5, a)); armL = armR = -3.0 * u; armLz = 0.12 + 0.18 * u; armRz = -0.12 - 0.18 * u; cL = cR = 0.3 * (1 - u); ex = -0.16 * u; ez = Math.sin(a * 2.4) * 0.10 * u; sy = 1 + 0.07 * u; headX = -0.3 * u; if (a > 2.6) this.idleAct = null; }
+      else if (A === 'pie') { legR = -Math.max(0, Math.sin(a * 9)) * 0.35; kR = 0.05; legL = 0; kL = 0.03; armL = armR = 0.25; armLz = 0.75; armRz = -0.75; cL = cR = 1.45; gL = 1.25; gR = -1.25; headX = Math.sin(a * 4.5) * 0.05; if (a > 2.4) this.idleAct = null; }   // golpecitos con el pie, manos en la cintura
       else if (A === 'bostezo') { const u = smooth(0, 0.7, a) * (1 - smooth(1.8, 2.4, a)); headX = -0.45 * u; armR = -2.2 * u; armRz = -0.3 * u; armL = -0.3 * u; sy = 1 + 0.05 * u; if (a > 2.5) this.idleAct = null; }   // bostezo con la mano en la boca
       else if (A === 'mirar') { headY = Math.sin(a * 1.8) * 0.75 * smooth(0, 0.5, a) * (1 - smooth(3.0, 3.6, a)); if (a > 3.6) this.idleAct = null; }
       else { this.sniff -= dt; if (this.sniff < 0.6) headX = -0.16 + Math.sin(t * 22) * 0.05; if (this.sniff < 0) this.sniff = 3 + Math.random() * 4; }
@@ -663,8 +669,8 @@ export class Capi {
     }
     if (this.ojo && !this.idleAct) { headY += this.ojo.y * 0.72; headX += this.ojo.x * 0.8; }   // mira lo que está pasando
     const mt = this.idleAct === 'mate'; if (this.mate) { this.mate.visible = mt; this.termo.visible = mt; }
-    this.landSq = Math.max(0, (this.landSq || 0) - dt * 3.5); if (this.landSq > 0 && this.grounded) { sy *= 1 - 0.3 * this.landSq; lift -= 0.12 * this.landSq; }
-    if (this.flinch > 0 && (st === S.IDLE || st === S.RUN)) { this.flinch -= dt; armL = armR = -2.8; armLz = 0.45; armRz = -0.45; headX = 0.25; }   // se cubre de los teros
+    this.landSq = Math.max(0, (this.landSq || 0) - dt * 3.5); if (this.landSq > 0 && this.grounded) { sy *= 1 - 0.16 * this.landSq; kL = Math.max(kL, 1.25 * this.landSq); kR = Math.max(kR, 1.25 * this.landSq); if (st !== S.RUN) { legL = -kL * 0.5; legR = -kR * 0.5; } ex += 0.18 * this.landSq; }
+    if (this.flinch > 0 && (st === S.IDLE || st === S.RUN)) { this.flinch -= dt; armL = armR = -2.2; armLz = 0.45; armRz = -0.45; cL = cR = 1.35; gL = 0.5; gR = -0.5; kL = kR = 0.5; ex = 0.12; headX = 0.25; }   // se cubre de los teros
     // objetos de festejo
     const PR = st === S.CELEBRATE ? this.celeProp : null;
     for (const k in this.props) this.props[k].visible = PR === k;
@@ -678,13 +684,22 @@ export class Capi {
       this.kiteTail.forEach((b, i) => { b.position.set(kx + Math.sin(t * 3 + i) * 0.25, ky - 1.2 - i * 0.42, kz + Math.cos(t * 2.5 + i) * 0.2); b.rotation.z = Math.sin(t * 5 + i) * 0.6; });
       const a = this.kiteLine.geometry.attributes.position; a.setXYZ(0, p.x + hz * 0.7, p.y + 2.6, p.z - hx * 0.7); a.setXYZ(1, kx, ky - 0.9, kz); a.needsUpdate = true;
     }
+    // codos: si nadie dijo cuánto, se doblan solos según lo levantado que esté el brazo, y el hombro compensa la mitad
+    const solo = q => 0.30 + 0.45 * smooth(0.3, 1.4, -q) * (1 - 0.6 * smooth(1.9, 2.8, -q)), co2 = (q, c) => c == null ? [q + solo(q) * 0.5, solo(q)] : [q, c], [aL, dL] = co2(armL, cL), [aR, dR] = co2(armR, cR); let dobla = 1; armL = aL; armR = aR;
+    if (this.kitKey === 'gaucho' && this.cele <= 0) dobla = 0.4;   // abajo del poncho no hay lugar para el codo
     const r = 16;
     j.legL = damp(j.legL, legL, r, dt); j.legR = damp(j.legR, legR, r, dt); j.armL = damp(j.armL, armL, r, dt); j.armR = damp(j.armR, armR, r, dt);
     j.armLz = damp(j.armLz, armLz, r, dt); j.armRz = damp(j.armRz, armRz, r, dt); j.tilt = damp(j.tilt, tilt, 9, dt); j.roll = damp(j.roll, roll, r, dt);
     j.headX = damp(j.headX, headX, 10, dt); j.lift = damp(j.lift, lift, 22, dt); j.sy = damp(j.sy, sy, 14, dt);
-    this.legL.rotation.x = j.legL; this.legR.rotation.x = j.legR; this.armL.rotation.x = j.armL; this.armR.rotation.x = j.armR; this.armL.rotation.z = -j.armLz; this.armR.rotation.z = -j.armRz;
-    this.rig.rotation.x = j.tilt + flip; this.rig.rotation.y = spin; this.rig.rotation.z = j.roll; this.rig.position.y = 1.0 + j.lift; this.rig.scale.set(1 / Math.sqrt(j.sy), j.sy, 1 / Math.sqrt(j.sy));
-    j.headY = damp(j.headY || 0, headY, 6, dt); this.head.rotation.x = j.headX; this.head.rotation.y = j.headY; this.head.rotation.z = -j.roll * 1.4;
+    j.cL = damp(j.cL ?? 0.3, dL * dobla, 15, dt); j.cR = damp(j.cR ?? 0.3, dR * dobla, 15, dt); j.kL = damp(j.kL || 0, kL, 18, dt); j.kR = damp(j.kR || 0, kR, 18, dt); j.gL = damp(j.gL || 0, gL, 14, dt); j.gR = damp(j.gR || 0, gR, 14, dt);
+    j.ex = damp(j.ex || 0, ex, 9, dt); j.ey = damp(j.ey || 0, ey, 14, dt); j.ez = damp(j.ez || 0, ez, 9, dt);
+    this.legL.rotation.x = j.legL; this.legR.rotation.x = j.legR; this.armL.rotation.set(j.armL, j.gL, -j.armLz); this.armR.rotation.set(j.armR, j.gR, -j.armRz);
+    this.esq.pon({ cL: j.cL, cR: j.cR, kL: j.kL, kR: j.kR, x: j.ex, y: j.ey, z: j.ez });
+    // con los pies en el piso, la cadera va a la altura justa para que el pie más bajo apoye: no flota ni se hunde
+    j.base = damp(j.base ?? 1, suelo && !flip ? this.esq.apoyo(j.tilt, j.sy) : 1, suelo ? 30 : 10, dt);
+    this.rig.rotation.x = j.tilt + flip; this.rig.rotation.y = spin; this.rig.rotation.z = j.roll; this.rig.position.y = j.base + j.lift; this.rig.scale.set(1 / Math.sqrt(j.sy), j.sy, 1 / Math.sqrt(j.sy));
+    this.esq.panza(dt, this.pos.y + this.rig.position.y, sp, Math.sin(t * 2.2) * 0.012);
+    j.headY = damp(j.headY || 0, headY, 6, dt); this.head.rotation.x = j.headX - j.ex * 0.8; this.head.rotation.y = j.headY - j.ey * 0.9; this.head.rotation.z = -j.roll * 1.4 - j.ez * 0.8;   // la cabeza se mantiene mirando al frente
     // Orejas móviles y parpadeo
     const ew = Math.sin(t * 9) * (Math.sin(t * 0.9) > 0.75 ? 0.35 : 0.04) + (st === S.RUN ? Math.sin(this.phase * 2) * 0.12 : 0);
     this.ears[0].rotation.z = 0.25 + ew; this.ears[1].rotation.z = -0.25 - ew;

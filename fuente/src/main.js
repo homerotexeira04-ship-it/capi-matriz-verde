@@ -54,6 +54,8 @@ import { U2050 } from './u2050.js';
 import { Dron, PAD, RING_PTS } from './dron.js';
 import { SGrande, MIRADOR, buildAsahi } from './sgrande.js';
 import { paintStatic } from './pintura.js';
+import { giraContraluz } from './luz.js';
+import { conHuesos } from './esqueleto.js';
 import { Viento, buildPiedra } from './viento.js';
 import { Limpieza, buildReel } from './limpieza.js';
 import { Safari } from './safari.js';
@@ -179,7 +181,7 @@ class Game {
     this.scene.traverse(o => { if (o.isLight) o.layers.enable(1); });
     const ring = this.ring = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.8, 20), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.9, depthWrite: false, fog: false }));
     ring.rotation.x = -Math.PI / 2; ring.visible = false; ring.renderOrder = 9; this.scene.add(ring);
-    this.xray = new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.6, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp });
+    this.xray = new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.6, depthFunc: THREE.GreaterDepth, depthWrite: false, fog: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp }); conHuesos(this.xray);
     this.ui = new UI(this); { const ff = $('fadeFace'); if (ff) drawFace(ff.getContext('2d'), 'capi', 0, false, null); } this.mg = new Minigames(this.audio); this.missions = new Missions(this);
     this.stats = new Stats(); window.__capiSettings = Settings; Settings.apply(); this.guide = new Guide(this);
     this.extras = new Extras(this); this.vida = new Vida(this); this.social = new Social(this); this.tut = new Tutorial(this); this.vecinos = new Vecinos(this); this.fiestas = new Fiestas(this); this.urbano = new Urbano(this); this.intl = new Internacional(this); this.mapa = new Mapa(this); this.muestras = new Muestras(this.audio); this.corte = new Corte(this); this.museo = new Museo(this); this.escuela = new Escuela(this); Settings.onFest = k => this.fiestas.set(k); this.fiestas.set(Settings.fest);
@@ -716,10 +718,10 @@ class Game {
     const st = { grid: G, hour: G.hour, night, focus: cam.target, cam: this.camera.position, barrios: play ? [pct >= 33, pct >= 63, pct >= 88] : [true, true, true], demo: !play, fx: this.fx, zoom: cam.dist, cine: !!this.cine, charla: chk > 0.15, capi: c.pos, talking: this.ui.talking, needs, busesOn: G.buses, audio: this.audio };
     w.update(dt, st); this.actors.update(dt, st); vidaGente(dt, this.ui.hablando ? this.ui.talking : null, c.pos);
     c.setLed(pct / 100, pct >= 100); c.lamp.material.emissiveIntensity = 0.5 + night * 3;
-    if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 4.6, c.pos.z); this.capiLight.intensity = night * 16; }
+    if (this.cine) { this.capiLight.position.set(c.pos.x, c.pos.y + 3.4, c.pos.z + 2.6); this.capiLight.intensity = night * 40; } else { this.capiLight.position.set(c.pos.x, c.pos.y + 6.3, c.pos.z); this.capiLight.intensity = night * 21; }
     verBarrancas(w, this.camera.position);
     if (c.pelos) capas(c.pelos, c.root.visible ? innerHeight * (this.post ? this.post.scale || 1 : 1) / (2 * Math.tan(this.camera.fov * Math.PI / 360) * Math.max(1, this.camera.position.distanceTo(c.pos))) : 0);
-    if (c.rimU) c.rimU.uRim.value = lerp(0.14, 0.3, night); this.fx.setLight(lerp(1, 0.4, night) * (1 - 0.25 * (w.storm || 0)));   // halo suave: con la noche oscura y el resplandor, más quemaba
+    if (c.rimU) c.rimU.uRim.value = lerp(0.07, 0.15, night); giraContraluz(this.camera, w, night); this.fx.setLight(lerp(1, 0.4, night) * (1 - 0.25 * (w.storm || 0)));   // halo suave: con la noche oscura y el resplandor, más quemaba
     for (const it of needs) if (Math.random() < 5 * dt) this.fx.sparks(it.x + (Math.random() - 0.5), it.y + 1.6, it.z + (Math.random() - 0.5), 3, 0xffb020);
     this.extras.update(dt, { fx: this.fx, play: play && !this.cine && !this.riding }); this.vida.update(dt, st); this.rincones.update(dt, st); this.campo.update(dt, st); this.viajes.update(dt, st); this.arqueo.update(dt, st); this.secretos.update(dt, st); this.dron.update(dt, st); if (this.sgrande) this.sgrande.update(dt, st); this.lago.update(dt, st); this.rural.update(dt, st); this.detalle.update(dt, this.cam.target, this.cam.dist, !!this.viajes.cur); this.social.update(dt, st); this.vecinos.update(dt, st); this.fiestas.update(dt, st); this.intl.update(dt, st); this.corte.update(dt, st); this.urbano.update(dt, st); this.museo.update(dt, st); this.escuela.update();
     this.viento.update(dt, play && !this.cine); this.obras.update(dt); this.safari.update(dt);
@@ -758,7 +760,7 @@ class Game {
       X.children[0] = c.root; r.autoClear = false; r.shadowMap.autoUpdate = false; this.camera.layers.set(1);
       r.render(X, this.camera); this.camera.layers.set(0);
     }
-    this.post.end({ hour: G.hour, night, storm: w.storm || 0, dist: this.rincones.l ? 0 : cam.dist, focus: cam.target, camera: this.camera, agua: w.aguaVista, title: !play, photo: this.photo ? (this.fp ? 'fp' : 1) : 0 });
+    this.post.end({ hour: G.hour, night, storm: w.storm || 0, dist: this.rincones.l ? 0 : cam.dist, focus: cam.target, camera: this.camera, agua: w.aguaVista, aire: w.airea(G.hour), title: !play, photo: this.photo ? (this.fp ? 'fp' : 1) : 0 });
     if (this.snapCb) { const f = this.snapCb; this.snapCb = null; try { f(r.domElement); } catch (e) { /* sin foto */ } }   // la foto del safari, en el mismo cuadro
   }
 }

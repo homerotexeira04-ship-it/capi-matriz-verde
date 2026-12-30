@@ -130,7 +130,7 @@ export class Vida {
   update(dt, st) {
     const w = this.w, t = this.t += dt, night = st.night, storm = w.storm || 0;
     // Neblina: aparece al amanecer y se deshace a media mañana, empujada por el viento
-    const mk = w.mist || 0; this.mistMats.forEach(m => { m.opacity = mk * m.userData.o; });
+    const mk = this.g.post.aireOn ? 0 : w.mist || 0; this.mistMats.forEach(m => { m.opacity = mk * m.userData.o; });
     if (!this.mistI) this.mistI = this.mistMats.map((mt, k) => { const L = this.mist.filter(b => b.layer === k), m = new THREE.InstancedMesh(this.mistG, mt, Math.max(1, L.length)); m.count = L.length; m.frustumCulled = false; m.renderOrder = 8; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); L.forEach((b, i) => { b.m = m; b.i = i; }); this.g.scene.add(m); return m; });   // un pedido por capa, no uno por jirón
     for (const m of this.mistI) { m.visible = mk > 0.01; if (m.visible) m.instanceMatrix.needsUpdate = true; }
     if (mk > 0.01) for (const b of this.mist) { const wd = st.grid.windDir || 0, dr = Math.sin(t * 0.05 * b.sp + b.ph) * 5; b.ry += dt * 0.01 * b.sp; b.m.setMatrixAt(b.i, _mm.compose(_mp.set(b.hx + Math.cos(wd) * dr, b.y, b.hz + Math.sin(wd) * dr * 0.5), _mq.setFromAxisAngle(_my, b.ry), _ms.set(b.sx, 1, b.sz))); }

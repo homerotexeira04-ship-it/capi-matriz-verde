@@ -2,6 +2,7 @@
   "name": "capi-matriz-verde",
   "version": "1.0.0",
   "private": true,
+  "license": "SEE LICENSE IN publico/LICENSE.txt",
   "description": "Capi: Guardián de la Matriz Verde — videojuego 3D del museo Energimundo",
   "author": "Homero Texeira",
   "type": "module",

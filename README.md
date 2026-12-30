@@ -6,7 +6,7 @@ Videojuego 3D del museo **Energimundo** (Salto, Uruguay) sobre la matriz eléctr
 
 **Jugar en línea:** https://homerotexeira04-ship-it.github.io/capi-matriz-verde/
 
-Capi, un carpincho ingeniero, recorre una maqueta de Salto y pone en marcha los molinos, la represa, los paneles con sus baterías y la planta de biomasa, hasta que la red funciona con energía 100 % renovable. Se juega con teclado, mouse, joystick o con el dedo, y no necesita internet una vez descargado.
+Capi, un carpincho ingeniero, recorre una maqueta de Salto y pone en marcha los molinos, la represa, los paneles con sus baterías y la planta de biomasa, hasta que la red funciona con energía 100 % renovable. Se juega con teclado, mouse, joystick o con el dedo, y en la pantalla del museo funciona sin internet.
 
 ## Qué se puede jugar
 
@@ -31,12 +31,12 @@ Los minutos son de un jugador simulado de ritmo medio, no de visitantes; los rea
 - `index.html`, `game.js`, `voces/`: el juego listo para publicar, con tipografías, logos y voces incluidos.
 - `kiosco.html`: la versión del museo.
 - `tarjeta.jpg`, `icono-180.png`: la imagen que aparece al compartir el enlace y el ícono en celulares.
-- `LICENCIAS.txt`: licencias de lo que hicieron otras personas.
+- `LICENSE.txt`: qué se puede hacer con el juego y qué no. `LICENCIAS.txt`: licencias de lo que hicieron otras personas.
 - `fuente/`: el código, las pruebas y las herramientas.
 
-## Cómo modificarlo
+## Mantenimiento
 
-Hace falta [Node.js](https://nodejs.org/).
+Para quien mantiene el juego con autorización del autor. Hace falta [Node.js](https://nodejs.org/).
 
 ```
 cd fuente
@@ -83,7 +83,7 @@ Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright &&
 ## Créditos y licencias
 
 - **Autor:** Homero Texeira · **Museo:** Energimundo · Salto, Uruguay · © 2026
-- El código, los textos y los dibujos del juego no tienen todavía una licencia abierta: para usarlos en otro proyecto, consultar al autor.
+- **Todos los derechos reservados.** Se puede jugar gratis en la página oficial, también en clase, y compartir el enlace. Copiarlo, modificarlo, instalarlo en otro lugar, usar partes o venderlo necesita permiso escrito del autor: ver [LICENSE.txt](LICENSE.txt). Que el código esté a la vista no es un permiso para usarlo.
 - Motor [Three.js](https://threejs.org/) (MIT), tipografías Lilita One, Nunito, Overpass y Fraunces (SIL OFL), sonidos grabados con sus autores y licencias, y voces generadas con Gemini: detalle en [LICENCIAS.txt](LICENCIAS.txt).
 - Los logotipos de Energimundo y Salto Grande son de sus instituciones y se usan con su permiso.
 - Datos: Ministerio de Industria, Energía y Minería, UTE, ACAU y proyecto Kahirós.

@@ -1,0 +1,45 @@
+CAPI: GUARDIÁN DE LA MATRIZ VERDE
+© 2026 Homero Texeira (Salto, Uruguay). Todos los derechos reservados.
+
+1. QUÉ ES DEL AUTOR
+El juego completo: el código, los personajes y su aspecto, el mundo 3D, los dibujos, la música, los textos, los diálogos, las
+misiones, los minijuegos y la forma en que todo eso está combinado.
+
+2. QUÉ SE PUEDE HACER SIN PEDIR PERMISO
+- Jugarlo gratis en la página oficial, en casa o en clase (también proyectado): https://homerotexeira04-ship-it.github.io/capi-matriz-verde/
+- Compartir el enlace a esa página.
+- Guardar y compartir las fotos, las postales y los diplomas que hace el propio juego.
+El museo Energimundo lo usa en sus pantallas y actividades con autorización del autor.
+
+3. QUÉ NO SE PUEDE HACER SIN PERMISO ESCRITO DEL AUTOR
+- Copiarlo, descargarlo para repartirlo o publicarlo en otro sitio, aplicación o tienda.
+- Instalarlo o mostrarlo en otros museos, muestras, eventos, locales o pantallas públicas, aunque sea gratis.
+- Modificarlo, traducirlo, adaptarlo o hacer versiones a partir de él.
+- Sacar partes para otro proyecto: código, personajes, modelos, dibujos, música, textos o voces.
+- Venderlo, cobrar por usarlo, ponerle publicidad o usarlo para promocionar una marca.
+- Quitar o cambiar el nombre del autor, los créditos o este aviso, o presentarlo como propio.
+- Usarlo para entrenar o alimentar sistemas de inteligencia artificial.
+Lo que no figura en el punto 2 necesita permiso.
+
+4. EL CÓDIGO A LA VISTA NO ES UN PERMISO
+El código se puede ver en GitHub, y las condiciones de ese sitio dejan mirarlo y bifurcarlo ahí adentro. Eso no autoriza a usarlo,
+modificarlo ni distribuirlo.
+
+5. MATERIALES DE OTRAS PERSONAS
+El motor 3D, las tipografías, los sonidos grabados y los logotipos tienen sus propias condiciones, que este aviso no cambia. Están
+en LICENCIAS.txt.
+
+6. CÓMO PEDIR PERMISO
+Abriendo un aviso en https://github.com/homerotexeira04-ship-it/capi-matriz-verde/issues con qué se quiere usar, dónde y para qué.
+No recibir respuesta no equivale a un permiso.
+
+7. GARANTÍA Y LEY
+El juego se ofrece tal como está, sin garantías. Las cifras son educativas y no reemplazan a las fuentes oficiales. Rige la ley
+uruguaya de derechos de autor (Ley 9.739 y sus modificaciones); nada de esto limita los usos que la ley permite.
+
+--------------------------------------------------------------------------------------------------------------------------------
+ENGLISH SUMMARY
+© 2026 Homero Texeira. All rights reserved. You may play the game for free on its official page and share the link. Copying,
+redistributing, modifying, translating, extracting any part, showing it on public screens, commercial use and AI training require
+the author's prior written permission. Being able to view the source on GitHub grants no other rights. Third-party materials keep
+their own licenses (see LICENCIAS.txt). The Spanish text prevails.

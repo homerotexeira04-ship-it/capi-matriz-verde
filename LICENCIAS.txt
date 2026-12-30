@@ -1,7 +1,8 @@
 CAPI: GUARDIÁN DE LA MATRIZ VERDE
-© 2026 Homero Texeira. Un juego del museo Energimundo (Salto, Uruguay).
+© 2026 Homero Texeira. Todos los derechos reservados. Un juego del museo Energimundo (Salto, Uruguay).
+Qué se puede hacer con el juego y qué no: LICENSE.txt.
 
-El juego usa materiales de otras personas, cada uno con su licencia:
+Además usa materiales de otras personas, cada uno con su licencia:
 
 MOTOR 3D
 Three.js · Copyright © 2010-2023 three.js authors · Licencia MIT

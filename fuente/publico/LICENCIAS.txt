@@ -15,6 +15,13 @@ Three.js · Copyright © 2010-2023 three.js authors · Licencia MIT
   WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
   OTHER DEALINGS IN THE SOFTWARE.
 
+CÓDIGOS QR
+qrcode-generator · Copyright (c) 2009 Kazuhiko Arase · Licencia MIT (el mismo texto de arriba)
+
+IMAGEN
+Cuando la PC viene justa, la imagen se reconstruye con la idea de AMD FidelityFX Super Resolution 1.0 ·
+Copyright (c) 2021 Advanced Micro Devices, Inc. · Licencia MIT (el mismo texto de arriba)
+
 TIPOGRAFÍAS (SIL Open Font License 1.1 · https://openfontlicense.org)
 Lilita One · Juan Montoreano
 Nunito · The Nunito Project Authors
@@ -33,6 +40,8 @@ Textos de las licencias: https://creativecommons.org/licenses/
 
 VOCES
 Generadas por computadora con Gemini, de Google. No son de personas reales.
+El generador (voces/generador-voces.html, no va en el paquete del museo) arma los MP3 con lamejs, de Alex Zhukov, basado en LAME ·
+Licencia LGPL 3.0 · https://github.com/zhuker/lamejs
 
 LOGOTIPOS
 Los de Energimundo y Salto Grande son de sus instituciones y se usan con su permiso. Ese permiso es para este juego: no pasa a

@@ -422,14 +422,14 @@ export class Fiestas {
   // El momento fuerte de la fiesta, a pedido del modo guía
   kick() {
     const g = this.g, G = g.grid, k = this.mode, S = k && this.sets[k], c = g.capi.pos, play = g.mode === 'play'; if (!S) return;
-    if (k === 'carnaval') { G.hour = 19.5; S.parade.s = LL_START; this.cfT = 0.5; if (play) this.bring(-55, 71.3, 0, 0.18, 'Capi baja al bulevar para ver las llamadas…', '¡Ahí vienen las llamadas por el bulevar! Mirá la cuerda de tambores.', 28, 0.3); }
+    if (k === 'carnaval') { G.hour = 19.5; S.parade.s = LL_START; this.cfT = 0.5; if (play) this.bring(-62, 71.3, -1.28, 1.83, 'Capi baja al bulevar para ver las llamadas…', '¡Ahí vienen las llamadas por el bulevar! Mirá la cuerda de tambores.', 25, 0.35); }
     if (k === 'patrimonio') { G.hour = 10.5; const T = S.tour; T.i = 0; T.wait = 2; T.x = TOUR[0][0]; T.z = TOUR[0][1]; T.vis.forEach(v => { v.x = T.x + v.o[0]; v.z = T.z + v.o[1]; }); if (play) this.bring(-38.4, 36.2, -0.6, 0.55, 'Capi va a la Plaza Artigas…', 'Arranca la visita guiada del Día del Patrimonio en la Plaza Artigas.', 26, 0.3); }
-    if (k === 'fiestas') { G.hour = 23.9; this.count = 10.999; this.countN = 11; if (play) this.bring(-40.5, 46.5, Math.PI, 0.1, 'Capi va a la plaza a esperar el Año Nuevo…', '¡Se viene el Año Nuevo! Mirá los fuegos sobre el Barrio Norte.', 34, 0.5); }
-    if (k === 'criolla') { G.hour = 15.5; this.trotT = 14; if (play) this.bring(61, 12.6, 2.3, -2.45, 'Capi sube a la cuchilla para la Semana Criolla…', '¡Arranca el desfile de tropillas en el ruedo de la cuchilla, al lado del rancho de Don Mateo!'); }
-    if (k === 'reyes') { G.hour = 21.5; this.reyesT = 30; if (play) this.bring(-37.4, 46.6, Math.PI, 0.15, 'Capi va a la plaza a ver a los Reyes Magos…', '¡Llegaron los Reyes Magos con sus camellos! Mirá la estrella sobre el arco.', 30, 0.45); }
-    if (k === 'patrias') { G.hour = 10; S.parade.s = LL_START; this.desfileT = 45; if (play) this.bring(-55, 71.3, 0, 0.18, 'Capi baja al bulevar para ver el desfile…', '¡Arranca el desfile escolar por el bulevar! Mirá la banda y las túnicas con moña azul.', 28, 0.3); }
-    if (k === 'ciencia') { G.hour = 11; G.cloudTarget = 0; G.cloud = Math.min(G.cloud, 0.2); this.carreraT = 14; this.carW = null; S.cars.forEach(c => { c.lap = 0; }); if (play) this.bring(-37.0, 47.6, Math.PI, 0.1, 'Capi va a la feria de ciencia de la plaza…', '¡Arranca la carrera de autitos solares! El sol carga los paneles: cuanto más sol, más rápido van.', 26, 0.5); }
-    if (k === 'museos') { G.hour = 21; this.show = 40; if (play) this.bring(-39.6, 46.2, Math.PI, 0.12, 'Capi va a la plaza para Museos en la Noche…', '¡Empieza Museos en la Noche! Mirá la proyección en la torre; la bicicleta generadora está acá al lado.', 34, 0.45); }
+    if (k === 'fiestas') { G.hour = 23.9; this.count = 10.999; this.countN = 11; if (play) this.bring(-40.5, 37.5, 2.9, 0.26, 'Capi va a la plaza a esperar el Año Nuevo…', '¡Se viene el Año Nuevo! Mirá los fuegos sobre el Barrio Norte.', 25, 0.3); }
+    if (k === 'criolla') { G.hour = 15.5; this.trotT = 14; if (play) this.bring(58, 23, 1.9, -1.31, 'Capi sube a la cuchilla para la Semana Criolla…', '¡Arranca el desfile de tropillas en el ruedo de la cuchilla, al lado del rancho de Don Mateo!'); }
+    if (k === 'reyes') { G.hour = 21.5; this.reyesT = 30; if (play) this.bring(-40.5, 37.5, 0.9, 0.26, 'Capi va a la plaza a ver a los Reyes Magos…', '¡Llegaron los Reyes Magos con sus camellos! Mirá la estrella sobre el arco.', 26, 0.25); }
+    if (k === 'patrias') { G.hour = 10; S.parade.s = LL_START; this.desfileT = 45; if (play) this.bring(-62, 71.3, -1.28, 1.83, 'Capi baja al bulevar para ver el desfile…', '¡Arranca el desfile escolar por el bulevar! Mirá la banda y las túnicas con moña azul.', 25, 0.35); }
+    if (k === 'ciencia') { G.hour = 11; G.cloudTarget = 0; G.cloud = Math.min(G.cloud, 0.2); this.carreraT = 14; this.carW = null; S.cars.forEach(c => { c.lap = 0; }); if (play) this.bring(-40.5, 37.5, 0.8, 0.26, 'Capi va a la feria de ciencia de la plaza…', '¡Arranca la carrera de autitos solares! El sol carga los paneles: cuanto más sol, más rápido van.', 23, 0.2); }
+    if (k === 'museos') { G.hour = 21; this.show = 40; if (play) this.bring(-40.5, 37.5, 0.9, 0.26, 'Capi va a la plaza para Museos en la Noche…', '¡Empieza Museos en la Noche! Mirá la proyección en la torre; la bicicleta generadora está acá al lado.', 23, 0.2); }
   }
   // Lleva a Capi al lugar de la fiesta (con un fundido, como el ómnibus) si está lejos; si ya está cerca, solo avisa
   bring(x, z, heading, yaw, fadeTxt, note, dist = 30, low = 0.35) {
@@ -452,6 +452,8 @@ export class Fiestas {
       this.count = 0; g.grid.hour = 0.02; this.bigFw = 22; this.fwT = 0;
       if (play) { g.ui.toast('¡FELIZ AÑO NUEVO!', 'Que el año que viene sea 100 % renovable', 5); g.confetti && g.confetti(90); const cp = g.capi.pos; st.fx.confetti(cp.x, cp.y + 3, cp.z, 120); g.capi.celebrate && g.capi.celebrate(3); }
       g.audio && g.audio.fanfare();
+      // la cámara se levanta y muestra el cielo del norte: desde abajo los fuegos quedaban arriba de la pantalla. Vuelve sola, o apenas Capi se mueve
+      if (play && !g.locked && Math.hypot(g.capi.pos.x + 42, g.capi.pos.z - 40) < 14) { const c = g.cam; this.cielo = 11; c.follow = new THREE.Vector3(-43, 16, 20); c.followD = 56 * clamp(1.6 / g.camera.aspect, 1, 1.5); c.yawT = 0.1; c.lowT = 11.5; c.lowF = 1; c.inspect = null; }
     }
   }
 
@@ -459,6 +461,7 @@ export class Fiestas {
   update(dt, st) {
     this.soft = 0; this.cuerda = null; const k = this.mode, M = this.g.muestras;
     if (M) M.bed(k === 'fiestas' && this.bigFw > 0 && !this.g.cine, -41, 32, 7);   // chisporroteo continuo del gran final de Año Nuevo
+    if (this.cielo > 0 && ((this.cielo -= dt) <= 0 || k !== 'fiestas' || this.g.mode !== 'play' || this.g.locked || Math.hypot(this.g.capi.vel.x, this.g.capi.vel.z) > 0.6)) { this.cielo = 0; this.g.cam.follow = null; this.g.cam.lowT = 0; }
     if (!k) return; if (this.bigFw > 0) this.bigFw -= dt;
     const S = this.sets[k], g = this.g, t = (this.t += dt), h = st.hour, night = st.night;
     const L = g.mode === 'play' ? st.capi : st.focus;
@@ -492,7 +495,7 @@ export class Fiestas {
     if (S.cast) this.animCast(S.cast, dt, t, st);
     this.countdown(dt, st);
     if (k === 'fiestas' && (h >= 20.5 || h < 1.5 || this.bigFw > 0) && !g.cine && (this.fwT -= dt) <= 0) {
-      this.fwT = this.bigFw > 0 ? 0.25 + Math.random() * 0.35 : 2.2 + Math.random() * 3.2; const x = -72 + Math.random() * 62, y = 24 + Math.random() * 16, z = -6 + Math.random() * 26;   // al norte, detrás de la ciudad vista desde la cámara
+      this.fwT = this.bigFw > 0 ? 0.25 + Math.random() * 0.35 : 2.2 + Math.random() * 3.2; const x = -72 + Math.random() * 62, y = 20 + Math.random() * 14, z = -6 + Math.random() * 26;   // al norte, detrás de la ciudad vista desde la cámara
       st.fx.firework(x, y, z, PAL.fiestas[Math.floor(Math.random() * PAL.fiestas.length)]);
       if (M && M.ok) M.firework(x, y, z); else if (Math.hypot(L.x - x, L.z - z) < 110 && g.audio) g.audio.boom();   // el estruendo llega después del destello
     }

@@ -174,6 +174,9 @@ function casaQuiroga(w) {
   const b = w.batch, cb = w.cityBatch, Q = QUIROGA, col = 0xead9bd, trim = 0xfaf4e6, green = 0x2f5a3a;
   let lo = 1e9, hi = -1e9; for (let x = Q.x0; x <= Q.x1; x += 1.5) for (let z = Q.z0; z <= Q.z1; z += 1.5) { const h = w.terrainAt(x, z); lo = Math.min(lo, h); hi = Math.max(hi, h); }
   const y = hi + 0.15; b.boxB((Q.x0 + Q.x1) / 2, lo - 0.6, (Q.z0 + Q.z1) / 2, Q.x1 - Q.x0, y - lo + 0.6, Q.z1 - Q.z0, 0x7fbf5a); w.addPlatform(Q.x0, Q.x1, Q.z0, Q.z1, y);
+  // muro de contención de piedra arenisca hacia el arroyo, con contrafuertes: antes el césped bajaba derecho hasta el agua
+  { const M = 0xb8875c, P = 0xa9794f, a = lo - 0.6, h = y - a - 0.03, mx = (Q.x0 + Q.x1) / 2, mz = (Q.z0 + Q.z1) / 2, W = Q.x1 - Q.x0, D = Q.z1 - Q.z0; for (const [x, z, sx, sz] of [[mx, Q.z1 + 0.02, W + 0.34, 0.3], [mx, Q.z0 - 0.02, W + 0.34, 0.3], [Q.x1 + 0.02, mz, 0.3, D + 0.34], [Q.x0 - 0.02, mz, 0.3, D + 0.34]]) b.boxB(x, a, z, sx, h, sz, M);
+    for (let i = 0; i <= 6; i++) { b.boxB(Q.x0 + W * i / 6, a, Q.z1 + 0.14, 0.7, h - 0.12, 0.34, P); b.boxB(Q.x1 + 0.14, a, Q.z0 + D * i / 6, 0.34, h - 0.12, 0.7, P); } b.boxB(mx, y - 0.12, Q.z1 + 0.06, W + 0.7, 0.14, 0.56, trim); b.boxB(Q.x1 + 0.06, y - 0.12, mz, 0.56, 0.14, D + 0.7, trim); }
   // reja sobre un muro bajo, con portón hacia la calle (oeste)
   const fence = (x0, x1, z0, z1) => { b.boxB((x0 + x1) / 2, y, (z0 + z1) / 2, Math.max(0.3, x1 - x0), 0.5, Math.max(0.3, z1 - z0), trim); w.addSolid(Math.min(x0, x1) - 0.1, Math.max(x0, x1) + 0.1, Math.min(z0, z1) - 0.1, Math.max(z0, z1) + 0.1, y + 1.4);
     const L = Math.max(x1 - x0, z1 - z0), n = Math.floor(L / 0.45); for (let i = 0; i <= n; i++) { const t = i / Math.max(1, n); b.boxB(x0 + (x1 - x0) * t, y + 0.5, z0 + (z1 - z0) * t, 0.05, 0.8, 0.05, 0x2b2d33); }

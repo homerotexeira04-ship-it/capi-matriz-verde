@@ -254,7 +254,7 @@ export class UI {
   // los tres en la misma fila para que se vea más mapa y más juego. Si la pantalla es muy angosta, queda como antes.
   layoutTop() {
     const tele = $('tele'), card = $('card'), tr = $('tr'); if (!tele || !card || !tr) return;
-    if (!this._ro && window.ResizeObserver) { this._ro = new ResizeObserver(() => this.layoutTop()); this._ro.observe(card); this._ro.observe(tr); window.addEventListener('resize', () => this.layoutTop()); }
+    if (!this._ro && window.ResizeObserver) { const f = () => { this.layoutTop(); if (!this._rc) this._rc = requestAnimationFrame(() => { this._rc = 0; this.recorta(); }); }; /* en el cuadro siguiente: cambiar el tamaño adentro del aviso lo dispara de nuevo */ this._ro = new ResizeObserver(f); this._ro.observe(card); this._ro.observe(tr); window.addEventListener('resize', f); }
     tele.style.left = tele.style.top = tele.style.transform = tele.style.transformOrigin = ''; card.style.top = ''; tr.style.top = '';
     if (getComputedStyle(tele).display === 'none' || document.body.classList.contains('dron')) return;
     const W = innerWidth, wide = W >= 640 && innerHeight >= 330; tele.classList.toggle('lleno', !$('teBars').classList.contains('off')); if (!wide) { tele.classList.add('chico'); if (W < 640 && innerHeight > W) card.style.top = tele.offsetTop + tele.offsetHeight + 9 + 'px'; return; }
@@ -308,6 +308,14 @@ export class UI {
     const key = items.map(i => T(i.text) + i.state).join('|'); if (key === this._mk) return; this._mk = key;
     const ul = $('mList'); ul.textContent = '';
     for (const it of items) { const li = document.createElement('li'); li.className = it.state; li.textContent = nb(T(it.text)); ul.appendChild(li); }
+    this.recorta();
+  }
+  // con letra grande y una misión de muchos pasos la lista llegaba hasta los botones de abajo: muestra los que entran y cuenta el resto
+  recorta() {
+    const card = $('card'), cam = $('cam'), ul = $('mList'), L = [...ul.children].filter(e => !e.classList.contains('mas')); let mas = ul.querySelector('.mas'); for (const e of L) e.style.display = ''; if (mas) mas.remove();
+    const cb = card.getBoundingClientRect(), b = cam && !cam.classList.contains('hidden') ? cam.getBoundingClientRect() : null, tope = () => (b && b.width && b.left < card.getBoundingClientRect().right ? b.top : innerHeight) - 8; if (!cb.width || card.getBoundingClientRect().bottom <= tope()) return;
+    if (!mas) { mas = document.createElement('li'); mas.className = 'next mas'; } ul.appendChild(mas); const oc = []; const fila = L.filter(e => e.classList.contains('done')).concat(L.filter(e => e.classList.contains('next')).reverse());
+    for (const e of fila) { e.style.display = 'none'; oc.push(e); const n = oc.filter(q => q.classList.contains('next')).length; mas.textContent = n ? `y ${n} ${n === 1 ? 'paso' : 'pasos'} más` : ''; mas.style.display = n ? '' : 'none'; if (card.getBoundingClientRect().bottom <= tope()) break; }
   }
 
   // ---- Flecha al objetivo: cuando la misión queda fuera de la pantalla, una flecha en el borde apunta hacia ella ----

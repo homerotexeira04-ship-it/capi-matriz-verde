@@ -2,18 +2,19 @@
 import { B, waterAt } from './terrain.js';
 
 export class NavGrid {
-  constructor(world) {
-    const N = this.N = Math.round((B.maxX - B.minX) / 1.25), cell = this.cell = (B.maxX - B.minX) / N, M = this.M = Math.round((B.maxZ - B.minZ) / cell), n = N * M;
+  // L: el rectángulo que cubre (el mapa entero o uno de los destinos de la Gira)
+  constructor(world, L = B) {
+    this.L = L; const B = L, N = this.N = Math.round((B.maxX - B.minX) / 1.25), cell = this.cell = (B.maxX - B.minX) / N, M = this.M = Math.round((B.maxZ - B.minZ) / cell), n = N * M;
     this.h = new Float32Array(n); this.ok = new Uint8Array(n); this.water = new Uint8Array(n); this.deck = new Uint8Array(n);
     for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) {
       const x = B.minX + (i + 0.5) * cell, z = B.minZ + (j + 0.5) * cell, c = j * N + i, g = world.groundAt(x, z), wl = waterAt(x, z);
       this.ok[c] = 1;
-      if (g < wl - 1.2) { this.water[c] = 1; this.h[c] = wl; } else { this.h[c] = g; if (g - world.terrainAt(x, z) > 0.5) this.deck[c] = 1; }
+      if (g < wl - 1.2) { this.water[c] = 1; this.h[c] = wl; } else { this.h[c] = g; if (g - (x > 1000 && world.destH ? world.destH(x, z) : world.terrainAt(x, z)) > 0.5) this.deck[c] = 1; }
     }
     const R = 0.62, ci = v => Math.max(0, Math.min(N - 1, Math.floor((v - B.minX) / cell))), cj = v => Math.max(0, Math.min(M - 1, Math.floor((v - B.minZ) / cell)));
     for (const b of world.boxes) for (let j = cj(b.z0 - R); j <= cj(b.z1 + R); j++) for (let i = ci(b.x0 - R); i <= ci(b.x1 + R); i++) {
       const x = B.minX + (i + 0.5) * cell, z = B.minZ + (j + 0.5) * cell, c = j * N + i;
-      if (x >= b.x0 - R && x <= b.x1 + R && z >= b.z0 - R && z <= b.z1 + R && b.top > this.h[c] + 0.72) this.ok[c] = 0;
+      if (x >= b.x0 - R && x <= b.x1 + R && z >= b.z0 - R && z <= b.z1 + R && b.top > this.h[c] + 0.5) this.ok[c] = 0;
     }
     // zonas que el camino automático evita aunque no tengan colisión fija (andén de los ómnibus que se mueven)
     for (const r of world.navBlock || []) for (let j = cj(r[2]); j <= cj(r[3]); j++) for (let i = ci(r[0]); i <= ci(r[1]); i++) this.ok[j * N + i] = 0;
@@ -25,9 +26,10 @@ export class NavGrid {
     // zonas: qué celdas se comunican entre sí. Un rincón al que se entra rozando por un hueco angosto queda como una isla
     const Zo = this.zona = new Int32Array(n), tam = this.tam = [0], pila = []; for (let c0 = 0; c0 < n; c0++) { if (!this.ok[c0] || Zo[c0]) continue; const id = tam.length; let t = 0; Zo[c0] = id; pila.push(c0); while (pila.length) { const c = pila.pop(), i = c % N; t++; for (const [k, si] of [[c - 1, i > 0], [c + 1, i < N - 1], [c - N, c >= N], [c + N, c < n - N]]) if (si && !Zo[k] && this.ok[k] && this.can(c, k)) { Zo[k] = id; pila.push(k); } } tam.push(t); }
   }
-  idx(x, z) { const N = this.N; return Math.max(0, Math.min(this.M - 1, Math.floor((z - B.minZ) / this.cell))) * N + Math.max(0, Math.min(N - 1, Math.floor((x - B.minX) / this.cell))); }
-  cx(c) { return B.minX + ((c % this.N) + 0.5) * this.cell; }
-  cz(c) { return B.minZ + (Math.floor(c / this.N) + 0.5) * this.cell; }
+  dentro(x, z) { const L = this.L; return x >= L.minX && x <= L.maxX && z >= L.minZ && z <= L.maxZ; }
+  idx(x, z) { const N = this.N, L = this.L; return Math.max(0, Math.min(this.M - 1, Math.floor((z - L.minZ) / this.cell))) * N + Math.max(0, Math.min(N - 1, Math.floor((x - L.minX) / this.cell))); }
+  cx(c) { return this.L.minX + ((c % this.N) + 0.5) * this.cell; }
+  cz(c) { return this.L.minZ + (Math.floor(c / this.N) + 0.5) * this.cell; }
   can(a, b) {
     if (!this.ok[b]) return false;
     const d = this.h[b] - this.h[a];
@@ -46,7 +48,7 @@ export class NavGrid {
   // otro lado de un cerco. Se busca a pie, en una grilla fina de 25 cm (el radio es menor que el de Capi: por un hueco justo pasa rozando), hasta la primera celda libre a la que de verdad se llega.
   salida(x, z, meta) {
     const c = this.idx(x, z), zm = this.zona[meta], sirve = k => this.ok[k] && (this.zona[k] === zm || this.tam[this.zona[k]] > 300); if (sirve(c)) return { s: c, pre: [] };
-    const P = 0.25, K = 40, W = 2 * K + 1, y = this.h[c], R = 0.36, bs = this.cajas.filter(b => b.x0 < x + 11 && b.x1 > x - 11 && b.z0 < z + 11 && b.z1 > z - 11 && b.top > y + 0.72), cs = this.redondos.filter(o => o.r && Math.abs(o.x - x) < 11 + o.r && Math.abs(o.z - z) < 11 + o.r), from = new Int32Array(W * W).fill(-2), q = [K * W + K]; from[q[0]] = -1;
+    const P = 0.25, K = 40, W = 2 * K + 1, y = this.h[c], R = 0.36, bs = this.cajas.filter(b => b.x0 < x + 11 && b.x1 > x - 11 && b.z0 < z + 11 && b.z1 > z - 11 && b.top > y + 0.5), cs = this.redondos.filter(o => o.r && Math.abs(o.x - x) < 11 + o.r && Math.abs(o.z - z) < 11 + o.r), from = new Int32Array(W * W).fill(-2), q = [K * W + K]; from[q[0]] = -1;
     const libre = (px, pz) => { for (const b of bs) { const dx = Math.max(b.x0 - px, 0, px - b.x1), dz = Math.max(b.z0 - pz, 0, pz - b.z1); if (dx * dx + dz * dz < R * R) return false; } for (const o of cs) if ((px - o.x) ** 2 + (pz - o.z) ** 2 < (o.r + R - 0.05) ** 2) return false; return true; };
     for (let h = 0; h < q.length; h++) {
       const k = q[h], i = k % W, j = Math.floor(k / W), px = x + (i - K) * P, pz = z + (j - K) * P, cc = this.idx(px, pz); if (h && sirve(cc) && !this.water[cc] === !this.water[c]) { const pre = []; for (let e = k; e >= 0 && from[e] !== -1; e = from[e]) pre.push({ x: x + (e % W - K) * P, z: z + (Math.floor(e / W) - K) * P }); pre.reverse(); return { s: cc, pre: pre.filter((_, n) => n % 3 === 2 || n === pre.length - 1) }; }

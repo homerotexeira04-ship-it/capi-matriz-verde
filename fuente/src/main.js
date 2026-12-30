@@ -700,7 +700,10 @@ class Game {
     cam.target.x = damp(cam.target.x, goal.x, cam.inspect ? 2.5 : 6, cdt); cam.target.y = damp(cam.target.y, goal.y, 4, cdt); cam.target.z = damp(cam.target.z, goal.z, cam.inspect ? 2.5 : 6, cdt);
     const zt = clamp((cam.dist - 20) / 175, 0, 1), base = (lerp(33, 45, smooth(0, 0.6, zt)) - 9 * clamp((20 - cam.dist) / 8, 0, 1)) * Math.PI / 180;   // de cerca, cámara más baja (más de plataforma 3D); de lejos, la maqueta
     // Si un edificio tapa a Capi, se abre un corte en los edificios entre la cámara y él
-    const occ = play && !cam.inspect && !cam.follow && !this.cine && !ch && w.occluded(c.pos.x + Math.sin(cam.yaw) * Math.cos(base) * cam.dist, c.pos.y + 1.5 + Math.sin(base) * cam.dist, c.pos.z + Math.cos(cam.yaw) * Math.cos(base) * cam.dist, c.pos.x, c.pos.y + 1.6, c.pos.z);
+    const pv = lerp(base, 0.16, cam.lowK || 0);   // con la altura que tiene de verdad: en el plano bajo de las fiestas quedaba detrás de un techo
+    const tapa = (s, y) => { const h = Math.cos(pv) * cam.dist, sx = Math.sin(cam.yaw), cz = Math.cos(cam.yaw); return w.occluded(c.pos.x + sx * h, c.pos.y + 0.3 + Math.sin(pv) * cam.dist, c.pos.z + cz * h, c.pos.x + cz * s, c.pos.y + y, c.pos.z - sx * s); };
+    const libreC = play && !cam.inspect && !cam.follow && !this.cine && !ch; if ((cam.occT = (cam.occT || 0) - cdt) <= 0) { cam.occT = 0.1; cam.occ = libreC && (tapa(0, 1.6) || tapa(0, 0.4) || tapa(0.8, 1) || tapa(-0.8, 1)); }   // diez veces por segundo; también si lo tapa a medias, y contando los pretiles (por eso se mira desde un poco más abajo)
+    const occ = libreC && cam.occ;
     cam.cut = damp(cam.cut || 0, occ ? 1 : 0, occ ? 7 : 3, cdt); w.setCutaway(cam.cut, c.pos, cam.yaw);
     cam.lowK = damp(cam.lowK || 0, this.attract ? (cam.low || 0) : this.photo ? (cam.lowP || 0) : cam.lowT > 0 ? (cam.lowF || 0) : 0, cam.lowT > 0 ? 1.5 : 3, cdt);
     cam.wideK = damp(cam.wideK || 0, this.cineWide ? 1 : 0, 2, cdt);

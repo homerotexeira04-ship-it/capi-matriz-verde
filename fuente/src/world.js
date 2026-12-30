@@ -188,10 +188,10 @@ void main(){
   float spec=pow(max(dot(ns,normalize(uSunDir+v)),0.0),90.0);
   // reflejo del sol: un camino suave y destellos que titilan, en vez de una mancha blanca dura
   // destellos: puntitos redondos y suaves que se prenden y apagan, y se desvanecen a lo lejos para no titilar en píxeles
-  vec2 q=vWorld.xz*2.2, cell=floor(q), f=fract(q)-0.5; float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
+  vec2 q=vWorld.xz*1.9, cell=floor(q), f=fract(q)-0.5; float h=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
   vec2 o=(vec2(fract(h*13.7),fract(h*31.3))-0.5)*0.5; float ph=fract(h*7.0+uTime*(0.3+0.6*h));
   float px=fwidth(q.x)+fwidth(q.y), near=1.0-smoothstep(0.25,0.7,px);
-  float tw=smoothstep(0.2,0.04,length(f-o))*smoothstep(0.0,0.15,ph)*smoothstep(0.45,0.2,ph)*near;
+  float h3=fract(h*57.3), rd=mix(0.05,0.2,h3*h3); float tw=step(0.42,fract(h*91.7))*smoothstep(rd,rd*0.25,length(f-o))*smoothstep(0.42,0.7,vn(vWorld.xz*0.6-uTime*0.12))*1.35*smoothstep(0.0,0.15,ph)*smoothstep(0.45,0.2,ph)*near;
   col+=uSunColor*(smoothstep(0.2,0.95,spec)*0.3+smoothstep(0.35,0.75,spec)*tw*0.75);
   // ondas pintadas de 64 bits: líneas claras y onduladas que se desplazan despacio (se apagan a lo lejos para no titilar)
   float wn=vn(vWorld.xz*vec2(0.11,0.19)+vec2(uTime*0.045,uTime*0.018))*0.62+vn(vWorld.xz*vec2(0.23,0.13)-vec2(uTime*0.025,uTime*0.05))*0.38;
@@ -243,7 +243,7 @@ export class World {
     this.scene = scene; this.renderer = renderer; this.rand = rng(20260);
     this.batch = new Batch(); this.cityBatch = new Batch(); this.winBatch = [new Batch(true), new Batch(true), new Batch(true)]; this.glassBatch = new Batch(); this.screenBatch = new Batch();
     this.platforms = []; this.boxes = []; this.circles = []; this.occ = []; this.inter = {}; this.interList = [];
-    this.trees = []; this.lamps = []; this.houses = []; this.roads = []; this.updaters = []; this.dyn = {};
+    this.trees = []; this.lamps = []; this.houses = []; this.roads = []; this.updaters = []; this.alFinal = []; this.dyn = {};
     this.lines = {}; this.time = 0; this.night = 0; this.power = [0, 0, 0]; this.flicker = 0;
     this.winU = { uLit: { value: 0.92 }, uTime: { value: 0 } };
     this.windU = { uWind: { value: 0.5 }, uWindDir: { value: new THREE.Vector2(1, 0) }, uTime: { value: 0 } };
@@ -762,6 +762,7 @@ export class World {
     for (const t of this.trees.concat(this.treesNew || [])) { const r = treeR(t.type, t.s || 1); if (r > 0) this.circles.push(t.type === 'bush' ? { x: t.x, z: t.z, r, tree: true, y: t.y || 0, h: 1.15 * (t.s || 1) } : { x: t.x, z: t.z, r, tree: true }); }
     { const cells = new Map(); for (const t of this.trees.concat(this.treesNew || [])) { const k = Math.floor(t.x / 90) + ',' + Math.floor(t.z / 90); if (!cells.has(k)) cells.set(k, []); cells.get(k).push(t); }
       for (const list of cells.values()) for (const m of this.plantTrees(list)) { m.frustumCulled = true; m.computeBoundingSphere(); } }
+    for (const f of this.alFinal) f();   // lo que necesita saber dónde quedó todo lo demás
     const fl = this.treeMats.fl;
 
     // Farolas LED

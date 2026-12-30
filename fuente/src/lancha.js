@@ -27,6 +27,7 @@ export class LanchaSolar {
     b.add(new THREE.TorusGeometry(0.28, 0.09, 6, 14), 0xff6b35, -1.0, 0.98, 2.56); b.boxB(1.2, 0.56, -1.3, 0.05, 2.5, 0.05, 0xc7d0da);
     const m = b.mesh(new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.6 })); m.castShadow = true; m.receiveShadow = true;
     const L = this.m = new THREE.Group(); L.add(m);
+    this.sinSilueta = () => { if (this.marcada) return; this.marcada = 1; L.traverse(o => { if (!o.isMesh || !o.material.isMaterial) return; o.onBeforeRender = () => { const q = o.material; q.stencilWrite = this.on; q.stencilRef = 1; q.stencilFunc = THREE.AlwaysStencilFunc; q.stencilZPass = THREE.ReplaceStencilOp; }; o.onAfterRender = () => { o.material.stencilWrite = false; }; }); };   // con Capi a bordo, el timón y la bandera no lo pintan de naranja
     const cv = document.createElement('canvas'); cv.width = 96; cv.height = 64; const x = cv.getContext('2d'); for (let i = 0; i < 9; i++) { x.fillStyle = i % 2 ? '#1f4fae' : '#ffffff'; x.fillRect(0, i * 64 / 9, 96, 8); } x.fillStyle = '#fff'; x.fillRect(0, 0, 37, 35); x.fillStyle = '#fcd116'; x.beginPath(); x.arc(18, 18, 9, 0, 7); x.fill();
     const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; this.flag = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.62).translate(-0.48, 0, 0), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide })); this.flag.position.set(1.2, 2.72, -1.3); this.flag.rotation.y = Math.PI / 2; L.add(this.flag);
     addBody(L, 1.75, { len: 6.6, h: 1.6 }); g.scene.add(L); this.amarrar('lago');
@@ -37,7 +38,7 @@ export class LanchaSolar {
   // ---- subir y bajar ----
   subir(k) {
     const g = this.g, c = g.capi; if (this.on) return; if (this.muelle !== k) this.amarrar(k);
-    this.on = true; c.goto = null; c.bote = this; c.swimming = false; c.grounded = true; c.vel.set(0, 0, 0); this.distAntes = g.cam.distT; g.cam.distT = Math.max(g.cam.distT, g.cerca(40)); g.cam.yawT = this.h + Math.PI + 0.35; c.pos.copy(this.m.position); g.audio.splash(0.5); this.el.classList.remove('hidden'); this.hud(true);
+    this.sinSilueta(); this.on = true; c.goto = null; c.bote = this; c.swimming = false; c.grounded = true; c.vel.set(0, 0, 0); this.distAntes = g.cam.distT; g.cam.distT = Math.max(g.cam.distT, g.cerca(40)); g.cam.yawT = this.h + Math.PI + 0.35; c.pos.copy(this.m.position); g.audio.splash(0.5); this.el.classList.remove('hidden'); this.hud(true);
     if (!this.dicho) { this.dicho = true; g.ui.note('¡A bordo! Manejás la lancha igual que a Capi. Arrimate a un muelle y tocá E (o el cartel) para amarrar. Espacio: bocina.', 8); }
   }
   bajar(k) {
@@ -91,7 +92,7 @@ export class LanchaSolar {
     if (c.goto) { this.atasco = this.v < 1.2 ? (this.atasco || 0) + dt : 0; if (this.atasco > 2.5) { c.goto = null; this.atasco = 0; } }
     const u = this.t += dt, y = LAGO.y + Math.sin(u * 1.5) * 0.05; p.y = y + 0.58; const L = this.m; L.position.set(p.x - sx * 0.55, y, p.z - cz * 0.55); L.rotation.set(-Math.min(0.07, this.v * 0.004) + Math.sin(u * 1.2) * 0.012, this.h, this.rol + Math.sin(u * 0.9) * 0.018, 'YXZ');
     // estela
-    if (this.v > 2) { const F = g.fx.soft, n = this.v * 1.6 * dt; for (const s of [-1, 1]) if (Math.random() < n) F.emit(p.x - sx * 3.3 + cz * s * 1.15, LAGO.y + 0.08, p.z - cz * 3.3 - sx * s * 1.15, cz * s * 1.5 - sx * 0.4, 0, -sx * s * 1.5 - cz * 0.4, 1.9, 0.35, 1.5, 0xffffff, 0.6, 0, 0.6); if (Math.random() < n * 0.6) { const s = Math.random() < 0.5 ? -1 : 1; F.emit(p.x + sx * 2.6 + cz * s * 1.1, LAGO.y + 0.12, p.z + cz * 2.6 - sx * s * 1.1, cz * s * 1.8, 0.5, -sx * s * 1.8, 0.7, 0.2, 0.55, 0xffffff, 0.7, 2, 0.5); } }
+    if (this.v > 2) { const F = g.fx.soft, n = this.v * 1.6 * dt; for (const s of [-1, 1]) if (Math.random() < n) F.emit(p.x - sx * 3.3 + cz * s * 1.15, LAGO.y + 0.08, p.z - cz * 3.3 - sx * s * 1.15, cz * s * 1.5 - sx * 0.4, 0, -sx * s * 1.5 - cz * 0.4, 1.3 + Math.random(), 0.12 + Math.random() * 0.25, 0.4 + Math.random() * 0.9, 0xffffff, 0.45, 0, 0.6); if (Math.random() < n * 0.6) { const s = Math.random() < 0.5 ? -1 : 1; F.emit(p.x + sx * 2.6 + cz * s * 1.1, LAGO.y + 0.12, p.z + cz * 2.6 - sx * s * 1.1, cz * s * 1.8, 0.5, -sx * s * 1.8, 0.7, 0.2, 0.55, 0xffffff, 0.7, 2, 0.5); } }
     if ((this.t0 -= dt) <= 0) { this.t0 = 0.3; this.hud(); }
   }
   bocina() { this.g.audio.tone(233, 0.5, 'triangle', 0.09); this.g.audio.tone(311, 0.5, 'triangle', 0.07); }

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { lerp, rng, leido, obj } from './util.js';
 import { B, BND, ESTACION } from './terrain.js';
 import { DESTINOS } from './destinos.js';
+import { NavGrid } from './nav.js';
 import { RAIL_L, S_HOME, railXZ, railY } from './rail.js';
 import { makePerson } from './actors.js';
 import { NAMES } from './ui.js';
@@ -161,6 +162,7 @@ export class Viajes {
       if (tok !== this.tok) return;
       DESTINOS.forEach(x => { x.group.visible = x === d; });
       Object.assign(BND, { minX: d.ox - HALF, maxX: d.ox + HALF, minZ: -HALF, maxZ: HALF });
+      g.capi.navV = d.nav || (d.nav = new NavGrid(g.world, { minX: d.ox - HALF, maxX: d.ox + HALF, minZ: -HALF, maxZ: HALF }));
       const [u, v, h] = d.spawn; g.capi.teleport(d.ox + u, v); g.capi.heading = h; g.capi.root.visible = true; g.cam.follow = null; g.cam.distT = g.cerca(32); g.cam.yawT = h + Math.PI;
       this.cur = { k: d.k, d, st: {}, done: !!this.sellos[d.k] && false };
       document.body.classList.add('viaje'); this.cine = null;

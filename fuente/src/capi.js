@@ -9,6 +9,7 @@ import { loft, bola, Masa } from './figuras.js';
 import { contraluz } from './luz.js';
 import { Esqueleto } from './esqueleto.js';
 import { mPelaje, pelaje, cabezaCapi, cabezaZ, pintar } from './pelaje.js';
+import { gafas, telaAntifaz, gorroNavidad, coronaRey, picoPanuelo } from './gafas.js';
 
 const S = { IDLE: 'idle', RUN: 'run', JUMP: 'jump', SWIM: 'swim', INTERACT: 'interact', CELEBRATE: 'celebrate' };
 
@@ -123,7 +124,7 @@ export class Capi {
     this.helmetParts = [...helm.children];
     this.furM = mFur; this.buildKits(M); this.PEL = PEL;
     // Capa 1 + estarcido: permite dibujar la silueta de Capi cuando queda detrás de un edificio
-    root.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.renderOrder = 3; const m = o.material; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.AlwaysStencilFunc; m.stencilZPass = THREE.ReplaceStencilOp; } });
+    // (también lo que se pone o lleva en la mano: sin la marca, la parte del cuerpo que queda atrás se pintaba de naranja)
     root.position.copy(this.pos); scene.add(root);
     this.buildProps(scene, add, M);
     this.buildAccessories(add, M);
@@ -137,6 +138,7 @@ export class Capi {
     termo.add(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.5, 10), M(0x2e7d4f, { roughness: 0.5, metalness: 0.2 })));
     const tapa = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.1, 10), M(0x1d1f24)); tapa.position.y = 0.3; termo.add(tapa);
     this.mate = mate; this.termo = termo; mate.visible = termo.visible = false;
+    root.traverse(o => { if (o.isMesh) { o.layers.enable(1); o.renderOrder = 3; const m = o.material; m.stencilWrite = true; m.stencilRef = 1; m.stencilFunc = THREE.AlwaysStencilFunc; m.stencilZPass = THREE.ReplaceStencilOp; } });
     // borde de luz: un contorno cálido que despega a Capi del fondo (más marcado de noche)
     this.rimU = { uRim: { value: 0.18 } }; const seen = new Set();
     root.traverse(o => { const m = o.isMesh && o.material; if (!m || !m.isMeshStandardMaterial || seen.has(m)) return; seen.add(m);
@@ -161,12 +163,7 @@ export class Capi {
     const mesh = (k, part, geo, mat, x, y, z, rx = 0, ry = 0, rz = 0, hat = false) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.userData.hat = hat; P[part].add(m); k.parts.push(m); return m; };
     const done = (k, hatParts = []) => { for (const part in k.b) { const m = k.b[part].mesh(VCm); if (!m) continue; m.castShadow = true; m.userData.hat = hatParts.includes(part); P[part].add(m); k.parts.push(m); } delete k.b; };
     const glass = (c, o = 0.55) => new THREE.MeshStandardMaterial({ color: c, transparent: true, opacity: o, roughness: 0.1, metalness: 0.3 });
-    const lenses = (k, frame, lens, round) => {   // anteojos sobre los ojos de costado del carpincho
-      const b = bat(k, 'head');
-      for (const sx of [-1, 1]) { mesh(k, 'head', new THREE.CylinderGeometry(round ? 0.12 : 0.13, round ? 0.12 : 0.13, 0.03, round ? 14 : 6), lens, sx * 0.4, 0.05, 0.47, Math.PI / 2, 0, sx * 0.62).rotation.order = 'YXZ';
-        b.add(new THREE.TorusGeometry(0.125, 0.022, 4, round ? 14 : 6), frame, sx * 0.4, 0.05, 0.47, 1, 1, 1, 0, sx * 0.62, 0, 0); b.box(sx * 0.5, 0.1, 0.12, 0.03, 0.03, 0.5, frame, sx * 0.3); }
-      b.box(0, 0.13, 0.62, 0.42, 0.035, 0.035, frame);
-    };
+    const lenses = (k, frame, lens, round, correa = 0) => { const q = gafas({ r: 0.142, seg: round ? 22 : 6, correa }); for (const [g, m] of [[q.marco, new THREE.MeshStandardMaterial({ color: frame, roughness: 0.6 })], [q.cristal, lens]]) mesh(k, 'head', g, m, 0, 0, 0).userData.gafas = true; };   // anteojos sobre los ojos de costado del carpincho
     // ---- Clásico: walkie-talkie y bolsillo ----
     let k = kit('clasico'), b = bat(k, 'rig');
     b.box(0.34, 0.24, 0.6, 0.13, 0.22, 0.07, 0x2b2d33, 0.5); b.box(0.36, 0.42, 0.6, 0.02, 0.2, 0.02, 0x1c1c1e, 0.5); b.box(0.33, 0.28, 0.645, 0.07, 0.05, 0.01, 0x7dffb0, 0.5);
@@ -334,7 +331,7 @@ export class Capi {
     done(k, ['head']);
     // ---- Capitán Voltio: súper héroe propio de la energía (capa amarilla, antiparras, insignia del rayo) ----
     k = kit('voltio', { noHelmet: true, noEmblem: true, noBands: true });
-    lenses(k, 0xffc420, glass(0x2ed3c6, 0.6), true); bat(k, 'head').add(new THREE.TorusGeometry(0.57, 0.04, 5, 22), 0xffc420, 0, 0.06, 0.02, 1, 1, 1, Math.PI / 2 + 0.08, 0, 0, 0);
+    lenses(k, 0xffc420, glass(0x2ed3c6, 0.6), true, 0.03);
     const bolt = tex(64, 64, (g) => { g.fillStyle = '#ffc420'; g.beginPath(); g.arc(32, 32, 31, 0, 7); g.fill(); g.fillStyle = '#0e6f6c'; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.moveTo(37, 8); g.lineTo(18, 36); g.lineTo(31, 36); g.lineTo(26, 57); g.lineTo(46, 27); g.lineTo(33, 27); g.closePath(); g.fill(); });
     mesh(k, 'rig', new THREE.CircleGeometry(0.27, 20), std(0xffffff, { map: bolt, emissive: 0xffffff, emissiveMap: bolt, emissiveIntensity: 0.35 }), 0, 0.22, 0.655);
     b = bat(k, 'rig'); b.add(new THREE.TorusGeometry(0.665, 0.06, 6, 18), 0xffc420, 0, -0.32, 0, 1, 1, 0.96, Math.PI / 2, 0, 0, 0); b.box(0, -0.32, 0.67, 0.16, 0.14, 0.04, 0x0e6f6c);
@@ -361,7 +358,7 @@ export class Capi {
     const rayas = tex(16, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#ffffff' : '#d62828'; g.fillRect(0, i * 8, 16, 8); } });
     mesh(k, 'rig', new THREE.CylinderGeometry(0.655, 0.715, 0.8, 18, 1, true), std(0xffffff, { map: rayas, side: THREE.DoubleSide }), 0, 0.1, 0).scale.z = 0.95;
     b = bat(k, 'rig'); b.box(-0.32, 0.52, 0.02, 0.14, 0.05, 1.28, 0xd62828, 0, 0, 0.32); b.add(new THREE.TorusGeometry(0.67, 0.07, 6, 18), 0x2b2d33, 0, -0.3, 0, 1, 1, 0.96, Math.PI / 2, 0, 0, 0); b.box(0, -0.3, 0.68, 0.22, 0.16, 0.04, 0xffd23f);
-    { const mh = bat(k, 'head'); for (const sx of [-1, 1]) { mh.add(new THREE.TorusGeometry(0.09, 0.03, 5, 10, Math.PI * 1.3), 0x1a1210, sx * 0.13, -0.17, 0.83, 1, 1, 1, 0, 0, sx > 0 ? -0.4 : Math.PI - 0.9, 0); } }
+    { const mh = bat(k, 'head'), P = [[0.012, -0.112, 0.036], [0.10, -0.135, 0.046], [0.20, -0.135, 0.040], [0.285, -0.095, 0.028], [0.325, -0.03, 0.017], [0.30, 0.02, 0.008]]; for (const sx of [-1, 1]) mh.add(loft(P.map(([x, y, r]) => [sx * x, y, cabezaZ(x, y) + 0.022, r, r * 0.8]), { seg: 8, sub: 4 }), 0x1a1210, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0); }   // bigote de manubrio, apoyado en el hocico
     { const db = bat(k, 'armR'); db.cyl(0, -0.62, 0.12, 0.035, 0.035, 0.7, 0x9aa3ad, 8, 0, 0, Math.PI / 2); for (const sx of [-1, 1]) db.sph(sx * 0.33, -0.62, 0.12, 0.15, 0x1c1c1e, 1, 1); }
     for (const part of ['armL', 'armR']) { const bi = mesh(k, part, new THREE.SphereGeometry(0.2, 12, 8), this.furM, 0, -0.2, 0.02); bi.scale.set(1.05, 1.25, 1); }   // bíceps de forzudo
     for (const sx of [-1, 1]) { const pe = mesh(k, 'rig', new THREE.SphereGeometry(0.26, 12, 8), this.furM, sx * 0.3, 0.42, 0.42); pe.scale.set(1.1, 0.7, 0.55); }   // pecho inflado arriba de la malla
@@ -374,38 +371,31 @@ export class Capi {
   buildAccessories(add, M) {
     const A = this.accs = {}, side = { side: THREE.DoubleSide };
     const mk = A.antifaz = new THREE.Group(); this.head.add(mk);
-    const purple = M(0x6a2c91), gold = M(0xffd23f, { metalness: 0.4, roughness: 0.4 });
-    for (const sx of [-1, 1]) { const p = add(new THREE.BoxGeometry(0.34, 0.22, 0.03), purple, sx * 0.41, 0.06, 0.45, mk); p.rotation.y = sx * 0.62; const r = add(new THREE.TorusGeometry(0.12, 0.035, 6, 14), gold, sx * 0.4, 0.05, 0.48, mk); r.rotation.y = sx * 0.62; }
-    add(new THREE.BoxGeometry(0.2, 0.07, 0.04), purple, 0, 0.1, 0.55, mk);
-    const fe = add(new THREE.ConeGeometry(0.06, 0.46, 6), M(0xe6007e), 0.62, 0.3, 0.28, mk); fe.rotation.z = -0.7;
-    const fe2 = add(new THREE.ConeGeometry(0.05, 0.36, 6), M(0x2ed3c6), 0.66, 0.22, 0.2, mk); fe2.rotation.z = -1.0;
-    const es = A.escarapela = new THREE.Group(); es.position.set(0.3, 0.32, 0.6); es.rotation.y = 0.5; this.rig.add(es);
-    add(new THREE.CircleGeometry(0.15, 16), M(0x5aa9e6, side), 0, 0, 0, es); add(new THREE.CircleGeometry(0.1, 16), M(0xffffff, side), 0, 0, 0.006, es); add(new THREE.CircleGeometry(0.05, 12), M(0x5aa9e6, side), 0, 0, 0.012, es);
-    for (const sx of [-1, 1]) { const t = add(new THREE.BoxGeometry(0.06, 0.2, 0.01), M(0x5aa9e6), sx * 0.05, -0.18, -0.006, es); t.rotation.z = sx * 0.25; }
-    const go = A.gorro = new THREE.Group(); go.position.set(0, 0.06, 0); this.helm.add(go);   // calzado sobre el casco
-    add(new THREE.CylinderGeometry(0.7, 0.7, 0.16, 18), M(0xf7f7f7), 0, 0, 0, go); add(new THREE.ConeGeometry(0.68, 1.05, 16), M(0xd42a2a), 0, 0.6, 0, go);
-    add(new THREE.SphereGeometry(0.13, 8, 6), M(0xf7f7f7), 0, 1.14, 0, go);
+    { const q = telaAntifaz(); add(q.tela, M(0x7b2fa8, { side: THREE.DoubleSide, roughness: 0.55 }), 0, 0, 0, mk); add(q.aros, M(0xffd23f, { metalness: 0.4, roughness: 0.4 }), 0, 0, 0, mk);
+      for (const [c, l, rx, rz] of [[0xe6007e, 0.62, -0.15, -0.62], [0x2ed3c6, 0.5, 0.05, -0.95], [0xffd23f, 0.42, -0.35, -0.35]]) { const f = add(new THREE.ConeGeometry(0.075, l, 7).scale(1, 1, 0.35).translate(0, l / 2, 0), M(c), 0.56, 0.2, 0.22, mk); f.rotation.set(rx, 0.5, rz); } }   // plumas al costado
+    const es = A.escarapela = new THREE.Group(); es.position.set(0.04, 0.1, 0.72); this.rig.add(es);   // en el pecho; applyKit la apoya sobre la ropa que lleve
+    { const L = [[0.17, 0x5aa9e6], [0.115, 0xffffff], [0.06, 0x5aa9e6]]; L.forEach(([r, c], i) => add(new THREE.CylinderGeometry(r, r, 0.014, 22).rotateX(Math.PI / 2), M(c), 0, 0, 0.01 + i * 0.01, es)); }
+    for (const sx of [-1, 1]) { const t = add(new THREE.BoxGeometry(0.08, 0.22, 0.012), M(sx < 0 ? 0xffffff : 0x5aa9e6), sx * 0.06, -0.2, 0.004, es); t.rotation.z = sx * 0.28; }
+    const go = A.gorro = new THREE.Group(); this.helm.add(go);   // va en lugar del casco
+    { const q = gorroNavidad(); add(q.copa, M(0xd42a2a, { side: THREE.DoubleSide, roughness: 0.95 }), 0, 0, 0, go); add(q.blanco, M(0xf7f7f7, { roughness: 1 }), 0, 0, 0, go); }
     const pa = A.panuelo = new THREE.Group(); pa.position.set(0, 0.52, 0); this.rig.add(pa);   // sobre el borde del chaleco (Capi casi no tiene cuello)
-    const ring = add(new THREE.TorusGeometry(0.62, 0.085, 6, 22), M(0x5aa9e6), 0, 0, 0, pa); ring.rotation.x = Math.PI / 2; ring.scale.y = 0.94;
-    const tri = add(new THREE.ConeGeometry(0.3, 0.5, 3), M(0x5aa9e6), 0, -0.2, 0.64, pa); tri.rotation.set(Math.PI + 0.25, 0, 0); tri.scale.z = 0.3;
-    add(new THREE.SphereGeometry(0.08, 6, 5), M(0xffffff), 0, 0.02, 0.66, pa);
+    const ring = add(new THREE.TorusGeometry(0.635, 0.085, 8, 30), M(0xf4f7fb), 0, 0, 0, pa); ring.rotation.x = Math.PI / 2; ring.scale.y = 0.96;
+    for (const [w, h, s, c] of [[0.44, 0.60, 0.012, 0xf4f7fb], [0.36, 0.49, 0.026, 0x3f8fd8]]) add(picoPanuelo(w, h, s), M(c, { side: THREE.DoubleSide }), 0, -0.06, 0, pa);   // celeste con guarda blanca, el pico baja por el pecho
     const fa = A.farol = new THREE.Group(); fa.position.set(0, -0.66, 0.12); this.armL.add(fa);
     const frame = M(0x26262b); add(new THREE.TorusGeometry(0.07, 0.015, 4, 10, Math.PI), frame, 0, -0.02, 0, fa);
     add(new THREE.BoxGeometry(0.2, 0.04, 0.2), frame, 0, -0.06, 0, fa); add(new THREE.BoxGeometry(0.2, 0.04, 0.2), frame, 0, -0.34, 0, fa);
     this.farolGlass = add(new THREE.BoxGeometry(0.15, 0.24, 0.15), new THREE.MeshStandardMaterial({ color: 0xfff1b8, emissive: 0xffc420, emissiveIntensity: 1.4 }), 0, -0.2, 0, fa);
-    // Corona de Rey (Noche de Reyes): calzada sobre el casco, como el gorro
-    const co = A.corona = new THREE.Group(); co.position.set(0, 0.08, 0); this.helm.add(co); const oro = M(0xffd23f, { metalness: 0.6, roughness: 0.35 });   // rodea el ala del casco
-    add(new THREE.CylinderGeometry(0.78, 0.74, 0.3, 20, 1, true), M(0xffd23f, { metalness: 0.6, roughness: 0.35, side: THREE.DoubleSide }), 0, 0.12, 0, co);
-    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; add(new THREE.ConeGeometry(0.11, 0.3, 5), oro, Math.sin(a) * 0.77, 0.41, Math.cos(a) * 0.77, co); add(new THREE.SphereGeometry(0.06, 6, 5), M([0xd62828, 0x2ed3c6, 0x57e389][i % 3]), Math.sin(a) * 0.79, 0.12, Math.cos(a) * 0.79, co); }
+    // Corona de Rey (Noche de Reyes): en lugar del casco, apoyada entre las orejas
+    const co = A.corona = new THREE.Group(); this.helm.add(co);
+    { const q = coronaRey(); add(q.oro, M(0xffd23f, { metalness: 0.55, roughness: 0.32, side: THREE.DoubleSide }), 0, 0, 0, co); add(q.forro, M(0xa3123a, { roughness: 0.9 }), 0, 0, 0, co); for (const [x, y, z, i] of q.joya) add(new THREE.SphereGeometry(0.036, 8, 6), M([0xd62828, 0x2ed3c6, 0x57e389][i % 3], { roughness: 0.2 }), x, y, z, co); }
     // Banderita uruguaya (Fiestas patrias): en la mano izquierda
     const bd = A.banderita = new THREE.Group(); bd.position.set(0, -0.6, 0.2); this.armL.add(bd);
     add(new THREE.CylinderGeometry(0.02, 0.02, 0.95, 5), M(0x8a6a3a), 0, 0.3, 0, bd);
     const uy = canvasTex(96, 64, (g, W, H) => { for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? '#1f4fae' : '#ffffff'; g.fillRect(0, i * H / 9, W, H / 9 + 1); } g.fillStyle = '#ffffff'; g.fillRect(0, 0, W * 0.38, H * 5 / 9); g.fillStyle = '#fcd116'; g.beginPath(); g.arc(W * 0.19, H * 2.5 / 9, 9, 0, 7); g.fill(); });
     add(new THREE.PlaneGeometry(0.5, 0.33), new THREE.MeshStandardMaterial({ map: uy, side: THREE.DoubleSide }), -0.26, 0.6, 0, bd);
-    // Lentes de laboratorio (Semana de la Ciencia): banda turquesa y visor transparente
+    // Lentes de laboratorio (Semana de la Ciencia): antiparras transparentes con goma turquesa y correa
     const le = A.lentes = new THREE.Group(); this.head.add(le);
-    const lb = add(new THREE.TorusGeometry(0.575, 0.035, 5, 24), M(0x2ed3c6), 0, 0.06, 0.02, le); lb.rotation.x = Math.PI / 2 + 0.08;
-    for (const sx of [-1, 1]) { const v = add(new THREE.SphereGeometry(0.16, 12, 8, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0xcff4ff, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2 }), sx * 0.39, 0.05, 0.43, le); v.rotation.y = sx * 0.62; v.scale.z = 0.5; }
+    { const q = gafas({ r: 0.16, grosor: 0.026, correa: 0.03, tapa: 1 }); add(q.marco, M(0x2ed3c6, { side: THREE.DoubleSide }), 0, 0, 0, le); add(q.cristal, new THREE.MeshStandardMaterial({ color: 0xcff4ff, transparent: true, opacity: 0.34, roughness: 0.05, metalness: 0.2 }), 0, 0, 0, le); }
     for (const k in A) A[k].visible = false;
   }
   setAura(on) { this.aura = !!on; }
@@ -415,8 +405,7 @@ export class Capi {
     const P = this.props = {}, dark = M(0x15151f, { metalness: 0.5, roughness: 0.2 });
     // lentes de sol (Cosecha de Sol)
     const sh = P.shades = new THREE.Group(); this.head.add(sh);
-    for (const sx of [-1, 1]) { const l = add(new THREE.BoxGeometry(0.3, 0.2, 0.05), dark, sx * 0.4, 0.05, 0.47, sh); l.rotation.y = sx * 0.62; const tm = add(new THREE.BoxGeometry(0.03, 0.03, 0.42), dark, sx * 0.53, 0.12, 0.22, sh); tm.rotation.y = sx * 0.15; }
-    add(new THREE.BoxGeometry(0.62, 0.05, 0.05), M(0xe6007e), 0, 0.24, 0.52, sh);
+    { const q = gafas({ r: 0.15, grosor: 0.028, seg: 24 }); add(q.marco, M(0xe6007e, { roughness: 0.4 }), 0, 0, 0, sh); add(q.cristal, dark, 0, 0, 0, sh); }
     // bandera a cuadros de largada (Circuito Verde Urbano)
     const fl = P.flag = new THREE.Group(); fl.position.set(0, -0.6, 0.08); this.armR.add(fl);
     add(new THREE.CylinderGeometry(0.025, 0.025, 1.1, 5), M(0xdddddd), 0, -0.35, 0, fl);
@@ -453,9 +442,11 @@ export class Capi {
   setOutfit(o) { this.mats.helmet.color.set(o.helmet); this.mats.vest.color.set(o.vest); this.mats.band.color.set(o.band); this.mats.band.emissive.set(o.band).multiplyScalar(0.7); this.kitKey = o.kit || 'clasico'; this.applyKit(); }
   // Muestra las piezas propias del atuendo y esconde lo que tapan (casco, chaleco, bandas)
   applyKit() {
-    const K = this.kits; if (!K) return; const k = K[this.kitKey] || K.clasico, hat = this.accKey === 'gorro' || this.accKey === 'corona';
-    for (const key in K) for (const m of K[key].parts) m.visible = key === this.kitKey && !(hat && m.userData.hat);
-    const helmetOff = k.noHelmet && !hat;
+    const K = this.kits; if (!K) return; const k = K[this.kitKey] || K.clasico, hat = this.accKey === 'gorro' || this.accKey === 'corona', ojos = this.deSol || this.accKey === 'lentes' || this.accKey === 'antifaz';   // un solo par de anteojos a la vez
+    for (const key in K) for (const m of K[key].parts) m.visible = key === this.kitKey && !(hat && m.userData.hat) && !(ojos && m.userData.gafas);
+    if (this.accs) for (const q of ['lentes', 'antifaz']) this.accs[q].visible = this.accKey === q && !this.deSol;
+    const helmetOff = k.noHelmet || hat;
+    if (this.accKey === 'escarapela' && this.accs) this.apoya(this.accs.escarapela, k);
     for (const m of this.helmetParts) m.visible = !helmetOff; for (const r of this.rims) r.visible = !helmetOff;
     this.vestM.visible = !k.noVest; for (const b of this.bands) b.visible = !k.noVest && !k.noBands; this.emblem.visible = !k.noVest && !k.noEmblem;
     // con botas o guantes puestos, los dedos quedan adentro (y el pelo de esa parte también)
@@ -463,16 +454,22 @@ export class Capi {
     for (const D of this.dedos) { if (!D.pelo) break; const tapa = D.mano ? guante : bota; for (const g of [D.m.geometry, D.pelo.geometry]) g.setDrawRange(0, tapa ? D.n0 : Infinity); D.unas.visible = !tapa; D.pelo.scale.setScalar(tapa ? 0.001 : 1); }
     for (const a of [this.armL, this.armR]) a.scale.set(k.muscle ? 1.35 : 1, k.muscle ? 1.1 : 1, k.muscle ? 1.35 : 1);
   }
+  // apoya la escarapela sobre lo que tenga en el pecho (chaleco, camisa o poncho)
+  apoya(e, k) {
+    const R = this.rayP || (this.rayP = new THREE.Raycaster()), O = new THREE.Vector3(), D = new THREE.Vector3(0, 0, -1), L = k.parts.filter(m => m.parent === this.rig).concat(k.noVest ? [] : this.vestM); let z = 0.66;
+    this.root.updateMatrixWorld(true); D.transformDirection(this.rig.matrixWorld); for (const [x, y] of [[0, 0], [-0.13, 0], [0.13, 0], [0, 0.13], [0, -0.13], [0.11, -0.2], [-0.11, -0.2]]) { R.set(this.rig.localToWorld(O.set(e.position.x + x, e.position.y + y, 2)), D); const h = R.intersectObjects(L, false)[0]; if (h) z = Math.max(z, this.rig.worldToLocal(h.point).z); } e.position.z = z + 0.008;
+  }
   // gestos que elige el jugador (botón Gestos o tecla X): se cortan apenas Capi se mueve
   gesture(k) { if (!this.grounded || this.swimming || this.cele > 0 || this.busy > 0) return false; this.gest = { k, t: 0, dur: { saludo: 2.8, baile: 4.6, festejo: 2.6, aplauso: 2.8, susto: 0.95, piensa: 2.4, uf: 1.5, puno: 0.75, no: 1.1 }[k] || 2.5 }; this.idleAct = null; this.idleT = 0;
     if (k === 'festejo') this.audio.cheer && this.audio.cheer(0.6); return true; }
   celebrate(t = 2.4) { this.cele = t; this.celeProp = null; this.celeKind = ((this.celeKind || 0) + 1) % 4; this.celeT = 0; }
   work(t = 1.2) { this.busy = t; }
+  red() { return this.pos.x > 1000 ? this.navV : this.nav; }   // la grilla de caminos: la del mapa o la del destino de la Gira donde está
   // vuelve a buscar el camino desde donde está ahora (algo lo desvió, o quedó del otro lado de un cerco)
-  rehace(max) { const G = this.goto, p = this.pos; if (!G || !G.path || this.bote || (G.re || 0) >= max) return; const P = this.nav.find(p.x, p.z, G.x, G.z); G.re = (G.re || 0) + 1; if (P && P.length) { G.path = P; G.pi = 0; this.stuckAll = this.stuck = this.detour = 0; } }
+  rehace(max) { const G = this.goto, p = this.pos; if (!G || !G.path || this.bote || (G.re || 0) >= max) return; const P = this.red().find(p.x, p.z, G.x, G.z); G.re = (G.re || 0) + 1; if (P && P.length) { G.path = P; G.pi = 0; this.stuckAll = this.stuck = this.detour = 0; } }
   // Navegación automática hacia un punto: usa la grilla A* si está disponible
   navigate(x, z, r = 0.6, done = null) {
-    const path = this.nav && !this.bote && x < 1000 && this.pos.x < 1000 ? this.nav.find(this.pos.x, this.pos.z, x, z) : null;   // en los destinos de la Gira se camina derecho
+    const n = this.red(), path = n && !this.bote && n.dentro(x, z) && n.dentro(this.pos.x, this.pos.z) ? n.find(this.pos.x, this.pos.z, x, z) : null;
     if (this.bote) { const p2 = this.bote.ruta(x, z); if (p2) { const u = p2[p2.length - 1]; if (Math.hypot(u.x - x, u.z - z) > 3) { x = u.x; z = u.z; } this.goto = { x, z, r: Math.max(r, 2.4), done, path: p2, pi: 0 }; return; } }   // por agua
     this.goto = { x, z, r, done, path, pi: 0 };
   }
@@ -494,10 +491,11 @@ export class Capi {
         if (d < (this.goto.r || 0.6)) { const cb = this.goto.done; this.goto = null; if (cb) cb(); }
         else {
           const gp = this.goto.path; let tx = this.goto.x, tz = this.goto.z;
-          if (gp) { while (this.goto.pi < gp.length - 1 && Math.hypot(gp[this.goto.pi].x - p.x, gp[this.goto.pi].z - p.z) < (this.bote ? 4.5 : 1.0)) this.goto.pi++; if (this.goto.pi < gp.length) { tx = gp[this.goto.pi].x; tz = gp[this.goto.pi].z; if (this.goto.pi === gp.length - 1 && Math.hypot(tx - p.x, tz - p.z) < 0.5) this.goto.pi++; } }
+          if (gp) { const sigue = i => { const q = gp[i], d = Math.hypot(q.x - p.x, q.z - p.z); if (this.bote) return d < 4.5; if (d >= 1.0) return false; const n = this.red(), z = gp[i + 1]; return d < 0.4 || n.los(n.idx(p.x, p.z), n.idx(z.x, z.z)); };   // corta la esquina solo si desde ahí ve el punto que sigue: si no, le erraba a la entrada de los muelles
+            while (this.goto.pi < gp.length - 1 && sigue(this.goto.pi)) this.goto.pi++; if (this.goto.pi < gp.length) { tx = gp[this.goto.pi].x; tz = gp[this.goto.pi].z; if (this.goto.pi === gp.length - 1 && Math.hypot(tx - p.x, tz - p.z) < 0.5) this.goto.pi++; } }
           const ex = tx - p.x, ez = tz - p.z, el = Math.hypot(ex, ez) || 1;
           wx = ex / el; wz = ez / el;
-          if (this.detour > 0) { this.detour -= dt; if (this.detour <= 0 && gp) { const n = this.nav, q = gp[Math.min(this.goto.pi, gp.length - 1)]; if (!n.los(n.idx(p.x, p.z), n.idx(q.x, q.z))) this.rehace(6); } const a = this.side * 1.3, c = Math.cos(a), s = Math.sin(a), tx = wx * c - wz * s; wz = wx * s + wz * c; wx = tx; }
+          if (this.detour > 0) { this.detour -= dt; if (this.detour <= 0 && gp) { const n = this.red(), q = gp[Math.min(this.goto.pi, gp.length - 1)]; if (!n.los(n.idx(p.x, p.z), n.idx(q.x, q.z))) this.rehace(6); } const a = this.side * 1.3, c = Math.cos(a), s = Math.sin(a), tx = wx * c - wz * s; wz = wx * s + wz * c; wx = tx; }
         }
       }
     } else if (inp.locked) this.goto = null;
@@ -564,7 +562,7 @@ export class Capi {
     // Estela en V al nadar
     if (this.swimming && sp > 1.5 && Math.random() < 40 * dt) {
       const hx = Math.sin(this.heading), hz = Math.cos(this.heading);
-      for (const s of [-1, 1]) this.fx.soft.emit(p.x - hx * 0.6 + hz * s * 0.35, wl2 + 0.08, p.z - hz * 0.6 - hx * s * 0.35, hz * s * 1.6 - hx * 0.4, 0, -hx * s * 1.6 - hz * 0.4, 1.5, 0.28, 0.7, 0xffffff, 0.75, 0, 0.6);
+      for (const s of [-1, 1]) { const r = Math.random(), q = Math.random() - 0.5, l = 0.5 + q * 0.5, v = 1.0 + Math.random() * 0.9; this.fx.soft.emit(p.x - hx * l + hz * s * (0.38 + q * 0.2), wl2 + 0.07, p.z - hz * l - hx * s * (0.38 + q * 0.2), hz * s * v - hx * 0.4, 0, -hx * s * v - hz * 0.4, 0.8 + r * 0.9, 0.07 + r * r * 0.12, 0.12 + r * 0.26, 0xffffff, 0.34 + 0.4 * (1 - r), 0, 0.6); }   // espuma suelta, no un cordón blanco
     }
     this.animate(dt, sp, g, wl2, prev); this.huellas.update(dt, this);
     // llamitas y vapor de agua de la mochila a hidrógeno
@@ -603,7 +601,7 @@ export class Capi {
       tilt = 1.12; headX = -0.95; lift = 0; const s = Math.sin(t * (6 + sp * 0.5));
       legL = s * 0.6 - 0.1; legR = -s * 0.6 - 0.1; kL = 0.45 + Math.max(0, Math.cos(t * (6 + sp * 0.5))) * 0.6; kR = 0.45 + Math.max(0, -Math.cos(t * (6 + sp * 0.5))) * 0.6; suelo = false; armL = -1.7 + s * 0.7; armR = -1.7 - s * 0.7; cL = 0.55 - s * 0.45; cR = 0.55 + s * 0.45; ez = s * 0.06; ex = -0.12; roll = Math.sin(t * 2.2) * 0.05;
       // estela en el agua
-      if (Math.random() < (4 + sp * 2.2) * dt) { const bx = this.pos.x - Math.sin(this.heading) * (0.5 + Math.random() * 0.6), bz = this.pos.z - Math.cos(this.heading) * (0.5 + Math.random() * 0.6); this.fx.soft.emit(bx + (Math.random() - 0.5) * 0.7, wl + 0.06, bz + (Math.random() - 0.5) * 0.7, 0, 0.04, 0, 1.1 + Math.random() * 0.5, 0.3, 1.25, 0xffffff, 0.55, 0, 1); }
+      if (Math.random() < (4 + sp * 2.2) * dt) { const bx = this.pos.x - Math.sin(this.heading) * (0.5 + Math.random() * 0.6), bz = this.pos.z - Math.cos(this.heading) * (0.5 + Math.random() * 0.6); this.fx.soft.emit(bx + (Math.random() - 0.5) * 0.7, wl + 0.06, bz + (Math.random() - 0.5) * 0.7, 0, 0.04, 0, 1.0 + Math.random() * 0.5, 0.16, 0.75, 0xffffff, 0.3, 0, 1); }
     } else if (st === S.INTERACT) {
       armR = -0.95 + Math.sin(t * 16) * 0.12; cR = 0.75 - Math.sin(t * 16 + 0.6) * 0.35; armL = -0.45; cL = 0.95; armLz = 0.05; gL = 0.35; kL = kR = 0.22; ex = 0.10; headX = 0.12 + Math.sin(t * 5) * 0.08; tilt = 0.08;
       if (Math.random() < 14 * dt) { const hx = Math.sin(this.heading), hz = Math.cos(this.heading); this.fx.sparks(this.pos.x + hx * 0.9, this.pos.y + 1.5, this.pos.z + hz * 0.9, 2, 0xffd23f); }
@@ -677,7 +675,7 @@ export class Capi {
     if (this.flinch > 0 && (st === S.IDLE || st === S.RUN)) { this.flinch -= dt; armL = armR = -2.2; armLz = 0.45; armRz = -0.45; cL = cR = 1.35; gL = 0.5; gR = -0.5; kL = kR = 0.5; ex = 0.12; headX = 0.25; }   // se cubre de los teros
     // objetos de festejo
     const PR = st === S.CELEBRATE ? this.celeProp : null;
-    for (const k in this.props) this.props[k].visible = PR === k;
+    for (const k in this.props) this.props[k].visible = PR === k; if ((PR === 'shades') !== !!this.deSol) { this.deSol = PR === 'shades'; this.applyKit(); }
     this.kiteTail.forEach(b => { b.visible = PR === 'kite'; }); this.kiteLine.visible = PR === 'kite';
     if (PR === 'flag') this.flagCloth.rotation.y = Math.PI / 2 + Math.sin(t * 11) * 0.35;
     if (PR === 'umbrella') this.umbTop.rotation.y += dt * 3;

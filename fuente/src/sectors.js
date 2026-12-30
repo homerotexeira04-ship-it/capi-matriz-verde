@@ -575,13 +575,17 @@ export function buildWind(w) {
   w.addInter('wind:tx', tx, tz + 2.6, { y: ty, ry: 0, h: 3.6 });
   sign(w, 'PARQUE EÓLICO CAMPO PALOMAS', 41, w.groundAt(41, 17.5), 17.5, 0.6, 7.5, 1.2);
   // Ganado de las cuchillas: vacas Hereford y ovejas, que pastan en su lugar
-  const vacas = [], ovejas = [];
+  const manada = [];
   for (let i = 0; i < 16; i++) {
     const x = 34 + R() * 68, z = -38 + R() * 62; if (w.nearRoad(x, z, 4) || POS.windT.some(p => Math.hypot(p[0] - x, p[1] - z) < 6) || coastD(x, z) < 6) continue;
     const y = w.groundAt(x, z), ry = R() * 6, sheep = i % 3 === 0;
-    (sheep ? ovejas : vacas).push({ x, y, z, ry, s: sheep ? 1.05 : 1.12 }); w.circles.push({ x, z, r: sheep ? 0.55 : 0.85 });
+    manada.push({ x, y, z, ry, s: sheep ? 1.05 : 1.12, sheep });
   }
-  { const pv = rebano(w.scene, 'vaca', vacas), po = rebano(w.scene, 'oveja', ovejas); let t = 0; w.updaters.push(dt => { t += dt; pv(t); po(t); }); }
+  // se ubican al final, con todo lo demás puesto: ninguna adentro de una casa, contra un árbol ni encima de otra
+  w.alFinal.push(() => {
+    const L = []; for (const o of manada) { const r = o.sheep ? 0.6 : 0.95, choca = w.boxes.some(b => o.x > b.x0 - r - 0.7 && o.x < b.x1 + r + 0.7 && o.z > b.z0 - r - 0.7 && o.z < b.z1 + r + 0.7) || w.circles.some(c => c.r && Math.hypot(c.x - o.x, c.z - o.z) < c.r + r + 0.7) || w.interList.some(i => Math.hypot(i.x - o.x, i.z - o.z) < 3.4); if (choca) continue; w.circles.push({ x: o.x, z: o.z, r }); L.push(o); }
+    const pv = rebano(w.scene, 'vaca', L.filter(o => !o.sheep)), po = rebano(w.scene, 'oveja', L.filter(o => o.sheep)); let t = 0; w.updaters.push(dt => { t += dt; pv(t); po(t); });
+  });
   w.updaters.push((dt, st) => {
     const G = st.grid, yaw = Math.atan2(-Math.cos(G.windDir), -Math.sin(G.windDir));
     turbs.forEach((t, i) => {

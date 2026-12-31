@@ -12,6 +12,7 @@ alias() { local v; v=$(sed -n "s/^ *\"$1\": *\"\([^\"]*\)\".*/\1/p" tools/voces-
 # pausas de más de un segundo adentro de una frase: se dejan en medio segundo
 recorta() { local s; s=$(ffmpeg -nostdin -hide_banner -i "$1" -af silencedetect=n=-42dB:d=1.0 -f null - 2>&1 | grep -c silence_end) || true; [ "$s" -gt 0 ] || return 0
   ffmpeg -nostdin -hide_banner -loglevel error -y -i "$1" -af "silenceremove=stop_periods=-1:stop_duration=0.45:stop_threshold=-42dB:stop_silence=0.25" -ac 1 -c:a libmp3lame -b:a 48k "$1.tmp.mp3" && mv "$1.tmp.mp3" "$1"; echo "  pausa larga recortada: $(basename "$1")"; }
+antes=$(mktemp); ls voces/audio | sort > "$antes"
 n=0; for m in "$tmp"/voces/*.mp3; do [ -f "$m" ] || continue; id=$(basename "$m" .mp3); [[ "$id" =~ ^[a-z0-9]+-[a-z0-9]+$ ]] || continue; al=$(alias "$id"); grep -q "\"$al\"" voces/guion.json || continue; cp "$m" "voces/audio/$al.mp3"; recorta "voces/audio/$al.mp3"; n=$((n+1)); done
 for w in "$tmp"/voces/*.wav; do
   [ -f "$w" ] || continue; id=$(basename "$w" .wav)
@@ -26,4 +27,7 @@ for w in "$tmp"/voces/*.wav; do
 done
 [ -f "$tmp/voces/reparto-usado.json" ] && cp "$tmp/voces/reparto-usado.json" voces/reparto-usado.json
 rm -rf "$tmp"
+# lo nuevo, con su ritmo: entre 10 y 23 letras por segundo es lo normal; lo demás hay que escucharlo
+ls voces/audio | sort | comm -13 "$antes" - | while read -r f; do id=${f%.mp3}; d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "voces/audio/$f")
+  node -e 'const l=JSON.parse(require("fs").readFileSync("voces/guion.json","utf8")).find(x=>x.id===process.argv[1]),d=+process.argv[2],r=l.text.length/d;console.log((r<10||r>23?"  REVISAR ":"  ")+l.id.padEnd(26)+d.toFixed(1)+" s  "+r.toFixed(1)+" letras/s  "+l.text.slice(0,50))' "$id" "$d"; done; rm -f "$antes"
 echo "$n audios importados. Total en el juego: $(ls voces/audio/*.mp3 | wc -l)"

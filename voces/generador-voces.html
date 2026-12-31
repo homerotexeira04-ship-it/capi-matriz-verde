@@ -69,7 +69,7 @@ let db; const idb = new Promise((ok, no) => { const r = indexedDB.open('capi-voc
 const tx = (m, f) => idb.then(d => new Promise((ok, no) => { const t = d.transaction('a', m), s = t.objectStore('a'), r = f(s); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); }));
 const have = new Map(), prontas = new Set();   // id -> firma · frases que ya tienen el MP3 final armado
 const MV = 1;   // versión del armado del MP3: si cambia, se rehacen solos desde el audio original
-async function loadHave() { const d = await idb; await new Promise((ok, no) => { const q = d.transaction('a').objectStore('a').openCursor(); q.onerror = () => no(q.error); q.onsuccess = () => { const c = q.result; if (!c) return ok(); have.set(c.value.id, c.value.f); if (c.value.mp3 && c.value.mv === MV) prontas.add(c.value.id); c.continue(); }; }); }
+async function loadHave() { const d = await idb; await new Promise((ok, no) => { const q = d.transaction('a').objectStore('a').openCursor(); q.onerror = () => no(q.error); q.onsuccess = () => { const c = q.result; if (!c) return ok(); if (c.value.id[0] === '~') return c.continue(); have.set(c.value.id, c.value.f); if (c.value.mp3 && c.value.mv === MV) prontas.add(c.value.id); c.continue(); }; }); }
 // ---- El audio final, igual al del juego: sin silencios de más, volumen parejo (-16 LUFS, norma BS.1770), MP3 mono de 48 kbps ----
 async function finalMp3(blob) {
   const sr = 24000, ab = await new OfflineAudioContext(1, 1, sr).decodeAudioData((await blob.arrayBuffer()).slice(0)), x = ab.getChannelData(0), W = 240, n = Math.floor(x.length / W);
@@ -98,9 +98,13 @@ async function armar() {   // va armando los MP3 que faltan, de a uno, para que 
     b.mp3 = f.mp3; b.mv = MV; b.dur = f.dur; await tx('readwrite', s => s.put(b)); prontas.add(l.id); drawTot(); await new Promise(q => setTimeout(q, 0)); } }
   catch (e) { log('No pude armar un MP3: ' + e.message); } armando = false; drawTot();
 }
-// Ritmo de lectura: si una frase larga sale demasiado rápida o lenta, casi seguro falta o sobra texto
+// Ritmo de lectura: si una frase larga sale demasiado rápida o lenta, puede faltar o sobrar texto. No se tira el audio ni
+// se gasta otro pedido (hay ~10 por día): se guarda igual, marcado como dudoso, y se avisa para escucharlo.
 const ritmoMal = (l, dur) => l.text.length >= 40 && (l.text.length / dur < 7 || l.text.length / dur > 27);
-const durDe = async blob => { const ab = await new OfflineAudioContext(1, 1, 24000).decodeAudioData((await blob.arrayBuffer()).slice(0)); return ab.duration; };
+const dudosa = (l, dur) => ritmoMal(l, dur) ? +(l.text.length / dur).toFixed(1) : 0;
+// Cuánto dura lo hablado: sin el silencio del principio ni el del final, que finalMp3 recorta igual (contarlo daba frases «lentas» que estaban bien)
+const durDe = async blob => { const x = (await new OfflineAudioContext(1, 1, 24000).decodeAudioData((await blob.arrayBuffer()).slice(0))).getChannelData(0), W = 240; let a = -1, b = -1;
+  for (let i = 0; i < Math.floor(x.length / W); i++) { let e = 0; for (let k = i * W; k < (i + 1) * W; k++) e += x[k] * x[k]; if (Math.sqrt(e / W) > 0.0032) { if (a < 0) a = i; b = i; } } return a < 0 ? 0 : (b - a + 1) / 100; };
 let enJuego = new Set();   // frases que ya tienen audio dentro del juego (voces/hechas.json): no se vuelven a pedir
 const estado = l => have.has(l.id) ? (have.get(l.id) === firma(l.who) ? 'ok' : 'old') : enJuego.has(l.id) ? 'ok' : 'no';
 // ---- pedido a Gemini ----
@@ -133,7 +137,7 @@ async function pedirTexto(texto, estilo, voz) {
   }
   throw new Error(last || 'No se pudo generar.');
 }
-async function generar(l, estricto) { const blob = await pedir(l); if (estricto) { const d = await durDe(blob); if (ritmoMal(l, d)) return null; } const f = firma(l.who); await tx('readwrite', s => s.put({ id: l.id, who: l.who, f, blob, t: Date.now() })); have.set(l.id, f); prontas.delete(l.id); armar(); return blob; }
+async function generar(l) { const blob = await pedir(l), d = await durDe(blob); if (d < 0.3) return null; const f = firma(l.who), q = dudosa(l, d); await tx('readwrite', s => s.put({ id: l.id, who: l.who, f, blob, t: Date.now(), q })); if (q) log(`Ojo: una frase de ${NOMBRE[l.who] || l.who} salió a ${q} letras por segundo. Queda guardada; conviene escucharla (${l.id}).`); have.set(l.id, f); prontas.delete(l.id); armar(); return blob; }
 // ---- Tandas: varias frases del mismo personaje en un solo pedido (el nivel gratuito permite pocos pedidos por día) ----
 // Gemini lee las frases seguidas con un silencio largo entre una y otra; después se corta el audio en esos silencios.
 const PAUSA = ' Son varias frases sueltas, una por renglón: leelas en orden, con la misma voz y el mismo tono, y entre una frase y la siguiente hacé un silencio largo, de unos dos segundos. No digas números ni nada que no esté escrito.';
@@ -165,12 +169,22 @@ async function cortar(blob, ls) {
 }
 async function generarTanda(ls) {
   const w = ls[0].who, blob = await pedirTexto(ls.map(l => l.text.replace(/\s*\n\s*/g, ' ')).join('\n\n'), como(w) + PAUSA, cast[w].voz), r = await cortar(blob, ls);
+  // si el corte falla, el audio entero queda guardado (id con «~») para cortarlo a mano con rescatar(), sin gastar otro pedido
+  if (!r.ok) await tx('readwrite', s => s.put({ id: '~' + Date.now(), who: w, ids: ls.map(l => l.id), blob, why: r.why }));
   // si una frase quedó mal cortada, las de antes (menos la vecina) valen: se guardan y se vuelve a pedir solo el resto
   if (!r.ok) { let b = r.buenas || 0; const k = ls.slice(0, b).findIndex((l, i) => ritmoMal(l, r.segs[i].dur)); if (k >= 0) b = k; if (b >= 2) { const f = firma(w); for (let i = 0; i < b; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); prontas.delete(ls[i].id); } armar(); r.resto = b; } return r; }
-  const mal = ls.findIndex((l, i) => ritmoMal(l, r.segs[i].dur)); if (mal >= 0) return { ok: false, why: `la frase ${mal + 1} salió con un ritmo raro` };
-  const f = firma(w); for (let i = 0; i < ls.length; i++) { await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true })); have.set(ls[i].id, f); prontas.delete(ls[i].id); }
+  // acá las frases ya coinciden entre sí en largo y ritmo: si todas van lentas es la manera de hablar del personaje, no un corte malo
+  const f = firma(w); for (let i = 0; i < ls.length; i++) { const q = dudosa(ls[i], r.segs[i].dur); if (q) log(`Ojo: una frase de ${NOMBRE[w] || w} salió a ${q} letras por segundo. Queda guardada; conviene escucharla (${ls[i].id}).`); await tx('readwrite', s => s.put({ id: ls[i].id, who: w, f, blob: r.segs[i].blob, t: Date.now(), tanda: true, q })); have.set(ls[i].id, f); prontas.delete(ls[i].id); }
   armar();
   return { ok: true };
+}
+// Audios de tandas que no se pudieron cortar solos: rescatar() los lista; rescatar(id, [s1, s2…]) los corta en esos segundos
+async function rescatar(id, cortes) {
+  if (!id) { const d = await idb; return await new Promise(ok => { const o = [], q = d.transaction('a').objectStore('a').openCursor(IDBKeyRange.bound('~', '~\uffff')); q.onsuccess = () => { const c = q.result; if (!c) return ok(o); const { id, who, ids, why } = c.value; o.push({ id, who, ids, why, faltan: ids.filter(i => estado(GUION.find(l => l.id === i) || {}) !== 'ok').length }); c.continue(); }; }); }
+  const g = await tx('readonly', s => s.get(id)), ls = g.ids.map(i => GUION.find(l => l.id === i)); if (cortes.length !== ls.length - 1) throw new Error('hacen falta ' + (ls.length - 1) + ' cortes');
+  const ab = await new OfflineAudioContext(1, 24000, 24000).decodeAudioData((await g.blob.arrayBuffer()).slice(0)), d = ab.getChannelData(0), b = [0, ...cortes.map(s => Math.round(s * 24000)), d.length], f = firma(g.who);
+  for (let i = 0; i < ls.length; i++) { if (estado(ls[i]) === 'ok') continue; const pcm = new Int16Array(b[i + 1] - b[i]); for (let k = 0; k < pcm.length; k++) pcm[k] = Math.max(-1, Math.min(1, d[b[i] + k])) * 32767; const blob = wav(new Uint8Array(pcm.buffer), 24000); await tx('readwrite', s => s.put({ id: ls[i].id, who: g.who, f, blob, t: Date.now(), tanda: true, q: 0 })); have.set(ls[i].id, f); prontas.delete(ls[i].id); }
+  await tx('readwrite', s => s.delete(id)); armar(); drawCast(); return ls.length;
 }
 const TANDA_MAX = 1100, TANDA_N = 8;   // alrededor de un minuto de audio por pedido: en tandas más largas Gemini acorta las pausas y el corte falla
 function tandas(cola) { const by = {}, out = []; for (const l of cola) (by[l.who] = by[l.who] || []).push(l);
@@ -221,8 +235,8 @@ async function lote(ls) {
   while (cola.length && !parar) {
     const t = cola.shift(), w = NOMBRE[t[0].who] || t[0].who;
     try { pedidos++;
-      if (t.length === 1) { if (await generar(t[0], !t[0].otra)) { hechas++; log(`Lista: ${w} (1 frase). Van ${hechas} de ${total}.`); } else { t[0].otra = true; cola.push(t); log(`Una frase de ${w} salió con un ritmo raro: la vuelvo a pedir.`); } }
-      else { const r = await generarTanda(t); if (r.resto) { hechas += r.resto; log(`De ${w} guardé ${r.resto} frases; las otras ${t.length - r.resto} las vuelvo a pedir (${r.why}).`); cola.unshift(t.slice(r.resto)); } else if (r.ok) { hechas += t.length; log(`Listas: ${w} (${t.length} frases de una vez). Van ${hechas} de ${total}.`); } else { log(`No pude separar las frases de ${w}: ${r.why}. Lo divido en dos y lo vuelvo a pedir.`); const h = Math.ceil(t.length / 2); cola.unshift(t.slice(0, h), t.slice(h)); } }
+      if (t.length === 1) { if (await generar(t[0])) { hechas++; log(`Lista: ${w} (1 frase). Van ${hechas} de ${total}.`); } else if (t[0].otra) log(`Una frase de ${w} vino muda dos veces: la dejo para la próxima tanda.`); else { t[0].otra = true; cola.push(t); log(`Una frase de ${w} vino muda: la vuelvo a pedir al final.`); } }
+      else { const r = await generarTanda(t); if (r.resto) { hechas += r.resto; log(`De ${w} guardé ${r.resto} frases; las otras ${t.length - r.resto} las vuelvo a pedir (${r.why}).`); cola.unshift(t.slice(r.resto)); } else if (r.ok) { hechas += t.length; log(`Listas: ${w} (${t.length} frases de una vez). Van ${hechas} de ${total}.`); } else { log(`No pude separar las frases de ${w}: ${r.why}. Guardé el audio entero, sigo con los demás y al final lo pido en dos partes.`); const h = Math.ceil(t.length / 2); cola.push(t.slice(0, h), t.slice(h)); } }
       drawCast(); if (t[0].who === sel) drawDet();
     } catch (e) {
       if (e instanceof Cuota) { cola.unshift(t); pedidos--; if (e.dia) { const m = /retry in ((\d+)h)?(\d+)m/.exec(e.message); log('Se terminó la cuota gratuita de hoy' + (m ? ` (vuelve en ${m[2] || 0} h ${m[3]} min)` : '') + `. Lo hecho queda guardado: faltan ${total - hechas} frases.`); esperar(m ? (+(m[2] || 0) * 60 + +m[3] + 3) : 60); break; }
@@ -287,7 +301,7 @@ const k0 = LS('capi-voz-key'); if (k0) { $('key').value = k0; $('rec').checked =
 $('key').onchange = $('rec').onchange = () => LS('capi-voz-key', $('rec').checked ? $('key').value.trim() : null);
 const m0 = LS('capi-voz-model'); if (m0) $('model').value = m0; $('model').onchange = () => LS('capi-voz-model', $('model').value);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => 0);   // que el navegador no borre los audios si falta lugar
-fetch('hechas.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { enJuego = new Set(a); }).then(loadHave).then(() => { drawCast(); drawDet(); armar(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${[...have.keys()].length} audios guardados en esta computadora y ${enJuego.size} dentro del juego.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
+fetch('hechas.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []).then(a => { enJuego = new Set(a); }).then(loadHave).then(() => { drawCast(); drawDet(); armar(); log(`Guion: ${GUION.length} frases de ${quien().length} personajes, ${GUION.reduce((s, l) => s + l.text.length, 0).toLocaleString('es-UY')} caracteres. Ya hay ${have.size} audios guardados en esta computadora y ${enJuego.size} dentro del juego.`); }).catch(e => log('No pude abrir el almacenamiento del navegador: ' + e.message));
 </script>
 </body>
 </html>

@@ -73,10 +73,10 @@ Para correrlas en una PC con Chrome: `cd fuente && npm i --no-save playwright &&
 
 | Dato | Dónde está | Cuándo cambia |
 |---|---|---|
-| Tarifa triple horario de UTE (valores de 2026) | `fuente/src/juegos3.js`, `PREC` | cada enero |
+| Tarifa triple horario de UTE (valores de 2027, sin IVA: punta 12,611, llano 5,354, valle 2,650; tomados de la prensa, falta cotejarlos con el pliego cuando UTE lo suba) | `fuente/src/juegos3.js`, `PREC` y los carteles «HORA PICO» y «MADRUGADA» | cada enero |
 | 98 % renovable, por fuente (Balance Energético 2025) | `missions.js`, `escuela.js`, `index.html` | cuando el MIEM publica el balance del año |
 | Cuatro de cada diez 0 km son eléctricos (ACAU, enero a noviembre de 2026) | `missions.js` | cada enero |
-| Kahirós, hidrógeno verde: en construcción, con la producción anunciada para fines de 2026 | `viajes.js`, `missions.js` | cuando empiece a producir |
+| Kahirós, hidrógeno verde: en construcción, con la producción anunciada para fines de 2026 (al 2/1/2027 no hay noticia de que haya empezado) | `viajes.js`, `missions.js` | cuando empiece a producir |
 | Lancha Salto–Concordia: en servicio desde 2025, con pausas | `extras.js` | si se suspende |
 | Pico de demanda: 2.470 MW, récord de 2025 | `u2050.js` | cuando haya un récord nuevo |
 
